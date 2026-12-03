@@ -3,7 +3,7 @@ import { CalendarDays, Check, ChevronDown, ChevronsUpDown, Search, X } from 'luc
 import { Popover } from '@/components/ui/Popover'
 import { cn } from '@/lib/cn'
 import { formatNumber, normalizeText } from '@/lib/format'
-import { parseISODate, toISODate, todayISO, WEEKDAYS_VN } from '@/lib/date'
+import { isoToTyped, parseISODate, readTypedDate, toISODate, todayISO, WEEKDAYS_VN } from '@/lib/date'
 import { useControlLabel } from '@/lib/useControlLabel'
 
 export function CardSectionHeader({
@@ -364,42 +364,20 @@ export function UnderlineDateField({
 }) {
   const [open, setOpen] = useState(false)
   const errorId = useId()
-  const [text, setText] = useState(() => isoToDisplay(value))
+  const [text, setText] = useState(() => isoToTyped(value))
   const [cursor, setCursor] = useState(() => parseISODate(value || todayISO()))
   const [view, setView] = useState<'days' | 'months' | 'years'>('days')
   const wrapRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    setText(isoToDisplay(value))
+    setText(isoToTyped(value))
   }, [value])
 
   const handleInput = (raw: string) => {
-    const digits = raw.replace(/\D/g, '').slice(0, 8)
-    let formatted = digits
-    if (digits.length > 4) formatted = `${digits.slice(0, 2)} / ${digits.slice(2, 4)} / ${digits.slice(4)}`
-    else if (digits.length > 2) formatted = `${digits.slice(0, 2)} / ${digits.slice(2)}`
-    setText(formatted)
-    if (digits.length === 0) {
-      onChange('')
-      return
-    }
-    if (digits.length === 8) {
-      const dd = Number(digits.slice(0, 2))
-      const mm = Number(digits.slice(2, 4))
-      const yyyy = Number(digits.slice(4, 8))
-      const dt = new Date(yyyy, mm - 1, dd)
-      if (
-        yyyy >= 1900 &&
-        dt.getFullYear() === yyyy &&
-        dt.getMonth() === mm - 1 &&
-        dt.getDate() === dd
-      ) {
-        const iso = toISODate(dt)
-        if ((!min || iso >= min) && (!max || iso <= max)) {
-          onChange(iso)
-        }
-      }
-    }
+    const { text: typed, iso } = readTypedDate(raw, min, max)
+    setText(typed)
+    if (!typed) onChange('')
+    else if (iso) onChange(iso)
   }
 
   const today = todayISO()
@@ -430,7 +408,7 @@ export function UnderlineDateField({
         <input
           value={text}
           onChange={(e) => handleInput(e.target.value)}
-          onBlur={() => setText(isoToDisplay(value))}
+          onBlur={() => setText(isoToTyped(value))}
           placeholder="dd / mm / yyyy"
           inputMode="numeric"
           className="w-full bg-transparent text-[13px] text-ink tabular-nums outline-none placeholder:text-ink-4"
@@ -575,12 +553,6 @@ export function UnderlineDateField({
       </Popover>
     </div>
   )
-}
-
-function isoToDisplay(iso: string) {
-  if (!iso) return ''
-  const [y, m, d] = iso.slice(0, 10).split('-')
-  return d && m && y ? `${d} / ${m} / ${y}` : ''
 }
 
 /** Ô chỉ số sinh hiệu gạch chân có đơn vị */

@@ -340,6 +340,7 @@ export function FollowUpSection({ draft, update }: { draft: ExamDraft; update: D
         />
         <span>ngày.</span>
         <DatePicker
+          ariaLabel="Ngày tái khám"
           value={draft.followUpDate}
           min={addDays(draft.date, 1)}
           onChange={(followUpDate) =>

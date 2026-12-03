@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Popover } from './Popover'
 import { FieldShell, inputBase, inputError } from './Field'
 import { cn } from '@/lib/cn'
-import { parseISODate, toISODate, todayISO, WEEKDAYS_VN } from '@/lib/date'
+import { isoToTyped, parseISODate, readTypedDate, toISODate, todayISO, WEEKDAYS_VN } from '@/lib/date'
 
 interface DatePickerProps {
   label?: string
@@ -15,15 +15,27 @@ interface DatePickerProps {
   error?: string
   className?: string
   placeholder?: string
+  /** Nhãn cho trình đọc màn hình khi ô không có nhãn hiển thị */
+  ariaLabel?: string
 }
 
 type View = 'days' | 'months' | 'years'
 
-export function DatePicker({ label, required, value, onChange, min, max, error, className, placeholder = 'dd / mm / yyyy' }: DatePickerProps) {
+/** Ô ngày: gõ thẳng dd/mm/yyyy (tự chèn "/") hoặc bấm biểu tượng lịch để chọn */
+export function DatePicker({ label, required, value, onChange, min, max, error, className, placeholder = 'dd / mm / yyyy', ariaLabel }: DatePickerProps) {
   const [open, setOpen] = useState(false)
-  const anchorRef = useRef<HTMLButtonElement>(null)
+  const anchorRef = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<View>('days')
   const [cursor, setCursor] = useState(() => parseISODate(value || todayISO()))
+  const [text, setText] = useState(() => isoToTyped(value))
+  useEffect(() => setText(isoToTyped(value)), [value])
+
+  const onType = (raw: string) => {
+    const { text: typed, iso } = readTypedDate(raw, min, max)
+    setText(typed)
+    if (!typed) onChange('')
+    else if (iso) onChange(iso)
+  }
 
   const show = () => {
     setCursor(parseISODate(value || todayISO()))
@@ -31,29 +43,37 @@ export function DatePicker({ label, required, value, onChange, min, max, error, 
     setOpen(true)
   }
 
-  const [y, m, d] = value ? value.split('-') : []
-
   return (
     <FieldShell label={label} required={required} error={error} className={className}>
-      <button
+      <div
         ref={anchorRef}
-        type="button"
-        onClick={() => (open ? setOpen(false) : show())}
-        className={cn(inputBase, 'flex items-center justify-between gap-2 tabular-nums', open && 'border-brand ring-2 ring-brand/15', error && inputError)}
-      >
-        {value ? (
-          <span className="tracking-wide text-ink">
-            {d}
-            <span className="mx-1 text-ink-5">/</span>
-            {m}
-            <span className="mx-1 text-ink-5">/</span>
-            {y}
-          </span>
-        ) : (
-          <span className="text-ink-3">{placeholder}</span>
+        className={cn(
+          inputBase,
+          'flex items-center justify-between gap-2 tabular-nums focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15',
+          open && 'border-brand ring-2 ring-brand/15',
+          error && inputError,
         )}
-        <CalendarDays className="h-4 w-4 shrink-0 text-ink-3" />
-      </button>
+      >
+        <input
+          value={text}
+          onChange={(e) => onType(e.target.value)}
+          // Gõ dở / sai ngày thì trả lại ngày đang chọn
+          onBlur={() => setText(isoToTyped(value))}
+          placeholder={placeholder}
+          aria-label={label ? undefined : (ariaLabel ?? 'Ngày')}
+          inputMode="numeric"
+          className="w-full min-w-0 bg-transparent tracking-wide text-ink outline-none placeholder:text-ink-3"
+        />
+        <button
+          type="button"
+          onClick={() => (open ? setOpen(false) : show())}
+          aria-label={`Chọn ${(label ?? ariaLabel ?? 'ngày').toLowerCase()} trên lịch`}
+          aria-expanded={open}
+          className="shrink-0 rounded text-ink-3 hover:text-ink"
+        >
+          <CalendarDays className="h-4 w-4" />
+        </button>
+      </div>
       <Popover open={open} onClose={() => setOpen(false)} anchorRef={anchorRef} className="w-[252px] p-3">
         <Calendar
           value={value}

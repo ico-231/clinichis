@@ -9,6 +9,31 @@ export function todayISO() {
   return toISODate(new Date())
 }
 
+/** 'YYYY-MM-DD' -> 'dd / mm / yyyy' (ô ngày gõ tay) */
+export function isoToTyped(iso: string) {
+  if (!iso) return ''
+  const [y, m, d] = iso.slice(0, 10).split('-')
+  return d && m && y ? `${d} / ${m} / ${y}` : ''
+}
+
+/**
+ * Đọc chuỗi gõ tay ở ô ngày: tự chèn dấu "/" và, khi đủ 8 chữ số của một ngày có thật
+ * (từ năm 1900, trong khoảng min–max nếu có), trả thêm ngày dạng ISO.
+ */
+export function readTypedDate(raw: string, min?: string, max?: string): { text: string; iso: string | null } {
+  const digits = raw.replace(/\D/g, '').slice(0, 8)
+  const text =
+    digits.length > 4 ? `${digits.slice(0, 2)} / ${digits.slice(2, 4)} / ${digits.slice(4)}` : digits.length > 2 ? `${digits.slice(0, 2)} / ${digits.slice(2)}` : digits
+  if (digits.length !== 8) return { text, iso: null }
+  const dd = Number(digits.slice(0, 2))
+  const mm = Number(digits.slice(2, 4))
+  const yyyy = Number(digits.slice(4, 8))
+  const dt = new Date(yyyy, mm - 1, dd)
+  if (yyyy < 1900 || dt.getFullYear() !== yyyy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) return { text, iso: null }
+  const iso = toISODate(dt)
+  return { text, iso: (min && iso < min) || (max && iso > max) ? null : iso }
+}
+
 export function parseISODate(iso: string) {
   const [y, m, d] = iso.split('-').map(Number)
   return new Date(y, (m || 1) - 1, d || 1)

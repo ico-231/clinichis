@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toCsv } from './csv'
-import { addDays, addMinutesToTime, ageInYears, ageLabel, formatDateVN } from './date'
+import { addDays, addMinutesToTime, ageInYears, ageLabel, formatDateVN, isoToTyped, readTypedDate } from './date'
 import { formatMoney, formatPhone, initials, normalizeText } from './format'
 
 const BOM = '﻿'
@@ -60,5 +60,29 @@ describe('định dạng', () => {
 
   it('tìm không dấu: bỏ dấu, đ -> d, chữ thường', () => {
     expect(normalizeText('  Đặng Thị Ánh ')).toBe('dang thi anh')
+  })
+})
+
+describe('readTypedDate — gõ ngày tay ở ô ngày', () => {
+  it('tự chèn dấu "/" khi đang gõ, chưa đủ 8 số thì chưa có ngày', () => {
+    expect(readTypedDate('0102')).toEqual({ text: '01 / 02', iso: null })
+    expect(readTypedDate('010220')).toEqual({ text: '01 / 02 / 20', iso: null })
+  })
+
+  it('đủ 8 số của ngày có thật: trả ngày ISO; ngày không có thật / trước 1900: không', () => {
+    expect(readTypedDate('01/02/2020')).toEqual({ text: '01 / 02 / 2020', iso: '2020-02-01' })
+    expect(readTypedDate('31022020').iso).toBeNull()
+    expect(readTypedDate('01011899').iso).toBeNull()
+  })
+
+  it('ngoài khoảng min–max thì không nhận', () => {
+    expect(readTypedDate('05122026', '2026-12-04').iso).toBe('2026-12-05')
+    expect(readTypedDate('03122026', '2026-12-04').iso).toBeNull()
+    expect(readTypedDate('03122026', undefined, '2026-12-02').iso).toBeNull()
+  })
+
+  it('isoToTyped hiển thị lại đúng định dạng', () => {
+    expect(isoToTyped('2020-02-01')).toBe('01 / 02 / 2020')
+    expect(isoToTyped('')).toBe('')
   })
 })

@@ -224,4 +224,18 @@ test.describe('Người bệnh', () => {
     await expect(phone).toBeFocused()
     await expect(name).not.toHaveAttribute('aria-invalid', 'true')
   })
+
+  test('ô Ngày sinh gõ thẳng được ngày, gõ sai thì trả lại ngày cũ', async ({ page }) => {
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Người bệnh')
+    await page.locator('main').getByRole('button', { name: 'Thêm', exact: true }).click()
+    const drawer = page.getByRole('dialog', { name: 'Thêm người bệnh' })
+    const dob = drawer.getByRole('textbox', { name: /^Ngày sinh/ })
+    await dob.fill('01022020')
+    await expect(dob).toHaveValue('01 / 02 / 2020')
+    await dob.fill('3102')
+    await dob.blur()
+    await expect(dob).toHaveValue('01 / 02 / 2020')
+    await expect(drawer.getByRole('button', { name: 'Chọn ngày sinh trên lịch' })).toBeVisible()
+  })
 })

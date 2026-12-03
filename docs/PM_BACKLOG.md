@@ -98,7 +98,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [x] **1-25. Lỗi kiểm tra ô không gắn `aria-invalid`/`aria-describedby`; ngăn Người bệnh bấm Lưu có lỗi không đưa tới ô lỗi.**
   `UnderlineControls.tsx:34,79,226`, `PatientFormDrawer.tsx:302`. Lợi: LT.
   _Đã sửa:_ ô nhập / ô ngày / ô chọn ở Tiếp nhận gắn `aria-invalid` + `aria-describedby` tới dòng lỗi; ngăn Người bệnh bấm Lưu còn lỗi thì focus ô lỗi đầu tiên (ô Họ tên, SĐT… giờ được gắn nhãn tự động). +1 E2E; thử tay form Tiếp nhận: 4 ô lỗi đều được đánh dấu.
-- [ ] **1-26. `DatePicker` không gõ được ngày, nút không có nhãn cho trình đọc màn hình.** `ui/DatePicker.tsx:38-56`. Lợi: LT, BS.
+- [x] **1-26. `DatePicker` không gõ được ngày, nút không có nhãn cho trình đọc màn hình.** `ui/DatePicker.tsx:38-56`. Lợi: LT, BS.
+  _Đã sửa:_ ô ngày gõ thẳng dd/mm/yyyy (tự chèn "/", ngày sai / ngoài khoảng thì trả lại khi rời ô), nút lịch có nhãn "Chọn … trên lịch"; ô ngày tái khám có nhãn riêng. Gộp phần đọc ngày gõ tay với ô ngày ở Tiếp nhận vào `lib/date.ts`. +4 test, +1 E2E; thử tay ô ngày tái khám.
 - [ ] **1-27. Bản in dài có thể chỉ ra trang đầu** (lớp phủ `fixed overflow` khi in); thiếu `break-inside: avoid`. `index.css:305-320`. Lợi: BS, TN.
 - [ ] **1-28. Đổi "Ngày khám" ở màn khám giữ STT/mã của ngày cũ ⇒ trùng STT, trùng mã bệnh án ở ngày mới.** `ExamSections.tsx:118`. Lợi: LT, BS.
 - [ ] **1-29. Số lượng thuốc tính sai do số thực** (0,2 × 3 × 5 = 3,0000000004 ⇒ làm tròn lên 4). `examination/examDraft.ts:131-134`. Lợi: BS.
