@@ -471,7 +471,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
                                 e.stopPropagation()
                                 toggleService(svc)
                               }}
-                              aria-label={selected ? 'Bỏ chọn' : 'Thêm chỉ định'}
+                              aria-label={`${selected ? 'Bỏ chọn' : 'Thêm chỉ định'} ${svc.name}`}
                               className={cn(
                                 'flex h-8 w-8 items-center justify-center rounded-full transition',
                                 selected
@@ -631,7 +631,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
                                         onClick={() => updateQuantity(item.id, -1)}
                                         disabled={item.quantity <= 1 || locked.has(item.id)}
                                         className="flex h-full w-6 items-center justify-center text-ink-4 hover:text-ink disabled:opacity-35"
-                                        aria-label="Giảm số lượng"
+                                        aria-label={`Giảm số lượng ${item.name}`}
                                       >
                                         <Minus className="h-3 w-3" />
                                       </button>
@@ -643,7 +643,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
                                         onClick={() => updateQuantity(item.id, 1)}
                                         disabled={locked.has(item.id)}
                                         className="flex h-full w-6 items-center justify-center text-ink-4 hover:text-ink disabled:opacity-35"
-                                        aria-label="Tăng số lượng"
+                                        aria-label={`Tăng số lượng ${item.name}`}
                                       >
                                         <Plus className="h-3 w-3" />
                                       </button>
@@ -657,7 +657,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
                                         type="button"
                                         onClick={() => removeOrder(item.id)}
                                         className="rounded p-1 text-danger-ink transition hover:bg-danger-soft hover:text-danger-ink"
-                                        aria-label="Xoá chỉ định"
+                                        aria-label={`Xoá chỉ định ${item.name}`}
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />
                                       </button>

@@ -160,7 +160,7 @@ test.describe('Cận lâm sàng', () => {
     await main.getByRole('button', { name: 'Thêm chỉ định' }).first().click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('button', { name: /^Xét nghiệm/ }).first().click()
-    await dialog.getByRole('button', { name: 'Thêm chỉ định' }).first().click()
+    await dialog.getByRole('button', { name: /^Thêm chỉ định / }).first().click()
     await dialog.getByRole('button', { name: 'Tạo chỉ định' }).click()
     await expect(dialog).toHaveCount(0)
 
