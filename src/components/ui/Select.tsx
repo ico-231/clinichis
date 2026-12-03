@@ -12,6 +12,8 @@ export interface SelectOption<T extends string = string> {
 
 interface SelectProps<T extends string> {
   label?: string
+  /** Tên cho trình đọc màn hình khi ô không có nhãn hiển thị */
+  ariaLabel?: string
   required?: boolean
   value: T
   options: SelectOption<T>[]
@@ -28,6 +30,7 @@ interface SelectProps<T extends string> {
 
 export function Select<T extends string>({
   label,
+  ariaLabel,
   required,
   value,
   options,
@@ -63,7 +66,7 @@ export function Select<T extends string>({
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={label ? `${label}: ${selected?.label ?? placeholder}` : undefined}
+        aria-label={label || ariaLabel ? `${label || ariaLabel}: ${selected?.label ?? placeholder}` : undefined}
         onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

@@ -708,7 +708,7 @@ function InvoicesReport() {
               <DropdownMenu
                 align="end"
                 renderTrigger={({ ref, toggle }) => (
-                  <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label="Thao tác">
+                  <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: hoá đơn ${p.code ?? p.id.toUpperCase()}`} title="Thao tác">
                     <MoreHorizontal className="h-4 w-4" />
                   </button>
                 )}

@@ -29,6 +29,7 @@ export function Pagination({ page, pageCount, pageSize, total, onPageChange, onP
         <div className="flex items-center gap-3">
           <Select
             value={String(pageSize)}
+            ariaLabel="Số dòng mỗi trang"
             options={['10', '20', '50', '100'].map((v) => ({ value: v, label: v }))}
             onChange={(v) => onPageSizeChange(Number(v))}
             className="w-[72px]"

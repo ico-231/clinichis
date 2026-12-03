@@ -182,7 +182,7 @@ function Checkout({ visitId, onClose }: { visitId: string; onClose: () => void }
                                   <td className="py-2 text-center">{l.unit}</td>
                                   <td className="py-2 text-right tabular-nums">{formatNumber(l.unitPrice)}</td>
                                   <td className="py-1.5 pl-2">
-                                    <DiscountInput mode={l.mode} value={l.input} disabled={!l.selected} onMode={(mode) => patch(key, { mode, input: 0 })} onValue={(input) => patch(key, { input })} />
+                                    <DiscountInput label={`Giảm giá ${l.name}`} mode={l.mode} value={l.input} disabled={!l.selected} onMode={(mode) => patch(key, { mode, input: 0 })} onValue={(input) => patch(key, { input })} />
                                   </td>
                                   <td className="py-2 pr-3 text-right font-medium tabular-nums">{formatNumber(l.selected ? base - disc : 0)}</td>
                                 </tr>
@@ -208,7 +208,7 @@ function Checkout({ visitId, onClose }: { visitId: string; onClose: () => void }
                 <Row label={<b className="text-ink">Tổng tiền dịch vụ</b>} value={<b className="text-[15px]">{formatNumber(serviceTotal)}</b>} />
                 <Row
                   label="Giảm giá dịch vụ"
-                  value={<DiscountInput mode={discountMode} value={discountInput} onMode={(m) => (setDiscountMode(m), setDiscountInput(0))} onValue={setDiscountInput} wide />}
+                  value={<DiscountInput label="Giảm giá dịch vụ toàn phiếu" mode={discountMode} value={discountInput} onMode={(m) => (setDiscountMode(m), setDiscountInput(0))} onValue={setDiscountInput} wide />}
                 />
                 {prepaid > 0 && <Row label="Đã tạm thu trước" value={<span className="tabular-nums">-{formatNumber(prepaid)}</span>} />}
                 <div className="border-t border-line-soft" />
@@ -229,7 +229,7 @@ function Checkout({ visitId, onClose }: { visitId: string; onClose: () => void }
                   }
                 />
                 <Row label="Tiền thừa trả khách" value={<span className="tabular-nums">{change > 0 ? formatNumber(change) : '--'}</span>} />
-                <Row label="Phương thức thanh toán" value={<Select value={method} options={METHOD_OPTIONS} onChange={setMethod} className="w-[150px]" />} />
+                <Row label="Phương thức thanh toán" value={<Select value={method} ariaLabel="Phương thức thanh toán" options={METHOD_OPTIONS} onChange={setMethod} className="w-[150px]" />} />
               </div>
 
               <div className="rounded-lg border border-line p-3.5 text-[13px]">
@@ -295,6 +295,7 @@ function Row({ label, value }: { label: React.ReactNode; value: React.ReactNode 
 }
 
 function DiscountInput({
+  label,
   mode,
   value,
   onMode,
@@ -302,6 +303,7 @@ function DiscountInput({
   disabled,
   wide,
 }: {
+  label: string
   mode: DiscountMode
   value: number
   onMode: (m: DiscountMode) => void
@@ -313,7 +315,7 @@ function DiscountInput({
     <div className={cn('flex items-center gap-1', disabled && 'pointer-events-none opacity-50')}>
       <span className="inline-flex shrink-0 rounded-md bg-subtle p-0.5 text-[11.5px] font-medium">
         {(['vnd', 'pct'] as const).map((m) => (
-          <button key={m} type="button" onClick={() => onMode(m)} className={cn('rounded px-1.5 py-0.5', mode === m ? 'bg-surface text-ink shadow-sm' : 'text-ink-4')}>
+          <button key={m} type="button" onClick={() => onMode(m)} aria-pressed={mode === m} aria-label={`${label} theo ${m === 'vnd' ? 'VNĐ' : '%'}`} className={cn('rounded px-1.5 py-0.5', mode === m ? 'bg-surface text-ink shadow-sm' : 'text-ink-4')}>
             {m === 'vnd' ? 'VNĐ' : '%'}
           </button>
         ))}
@@ -324,7 +326,7 @@ function DiscountInput({
         inputMode="numeric"
         onChange={(e) => onValue(Number(e.target.value.replace(/\D/g, '')) || 0)}
         className={cn('h-8 rounded-md border border-line px-2 text-right tabular-nums outline-none focus:border-brand', wide ? 'w-[96px]' : 'w-[70px]')}
-        aria-label="Giảm giá"
+        aria-label={`${label} (${mode === 'vnd' ? 'VNĐ' : '%'})`}
       />
     </div>
   )

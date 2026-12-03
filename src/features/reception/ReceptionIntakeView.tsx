@@ -1049,7 +1049,8 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                           type="button"
                           onClick={() => setOrders((list) => list.filter((o) => o.id !== item.id))}
                           className="rounded p-1 text-danger-ink hover:bg-danger-soft hover:text-danger-ink"
-                          aria-label="Xoá"
+                          aria-label={`Xoá ${item.name}`}
+                          title="Xoá"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

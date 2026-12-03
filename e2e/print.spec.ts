@@ -5,7 +5,7 @@ test('in bệnh án: chỉ in vùng in, không bị khung cuộn / lớp phủ c
   const errors = trackErrors(page)
   await page.goto('/')
   await openScreen(page, 'Hồ sơ', 'Bệnh án điện tử')
-  await page.locator('main tbody tr').first().getByRole('button', { name: 'Thao tác khác' }).click()
+  await page.locator('main tbody tr').first().getByRole('button', { name: /^Thao tác khác/ }).click()
   await page.getByRole('menuitem', { name: 'In bệnh án' }).click()
   await expect(page.locator('.print-area')).toBeVisible()
   await page.emulateMedia({ media: 'print' })

@@ -106,9 +106,9 @@ export function EmrPage() {
                   <th className="px-3 py-2.5 text-left font-semibold">Mã bệnh án</th>
                   <th className="px-3 py-2.5 text-left font-semibold">Họ và tên</th>
                   <th className="px-3 py-2.5 text-left font-semibold">Ngày sinh</th>
-                  <th className="px-3 py-2.5 text-left font-semibold">
+                  <th className="px-3 py-2.5 text-left font-semibold" aria-sort={sortAsc ? 'ascending' : 'descending'}>
                     <button type="button" onClick={() => setSortAsc((s) => !s)} className="inline-flex items-center gap-1 hover:text-ink">
-                      Thời gian vào <span className="text-brand-ink">{sortAsc ? '↑' : '↓'}</span>
+                      Thời gian vào <span className="text-brand-ink" aria-hidden>{sortAsc ? '↑' : '↓'}</span>
                     </button>
                   </th>
                   <th className="px-3 py-2.5 text-left font-semibold">Loại bệnh án</th>
@@ -183,13 +183,13 @@ export function EmrPage() {
                     </td>
                     <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                       <span className="inline-flex gap-1">
-                        <button type="button" onClick={() => setUI({ emrVisitId: visit.id })} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label="Sửa bệnh án" title="Sửa bệnh án">
+                        <button type="button" onClick={() => setUI({ emrVisitId: visit.id })} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Sửa bệnh án ${patient.fullName}`} title="Sửa bệnh án">
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
                         <DropdownMenu
                           align="end"
                           renderTrigger={({ ref, toggle }) => (
-                            <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label="Thao tác khác">
+                            <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác khác: ${patient.fullName}`} title="Thao tác khác">
                               <MoreHorizontal className="h-3.5 w-3.5" />
                             </button>
                           )}

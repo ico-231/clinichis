@@ -216,7 +216,7 @@ export function ParaclinicalSection({ draft, update, savedOrders, isPaid, onAdd,
                           <DropdownMenu
                             align="end"
                             renderTrigger={({ ref, toggle }) => (
-                              <Button ref={ref} size="icon-sm" variant="outline" onClick={toggle} aria-label="Thao tác chỉ định">
+                              <Button ref={ref} size="icon-sm" variant="outline" onClick={toggle} aria-label={`Thao tác chỉ định: ${o.name}`} title="Thao tác chỉ định">
                                 <MoreHorizontal className="h-3.5 w-3.5" />
                               </Button>
                             )}

@@ -87,10 +87,10 @@ export function PatientsPage() {
   const safePage = Math.min(Math.max(page, 1), Math.max(pageCount, 1))
   const pageRows = rows.slice((safePage - 1) * pageSize, safePage * pageSize)
   const header = (key: SortKey, label: string, cls = '') => (
-    <th className={cn('px-3 py-2.5 text-left font-semibold', cls)}>
+    <th className={cn('px-3 py-2.5 text-left font-semibold', cls)} aria-sort={sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
       <button type="button" onClick={() => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : 1 }))} className="flex items-center gap-1 hover:text-ink">
         {label}
-        {sort.key === key ? sort.dir === 1 ? <ArrowUp className="h-3 w-3 text-brand-ink" /> : <ArrowDown className="h-3 w-3 text-brand-ink" /> : <ChevronsUpDown className="h-3 w-3 opacity-40" />}
+        {sort.key === key ? sort.dir === 1 ? <ArrowUp className="h-3 w-3 text-brand-ink" aria-hidden /> : <ArrowDown className="h-3 w-3 text-brand-ink" aria-hidden /> : <ChevronsUpDown className="h-3 w-3 opacity-40" aria-hidden />}
       </button>
     </th>
   )
@@ -168,7 +168,7 @@ export function PatientsPage() {
                       <DropdownMenu
                         align="start"
                         renderTrigger={({ ref, toggle }) => (
-                          <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label="Thao tác">
+                          <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: ${p.fullName}`} title="Thao tác">
                             <MoreHorizontal className="h-4 w-4" />
                           </button>
                         )}

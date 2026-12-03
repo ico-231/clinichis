@@ -400,12 +400,12 @@ function SimpleTable({
   )
 }
 
-function RowMenu({ items }: { items: { label: string; icon: ReactNode; onSelect: () => void; danger?: boolean }[] }) {
+function RowMenu({ name, items }: { name: string; items: { label: string; icon: ReactNode; onSelect: () => void; danger?: boolean }[] }) {
   return (
     <DropdownMenu
       align="end"
       renderTrigger={({ ref, toggle }) => (
-        <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label="Thao tác">
+        <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: ${name}`} title="Thao tác">
           <MoreHorizontal className="h-4 w-4" />
         </button>
       )}
@@ -490,6 +490,7 @@ export function OrgSection() {
             cells: [<b className="text-ink">{x.name}</b>, <span className="text-ink-3">{x.description}</span>, <span className="tabular-nums text-ink-3">{x.updatedAt ? formatDateTimeVN(x.updatedAt) : ''}</span>],
             actions: (
               <RowMenu
+                name={x.name}
                 items={[
                   { label: 'Điều chỉnh', icon: <Pencil className="h-3.5 w-3.5" />, onSelect: () => setEdit({ item: x, isNew: false }) },
                   { label: 'Xoá', icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, onSelect: () => setDel(x) },
@@ -572,7 +573,7 @@ export function FeeSection() {
         rows={list.map((s, i) => ({
           key: s.id,
           cells: [<span className="tabular-nums text-ink-3">{i + 1}</span>, <b className="text-ink">{s.name}</b>, <span className="text-ink-3">{(s as Service & { description?: string }).description ?? s.name}</span>, <span className="font-medium text-ink tabular-nums">{formatNumber(s.price)}</span>],
-          actions: <RowMenu items={[{ label: 'Điều chỉnh', icon: <Pencil className="h-3.5 w-3.5" />, onSelect: () => setEdit({ s, isNew: false }) }]} />,
+          actions: <RowMenu name={s.name} items={[{ label: 'Điều chỉnh', icon: <Pencil className="h-3.5 w-3.5" />, onSelect: () => setEdit({ s, isNew: false }) }]} />,
         }))}
       />
       <p className="text-[12px] text-ink-3">Công khám dùng khi tiếp nhận (Lễ tân) và trong màn Khám bệnh; thay đổi giá áp dụng cho lượt khám mới.</p>
@@ -774,6 +775,7 @@ export function StaffSection() {
           ],
           actions: (
             <RowMenu
+              name={`${m.lastName} ${m.firstName}`}
               items={[
                 { label: 'Chỉnh sửa', icon: <Pencil className="h-3.5 w-3.5" />, onSelect: () => setEdit(m) },
                 {
