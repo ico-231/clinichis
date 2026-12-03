@@ -75,7 +75,21 @@ export function billableLines(visit: Visit): ReceiptLine[] {
  * Tập khoá các dòng đã thu. Phiếu thu mới ghi rõ dòng; dữ liệu cũ (không có dòng)
  * được phân bổ lần lượt từ công khám tới CLS theo số tiền đã thu.
  */
-export function paidLineKeys(visit: Visit): Set<string> {
+/**
+ * Dữ liệu lượt khám không bị sửa tại chỗ (mỗi thay đổi tạo đối tượng mới) nên nhớ kết quả theo đối tượng:
+ * bảng CLS / báo cáo gọi lại cho từng dòng chỉ định mà không tính lại cả lượt.
+ */
+const paidKeysCache = new WeakMap<Visit, ReadonlySet<string>>()
+
+export function paidLineKeys(visit: Visit): ReadonlySet<string> {
+  const cached = paidKeysCache.get(visit)
+  if (cached) return cached
+  const keys = computePaidLineKeys(visit)
+  paidKeysCache.set(visit, keys)
+  return keys
+}
+
+function computePaidLineKeys(visit: Visit): Set<string> {
   const keys = new Set<string>()
   if (visit.paymentStatus === 'refunded') return keys
   let legacy = 0

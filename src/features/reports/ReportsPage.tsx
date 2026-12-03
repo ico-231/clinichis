@@ -171,12 +171,13 @@ function OverviewReport() {
     const pids = [...new Set(att.map((v) => v.patientId))]
     const pts = pids.map((id) => byId.get(id)!).filter(Boolean)
     const newIds = new Set(att.filter((v) => v.patientType === 'new').map((v) => v.patientId))
-    const rev = revenueEntries(visits).filter((e) => inRange(e.date, range.from, range.to))
+    const allRev = revenueEntries(visits)
+    const rev = allRev.filter((e) => inRange(e.date, range.from, range.to))
     const revenue = rev.reduce((s, e) => s + netOf(e), 0)
     const prev = previousRange(range.from, range.to)
     const prevAtt = visits.filter((v) => isAttended(v) && inRange(v.date, prev.from, prev.to))
     const prevPts = new Set(prevAtt.map((v) => v.patientId)).size
-    const prevRev = revenueEntries(visits).filter((e) => inRange(e.date, prev.from, prev.to)).reduce((s, e) => s + netOf(e), 0)
+    const prevRev = allRev.filter((e) => inRange(e.date, prev.from, prev.to)).reduce((s, e) => s + netOf(e), 0)
     const months = Number(freqMonths)
     const monthly = Array.from({ length: months }, (_, i) => {
       const dt = new Date(range.to)

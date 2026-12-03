@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allergyTextFor, computeBmi, computeQuantity, doseSummary, mergeOrderStatus } from './examDraft'
+import { allergyTextFor, computeBmi, computeQuantity, doseSummary, mergeOrderStatus, serializeDraft, type ExamDraft } from './examDraft'
 import { allergyConflict, drugById } from '@/store/drugCatalog'
 import { RUNTIME, runtimeCode } from '@/store/runtime'
 import { emrCodeOf } from '../emr/emrData'
@@ -24,6 +24,21 @@ describe('tính toán khi khám', () => {
     expect(cbc.performStatus).toBe('in_progress')
     // Giữ nguyên chỉ định huỷ (cùng id) khi không chọn lại
     expect(mergeOrderStatus(prev, [prev[0]])[0].performStatus).toBe('no_show')
+  })
+
+  it('bản chụp "chưa lưu" bỏ qua kết quả CLS (ảnh nặng), vẫn nhận thay đổi của bác sĩ', () => {
+    const base = { providerId: 'lab', providerName: '', providerAddress: '', groupLabel: '', category: 'imaging', unitPrice: 1, quantity: 1, instruction: '' } as const
+    const order: ParaclinicalOrderItem = { ...base, id: 'o1', serviceId: 'xq', name: 'X-quang' }
+    const withResult: ParaclinicalOrderItem = {
+      ...order,
+      result: { description: 'x', conclusion: 'y', recommendation: '', images: [{ id: 'i', name: 'a.jpg', type: 'image/jpeg', size: 9, dataUrl: 'data:image/jpeg;base64,' + 'A'.repeat(5000), at: 't' }], files: [], updatedAt: 't', by: 'u' },
+    }
+    const draft = { orders: [order], note: '' } as unknown as ExamDraft
+    const snap = serializeDraft(draft)
+    expect(serializeDraft({ ...draft, orders: [withResult] })).toBe(snap)
+    expect(snap.length).toBeLessThan(1000)
+    expect(serializeDraft({ ...draft, note: 'mới' } as ExamDraft)).not.toBe(snap)
+    expect(serializeDraft({ ...draft, orders: [{ ...order, instruction: 'nhịn ăn' }] })).not.toBe(snap)
   })
 
   it('cảnh báo dị ứng dựa cả vào hồ sơ người bệnh, không chỉ ô dị ứng của phiếu khám', () => {

@@ -142,7 +142,11 @@ export function draftToVisitPatch(draft: ExamDraft, base: Visit): Partial<Visit>
 }
 
 /** So sánh bản nháp để biết có thay đổi chưa lưu */
-export const serializeDraft = (d: ExamDraft) => JSON.stringify(d)
+/**
+ * Bản chụp để biết phiếu khám "chưa lưu". Bỏ kết quả CLS (ảnh, tệp base64 có thể vài MB): bác sĩ không sửa kết quả
+ * ở màn khám, lưu luôn lấy kết quả mới nhất từ store ⇒ so sánh nhẹ, gõ phím không bị chậm.
+ */
+export const serializeDraft = (d: ExamDraft) => JSON.stringify({ ...d, orders: d.orders.map(({ result: _r, ...o }) => o) })
 
 export function computeBmi(heightCm: string, weightKg: string) {
   const h = Number(heightCm.replace(',', '.')) / 100

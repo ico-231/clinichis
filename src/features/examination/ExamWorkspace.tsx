@@ -62,7 +62,8 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
 
   const [draft, setDraft] = useState<ExamDraft>(() => draftFromVisit(visit, patient.allergies))
   const [savedSnapshot, setSavedSnapshot] = useState(() => serializeDraft(draftFromVisit(visit, patient.allergies)))
-  const dirty = serializeDraft(draft) !== savedSnapshot
+  const draftSnapshot = useMemo(() => serializeDraft(draft), [draft])
+  const dirty = draftSnapshot !== savedSnapshot
   /** Lượt đã huỷ: chỉ xem, không lưu / hoàn thành / thu tiền */
   const readOnly = visit.status === 'cancelled'
   const update = useCallback((patch: Partial<ExamDraft>) => setDraft((d) => ({ ...d, ...patch })), [])
