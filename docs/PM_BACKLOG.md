@@ -55,8 +55,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ đối chiếu cả ô Dị ứng của phiếu khám lẫn tiền sử dị ứng trong hồ sơ (`allergyTextFor`). +1 test.
 - [x] **1-09. Áp combo làm tăng số lượng chỉ định đã thu / đang làm** (bỏ qua khoá). `reception/ParaclinicalOrderModal.tsx:159`. Lợi: TN.
   _Đã sửa:_ `comboQuantity` giữ nguyên chỉ định đã khoá. +1 test.
-- [ ] **1-10. Thu trước ở Tiếp nhận rồi tổng về 0đ ⇒ phiếu thu 0đ + "Đã thanh toán"** (trái K5); tổng giảm thì không nhắc trả lại khách.
+- [x] **1-10. Thu trước ở Tiếp nhận rồi tổng về 0đ ⇒ phiếu thu 0đ + "Đã thanh toán"** (trái K5); tổng giảm thì không nhắc trả lại khách.
   `reception/ReceptionIntakeView.tsx:431-433, 1131`, `storeLogic.ts:165-190`. Lợi: LT, TN.
+  _Đã sửa:_ tổng 0đ thì không thu trước, store không sinh phiếu 0đ (lượt 0đ luôn "Không thanh toán"); cảnh báo ghi rõ số trả lại khách. +1 test.
 - [ ] **1-11. Màn khám không hiện chỉ định bị CLS huỷ / NB không đến;** "Tạm tính" nhóm CLS cộng cả chúng ⇒ lệch thanh tổng.
   `examination/ParaclinicalSection.tsx:131, 180-191`. Lợi: BS.
 - [ ] **1-12. Báo cáo CLS: doanh thu cộng cả chỉ định huỷ / chưa thu; phiếu có 1 chỉ định huỷ thì mãi "Chưa thanh toán".**

@@ -428,7 +428,8 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         visitKind: (orders.length > 0 && ckTotal === 0 && !vForm.reason.trim() ? 'Cận lâm sàng' : 'Lịch khám') as Visit['visitKind'],
         initialStatus: targetStatus,
         checkInNow: targetStatus !== 'registered',
-        payNow: prepay.paid,
+        // Tổng đã về 0đ sau khi xác nhận thu: không có gì để thu (không sinh phiếu thu 0đ)
+        payNow: prepay.paid && grandTotal > 0,
         // Chỉ ghi nhận đúng số đã xác nhận thu; nếu tổng tăng sau đó, phần chênh còn nợ (thu một phần)
         paidAmountNow: Math.min(prepay.amount, grandTotal),
         payMethod: prepay.method,
@@ -1192,8 +1193,12 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
           <div className="mt-3 flex gap-2 rounded-lg border border-warn-line bg-warn-tint px-3 py-2 text-[12.5px] text-warn-strong">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
-              Đã xác nhận thu {formatMoney(prepay.amount)} trước khi tổng chi phí thay đổi. Bấm “Xác nhận thu” để thu theo tổng mới;
-              nếu không, lượt khám sẽ được lưu với số đã thu{prepay.amount < grandTotal ? ' (thu một phần)' : ' (tối đa bằng tổng mới)'}.
+              Đã xác nhận thu {formatMoney(prepay.amount)} trước khi tổng chi phí thay đổi.{' '}
+              {prepay.amount < grandTotal
+                ? `Bấm “Xác nhận thu” để thu theo tổng mới; nếu không, lượt khám được lưu là thu một phần (còn ${formatMoney(grandTotal - prepay.amount)}).`
+                : grandTotal > 0
+                  ? `Tổng mới thấp hơn: lượt khám chỉ ghi thu ${formatMoney(grandTotal)}, trả lại khách ${formatMoney(prepay.amount - grandTotal)}.`
+                  : `Tổng mới 0đ: không ghi phiếu thu, trả lại khách ${formatMoney(prepay.amount)}.`}
             </span>
           </div>
         )}

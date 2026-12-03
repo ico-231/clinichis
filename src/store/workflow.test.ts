@@ -113,6 +113,12 @@ describe('Tiếp nhận', () => {
     expect(unpaidLines(visit)).toHaveLength(0)
   })
 
+  it('xác nhận thu trên lượt 0đ: không sinh phiếu thu 0đ, trạng thái Không thanh toán', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ serviceId: 's0', consultationFee: 0, fee: 0, payNow: true, paidAmountNow: 0 }))
+    expect(visit.payments).toEqual([])
+    expect(visit.paymentStatus).toBe('none')
+  })
+
   it('đặt lịch (không tiếp nhận ngay) => Đã đăng ký, chưa có giờ check-in', () => {
     const { visit } = actions.registerNewPatient(patientInput(), visitInput({ checkInNow: false }))
     expect(visit.status).toBe('registered')

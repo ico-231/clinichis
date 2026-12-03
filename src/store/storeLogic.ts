@@ -183,8 +183,9 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     const ck = input.consultationFee ?? Math.max(input.fee - clsTotal, 0)
     const totalFee = ck + clsTotal
     const payAmt = input.payNow ? (input.paidAmountNow ?? totalFee) : 0
+    // Không sinh phiếu thu 0đ (lượt 0đ là "Không thanh toán")
     const payments: PaymentRecord[] =
-      input.payNow && (payAmt > 0 || totalFee === 0)
+      input.payNow && payAmt > 0
         ? [
             {
               id: uid('pay'),
@@ -208,15 +209,8 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     const status: VisitStatus = input.initialStatus ?? (input.checkInNow ? 'waiting' : 'registered')
     // Chỉ định nhập ở quầy: tiếp nhận xong là gửi tới nơi thực hiện (lượt chỉ làm CLS không qua bác sĩ vẫn làm được)
     const orders = status === 'registered' ? (input.paraclinicalOrders ?? []) : sendOrders(input.paraclinicalOrders ?? [], now())
-    const paymentStatus: PaymentStatus = input.payNow
-      ? totalFee === 0 || payAmt >= totalFee
-        ? 'paid'
-        : payAmt > 0
-          ? 'partial'
-          : 'unpaid'
-      : totalFee === 0
-        ? 'none'
-        : 'unpaid'
+    const paymentStatus: PaymentStatus =
+      totalFee === 0 ? 'none' : input.payNow && payAmt >= totalFee ? 'paid' : input.payNow && payAmt > 0 ? 'partial' : 'unpaid'
 
     return {
       id: uid('v'),
