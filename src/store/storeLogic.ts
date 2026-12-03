@@ -4,6 +4,7 @@
  */
 import type { Dispatch } from 'react'
 import { createSeedState } from './seed'
+import { migrateState } from './migrations'
 import { clsCharge, clsUnit, derivePaymentStatus, nextReceiptCode, paidAmount, paidLineKeys, patientDeleteBlock, prepaidCredit } from './billing'
 import { currentUser, runtimeCode } from './runtime'
 import { addMinutesToTime, todayISO } from '@/lib/date'
@@ -125,6 +126,20 @@ export function reducer(state: ClinicState, action: Action): ClinicState {
       return { ...state, defaultProviderId: action.providerId }
     default:
       return state
+  }
+}
+
+/**
+ * Dữ liệu vừa được tab khác lưu (sự kiện `storage`): lấy dữ liệu đó, giữ màn / bộ lọc / lượt đang mở của tab này.
+ * Trả null nếu chuỗi hỏng hoặc phiên bản lạ (giữ nguyên dữ liệu đang có).
+ */
+export function adoptSavedState(raw: string | null, local: ClinicState): ClinicState | null {
+  if (!raw) return null
+  try {
+    const next = migrateState(JSON.parse(raw))
+    return next ? { ...next, ui: local.ui } : null
+  } catch {
+    return null
   }
 }
 

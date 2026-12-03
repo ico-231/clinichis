@@ -38,8 +38,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [x] **1-04. Chia doanh thu Công khám / CLS sai, có thể âm.** Phiếu không ghi dòng tính hết vào CK; phiếu có "Đã tạm thu trước" tính CK đủ giá.
   `reports/reportData.ts:55-95` (Tổng quan + Báo cáo). Tái hiện: Lễ tân lọc "Một phần" → Thu tiền → Tổng quan: Doanh thu dịch vụ bị trừ. Lợi: QL.
   _Đã sửa:_ phiếu không dòng tính vào CK tới hết phí CK (dư là CLS); phiếu có dòng trừ phần đã tạm thu khỏi CK. +3 test.
-- [ ] **1-05. Mở app ở 2 tab thì tab lưu sau xoá thao tác của tab kia.** Không nghe sự kiện `storage`. `store/ClinicStore.tsx:109-142`.
+- [x] **1-05. Mở app ở 2 tab thì tab lưu sau xoá thao tác của tab kia.** Không nghe sự kiện `storage`. `store/ClinicStore.tsx:109-142`.
   Tái hiện: tab A tiếp nhận bé mới → tab B (mở trước) bấm đổi màn → tải lại: bé mới mất. Lợi: mọi vai.
+  _Đã sửa:_ nghe sự kiện `storage`: tab khác lưu thì nạp dữ liệu đó, giữ màn / bộ lọc của tab này, không ghi ngược lại. +1 test; thử 2 tab trên trình duyệt.
 - [ ] **1-06. Để tab mở qua đêm ⇒ lần tải sau dời ngày cả lượt thật vừa nhập.** `demo-day` chỉ ghi lúc nạp. `store/ClinicStore.tsx:21-49`,
   `demoShift.ts`. Tái hiện: mở 03/12, để qua 04/12 tiếp nhận vài bé, tải lại ⇒ các lượt đó nhảy sang 05/12. Lợi: mọi vai.
 - [ ] **1-07. Chọn khoảng ngày "Tuỳ chọn" không bấm được ngày** (nghi: lịch con nằm portal khác, Popover cha đóng khi mousedown).

@@ -3,7 +3,7 @@
  * tiếp nhận → khám → chỉ định CLS → thu tiền → làm CLS → kết thúc / huỷ / hoàn tiền.
  */
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createActions, reducer, type Action, type ClinicActions } from './storeLogic'
+import { adoptSavedState, createActions, reducer, type Action, type ClinicActions } from './storeLogic'
 import { createSeedState } from './seed'
 import { paidAmount, prepaidCredit, remainingAmount, unpaidLines } from './billing'
 import { todayISO } from '@/lib/date'
@@ -325,6 +325,20 @@ describe('Hồ sơ người bệnh', () => {
     const codes = new Set(state.patients.map((p) => p.code))
     const p = actions.addPatient(patientInput())
     expect(codes.has(p.code)).toBe(false)
+  })
+})
+
+describe('Nhiều tab', () => {
+  it('nhận dữ liệu tab khác vừa lưu, giữ màn đang mở của tab này; chuỗi hỏng thì bỏ qua', () => {
+    const other = createSeedState()
+    const otherTab = { ...other, patients: [{ ...other.patients[0], id: 'p_other', code: 'BN999999' }, ...other.patients], ui: { ...other.ui, activeRoute: 'reports' as const } }
+    const local = { ...state, ui: { ...state.ui, activeRoute: 'examination' as const, examVisitId: 'v1' } }
+    const next = adoptSavedState(JSON.stringify(otherTab), local)!
+    expect(next.patients[0].id).toBe('p_other')
+    expect(next.ui.activeRoute).toBe('examination')
+    expect(next.ui.examVisitId).toBe('v1')
+    expect(adoptSavedState('{hỏng', local)).toBeNull()
+    expect(adoptSavedState(null, local)).toBeNull()
   })
 })
 

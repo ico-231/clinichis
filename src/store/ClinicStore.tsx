@@ -7,7 +7,7 @@ import { INITIAL_PRESCRIPTION_TEMPLATES } from './drugCatalog'
 import { syncCatalogs, syncRuntime } from './catalogSync'
 import { todayISO } from '@/lib/date'
 import { isNavRoute } from '@/navigation'
-import { createActions, reducer, type Action } from './storeLogic'
+import { adoptSavedState, createActions, reducer, type Action } from './storeLogic'
 import { DEMO_DAY_KEY, daysBetweenISO, shiftDemoDates } from './demoShift'
 import type { ClinicState } from './types'
 
@@ -116,8 +116,14 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
   // Lưu localStorage có gom nhịp: gõ ô tìm kiếm / nhập liệu liên tục không phải serialize cả state
   // (có thể vài MB nếu có ảnh kết quả) sau mỗi phím. Đóng tab / chuyển nền thì ghi ngay.
   const pendingSave = useRef<ClinicState | null>(null)
+  /** State vừa nạp từ tab khác: không ghi ngược lại (tránh hai tab ghi qua lại) */
+  const skipSave = useRef(false)
   useEffect(() => {
     if (!hydrated) return
+    if (skipSave.current) {
+      skipSave.current = false
+      return
+    }
     const flush = () => {
       const next = pendingSave.current
       if (!next) return
@@ -140,6 +146,23 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', onHide)
     }
   }, [state, hydrated])
+  // Mở app ở nhiều tab: tab khác lưu thì nạp lại dữ liệu mới nhất (giữ màn đang mở của tab này),
+  // để tab lưu sau không ghi đè mất thao tác của tab kia
+  useEffect(() => {
+    if (!hydrated) return
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY) return
+      const next = adoptSavedState(e.newValue, stateRef.current)
+      if (!next) return
+      pendingSave.current = null
+      skipSave.current = true
+      stateRef.current = next
+      dispatch({ type: 'HYDRATE', state: next })
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [hydrated])
+
   // Gỡ Provider (HMR) => ghi nốt bản đang chờ
   useEffect(
     () => () => {
