@@ -196,6 +196,7 @@ export function PatientsPage() {
       {formFor && <PatientFormDrawer patient={formFor === 'new' ? undefined : formFor} onClose={() => setFormFor(null)} />}
       <ConfirmDiscardModal
         open={!!deleting}
+        danger
         title="Bạn có chắc muốn xoá?"
         description={deleting ? `Xoá hồ sơ ${deleting.fullName}${visits.some((v) => v.patientId === deleting.id) ? ' cùng các lượt đăng ký chưa khám' : ''}. Không thể hoàn tác.` : ''}
         cancelLabel="Huỷ"

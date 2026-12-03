@@ -247,6 +247,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
       <VisitInfoDrawer visitId={detailId} onClose={() => setDetailId(null)} />
       <ConfirmDiscardModal
         open={confirmDelete}
+        danger
         title="Bạn có chắc muốn xoá?"
         description={`Xoá thông tin ${patient.fullName}${visits.length ? ' cùng các lượt đăng ký chưa khám' : ''}. Không thể hoàn tác.`}
         cancelLabel="Huỷ"

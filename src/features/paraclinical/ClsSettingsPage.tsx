@@ -219,6 +219,7 @@ export function ClsSettingsPage() {
       )}
       <ConfirmDiscardModal
         open={!!del}
+        danger
         title="Bạn có chắc muốn xoá?"
         description={del ? `Xoá "${del.name}" khỏi danh mục. Các chỉ định đã tạo trước đó không bị ảnh hưởng.` : ''}
         cancelLabel="Huỷ"

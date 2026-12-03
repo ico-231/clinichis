@@ -502,6 +502,7 @@ export function OrgSection() {
       {edit && <NameDescModal title={`Thông tin ${meta.noun}`} item={edit.item} onClose={() => setEdit(null)} onSave={saveItem} />}
       <ConfirmDiscardModal
         open={!!del}
+        danger
         title="Bạn có chắc muốn xoá?"
         description={del ? `Xoá ${meta.noun} "${del.name}".` : ''}
         cancelLabel="Huỷ"
@@ -800,6 +801,7 @@ export function StaffSection() {
       )}
       <ConfirmDiscardModal
         open={!!del}
+        danger
         title="Bạn có chắc muốn xoá?"
         description={del ? `Xoá nhân viên ${del.lastName} ${del.firstName}.` : ''}
         cancelLabel="Huỷ"
