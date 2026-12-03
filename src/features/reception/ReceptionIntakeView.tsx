@@ -220,6 +220,15 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
   const [payModalOpen, setPayModalOpen] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitted, setSubmitted] = useState(false)
+  // Bấm Khám bệnh / Đăng ký khi còn lỗi: đưa con trỏ tới ô lỗi đầu tiên (form dài, ô lỗi thường khuất phía trên)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [errorTick, setErrorTick] = useState(0)
+  useEffect(() => {
+    if (!errorTick) return
+    const target = rootRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'center' })
+  }, [errorTick])
   const [dupPrompt, setDupPrompt] = useState<{ patient: Patient; status: VisitStatus; opts?: { print?: boolean } } | null>(null)
 
   // Xác nhận huỷ thay đổi (khi bấm quay lại hoặc chuyển menu bên trái)
@@ -356,6 +365,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
       const errs = validateAll(pForm, vForm)
       setErrors(errs)
       if (Object.keys(errs).length > 0) {
+        setErrorTick((n) => n + 1)
         toast({
           title: 'Vui lòng kiểm tra các trường bắt buộc (*)',
           description: Object.values(errs)[0],
@@ -475,7 +485,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
   }
 
   return (
-    <div className="flex h-full flex-col bg-subtle/75">
+    <div ref={rootRef} className="flex h-full flex-col bg-subtle/75">
       <PageHeader
         title="Lễ tân"
         subtitle={

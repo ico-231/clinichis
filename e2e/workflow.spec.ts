@@ -39,7 +39,15 @@ test.describe('Lễ tân', () => {
     await page.locator('main').getByRole('button', { name: 'Đăng ký khám' }).click()
     // Vẫn ở form tiếp nhận
     await expect(page.locator('main').getByText('Tiếp nhận người bệnh mới')).toBeVisible()
+    // Con trỏ tới ô lỗi đầu tiên (Họ và tên), không nằm lại ở nút cuối màn
+    await expect(page.locator('main').getByRole('textbox', { name: /^Họ và tên/ }).first()).toBeFocused()
+    // Điền tên rồi bấm lại: con trỏ tới ô lỗi tiếp theo (Điện thoại)
+    await page.locator('main').getByRole('textbox', { name: /^Họ và tên/ }).first().fill('Thử Lỗi')
+    await page.locator('main').getByRole('button', { name: 'Đăng ký khám' }).click()
+    await expect(page.locator('main').getByRole('textbox', { name: /^Điện thoại/ }).first()).toBeFocused()
+    // Đã gõ tên nên quay lại danh sách thì hỏi bỏ thay đổi
     await page.locator('main').getByRole('button', { name: 'Danh sách lễ tân' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Có' }).click()
     expect(await chipCount(page, 'Tất cả')).toBe(before)
   })
 })

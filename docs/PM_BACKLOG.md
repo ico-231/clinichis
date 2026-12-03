@@ -166,9 +166,13 @@ sắp xếp làm đổi mảng gốc của store — hai mục sau không thấy
   lớp phủ nên bị nâng đúng vào chân hộp, và không đo lại khi hộp mở / đóng.
   _Đã sửa:_ có hộp thoại thì chỉ né thanh nút của lớp trên cùng; đo lại khi lớp phủ mở / đóng; xét cả chiều cao chồng toast (chân hộp
   lọt vào chỗ toast đang nằm thì nâng lên). +1 test đơn vị, +1 E2E (1280×600: lưu ở màn khám rồi mở Thu tiền, toast không chồng chân hộp).
+- [x] **2-04.** Form Tiếp nhận bấm Khám bệnh / Đăng ký khi còn lỗi: chỉ có thông báo, con trỏ nằm lại ở nút cuối màn, ô lỗi khuất phía trên
+  (LT; thấy khi chạy tay ca vòng 2). _Đã sửa:_ đưa con trỏ tới ô lỗi đầu tiên và cuộn tới giữa màn (như ngăn Người bệnh ở 1-25). Bổ sung E2E.
 
 ### P2
 - [x] **2-02.** Ô tìm chẩn đoán còn giữ chữ (vd. "J02") sau khi đã chọn mã và đóng danh sách — trông như chưa nhập xong (BS).
   _Đã sửa:_ chữ tìm đã dùng để chọn mã thì đóng danh sách (Esc, bấm ra ngoài, Tab) là xoá; chữ chưa dùng vẫn giữ để thêm chẩn đoán tự do. Ô này dùng chung ở màn khám và Bệnh án. Bổ sung E2E khám bệnh.
+- [ ] **2-05.** Hộp Thêm chỉđịnh CLS: nút "+" / "Bỏ chọn" mỗi dòng, nút tăng / giảm / xoá số lượng đều cùng một tên — trình đọc màn hình
+  không biết đang thêm dịch vụ nào (BS, LT).
 - [x] **2-03.** Điện thoại: cột "Người bệnh" ở danh sách CĐHA / Xét nghiệm bị bóp còn vài chữ một dòng (CLS).
   _Đã sửa:_ cột giữ tối thiểu 180px (bảng cuộn ngang). Thử 375px: các bảng khác không có cột chữ nào bị bóp (cột hẹp còn lại là STT / ô tích / liều).
