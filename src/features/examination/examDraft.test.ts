@@ -1,11 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import { allergyTextFor, computeBmi, computeQuantity, doseSummary } from './examDraft'
+import { allergyTextFor, computeBmi, computeQuantity, doseSummary, mergeOrderStatus } from './examDraft'
 import { allergyConflict, drugById } from '@/store/drugCatalog'
 import { RUNTIME, runtimeCode } from '@/store/runtime'
 import { emrCodeOf } from '../emr/emrData'
-import type { PrescriptionItem, Visit } from '@/store/types'
+import type { ParaclinicalOrderItem, PrescriptionItem, Visit } from '@/store/types'
 
 describe('tính toán khi khám', () => {
+  it('chọn lại dịch vụ CLS đã bị huỷ / NB không đến thành chỉ định mới; chỉ định còn hiệu lực giữ trạng thái', () => {
+    const base = { providerId: 'lab', providerName: '', providerAddress: '', groupLabel: '', category: 'lab', unitPrice: 1, quantity: 1, instruction: '' } as const
+    const prev: ParaclinicalOrderItem[] = [
+      { ...base, id: 'old_void', serviceId: 'crp', name: 'CRP', sentAt: 't', performStatus: 'no_show', resultStatus: 'waiting' },
+      { ...base, id: 'old_ok', serviceId: 'cbc', name: 'CBC', sentAt: 't', performStatus: 'in_progress', resultStatus: 'waiting' },
+    ]
+    const next: ParaclinicalOrderItem[] = [
+      { ...base, id: 'new_crp', serviceId: 'crp', name: 'CRP' },
+      { ...base, id: 'new_cbc', serviceId: 'cbc', name: 'CBC' },
+    ]
+    const [crp, cbc] = mergeOrderStatus(prev, next)
+    expect(crp.id).toBe('new_crp')
+    expect(crp.performStatus).toBeUndefined()
+    expect(crp.sentAt).toBeUndefined()
+    expect(cbc.id).toBe('old_ok')
+    expect(cbc.performStatus).toBe('in_progress')
+    // Giữ nguyên chỉ định huỷ (cùng id) khi không chọn lại
+    expect(mergeOrderStatus(prev, [prev[0]])[0].performStatus).toBe('no_show')
+  })
+
   it('cảnh báo dị ứng dựa cả vào hồ sơ người bệnh, không chỉ ô dị ứng của phiếu khám', () => {
     const amox = drugById('dr06')!
     const note = allergyTextFor({ allergy: false, allergyNote: '' }, 'Penicillin')

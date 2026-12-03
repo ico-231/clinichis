@@ -1,6 +1,6 @@
 import { addDays } from '@/lib/date'
 import { serviceById } from '@/store/catalog'
-import { clsCharge } from '@/store/billing'
+import { clsCharge, isVoidOrder } from '@/store/billing'
 import type { PaymentRecord, Diagnosis, ExamRecord, ParaclinicalOrderItem, PrescriptionItem, VisitNote, Visit, VitalSigns } from '@/store/types'
 
 /** Bản nháp màn khám – chỉ ghi vào store khi bấm Lưu / Hoàn thành */
@@ -91,6 +91,20 @@ export const consultationFeeOf = (serviceId: string) => serviceById(serviceId)?.
  */
 export const visitConsultationFee = (serviceId: string, base: Pick<Visit, 'serviceId' | 'consultationFee'>) =>
   serviceId === base.serviceId && base.consultationFee != null ? base.consultationFee : consultationFeeOf(serviceId)
+
+/**
+ * Ghép danh sách chỉ định mới (từ hộp Thêm chỉ định) với chỉ định đang có: chỉ định cùng nơi làm + dịch vụ giữ id,
+ * trạng thái gửi / thực hiện / kết quả cũ. Riêng chỉ định cũ đã huỷ / NB không đến mà được chọn lại thành chỉ định mới
+ * (bé quay lại làm) thì là chỉ định mới, không mang trạng thái huỷ.
+ */
+export function mergeOrderStatus(prev: ParaclinicalOrderItem[], next: ParaclinicalOrderItem[]): ParaclinicalOrderItem[] {
+  const byKey = new Map(prev.map((o) => [`${o.providerId}:${o.serviceId}`, o]))
+  return next.map((o) => {
+    const old = byKey.get(`${o.providerId}:${o.serviceId}`)
+    if (!old || (o.id !== old.id && isVoidOrder(old))) return o
+    return { ...o, id: old.id, sentAt: old.sentAt, resultStatus: old.resultStatus, performStatus: old.performStatus, result: old.result }
+  })
+}
 
 export const clsTotalOf = (orders: ParaclinicalOrderItem[], payments: PaymentRecord[] = []) => clsCharge(orders, payments)
 

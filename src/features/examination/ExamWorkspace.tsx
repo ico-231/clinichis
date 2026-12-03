@@ -24,7 +24,7 @@ import { DiagnosisSection } from './DiagnosisSection'
 import { PrescriptionSection } from './PrescriptionSection'
 import { QueuePanel } from './QueuePanel'
 import { OrderSheetDoc, PrescriptionDoc, PrintPreviewModal } from './PrintDocs'
-import { clsTotalOf, visitConsultationFee, draftFromVisit, draftToVisitPatch, serializeDraft, type ExamDraft } from './examDraft'
+import { clsTotalOf, visitConsultationFee, draftFromVisit, draftToVisitPatch, mergeOrderStatus, serializeDraft, type ExamDraft } from './examDraft'
 import type { ParaclinicalOrderItem, Visit } from '@/store/types'
 
 function withLiveResults(orders: ParaclinicalOrderItem[], live: ParaclinicalOrderItem[] = []) {
@@ -198,14 +198,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
   }
 
   const mergeOrders = (next: ParaclinicalOrderItem[]) => {
-    // giữ trạng thái gửi / kết quả của chỉ định đã có
-    const prev = new Map(draft.orders.map((o) => [`${o.providerId}:${o.serviceId}`, o]))
-    update({
-      orders: next.map((o) => {
-        const old = prev.get(`${o.providerId}:${o.serviceId}`)
-        return old ? { ...o, id: old.id, sentAt: old.sentAt, resultStatus: old.resultStatus, performStatus: old.performStatus, result: old.result } : o
-      }),
-    })
+    update({ orders: mergeOrderStatus(draft.orders, next) })
     setClsOpen(false)
   }
 

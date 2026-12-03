@@ -67,8 +67,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [x] **1-13. "Dịch vụ chưa thu" báo nợ cao hơn thực tế** (không trừ tiền đã tạm thu). `reports/ReportsPage.tsx:507`. Lượt mẫu "Một phần"
   CK 150k đã thu 80k ⇒ báo nợ 150k. Lợi: TN, QL.
   _Đã sửa:_ thêm dòng âm "Đã tạm thu trước" cho lượt có tạm thu (`unpaidReportLines`), tổng khớp số còn lại. +2 test.
-- [ ] **1-14. Chỉ định lại dịch vụ đã huỷ / NB không đến vẫn mang trạng thái cũ** (`mergeOrders` ghép theo nơi làm + dịch vụ).
+- [x] **1-14. Chỉ định lại dịch vụ đã huỷ / NB không đến vẫn mang trạng thái cũ** (`mergeOrders` ghép theo nơi làm + dịch vụ).
   `examination/ExamWorkspace.tsx:198-206`. Lợi: BS, CLS.
+  _Đã sửa:_ `mergeOrderStatus` (thuần): chọn lại dịch vụ đã huỷ / NB không đến thành chỉ định mới. +1 test.
 - [ ] **1-15. Đặt lịch ngày tới ở quầy không hiện trong Lịch hẹn** (luôn `walk_in`). `ReceptionIntakeView.tsx:422`, `schedule/AppointmentsPage.tsx:51`. Lợi: LT.
 - [ ] **1-16. Hoàn thành khi còn chỉ định chờ kết quả không có nhắc.** `ExamWorkspace.tsx:138-165` — thêm dòng nhắc vào hộp xác nhận sẵn có. Lợi: BS.
 - [ ] **1-17. Hộp xác nhận focus sẵn nút nguy hiểm; nút xoá không đồng bộ** (xoá người bệnh / CLS / mục Hệ thống là nút xanh "Xác nhận").
