@@ -9,9 +9,9 @@
 
 ## Chờ tôi quyết
 
-- **Q-1. Quy tắc hồ sơ lệch giữa 3 form.** Ngăn Người bệnh và ngăn chi tiết lượt bắt buộc người thân cho bé dưới 16 tuổi + kiểm
+- **Q-1. Quy tắc hồ sơ lệch giữa 2 form** (từ 1-31 ngăn chi tiết lượt dùng chung ngăn Người bệnh). Ngăn Người bệnh bắt buộc người thân cho bé dưới 16 tuổi + kiểm
   định dạng CCCD/BHYT; form Tiếp nhận không kiểm. Hồ sơ tạo ở quầy sau này sửa không lưu được nếu chưa thêm người thân.
-  Chọn: (a) thêm kiểm tra vào form Tiếp nhận (chặn thêm khi nhập) hay (b) nới ở 2 form kia. File: `reception/forms.tsx:93`,
+  Chọn: (a) thêm kiểm tra vào form Tiếp nhận (chặn thêm khi nhập) hay (b) nới ở ngăn Người bệnh. File:
   `patients/PatientFormDrawer.tsx:74-84`, `reception/ReceptionIntakeView.tsx:323-346`. Lợi: LT.
 - **Q-2. Bộ nhớ trình duyệt đầy (~5 MB) khi đính kèm nhiều tệp kết quả.** 5 tệp × 2 MB / chỉ định là vượt hạn mức; sau đó mọi thay đổi
   không lưu được. Đã làm trong phạm vi: báo rõ hơn khi lưu hỏng. Cần quyết: giới hạn tổng dung lượng tệp (chặn khi vượt) hay chuyển
@@ -108,8 +108,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ làm tròn tới 6 chữ số thập phân trước khi làm tròn lên. +3 ca test (0,2×3×5 = 3; 0,1×3×7 = 3; 0,3×3×7 = 7).
 - [x] **1-30. Ngày tạo hồ sơ lấy theo giờ UTC** (tạo lúc 0–7h hiện ngày hôm trước). `PatientsPage.tsx:55,184`, `VisitDetailDrawer.tsx:357`. Lợi: LT.
   _Đã sửa:_ hàm `localDateOf` (lib/date) đổi mốc UTC sang ngày giờ máy; dùng cho cột/lọc "Ngày tạo" ở Người bệnh và ngăn chi tiết lượt. +2 test; thử tay cột Ngày tạo.
-- [ ] **1-31. Sửa hồ sơ trong ngăn chi tiết lượt chỉ sửa địa chỉ chữ tự do ⇒ lượt sau form Tiếp nhận nạp lại địa chỉ / người thân cũ.**
+- [x] **1-31. Sửa hồ sơ trong ngăn chi tiết lượt chỉ sửa địa chỉ chữ tự do ⇒ lượt sau form Tiếp nhận nạp lại địa chỉ / người thân cũ.**
   `reception/forms.tsx:64-75`, `VisitDetailDrawer.tsx:319`. Lợi: LT.
+  _Đã sửa:_ nút "Sửa hồ sơ" ở tab Hành chính mở đúng ngăn Chỉnh sửa người bệnh (tỉnh / phường / số nhà, người thân) ⇒ một dữ liệu chung cho mọi màn. Form rút gọn cũ `reception/forms.tsx` không còn nơi dùng nên đã xoá (một phần 1-37). +1 E2E.
 
 ### P2
 
@@ -118,7 +119,7 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [ ] **1-34.** Store không tự chặn chuyển trạng thái sai (`setVisitStatus`, `cancelVisit` lượt đã khám, `checkout` dòng đã thu) + test.
 - [ ] **1-35.** Còn `ink-5` cho chữ (`ClsSettingsPage.tsx:141`, `PatientProfile.tsx:161`, `index.css:333`); tiêu đề cột tiền căn trái ở Báo cáo / Báo cáo CLS.
 - [ ] **1-36.** Hiệu năng màn khám: `JSON.stringify` cả bản nháp (kèm ảnh base64) mỗi phím; `revenueEntries` gọi 2 lần; `paidLineKeys` lặp theo từng chỉ định.
-- [ ] **1-37.** Dọn mã chết: `forms.tsx` (`emptyPatientDraft`, `createVisitDraft`, `VisitFields`…), action `ADD_RESULT_TEMPLATE`, import rỗng `ExamWorkspace.tsx:20`.
+- [ ] **1-37.** Dọn mã chết: ~~`forms.tsx`~~ (đã xoá ở 1-31), action `ADD_RESULT_TEMPLATE`, import rỗng `ExamWorkspace.tsx:20`.
 - [ ] **1-38.** Trạng thái trống khi đang lọc ở Người bệnh / Bệnh án / CLS chỉ "Không có dữ liệu" (Lễ tân ghi rõ + nút xoá lọc).
 - [ ] **1-39.** Nhãn trình đọc màn hình chung chung ("Thao tác", "Xoá", "Giảm giá" mọi dòng); ô chọn số dòng / phương thức thu thiếu nhãn; thiếu `aria-sort`.
 - [ ] **1-40.** Định dạng tiền "150.000 đ" vs "150.000đ", ngày giờ 4 kiểu khác nhau.

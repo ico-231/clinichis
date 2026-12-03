@@ -12,7 +12,7 @@ import { CATEGORY_LABEL, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL, RELATI
 import { ageLabel, formatDateTimeVN, formatDateVN, localDateOf } from '@/lib/date'
 import { formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
-import { draftToPatientInput, PatientFields, patientToDraft, validatePatient, type Errors, type PatientDraft } from './forms'
+import { PatientFormDrawer } from '@/features/patients/PatientFormDrawer'
 import { NEXT_STEP, STEP_LABEL } from './visitFlow'
 import { CheckInTicket } from '@/components/clinic/CheckInTicket'
 import type { Visit } from '@/store/types'
@@ -301,56 +301,18 @@ function VisitTab({ visit }: { visit: Visit }) {
 
 function PatientTab({ patientId }: { patientId: string }) {
   const { patients } = useClinicState()
-  const { updatePatient } = useClinicActions()
-  const toast = useToast()
   const patient = patients.find((p) => p.id === patientId)!
+  // Sửa bằng đúng ngăn Chỉnh sửa người bệnh (đủ địa chỉ tỉnh / phường, người thân) để mọi màn dùng chung một dữ liệu
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState<PatientDraft>(() => patientToDraft(patient))
-  const [errors, setErrors] = useState<Errors>({})
-
-  if (editing) {
-    return (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          const errs = validatePatient(draft)
-          setErrors(errs)
-          if (Object.keys(errs).length) return
-          updatePatient(patient.id, draftToPatientInput(draft))
-          setEditing(false)
-          toast({ title: 'Đã cập nhật hồ sơ người bệnh', description: 'Thay đổi áp dụng cho mọi màn hình dùng chung dữ liệu.' })
-        }}
-        className="pt-2"
-      >
-        <PatientFields value={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} errors={errors} />
-        <div className="mt-4 flex justify-end gap-2">
-          <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
-            Huỷ
-          </Button>
-          <Button size="sm" type="submit">
-            Lưu hồ sơ
-          </Button>
-        </div>
-      </form>
-    )
-  }
 
   return (
     <div>
       <div className="mb-3 flex justify-end">
-        <Button
-          size="sm"
-          variant="outline"
-          leftIcon={<Pencil className="h-3.5 w-3.5" />}
-          onClick={() => {
-            setDraft(patientToDraft(patient))
-            setErrors({})
-            setEditing(true)
-          }}
-        >
+        <Button size="sm" variant="outline" leftIcon={<Pencil className="h-3.5 w-3.5" />} onClick={() => setEditing(true)}>
           Sửa hồ sơ
         </Button>
       </div>
+      {editing && <PatientFormDrawer patient={patient} onClose={() => setEditing(false)} />}
       <InfoGrid
         items={[
           { label: 'Mã người bệnh', value: patient.code },

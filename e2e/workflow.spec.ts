@@ -238,4 +238,21 @@ test.describe('Người bệnh', () => {
     await expect(dob).toHaveValue('01 / 02 / 2020')
     await expect(drawer.getByRole('button', { name: 'Chọn ngày sinh trên lịch' })).toBeVisible()
   })
+
+  test('sửa hồ sơ từ ngăn chi tiết lượt: mở đúng ngăn Chỉnh sửa người bệnh (đủ tỉnh / phường, người thân)', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.locator('main tbody tr').first().getByRole('button', { name: /^Mở lượt khám YMD/ }).click()
+    const detail = page.getByRole('dialog').first()
+    await detail.getByRole('tab', { name: 'Hành chính' }).click()
+    await detail.getByRole('button', { name: 'Sửa hồ sơ' }).click()
+    const edit = page.getByRole('dialog', { name: 'Chỉnh sửa thông tin người bệnh' })
+    await expect(edit).toBeVisible()
+    await expect(edit.getByText('Tỉnh/Thành phố')).toBeVisible()
+    // Chưa sửa gì: Esc đóng ngăn sửa, ngăn chi tiết lượt vẫn mở
+    await page.keyboard.press('Escape')
+    await expect(edit).toHaveCount(0)
+    await expect(detail.getByRole('button', { name: 'Sửa hồ sơ' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
 })
