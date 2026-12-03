@@ -92,8 +92,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ toast tự nâng lên trên thanh nút cuối đang hiện (chân màn Khám / Tiếp nhận, chân ngăn kéo / hộp thoại, cột nút CĐHA), đo lại khi đổi cỡ cửa sổ. +4 test; thử tay: Lưu ở màn Khám → toast nằm trên thanh nút.
 - [x] **1-23. Tên người bệnh bị cắt không xem được tên đủ** (bảng Lễ tân/Khám/Lịch hẹn, thẻ điều phối, hàng chờ). `reception/columns.tsx:44`. Lợi: LT, BS.
   _Đã sửa:_ rê chuột hiện tên đủ (`title`) ở cột Họ và tên (bảng Lễ tân / Khám bệnh), thẻ điều phối, hàng chờ khám, hộp Thêm bệnh cũ (cả địa chỉ). Thử tay: bảng Lễ tân có `title`.
-- [ ] **1-24. `UnderlineSelect` (Công khám, Nhóm máu, Mối quan hệ ở Tiếp nhận) không chọn được bằng phím, nút thiếu nhãn.**
+- [x] **1-24. `UnderlineSelect` (Công khám, Nhóm máu, Mối quan hệ ở Tiếp nhận) không chọn được bằng phím, nút thiếu nhãn.**
   `reception/UnderlineControls.tsx:206-221`. Lợi: LT.
+  _Đã sửa:_ nút là `combobox` có nhãn "Tên ô: giá trị", danh sách `listbox/option`; ô không tìm kiếm: ↓/↑ mở và đi dòng, Home/End, Enter/Space chọn, Tab đóng; lỗi gắn `aria-invalid`/`aria-describedby`. +1 E2E, sửa 3 bộ chọn E2E cũ theo vai mới.
 - [ ] **1-25. Lỗi kiểm tra ô không gắn `aria-invalid`/`aria-describedby`; ngăn Người bệnh bấm Lưu có lỗi không đưa tới ô lỗi.**
   `UnderlineControls.tsx:34,79,226`, `PatientFormDrawer.tsx:302`. Lợi: LT.
 - [ ] **1-26. `DatePicker` không gõ được ngày, nút không có nhãn cho trình đọc màn hình.** `ui/DatePicker.tsx:38-56`. Lợi: LT, BS.

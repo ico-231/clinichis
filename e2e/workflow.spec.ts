@@ -8,8 +8,8 @@ async function registerNewPatient(page: Page, name: string, phone: string) {
   await main.getByRole('textbox', { name: 'Họ và tên*' }).fill(name)
   await main.getByRole('textbox', { name: 'Điện thoại*' }).fill(phone)
   await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
-  await main.getByRole('button', { name: 'Chọn tỉnh/thành phố' }).click()
-  await page.getByRole('button', { name: 'TP. Hồ Chí Minh' }).click()
+  await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+  await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
   await main.getByRole('button', { name: 'Đăng ký khám' }).click()
   return name.toLocaleUpperCase('vi-VN')
 }
@@ -113,8 +113,8 @@ test.describe('Cận lâm sàng', () => {
     await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Phan Xét Nghiệm')
     await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000111')
     await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
-    await main.getByRole('button', { name: 'Chọn tỉnh/thành phố' }).click()
-    await page.getByRole('button', { name: 'TP. Hồ Chí Minh' }).click()
+    await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
 
     await main.getByRole('button', { name: 'Thêm chỉ định' }).first().click()
     const dialog = page.getByRole('dialog')
@@ -167,8 +167,8 @@ test.describe('Lịch hẹn', () => {
     await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Võ Hẹn Mai')
     await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000222')
     await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
-    await main.getByRole('button', { name: 'Chọn tỉnh/thành phố' }).click()
-    await page.getByRole('button', { name: 'TP. Hồ Chí Minh' }).click()
+    await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
     const t = new Date(Date.now() + 86_400_000)
     const tomorrow = `${String(t.getDate()).padStart(2, '0')}/${String(t.getMonth() + 1).padStart(2, '0')}/${t.getFullYear()}`
     const dateBox = main.getByRole('textbox', { name: 'Ngày khám*' })

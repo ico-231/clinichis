@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { CalendarDays, Check, ChevronDown, ChevronsUpDown, Search, X } from 'lucide-react'
 import { Popover } from '@/components/ui/Popover'
 import { cn } from '@/lib/cn'
@@ -170,6 +170,10 @@ export function UnderlineSelect<T extends string>({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const selected = options.find((o) => o.value === value)
+  const uid = useId()
+  const listId = `${uid}-list`
+  const errorId = `${uid}-err`
+  const optionId = (i: number) => `${uid}-opt-${i}`
 
   const filtered = useMemo(() => {
     if (!searchable || !query.trim()) return options
@@ -185,18 +189,52 @@ export function UnderlineSelect<T extends string>({
     triggerRef.current?.focus()
   }
 
+  const openList = () => {
+    setQuery('')
+    setActive(Math.max(0, options.findIndex((o) => o.value === value)))
+    setOpen(true)
+  }
+
+  const moveTo = (next: number) => {
+    const i = Math.max(0, Math.min(filtered.length - 1, next))
+    setActive(i)
+    listRef.current?.children[i]?.scrollIntoView({ block: 'nearest' })
+  }
+
   /** ↑/↓ chọn dòng, Enter xác nhận – gõ tìm rồi Enter là chọn ngay kết quả đầu */
   const onSearchKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
-      const next = Math.max(0, Math.min(filtered.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1)))
-      setActive(next)
-      listRef.current?.children[next]?.scrollIntoView({ block: 'nearest' })
+      moveTo(active + (e.key === 'ArrowDown' ? 1 : -1))
     } else if (e.key === 'Enter') {
       e.preventDefault()
       const opt = filtered[active]
       if (opt) pick(opt.value)
     }
+  }
+
+  /** Ô không có tìm kiếm: focus ở nút, ↓/↑ mở và chọn dòng, Enter / Space xác nhận, Tab đóng */
+  const onTriggerKey = (e: KeyboardEvent) => {
+    if (searchable) return
+    const k = e.key
+    if (!open) {
+      if (k === 'ArrowDown' || k === 'ArrowUp') {
+        e.preventDefault()
+        openList()
+      }
+      return
+    }
+    if (k === 'ArrowDown' || k === 'ArrowUp') {
+      e.preventDefault()
+      moveTo(active + (k === 'ArrowDown' ? 1 : -1))
+    } else if (k === 'Home' || k === 'End') {
+      e.preventDefault()
+      moveTo(k === 'Home' ? 0 : filtered.length - 1)
+    } else if (k === 'Enter' || k === ' ') {
+      e.preventDefault()
+      const opt = filtered[active]
+      if (opt) pick(opt.value)
+    } else if (k === 'Tab') setOpen(false)
   }
 
   return (
@@ -206,11 +244,16 @@ export function UnderlineSelect<T extends string>({
         ref={triggerRef}
         type="button"
         disabled={disabled}
-        onClick={() => {
-          setQuery('')
-          setActive(Math.max(0, options.findIndex((o) => o.value === value)))
-          setOpen((o) => !o)
-        }}
+        role="combobox"
+        aria-label={`${label}: ${selected ? selected.label : placeholder}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open && !searchable && filtered[active] ? optionId(active) : undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        onKeyDown={onTriggerKey}
+        onClick={() => (open ? setOpen(false) : openList())}
         className={cn(
           underlineBase,
           'mt-0.5 flex items-center justify-between gap-1 text-left',
@@ -223,7 +266,11 @@ export function UnderlineSelect<T extends string>({
         </span>
         <Icon className="h-3.5 w-3.5 shrink-0 text-ink-5" />
       </button>
-      {error && <p className="mt-1 text-[11px] text-danger-ink">{error}</p>}
+      {error && (
+        <p id={errorId} className="mt-1 text-[11px] text-danger-ink">
+          {error}
+        </p>
+      )}
 
       <Popover
         open={open}
@@ -245,6 +292,8 @@ export function UnderlineSelect<T extends string>({
               onKeyDown={onSearchKey}
               placeholder="Tìm nhanh..."
               aria-label="Tìm nhanh"
+              aria-controls={listId}
+              aria-activedescendant={filtered[active] ? optionId(active) : undefined}
               className="w-full bg-transparent text-[12.5px] text-ink outline-none placeholder:text-ink-4"
             />
             {query && (
@@ -254,18 +303,22 @@ export function UnderlineSelect<T extends string>({
             )}
           </div>
         )}
-        <div ref={listRef} className="thin-scroll max-h-60 overflow-y-auto">
+        <div ref={listRef} id={listId} role="listbox" aria-label={label} className="thin-scroll max-h-60 overflow-y-auto">
           {filtered.map((opt, i) => {
             const isSel = opt.value === value
             return (
               <button
                 key={opt.value}
+                id={optionId(i)}
                 type="button"
+                role="option"
+                aria-selected={isSel}
+                tabIndex={-1}
                 onClick={() => pick(opt.value)}
-                onMouseEnter={() => searchable && setActive(i)}
+                onMouseEnter={() => setActive(i)}
                 className={cn(
                   'flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-[13px] transition hover:bg-subtle',
-                  searchable && i === active && 'bg-subtle',
+                  i === active && 'bg-subtle',
                   isSel ? 'bg-brand-tint/60 font-medium text-brand-ink' : 'text-ink',
                 )}
               >
