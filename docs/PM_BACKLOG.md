@@ -90,7 +90,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ ô ngày chỉ nhận Enter/Space khi chính ô được focus; ngày đã qua không còn là nút. Trước đây hộp "Điều chỉnh" mở ra với form trống (lưu sẽ sai) — thêm `key` theo id lịch để form luôn nạp đúng. +1 E2E (đã xác nhận test hỏng trên code cũ).
 - [x] **1-22. Toast che nút Lưu / Hoàn thành / Đăng ký ở thanh cuối, rê chuột vào thì không tắt.** `ui/Toast.tsx:50`. Lợi: BS, LT.
   _Đã sửa:_ toast tự nâng lên trên thanh nút cuối đang hiện (chân màn Khám / Tiếp nhận, chân ngăn kéo / hộp thoại, cột nút CĐHA), đo lại khi đổi cỡ cửa sổ. +4 test; thử tay: Lưu ở màn Khám → toast nằm trên thanh nút.
-- [ ] **1-23. Tên người bệnh bị cắt không xem được tên đủ** (bảng Lễ tân/Khám/Lịch hẹn, thẻ điều phối, hàng chờ). `reception/columns.tsx:44`. Lợi: LT, BS.
+- [x] **1-23. Tên người bệnh bị cắt không xem được tên đủ** (bảng Lễ tân/Khám/Lịch hẹn, thẻ điều phối, hàng chờ). `reception/columns.tsx:44`. Lợi: LT, BS.
+  _Đã sửa:_ rê chuột hiện tên đủ (`title`) ở cột Họ và tên (bảng Lễ tân / Khám bệnh), thẻ điều phối, hàng chờ khám, hộp Thêm bệnh cũ (cả địa chỉ). Thử tay: bảng Lễ tân có `title`.
 - [ ] **1-24. `UnderlineSelect` (Công khám, Nhóm máu, Mối quan hệ ở Tiếp nhận) không chọn được bằng phím, nút thiếu nhãn.**
   `reception/UnderlineControls.tsx:206-221`. Lợi: LT.
 - [ ] **1-25. Lỗi kiểm tra ô không gắn `aria-invalid`/`aria-describedby`; ngăn Người bệnh bấm Lưu có lỗi không đưa tới ô lỗi.**

@@ -44,7 +44,7 @@ export const RECEPTION_COLUMNS: ReceptionColumn[] = [
     width: 170,
     sortable: true,
     render: (r) => (
-      <span className="block truncate font-semibold text-ink uppercase">
+      <span className="block truncate font-semibold text-ink uppercase" title={r.patient.fullName}>
         {r.patient.fullName}
       </span>
     ),

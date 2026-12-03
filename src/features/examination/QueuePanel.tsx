@@ -145,7 +145,9 @@ export function QueuePanel({ visit, onSelect, onBack, onOpenDetail, onCopyPrescr
                       {v.queueNumber}
                     </span>
                     <span className="border-l border-line px-2.5 py-1.5 leading-[18px]">
-                      <span className={cn('block truncate font-bold uppercase', active ? 'text-brand-ink' : 'text-ink')}>{p.fullName}</span>
+                      <span className={cn('block truncate font-bold uppercase', active ? 'text-brand-ink' : 'text-ink')} title={p.fullName}>
+                        {p.fullName}
+                      </span>
                       <span className="block text-ink-2">
                         {formatDateVN(p.dob)} · {ageLabel(p.dob)}
                       </span>

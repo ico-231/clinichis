@@ -77,6 +77,7 @@ export function ReceptionBoard({ rows, onOpen, onChangeStatus, onPay, onOpenExam
                             onOpen(visit.id)
                           }}
                           className="block w-full truncate rounded-sm text-left text-[14px] font-bold text-ink uppercase hover:underline"
+                          title={patient.fullName}
                         >
                           {patient.fullName}
                         </button>

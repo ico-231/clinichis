@@ -127,12 +127,18 @@ function SpotlightBody({
                     )}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13.5px] font-semibold text-ink uppercase">{p.fullName}</p>
+                      <p className="truncate text-[13.5px] font-semibold text-ink uppercase" title={p.fullName}>
+                        {p.fullName}
+                      </p>
                       <p className="mt-0.5 text-[12.5px] text-ink-3 tabular-nums">
                         {formatPhone(p.phone)}
                         {birthYear ? ` - ${birthYear}` : ''}
                       </p>
-                      {addr && <p className="mt-0.5 truncate text-[11.5px] text-ink-4">{addr}</p>}
+                      {addr && (
+                        <p className="mt-0.5 truncate text-[11.5px] text-ink-4" title={addr}>
+                          {addr}
+                        </p>
+                      )}
                     </div>
                     {active && (
                       <span className="inline-flex shrink-0 items-center gap-1.5">
