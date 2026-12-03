@@ -609,7 +609,11 @@ function InvoicesReport() {
   const rows = useMemo(
     () =>
       visits
-        .flatMap((v) => v.payments.filter((p) => p.kind === 'payment').map((p) => ({ v, p, patient: byId.get(v.patientId) })))
+        .flatMap((v) => {
+          // Lượt đã hoàn tiền (huỷ lượt): phiếu thu vẫn hiện nhưng đánh dấu để không nhầm là tiền còn giữ
+          const refund = v.payments.find((x) => x.kind === 'refund')
+          return v.payments.filter((p) => p.kind === 'payment').map((p) => ({ v, p, refund, patient: byId.get(v.patientId) }))
+        })
         .filter(({ p }) => inRange(localDate(p.at), range.from, range.to))
         .filter(({ p }) => method === 'all' || p.method === method)
         .filter(({ p }) => status === 'all' || (p.invoice?.status === 'issued' ? 'issued' : 'not_issued') === status)
@@ -656,7 +660,14 @@ function InvoicesReport() {
               rangeLabel: rangeLabel(range),
               filename: `hoa-don-${range.from}-${range.to}`,
               header: ['Mã hoá đơn', 'Khách hàng', 'Ngày thanh toán', 'PT thanh toán', 'Tổng tiền', 'Trạng thái HĐĐT'],
-              rows: rows.map(({ p, patient }) => [p.code ?? p.id, patient?.fullName ?? '', formatDateTimeVN(p.at), PAYMENT_METHOD_LABEL[p.method], p.amount, p.invoice?.status === 'issued' ? 'Đã phát hành' : 'Chưa phát hành']),
+              rows: rows.map(({ p, refund, patient }) => [
+                p.code ?? p.id,
+                patient?.fullName ?? '',
+                formatDateTimeVN(p.at),
+                PAYMENT_METHOD_LABEL[p.method],
+                p.amount,
+                `${p.invoice?.status === 'issued' ? 'Đã phát hành' : 'Chưa phát hành'}${refund ? ` · Đã hoàn tiền ${formatDateTimeVN(refund.at)}` : ''}`,
+              ]),
             })
           }
         />
@@ -669,7 +680,7 @@ function InvoicesReport() {
             </td>
           </tr>
         )}
-        {pageRows.map(({ v, p, patient }, i) => (
+        {pageRows.map(({ v, p, refund, patient }, i) => (
           <tr key={p.id} className="transition-colors hover:bg-brand-wash">
             <td className={cn(td, 'text-ink-3 tabular-nums')}>{(page - 1) * pageSize + i + 1}</td>
             <td className={td}>
@@ -680,11 +691,16 @@ function InvoicesReport() {
             <td className={cn(td, 'font-semibold text-ink uppercase')}>{patient?.fullName}</td>
             <td className={cn(td, 'text-ink-2 tabular-nums')}>{formatDateTimeVN(p.at).split(' ').reverse().join(' ')}</td>
             <td className={cn(td, 'text-ink-2')}>{PAYMENT_METHOD_LABEL[p.method]}</td>
-            <td className={cn(tdR, 'font-semibold text-ink')}>{formatNumber(p.amount)}</td>
+            <td className={cn(tdR, 'font-semibold', refund ? 'text-ink-3 line-through' : 'text-ink')}>{formatNumber(p.amount)}</td>
             <td className={td}>
               <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[11.5px]', p.invoice?.status === 'issued' ? 'bg-brand-soft font-semibold text-brand-ink' : 'bg-subtle font-medium text-ink-3')}>
                 {p.invoice?.status === 'issued' ? 'Đã phát hành' : 'Chưa phát hành'}
               </span>
+              {refund && (
+                <span className="ml-1.5 inline-block rounded-full bg-danger-soft px-2.5 py-0.5 text-[11.5px] font-medium text-danger-ink" title={`Hoàn ${formatNumber(refund.amount)} lúc ${formatDateTimeVN(refund.at)}`}>
+                  Đã hoàn tiền
+                </span>
+              )}
             </td>
             <td className={td}>
               <DropdownMenu

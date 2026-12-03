@@ -127,4 +127,5 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [ ] **1-40.** Định dạng tiền "150.000 đ" vs "150.000đ", ngày giờ 4 kiểu khác nhau.
 - [ ] **1-41.** Điện thoại: Hồ sơ người bệnh / Xem kết quả / Trả kết quả CĐHA / Bệnh án 2 cột cố định; khung `h-screen` bị thanh địa chỉ che.
 - [ ] **1-42.** Enter không gửi form ở các hộp sửa; chuyển màn không đưa focus vào nội dung; màn khám 2 `h1`.
-- [ ] **1-43.** Dời ngày demo dời cả Lịch nghỉ / Lịch linh hoạt người dùng tự đặt; báo cáo Hoá đơn không đánh dấu phiếu đã hoàn.
+- [x] **1-43.** Dời ngày demo dời cả Lịch nghỉ / Lịch linh hoạt người dùng tự đặt; báo cáo Hoá đơn không đánh dấu phiếu đã hoàn.
+  _Đã sửa:_ báo cáo Hoá đơn: phiếu của lượt đã hoàn tiền gạch số tiền + nhãn "Đã hoàn tiền" (rê chuột xem số và giờ hoàn), file tải về ghi kèm. _Giữ nguyên:_ dời ngày demo áp cho mọi dữ liệu người xem đã tạo (lượt khám cũng dời) nên lịch nghỉ / linh hoạt dời theo là nhất quán. Thử tay: 30 ngày có 2 phiếu đã hoàn.
