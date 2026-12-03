@@ -120,9 +120,9 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
     <Portal>
       <div className="fixed inset-0 z-50 flex animate-fade-in bg-overlay/45 p-3">
         <div role="dialog" aria-modal="true" aria-label={`Trả kết quả ${order.name}`} className="flex w-full animate-pop-in flex-col rounded-[18px] border border-line bg-surface shadow-pop">
-          <div className="flex items-center gap-3 border-b border-line px-5 py-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-5 py-3">
             <h2 className="flex-1 text-[15.5px] font-bold text-ink">{order.result ? 'Cập nhật kết quả' : 'Trả kết quả'}: {order.name}</h2>
-            <span className="text-[12.5px] text-ink-3">
+            <span className="text-[12.5px] text-ink-3 max-md:order-last max-md:basis-full">
               Người bệnh: <b className="text-ink uppercase">{patient.fullName}</b> · Tuổi: <b className="tabular-nums">{ageLabel(patient.dob, visit.date)}</b> · Giới tính: <b>{GENDER_LABEL[patient.gender]}</b>
             </span>
             <button type="button" onClick={requestClose} className="rounded-[8px] p-1 text-ink-3 hover:bg-subtle hover:text-ink" aria-label="Đóng">
@@ -130,8 +130,8 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
             </button>
           </div>
 
-          <div className="flex min-h-0 flex-1 gap-3.5 p-4">
-            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+          <div className="flex min-h-0 flex-1 gap-3.5 p-4 max-md:flex-col max-md:overflow-y-auto">
+            <div className="flex min-w-0 flex-1 flex-col gap-2.5 max-md:min-h-[85dvh] max-md:flex-none">
               <div className="flex items-center gap-2.5">
                 <span className="shrink-0 text-[13px] font-semibold text-ink">Mẫu cận lâm sàng</span>
                 <select
@@ -153,7 +153,7 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
               <RichTextArea label="Đề nghị" value={recommendation} onChange={setRecommendation} placeholder="Nhập đề nghị..." className="flex-1" />
             </div>
 
-            <div className="flex w-[300px] shrink-0 flex-col gap-2 rounded-[14px] border border-line bg-canvas p-2.5">
+            <div className="flex w-[300px] shrink-0 flex-col gap-2 rounded-[14px] border border-line bg-canvas p-2.5 max-md:w-full">
               <CameraPanel onCapture={addImage} disabled={images.length >= MAX_IMAGES} />
               <div className="grid grid-cols-2 gap-1.5">
                 <UploadImagesButton

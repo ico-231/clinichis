@@ -116,9 +116,9 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
         </div>
       </header>
 
-      <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 py-3">
-        <div className="flex w-[min(540px,48%)] shrink-0 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
-          <dl className="grid grid-cols-3 gap-x-3 gap-y-2 border-b border-line bg-canvas/60 px-4 py-3 text-[12.5px]">
+      <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 py-3 max-md:flex-col max-md:overflow-y-auto">
+        <div className="flex w-[min(540px,48%)] shrink-0 flex-col overflow-hidden rounded-[16px] border border-line bg-surface max-md:h-[85dvh] max-md:w-full">
+          <dl className="grid grid-cols-3 gap-x-3 gap-y-2 border-b border-line bg-canvas/60 px-4 py-3 text-[12.5px] max-sm:grid-cols-2">
             <Info label="Họ và tên" value={<b className="uppercase">{patient.fullName}</b>} />
             <Info label="Giới tính" value={GENDER_LABEL[patient.gender]} />
             <Info label="Ngày sinh" value={<span className="tabular-nums">{formatDateVN(patient.dob)}</span>} />
@@ -352,7 +352,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
           </div>
         </div>
 
-        <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-[16px] border border-line bg-subtle p-5">
+        <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-[16px] border border-line bg-subtle p-5 max-md:min-h-[70dvh] max-md:flex-none max-md:p-3">
           {!preview ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
               <p className="text-[14px] font-semibold text-ink">Chưa có bản xem trước</p>
@@ -377,9 +377,9 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
 
 function Info({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div>
+    <div className="min-w-0">
       <dt className="text-ink-3">{label}</dt>
-      <dd className="text-ink">{value}</dd>
+      <dd className="break-words text-ink">{value}</dd>
     </div>
   )
 }

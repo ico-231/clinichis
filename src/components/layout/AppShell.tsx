@@ -85,8 +85,9 @@ export function AppShell() {
     return () => window.removeEventListener('clinic:storage-full', onFull)
   }, [toast])
   const Screen = SCREENS[ui.activeRoute]
+  // h-dvh: trên điện thoại khung đúng bằng phần nhìn thấy, thanh địa chỉ không che thanh nút cuối màn
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-canvas text-ink">
+    <div className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink">
       {/* Người dùng bàn phím: Tab đầu tiên cho phép bỏ qua menu */}
       <a
         href="#main-content"

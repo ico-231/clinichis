@@ -48,9 +48,9 @@ function Viewer({ visitId, orderId, onClose }: { visitId: string; orderId: strin
     <Portal>
       <div className="fixed inset-0 z-[60] flex animate-fade-in items-center justify-center bg-overlay/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
         <div role="dialog" aria-modal="true" aria-label={`Kết quả ${order.name}`} className="flex h-[88vh] w-full max-w-[1000px] animate-pop-in flex-col rounded-[18px] border border-line bg-surface shadow-pop">
-          <div className="flex items-center gap-3 border-b border-line px-5 py-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-5 py-3">
             <h2 className="flex-1 text-[15.5px] font-bold text-ink">{order.name}</h2>
-            <span className="text-[12.5px] text-ink-3">
+            <span className="text-[12.5px] text-ink-3 max-md:order-last max-md:basis-full">
               <b className="text-ink uppercase">{patient.fullName}</b> · Tuổi: {ageLabel(patient.dob, visit.date)} · Giới tính: {GENDER_LABEL[patient.gender]} · Ngày chỉ định: {formatDateVN(visit.date)}
             </span>
             <button type="button" onClick={onClose} className="rounded-[8px] p-1 text-ink-3 hover:bg-subtle hover:text-ink" aria-label="Đóng">
@@ -61,8 +61,8 @@ function Viewer({ visitId, orderId, onClose }: { visitId: string; orderId: strin
           {entries.length === 0 ? (
             <div className="flex flex-1 items-center justify-center text-[13px] text-ink-3">Chưa có kết quả cho chỉ định này.</div>
           ) : (
-            <div className="flex min-h-0 flex-1">
-              <div className="flex min-w-0 flex-1 flex-col border-r border-line p-4">
+            <div className="flex min-h-0 flex-1 max-md:flex-col max-md:overflow-y-auto">
+              <div className="flex min-w-0 flex-1 flex-col border-r border-line p-4 max-md:min-h-[60dvh] max-md:flex-none max-md:border-r-0 max-md:border-b">
                 <div className="mb-2 flex items-center gap-2">
                   {active.kind === 'image' ? <ImageIcon className="h-5 w-5 text-info-ink" /> : <FileText className="h-5 w-5 text-accent-ink" />}
                   <div className="min-w-0 flex-1">
@@ -89,7 +89,7 @@ function Viewer({ visitId, orderId, onClose }: { visitId: string; orderId: strin
                   )}
                 </div>
               </div>
-              <div className="flex w-[260px] shrink-0 flex-col bg-canvas/50 p-3">
+              <div className="flex w-[260px] shrink-0 flex-col bg-canvas/50 p-3 max-md:w-full">
                 <div className="mb-2 inline-flex rounded-[10px] bg-subtle p-0.5 text-[12px] font-semibold">
                   {(['all', 'pdf', 'image'] as FileTab[]).map((k) => (
                     <button key={k} type="button" onClick={() => setTab(k)} className={cn('flex-1 rounded-[8px] px-2 py-1 transition', tab === k ? 'bg-surface text-ink shadow-xs' : 'text-ink-3 hover:text-ink')}>
