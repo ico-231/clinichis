@@ -95,7 +95,7 @@ export function ExamListPage() {
 
   const onChangeStatus = (row: VisitRow, to: VisitStatus) => {
     if (to === 'cancelled') return setCancelId(row.visit.id)
-    setVisitStatus(row.visit.id, to)
+    if (!setVisitStatus(row.visit.id, to)) return toast({ title: 'Không đổi được trạng thái', description: 'Lượt khám vừa được cập nhật ở nơi khác. Kiểm tra lại trạng thái hiện tại.', tone: 'warning' })
     toast({ title: `${row.patient.fullName} → ${VISIT_STATUS[to].label}`, description: `${row.visit.code} · STT ${row.visit.queueNumber}` })
   }
 

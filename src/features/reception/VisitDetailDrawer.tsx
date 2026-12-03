@@ -100,7 +100,7 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
               size="sm"
               leftIcon={<step.icon className="h-3.5 w-3.5" />}
               onClick={() => {
-                setVisitStatus(visit.id, step.to)
+                if (!setVisitStatus(visit.id, step.to)) return toast({ title: 'Không đổi được trạng thái', description: 'Lượt khám vừa được cập nhật ở nơi khác. Kiểm tra lại trạng thái hiện tại.', tone: 'warning' })
                 toast({ title: `${patient.fullName} ${STEP_LABEL[visit.status]}`, description: `${visit.code} · STT ${visit.queueNumber}` })
               }}
             >

@@ -75,7 +75,7 @@ function Checkout({ visitId, onClose }: { visitId: string; onClose: () => void }
       method,
       invoice: issueInvoice && invoice ? invoice : undefined,
     })
-    if (!record) return
+    if (!record) return toast({ title: 'Không có dịch vụ nào cần thu', description: 'Các dòng đã chọn vừa được thu ở phiếu khác, hoặc lượt đã huỷ.', tone: 'warning' })
     toast({ title: `Đã thu ${formatMoney(record.amount)}`, description: `${patient.fullName} · Phiếu ${record.code} · ${PAYMENT_METHOD_LABEL[method]}`, tone: 'success' })
     setReceiptId(record.id)
   }

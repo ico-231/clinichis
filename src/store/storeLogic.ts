@@ -159,6 +159,18 @@ function nextPatientCode(patients: Patient[]) {
   return `BN${String(max + 1).padStart(6, '0')}`
 }
 
+/**
+ * Bước chuyển trạng thái được phép (5 trạng thái lượt khám). Huỷ đi qua `cancelVisit` (kèm hoàn tiền),
+ * Hoàn thành do bác sĩ bấm ở màn khám. Màn khác (tab khác vừa đổi) gửi bước sai thì store bỏ qua.
+ */
+export const STATUS_FLOW: Record<VisitStatus, VisitStatus[]> = {
+  registered: ['waiting', 'in_progress'],
+  waiting: ['in_progress'],
+  in_progress: ['done'],
+  done: [],
+  cancelled: [],
+}
+
 function nextQueue(visits: Visit[], date: string) {
   const sameDay = visits.filter((v) => v.date === date)
   const queue = sameDay.reduce((m, v) => Math.max(m, v.queueNumber), 0) + 1
@@ -400,17 +412,20 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     },
     updateVisit: (id: string, patch: Partial<Visit>) => dispatch({ type: 'UPDATE_VISIT', id, patch }),
 
-    setVisitStatus: (id: string, status: VisitStatus) => {
+    /** Trả false (không đổi gì) nếu bước chuyển không hợp lệ với trạng thái hiện tại */
+    setVisitStatus: (id: string, status: VisitStatus): boolean => {
       const patch: Partial<Visit> = { status }
       const visit = getState().visits.find((v) => v.id === id)
+      if (!visit || !STATUS_FLOW[visit.status].includes(status)) return false
       // Tiếp nhận lượt đặt trước: chỉ định nhập lúc đặt lịch được gửi tới nơi thực hiện
-      if (visit?.status === 'registered' && (status === 'waiting' || status === 'in_progress') && visit.paraclinicalOrders?.some((o) => !o.sentAt)) {
+      if (visit.status === 'registered' && (status === 'waiting' || status === 'in_progress') && visit.paraclinicalOrders?.some((o) => !o.sentAt)) {
         patch.paraclinicalOrders = sendOrders(visit.paraclinicalOrders, now())
       }
       if (status === 'waiting') patch.checkedInAt = now()
       if (status === 'in_progress') patch.startedAt = now()
       if (status === 'done') patch.finishedAt = now()
       dispatch({ type: 'UPDATE_VISIT', id, patch })
+      return true
     },
 
     collectPayment: (id: string, amount: number, method: PaymentMethod, note?: string) => {
@@ -430,8 +445,18 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     ): PaymentRecord | null => {
       const state = getState()
       const visit = state.visits.find((v) => v.id === id)
-      if (!visit || input.lines.length === 0) return null
-      const gross = input.lines.reduce((s, l) => s + Math.max(l.unitPrice * l.quantity - l.discount, 0), 0)
+      if (!visit || visit.status === 'cancelled') return null
+      // Bỏ dòng đã thu ở phiếu khác (hộp thu mở từ trước, bấm hai lần, tab khác vừa thu) để không thu trùng
+      const paid = paidLineKeys(visit)
+      const seen = new Set<string>()
+      const lines = input.lines.filter((l) => {
+        const key = `${l.kind}:${l.refId}`
+        if (paid.has(key) || seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      if (lines.length === 0) return null
+      const gross = lines.reduce((s, l) => s + Math.max(l.unitPrice * l.quantity - l.discount, 0), 0)
       // Trừ phần đã tạm thu trước (không vượt quá số của phiếu này) để không thu trùng
       const prepaid = Math.min(Math.max(input.prepaid ?? 0, 0), Math.max(gross - input.discount, 0), prepaidCredit(visit))
       const amount = Math.max(gross - input.discount - prepaid, 0)
@@ -444,7 +469,7 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
         at,
         note: input.note,
         code: nextReceiptCode(state.visits, todayISO()),
-        lines: input.lines,
+        lines,
         discount: input.discount,
         customerPaid: input.customerPaid,
         ...(prepaid > 0 ? { prepaid } : {}),
@@ -464,9 +489,10 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     },
 
     /** Không truyền hình thức hoàn ⇒ hoàn theo cách khách đã trả ở phiếu thu gần nhất */
-    cancelVisit: (id: string, reason: string, refund: boolean, refundMethod?: PaymentMethod) => {
+    cancelVisit: (id: string, reason: string, refund: boolean, refundMethod?: PaymentMethod): boolean => {
       const visit = getState().visits.find((v) => v.id === id)
-      if (!visit) return
+      // Lượt đã khám xong (bệnh án, chứng từ phải giữ) hoặc đã huỷ thì không huỷ được nữa
+      if (!visit || visit.status === 'done' || visit.status === 'cancelled') return false
       const paid = paidAmount(visit)
       const method = refundMethod ?? defaultRefundMethod(visit)
       const payments =
@@ -487,6 +513,7 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
           paymentStatus: refund && paid > 0 ? 'refunded' : paid > 0 ? visit.paymentStatus : visit.fee === 0 ? 'none' : 'cancelled',
         },
       })
+      return true
     },
   }
 }

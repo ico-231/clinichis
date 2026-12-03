@@ -47,7 +47,10 @@ function CancelForm({ visitId, onClose }: { visitId: string; onClose: () => void
   const confirm = () => {
     setTouched(true)
     if (!reason.trim()) return
-    cancelVisit(visit.id, reason.trim(), refund, method)
+    if (!cancelVisit(visit.id, reason.trim(), refund, method)) {
+      toast({ title: 'Không huỷ được lượt khám', description: 'Lượt đã khám xong hoặc đã huỷ trước đó.', tone: 'warning' })
+      return onClose()
+    }
     toast({
       title: 'Đã huỷ lượt khám',
       description: `${patient.fullName} · ${visit.code}${refund && paid > 0 ? ` · hoàn ${formatMoney(paid)}` : ''}`,

@@ -347,6 +347,46 @@ describe('Huỷ lượt khám', () => {
   })
 })
 
+describe('Chốt chặn trong store (màn cũ / tab khác gửi thao tác sai)', () => {
+  it('chỉ cho chuyển trạng thái theo đúng luồng 5 trạng thái', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput())
+    expect(actions.setVisitStatus(visit.id, 'done')).toBe(false)
+    expect(actions.setVisitStatus(visit.id, 'cancelled')).toBe(false)
+    expect(actions.setVisitStatus(visit.id, 'registered')).toBe(false)
+    expect(visitOf(visit.id).status).toBe('waiting')
+    expect(actions.setVisitStatus(visit.id, 'in_progress')).toBe(true)
+    expect(actions.setVisitStatus(visit.id, 'done')).toBe(true)
+    expect(actions.setVisitStatus(visit.id, 'in_progress')).toBe(false)
+    expect(visitOf(visit.id).status).toBe('done')
+  })
+
+  it('không huỷ được lượt đã khám xong / đã huỷ, không sinh phiếu hoàn', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ payNow: true }))
+    actions.setVisitStatus(visit.id, 'in_progress')
+    actions.setVisitStatus(visit.id, 'done')
+    expect(actions.cancelVisit(visit.id, 'x', true)).toBe(false)
+    expect(visitOf(visit.id).status).toBe('done')
+    expect(visitOf(visit.id).payments.some((p) => p.kind === 'refund')).toBe(false)
+    const other = actions.registerNewPatient(patientInput({ fullName: 'Bé B', phone: '0900000002' }), visitInput({ payNow: true })).visit
+    expect(actions.cancelVisit(other.id, 'x', true)).toBe(true)
+    expect(actions.cancelVisit(other.id, 'x', true)).toBe(false)
+    expect(visitOf(other.id).payments.filter((p) => p.kind === 'refund')).toHaveLength(1)
+  })
+
+  it('thu tiền không thu lại dòng đã thu (bấm hai lần / hộp thu mở từ trước), lượt đã huỷ không thu', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ paraclinicalOrders: [order('a', 100_000)], fee: 250_000 }))
+    const lines = unpaidLines(visitOf(visit.id))
+    const first = actions.checkout(visit.id, { lines: [...lines, lines[0]], discount: 0, customerPaid: 250_000, method: 'cash' })!
+    expect(first.lines).toHaveLength(2)
+    expect(first.amount).toBe(250_000)
+    expect(actions.checkout(visit.id, { lines, discount: 0, customerPaid: 250_000, method: 'cash' })).toBeNull()
+    expect(paidAmount(visitOf(visit.id))).toBe(250_000)
+    const cancelled = actions.registerNewPatient(patientInput({ fullName: 'Bé C', phone: '0900000003' }), visitInput()).visit
+    actions.cancelVisit(cancelled.id, 'x', false)
+    expect(actions.checkout(cancelled.id, { lines: unpaidLines(visitOf(cancelled.id)), discount: 0, customerPaid: 150_000, method: 'cash' })).toBeNull()
+  })
+})
+
 describe('Hồ sơ người bệnh', () => {
   it('xoá được hồ sơ chỉ có lượt chưa khám, chưa thu (kèm lượt khám)', () => {
     const { patient, visit } = actions.registerNewPatient(patientInput(), visitInput({ checkInNow: false }))
@@ -359,6 +399,7 @@ describe('Hồ sơ người bệnh', () => {
     const paid = actions.registerNewPatient(patientInput(), visitInput({ payNow: true })).patient
     expect(actions.deletePatient(paid.id)).toBe(false)
     const examined = actions.registerNewPatient(patientInput({ fullName: 'Bé D', phone: '0900000004' }), visitInput())
+    actions.setVisitStatus(examined.visit.id, 'in_progress')
     actions.setVisitStatus(examined.visit.id, 'done')
     expect(actions.deletePatient(examined.patient.id)).toBe(false)
     expect(state.patients.some((p) => p.id === paid.id)).toBe(true)
