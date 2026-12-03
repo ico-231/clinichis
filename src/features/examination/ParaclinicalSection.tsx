@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, ChevronDown, Eye, FlaskConical, MoreHorizontal, Plus, Printer, ScanLine, Send, Trash2, Wallet, Hourglass, ClipboardCheck } from 'lucide-react'
+import { AlertTriangle, Ban, ChevronDown, Eye, FlaskConical, MoreHorizontal, Plus, Printer, ScanLine, Send, Trash2, Wallet, Hourglass, ClipboardCheck } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui/Tabs'
 import { DropdownMenu, MenuItem } from '@/components/ui/DropdownMenu'
@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn'
 import { htmlToText } from '@/components/ui/RichText'
 import { Section, boxInput, type DraftUpdate } from './ExamSections'
 import type { ExamDraft } from './examDraft'
+import { isVoidOrder } from '@/store/billing'
 import type { ParaclinicalOrderItem } from '@/store/types'
 
 interface Props {
@@ -129,8 +130,10 @@ export function ParaclinicalSection({ draft, update, savedOrders, isPaid, onAdd,
             </div>
             {groups.map(([pid, g]) => {
               const isCollapsed = collapsed.has(pid)
-              const subtotal = g.items.reduce((s, o) => s + o.unitPrice * o.quantity, 0)
-              const done = g.items.filter((o) => o.resultStatus === 'has_result').length
+              // Chỉ định phòng CLS báo huỷ / NB không đến (chưa thu) không tính tiền: bỏ khỏi tạm tính và khỏi đếm
+              const active = g.items.filter((o) => !isVoidOrder(o))
+              const subtotal = g.items.filter((o) => !isVoidOrder(o) || isPaid(o.id)).reduce((s, o) => s + o.unitPrice * o.quantity, 0)
+              const done = active.filter((o) => o.resultStatus === 'has_result').length
               return (
                 <div key={pid} className="border-t border-line">
                   <button
@@ -151,10 +154,10 @@ export function ParaclinicalSection({ draft, update, savedOrders, isPaid, onAdd,
                       <span className="ml-2 text-xs font-normal text-ink-4">{g.address}</span>
                     </span>
                     <span className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-line sm:block">
-                      <span className="block h-full bg-brand" style={{ width: `${(done / g.items.length) * 100}%` }} />
+                      <span className="block h-full bg-brand" style={{ width: `${active.length ? (done / active.length) * 100 : 0}%` }} />
                     </span>
                     <span className="text-xs text-ink-4">
-                      {done}/{g.items.length} hoàn thành · Tạm tính: <b className="text-ink">{formatMoney(subtotal)}</b>
+                      {done}/{active.length} hoàn thành · Tạm tính: <b className="text-ink">{formatMoney(subtotal)}</b>
                     </span>
                   </button>
                   {!isCollapsed &&
@@ -179,12 +182,26 @@ export function ParaclinicalSection({ draft, update, savedOrders, isPaid, onAdd,
                           </div>
                         </div>
                         <div className="flex flex-col items-start gap-1">
-                          <Pill tone={isPaid(o.id) ? 'green' : 'orange'} icon={<Wallet className="h-3 w-3" />}>
-                            {isPaid(o.id) ? 'Đã thanh toán' : 'Chưa thanh toán'}
-                          </Pill>
+                          {isPaid(o.id) ? (
+                            <Pill tone="green" icon={<Wallet className="h-3 w-3" />}>
+                              Đã thanh toán
+                            </Pill>
+                          ) : isVoidOrder(o) ? (
+                            <Pill tone="gray" icon={<Wallet className="h-3 w-3" />}>
+                              Không tính tiền
+                            </Pill>
+                          ) : (
+                            <Pill tone="orange" icon={<Wallet className="h-3 w-3" />}>
+                              Chưa thanh toán
+                            </Pill>
+                          )}
                           {o.resultStatus === 'has_result' ? (
                             <Pill tone="green" icon={<ClipboardCheck className="h-3 w-3" />}>
                               Có kết quả
+                            </Pill>
+                          ) : isVoidOrder(o) ? (
+                            <Pill tone="gray" icon={<Ban className="h-3 w-3" />}>
+                              {o.performStatus === 'no_show' ? 'NB không đến' : 'Đã huỷ'}
                             </Pill>
                           ) : (
                             <Pill tone="orange" icon={<Hourglass className="h-3 w-3" />}>
@@ -241,12 +258,12 @@ function Count({ n }: { n: number }) {
   return <span className="rounded-full bg-line/80 px-1.5 text-[11px] text-ink-3">{n}</span>
 }
 
-function Pill({ tone, icon, children }: { tone: 'green' | 'orange'; icon: React.ReactNode; children: React.ReactNode }) {
+function Pill({ tone, icon, children }: { tone: 'green' | 'orange' | 'gray'; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium',
-        tone === 'green' ? 'bg-brand-soft text-brand-ink' : 'bg-accent-tint text-accent-ink',
+        tone === 'green' ? 'bg-brand-soft text-brand-ink' : tone === 'gray' ? 'bg-subtle text-ink-3' : 'bg-accent-tint text-accent-ink',
       )}
     >
       {icon}

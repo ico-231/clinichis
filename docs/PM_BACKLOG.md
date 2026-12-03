@@ -58,8 +58,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [x] **1-10. Thu trước ở Tiếp nhận rồi tổng về 0đ ⇒ phiếu thu 0đ + "Đã thanh toán"** (trái K5); tổng giảm thì không nhắc trả lại khách.
   `reception/ReceptionIntakeView.tsx:431-433, 1131`, `storeLogic.ts:165-190`. Lợi: LT, TN.
   _Đã sửa:_ tổng 0đ thì không thu trước, store không sinh phiếu 0đ (lượt 0đ luôn "Không thanh toán"); cảnh báo ghi rõ số trả lại khách. +1 test.
-- [ ] **1-11. Màn khám không hiện chỉ định bị CLS huỷ / NB không đến;** "Tạm tính" nhóm CLS cộng cả chúng ⇒ lệch thanh tổng.
+- [x] **1-11. Màn khám không hiện chỉ định bị CLS huỷ / NB không đến;** "Tạm tính" nhóm CLS cộng cả chúng ⇒ lệch thanh tổng.
   `examination/ParaclinicalSection.tsx:131, 180-191`. Lợi: BS.
+  _Đã sửa:_ nhãn "Đã huỷ" / "NB không đến" + "Không tính tiền"; tạm tính và số hoàn thành bỏ chỉ định đó (trừ khi đã thu).
 - [ ] **1-12. Báo cáo CLS: doanh thu cộng cả chỉ định huỷ / chưa thu; phiếu có 1 chỉ định huỷ thì mãi "Chưa thanh toán".**
   `paraclinical/clsData.ts:83-84`, `ClsReportPage.tsx:54-62`. Lợi: QL.
 - [ ] **1-13. "Dịch vụ chưa thu" báo nợ cao hơn thực tế** (không trừ tiền đã tạm thu). `reports/ReportsPage.tsx:507`. Lượt mẫu "Một phần"
