@@ -44,8 +44,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [x] **1-06. Để tab mở qua đêm ⇒ lần tải sau dời ngày cả lượt thật vừa nhập.** `demo-day` chỉ ghi lúc nạp. `store/ClinicStore.tsx:21-49`,
   `demoShift.ts`. Tái hiện: mở 03/12, để qua 04/12 tiếp nhận vài bé, tải lại ⇒ các lượt đó nhảy sang 05/12. Lợi: mọi vai.
   _Đã sửa:_ mỗi lần lưu thành công ghi ngày của bộ dữ liệu = hôm nay (`saveWithDemoDay`). +1 test.
-- [ ] **1-07. Chọn khoảng ngày "Tuỳ chọn" không bấm được ngày** (nghi: lịch con nằm portal khác, Popover cha đóng khi mousedown).
+- [x] **1-07. Chọn khoảng ngày "Tuỳ chọn" không bấm được ngày** (nghi: lịch con nằm portal khác, Popover cha đóng khi mousedown).
   `ui/DateRangePicker.tsx:109`, `ui/Popover.tsx:58-70`; dùng ở Báo cáo, Báo cáo CLS, danh sách CLS. Lợi: QL, TN, CLS.
+  _Đã sửa:_ Popover biết lớp nổi lồng nhau (bấm trong lớp mở sau không đóng lớp trước; Esc chỉ đóng lớp trên cùng). +1 E2E.
 
 ### P1
 

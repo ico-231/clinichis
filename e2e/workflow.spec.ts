@@ -130,3 +130,30 @@ test.describe('Cận lâm sàng', () => {
     expect(errors).toEqual([])
   })
 })
+
+test.describe('Báo cáo', () => {
+  test('chọn kỳ "Tuỳ chọn": bấm ngày trong lịch không làm đóng bảng chọn, Esc chỉ đóng lịch', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Quản lý', 'Báo cáo')
+    await page.locator('main').getByRole('button', { name: /30 ngày trước/ }).click()
+    const apply = page.getByRole('button', { name: 'Áp dụng' })
+    await expect(apply).toBeVisible()
+
+    // Mở lịch "Đến ngày" rồi Esc: chỉ lịch đóng
+    const dateButton = (label: string) => page.getByText(label, { exact: true }).locator('xpath=..').getByRole('button')
+    await dateButton('Đến ngày').click()
+    await expect(page.getByRole('button', { name: 'Trước', exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Trước', exact: true })).toHaveCount(0)
+    await expect(apply).toBeVisible()
+
+    // Chọn ngày 10 ở lịch "Từ ngày": bảng chọn vẫn mở, áp dụng được
+    await dateButton('Từ ngày').click()
+    await page.getByRole('button', { name: '10', exact: true }).click()
+    await expect(page.getByText(/Kỳ báo cáo: 10\//)).toBeVisible()
+    await apply.click()
+    await expect(page.locator('main').getByRole('button', { name: /^10\/\d{2}\/\d{4} – / })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})
