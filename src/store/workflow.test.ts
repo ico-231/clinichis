@@ -310,6 +310,24 @@ describe('Huỷ lượt khám', () => {
     expect(v.payments).toHaveLength(0)
   })
 
+  it('đổi ngày khám khi lưu: STT và mã lượt cấp lại theo ngày mới, không trùng lượt có sẵn', () => {
+    const tomorrow = new Date(Date.now() + 86_400_000)
+    const day2 = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`
+    const a = actions.registerNewPatient(patientInput(), visitInput()).visit
+    const b = actions.registerNewPatient(patientInput({ fullName: 'Bé B', phone: '0900000002' }), visitInput({ date: day2, checkInNow: false })).visit
+    actions.saveExam(a.id, { date: day2 })
+    const moved = visitOf(a.id)
+    expect(moved.date).toBe(day2)
+    expect(moved.queueNumber).toBe(visitOf(b.id).queueNumber + 1)
+    expect(moved.code).not.toBe(visitOf(b.id).code)
+    const sameDay = state.visits.filter((v) => v.date === day2)
+    expect(new Set(sameDay.map((v) => v.queueNumber)).size).toBe(sameDay.length)
+    expect(new Set(sameDay.map((v) => v.code)).size).toBe(sameDay.length)
+    // Lưu lại không đổi ngày: giữ nguyên số
+    actions.saveExam(a.id, { note: 'x', date: day2 })
+    expect(visitOf(a.id).queueNumber).toBe(moved.queueNumber)
+  })
+
   it('lưu khám trên lượt đã huỷ không làm đổi trạng thái thanh toán', () => {
     const { visit } = actions.registerNewPatient(patientInput(), visitInput({ payNow: true }))
     actions.cancelVisit(visit.id, 'x', true)

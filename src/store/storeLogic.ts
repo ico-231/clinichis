@@ -306,6 +306,14 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
         const { serviceId: _s, consultationFee: _c, ...rest } = patch
         patch = rest
       }
+      // Đổi ngày khám: cấp STT + mã lượt theo ngày mới (giữ số của ngày cũ sẽ trùng với lượt có sẵn ở ngày đó)
+      if (patch.date && patch.date !== visit.date) {
+        const { queue, code } = nextQueue(
+          getState().visits.filter((v) => v.id !== id),
+          patch.date,
+        )
+        patch = { ...patch, queueNumber: queue, code }
+      }
       const merged = { ...visit, ...patch }
       const cls = clsCharge(merged.paraclinicalOrders, merged.payments)
       const fee = (merged.consultationFee ?? 0) + cls + (merged.medicationFee ?? 0)

@@ -102,7 +102,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ ô ngày gõ thẳng dd/mm/yyyy (tự chèn "/", ngày sai / ngoài khoảng thì trả lại khi rời ô), nút lịch có nhãn "Chọn … trên lịch"; ô ngày tái khám có nhãn riêng. Gộp phần đọc ngày gõ tay với ô ngày ở Tiếp nhận vào `lib/date.ts`. +4 test, +1 E2E; thử tay ô ngày tái khám.
 - [x] **1-27. Bản in dài có thể chỉ ra trang đầu** (lớp phủ `fixed overflow` khi in); thiếu `break-inside: avoid`. `index.css:305-320`. Lợi: BS, TN.
   _Đã sửa:_ khi in: phần không chứa vùng in ẩn hẳn (không ra trang trắng), lớp phủ / hộp thoại / khung cuộn bao quanh bỏ cố định và bỏ cắt, dòng bảng / ảnh không bị cắt đôi, tiêu đề bảng lặp lại mỗi trang; phiếu tiếp nhận in hết (bỏ giới hạn cao 70vh khi in). +1 E2E (in bệnh án, đã xác nhận hỏng trên CSS cũ). Chưa in ra giấy / PDF thật.
-- [ ] **1-28. Đổi "Ngày khám" ở màn khám giữ STT/mã của ngày cũ ⇒ trùng STT, trùng mã bệnh án ở ngày mới.** `ExamSections.tsx:118`. Lợi: LT, BS.
+- [x] **1-28. Đổi "Ngày khám" ở màn khám giữ STT/mã của ngày cũ ⇒ trùng STT, trùng mã bệnh án ở ngày mới.** `ExamSections.tsx:118`. Lợi: LT, BS.
+  _Đã sửa:_ lưu khám với ngày khác ⇒ cấp lại STT + mã lượt theo ngày mới (trong `saveExam`). +1 test; thử tay: đổi 03/12 → 04/12, mã thành `YMD20261204…07`, không trùng.
 - [ ] **1-29. Số lượng thuốc tính sai do số thực** (0,2 × 3 × 5 = 3,0000000004 ⇒ làm tròn lên 4). `examination/examDraft.ts:131-134`. Lợi: BS.
 - [ ] **1-30. Ngày tạo hồ sơ lấy theo giờ UTC** (tạo lúc 0–7h hiện ngày hôm trước). `PatientsPage.tsx:55,184`, `VisitDetailDrawer.tsx:357`. Lợi: LT.
 - [ ] **1-31. Sửa hồ sơ trong ngăn chi tiết lượt chỉ sửa địa chỉ chữ tự do ⇒ lượt sau form Tiếp nhận nạp lại địa chỉ / người thân cũ.**
