@@ -532,8 +532,9 @@ function NameDescModal({ title, item, onClose, onSave }: { title: string; item: 
       onClose={onClose}
       size="sm"
       title={title}
+      onSubmit={submit}
       footer={
-        <Button onClick={submit}>
+        <Button type="submit">
           Lưu
         </Button>
       }
@@ -606,8 +607,9 @@ function FeeModal({ value, onClose, onSave }: { value: Service & { description?:
       onClose={onClose}
       size="md"
       title="Công khám"
+      onSubmit={submit}
       footer={
-        <Button onClick={submit}>
+        <Button type="submit">
           Lưu
         </Button>
       }
@@ -847,8 +849,9 @@ function StaffModal({ value, onClose, onSave }: { value?: StaffMember; onClose: 
       onClose={onClose}
       size="md"
       title="Thông tin nhân viên"
+      onSubmit={submit}
       footer={
-        <Button onClick={submit}>
+        <Button type="submit">
           Lưu
         </Button>
       }

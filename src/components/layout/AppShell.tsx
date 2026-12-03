@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useRef, type ComponentType } from 'react'
 import { Loader2 } from 'lucide-react'
 import { TopNav } from './TopNav'
 import { ErrorBoundary } from './ErrorBoundary'
 import { useToast } from '@/components/ui/Toast'
+import { hasOpenOverlay } from '@/components/ui/Modal'
 import { applyTheme } from '@/lib/theme'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { ReceptionPage } from '@/features/reception/ReceptionPage'
@@ -65,6 +66,17 @@ export function AppShell() {
     const nav = findNav(ui.activeRoute)
     const label = ui.activeRoute === 'paraclinical-settings' ? 'Thiết lập CLS' : nav?.label
     document.title = label ? `${label} · ClinicHIS` : 'ClinicHIS — Phòng khám Nhi Khoa'
+  }, [ui.activeRoute])
+  // Chuyển màn: đưa tiêu điểm vào vùng nội dung (người dùng bàn phím / trình đọc màn hình không phải Tab lại qua menu).
+  // Bỏ qua lần mở đầu, khi đang có hộp thoại, hoặc khi màn mới đã tự đặt con trỏ vào một ô.
+  const prevRoute = useRef(ui.activeRoute)
+  useEffect(() => {
+    if (prevRoute.current === ui.activeRoute) return
+    prevRoute.current = ui.activeRoute
+    const main = document.getElementById('main-content')
+    const active = document.activeElement
+    if (!main || hasOpenOverlay() || (active && active !== main && main.contains(active))) return
+    main.focus({ preventScroll: true })
   }, [ui.activeRoute])
   useEffect(() => {
     const onFull = () =>

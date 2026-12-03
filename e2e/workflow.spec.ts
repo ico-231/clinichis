@@ -124,7 +124,9 @@ test.describe('Cận lâm sàng', () => {
     await expect(dialog).toHaveCount(0)
 
     await main.getByRole('button', { name: 'Khám bệnh' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Khám bệnh' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Khám bệnh' })).toBeVisible()
+    // Màn khám chỉ có một h1: lượt đang khám
+    await expect(page.locator('main h1')).toHaveCount(1)
     await openScreen(page, 'Cận lâm sàng', 'Xét nghiệm')
     await expect(page.locator('main tbody tr', { hasText: /PHAN XÉT NGHIỆM/i })).toHaveCount(1)
     expect(errors).toEqual([])

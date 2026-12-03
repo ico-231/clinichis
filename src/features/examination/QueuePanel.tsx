@@ -65,7 +65,8 @@ export function QueuePanel({ visit, onSelect, onBack, onOpenDetail, onCopyPrescr
         )}
       >
         <div className="flex h-[52px] shrink-0 items-center gap-2 border-b border-line px-3.5">
-          <h1 className="flex-1 text-[15px] font-bold text-ink">Khám bệnh</h1>
+          {/* Tiêu đề chính (h1) của màn là lượt đang khám; hàng chờ là khung phụ */}
+          <h2 className="flex-1 text-[15px] font-bold text-ink">Khám bệnh</h2>
           <button
             type="button"
             onClick={onAddPatient}

@@ -123,13 +123,14 @@ export function WeeklySetupModal({ initial, onClose, onApply }: { initial: Fixed
       size="lg"
       title="Thiết lập khung thời gian để khách hàng đặt lịch khám"
       description="Khung thời gian được lặp lại cố định theo các thứ trong tuần."
+      onSubmit={apply}
       footer={
         <>
           {error && <span className="mr-auto text-[12.5px] text-danger-ink">{error}</span>}
           <Button variant="outline" onClick={onClose}>
             Đóng
           </Button>
-          <Button onClick={apply}>
+          <Button type="submit">
             Áp dụng
           </Button>
         </>
@@ -306,6 +307,7 @@ export function SlotEditModal({
       onClose={onClose}
       size="sm"
       title={title}
+      onSubmit={save}
       footer={
         <div className="flex w-full items-center gap-2">
           <Toggle label="Bật/Tắt lịch" checked={s.enabled} onChange={(enabled) => set({ enabled })} />
@@ -315,7 +317,7 @@ export function SlotEditModal({
           <Button variant="outline" size="sm" onClick={onClose}>
             Đóng
           </Button>
-          <Button size="sm" onClick={save}>
+          <Button size="sm" type="submit">
             {onDelete ? 'Cập nhật' : 'Thêm mới'}
           </Button>
         </div>
@@ -373,12 +375,18 @@ export function SlotEditModal({
 export function LeaveModal({ leave, onClose, onSave, onDelete }: { leave: LeaveSlot; onClose: () => void; onSave: (l: LeaveSlot) => void; onDelete?: () => void }) {
   const [l, setL] = useState(leave)
   const [error, setError] = useState<string | null>(null)
+  const save = () => {
+    const e = validateSlot(l)
+    if (e) return setError(e)
+    onSave(l)
+  }
   return (
     <Modal
       open
       onClose={onClose}
       size="sm"
       title={onDelete ? 'Điều chỉnh lịch nghỉ' : 'Thêm lịch nghỉ'}
+      onSubmit={save}
       footer={
         <div className="flex w-full items-center gap-2">
           {onDelete && <Toggle label="Bật/Tắt lịch" checked={l.enabled} onChange={(enabled) => setL((x) => ({ ...x, enabled }))} />}
@@ -388,14 +396,7 @@ export function LeaveModal({ leave, onClose, onSave, onDelete }: { leave: LeaveS
           <Button variant="outline" size="sm" onClick={onClose}>
             Đóng
           </Button>
-          <Button
-            size="sm"
-            onClick={() => {
-              const e = validateSlot(l)
-              if (e) return setError(e)
-              onSave(l)
-            }}
-          >
+          <Button size="sm" type="submit">
             {onDelete ? 'Cập nhật' : 'Thêm mới'}
           </Button>
         </div>

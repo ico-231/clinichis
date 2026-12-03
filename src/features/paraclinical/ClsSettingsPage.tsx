@@ -367,9 +367,10 @@ function ServiceDrawer({ value, isNew, onClose, onSave }: { value: ParaclinicalS
       onClose={onClose}
       title={isNew ? 'Thêm cận lâm sàng' : 'Điều chỉnh cận lâm sàng'}
       width="w-[min(360px,100vw)]"
+      onSubmit={submit}
       footer={
         <div className="flex justify-end">
-          <Button onClick={submit}>
+          <Button type="submit">
             {isNew ? 'Lưu' : 'Lưu thay đổi'}
           </Button>
         </div>

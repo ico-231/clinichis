@@ -1,9 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
-/** Render vào document.body; an toàn với SSR (chỉ render sau khi mount) */
+/**
+ * Render thẳng vào document.body ngay lần render đầu (ứng dụng chỉ chạy trên trình duyệt).
+ * Không đợi mount: hook của hộp thoại (useOverlayBehavior) cần thấy hộp trên trang ngay trong effect
+ * để đưa focus vào hộp và giữ phím Tab bên trong.
+ */
 export function Portal({ children }: { children: ReactNode }) {
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
-  return mounted ? createPortal(children, document.body) : null
+  return typeof document === 'undefined' ? null : createPortal(children, document.body)
 }
