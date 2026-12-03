@@ -3,6 +3,7 @@ import { Switch as SwitchControl } from '@/components/ui/Switch'
 import { TimeInput } from '@/components/ui/TimeInput'
 import { AlertCircle, CalendarDays, ChevronDown, Copy, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { Modal } from '@/components/ui/Modal'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { formatNumber } from '@/lib/format'
@@ -248,6 +249,31 @@ function AdvancedFields({ slot, onChange }: { slot: Pick<FixedSlot, 'minDaysAhea
 
 type EditableSlot = (FixedSlot | FlexSlot) & { weekday?: number; date?: string }
 
+/** Nút "Xoá lịch" kèm hộp hỏi lại (giống hộp xoá ở ảnh 117) */
+function DeleteScheduleButton({ what, onDelete }: { what: string; onDelete: () => void }) {
+  const [ask, setAsk] = useState(false)
+  return (
+    <>
+      <Button variant="danger" size="sm" onClick={() => setAsk(true)}>
+        Xoá lịch
+      </Button>
+      <ConfirmDiscardModal
+        open={ask}
+        danger
+        title="Bạn có chắc muốn xoá?"
+        description={`Xoá ${what} này. Không thể hoàn tác.`}
+        cancelLabel="Huỷ"
+        confirmLabel="Xác nhận"
+        onCancel={() => setAsk(false)}
+        onConfirm={() => {
+          setAsk(false)
+          onDelete()
+        }}
+      />
+    </>
+  )
+}
+
 export function SlotEditModal({
   title,
   slot,
@@ -285,11 +311,7 @@ export function SlotEditModal({
           <Toggle label="Bật/Tắt lịch" checked={s.enabled} onChange={(enabled) => set({ enabled })} />
           {error && <span className="ml-2 text-[12px] text-danger-ink">{error}</span>}
           <span className="ml-auto" />
-          {onDelete && (
-            <Button variant="danger" size="sm" onClick={onDelete}>
-              Xoá lịch
-            </Button>
-          )}
+          {onDelete && <DeleteScheduleButton what={isFlex ? 'lịch linh hoạt' : 'khung giờ làm việc'} onDelete={onDelete} />}
           <Button variant="outline" size="sm" onClick={onClose}>
             Đóng
           </Button>
@@ -362,11 +384,7 @@ export function LeaveModal({ leave, onClose, onSave, onDelete }: { leave: LeaveS
           {onDelete && <Toggle label="Bật/Tắt lịch" checked={l.enabled} onChange={(enabled) => setL((x) => ({ ...x, enabled }))} />}
           {error && <span className="ml-2 text-[12px] text-danger-ink">{error}</span>}
           <span className="ml-auto" />
-          {onDelete && (
-            <Button variant="danger" size="sm" onClick={onDelete}>
-              Xoá lịch
-            </Button>
-          )}
+          {onDelete && <DeleteScheduleButton what="lịch nghỉ" onDelete={onDelete} />}
           <Button variant="outline" size="sm" onClick={onClose}>
             Đóng
           </Button>

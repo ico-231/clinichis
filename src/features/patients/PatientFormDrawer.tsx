@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Minus, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { useOverlayBehavior } from '@/components/ui/Modal'
 import { Portal } from '@/components/ui/Portal'
@@ -116,12 +117,16 @@ function toInput(f: Form): PatientInput {
 
 /** Ngăn phải Thêm / Chỉnh sửa người bệnh (ảnh 106, 107, 116) */
 export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Patient; onClose: () => void; onSaved?: (p: Patient) => void }) {
-  useOverlayBehavior(true, onClose)
   const { addPatient, updatePatient } = useClinicActions()
   const { patients } = useClinicState()
   const [dupAck, setDupAck] = useState<string | null>(null)
   const toast = useToast()
-  const [f, setF] = useState<Form>(() => fromPatient(patient))
+  const [initial] = useState<Form>(() => fromPatient(patient))
+  const [f, setF] = useState<Form>(initial)
+  const [discardAsk, setDiscardAsk] = useState(false)
+  // Đóng (Esc, nút X, bấm ra ngoài) khi đã nhập / sửa thì hỏi lại để không mất thông tin
+  const requestClose = () => (JSON.stringify(f) !== JSON.stringify(initial) ? setDiscardAsk(true) : onClose())
+  useOverlayBehavior(true, requestClose)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitted, setSubmitted] = useState(false)
   const [ageUnit, setAgeUnit] = useState<'year' | 'month'>('year')
@@ -166,11 +171,11 @@ export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Pat
 
   return (
     <Portal>
-      <div className="fixed inset-0 z-50 animate-fade-in bg-overlay/45" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="fixed inset-0 z-50 animate-fade-in bg-overlay/45" onMouseDown={(e) => e.target === e.currentTarget && requestClose()}>
         <aside role="dialog" aria-modal="true" aria-label={patient ? 'Chỉnh sửa thông tin người bệnh' : 'Thêm người bệnh'} className="absolute top-0 right-0 bottom-0 flex w-[min(420px,100vw)] animate-slide-in-right flex-col bg-surface shadow-pop">
           <div className="flex items-center justify-between border-b border-line-soft px-4 py-3">
             <h2 className="text-[15px] font-semibold text-ink">{patient ? 'Chỉnh sửa thông tin người bệnh' : 'Thêm người bệnh'}</h2>
-            <button type="button" onClick={onClose} className="rounded-md p-1 text-ink-4 hover:bg-subtle" aria-label="Đóng">
+            <button type="button" onClick={requestClose} className="rounded-md p-1 text-ink-4 hover:bg-subtle" aria-label="Đóng">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -254,6 +259,14 @@ export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Pat
           </div>
         </aside>
       </div>
+      <ConfirmDiscardModal
+        open={discardAsk}
+        onCancel={() => setDiscardAsk(false)}
+        onConfirm={() => {
+          setDiscardAsk(false)
+          onClose()
+        }}
+      />
     </Portal>
   )
 }

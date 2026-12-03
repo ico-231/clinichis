@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, CameraOff, FolderOpen, Plus, Trash2, Upload, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { Modal, useOverlayBehavior } from '@/components/ui/Modal'
 import { Portal } from '@/components/ui/Portal'
 import { RichTextArea, htmlToText } from '@/components/ui/RichText'
@@ -17,6 +18,27 @@ import { RESULT_TEMPLATES } from './resultTemplates'
 import type { ParaclinicalResult, ResultFile } from '@/store/types'
 
 const MAX_IMAGES = 6
+
+const sameFiles = (a: ResultFile[] = [], b: ResultFile[] = []) => a.length === b.length && a.every((f, i) => f.id === b[i].id)
+
+/** Phiếu đang sửa khác bản đã lưu (để hỏi lại trước khi đóng) */
+export function resultChanged(saved: Partial<ParaclinicalResult> | undefined, now: Pick<ParaclinicalResult, 'description' | 'conclusion' | 'recommendation' | 'images' | 'files'>) {
+  return (
+    now.description !== (saved?.description ?? '') ||
+    now.conclusion !== (saved?.conclusion ?? '') ||
+    now.recommendation !== (saved?.recommendation ?? '') ||
+    !sameFiles(saved?.images, now.images) ||
+    !sameFiles(saved?.files, now.files)
+  )
+}
+
+interface Ask {
+  title: string
+  description: string
+  confirmLabel: string
+  danger?: boolean
+  run: () => void
+}
 
 /** Trả kết quả chẩn đoán hình ảnh (ảnh 052–055) */
 export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: string; orderId: string; onClose: () => void }) {
@@ -36,7 +58,12 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
   const [folderOpen, setFolderOpen] = useState(false)
   const [printOpen, setPrintOpen] = useState(false)
   const [overlay, setOverlay] = useState(false)
-  useOverlayBehavior(!overlay, onClose)
+  const [ask, setAsk] = useState<Ask | null>(null)
+  const dirty = resultChanged(order?.result, { description, conclusion, recommendation, images, files })
+  // Đóng khi còn nội dung chưa lưu thì hỏi lại (Esc / nút X)
+  const requestClose = () =>
+    dirty ? setAsk({ title: 'Đóng mà không lưu kết quả?', description: 'Mô tả, kết luận và ảnh vừa nhập sẽ không được lưu.', confirmLabel: 'Đóng, không lưu', danger: true, run: onClose }) : onClose()
+  useOverlayBehavior(!overlay, requestClose)
 
   const templates = [...(resultTemplates ?? []), ...RESULT_TEMPLATES].filter((t) => !t.serviceId || t.serviceId === order?.serviceId)
 
@@ -74,12 +101,19 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
   if (!visit || !order || !patient) return null
 
   const applyTemplate = (id: string) => {
-    setTemplateId(id)
     const t = templates.find((x) => x.id === id)
-    if (!t) return
-    setDescription(t.description)
-    setConclusion(t.conclusion)
-    setRecommendation(t.recommendation ?? '')
+    if (!t) return setTemplateId(id)
+    const apply = () => {
+      setTemplateId(id)
+      setDescription(t.description)
+      setConclusion(t.conclusion)
+      setRecommendation(t.recommendation ?? '')
+    }
+    // Đang có nội dung khác mẫu thì hỏi trước khi ghi đè
+    const typed = [description, conclusion, recommendation].some((h) => htmlToText(h))
+    const differs = description !== t.description || conclusion !== t.conclusion || recommendation !== (t.recommendation ?? '')
+    if (typed && differs) setAsk({ title: 'Thay nội dung bằng mẫu?', description: `Mô tả, kết luận và đề nghị đang nhập sẽ được thay bằng mẫu "${t.name}".`, confirmLabel: 'Dùng mẫu', run: apply })
+    else apply()
   }
 
   return (
@@ -91,7 +125,7 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
             <span className="text-[12.5px] text-ink-3">
               Người bệnh: <b className="text-ink uppercase">{patient.fullName}</b> · Tuổi: <b className="tabular-nums">{ageLabel(patient.dob, visit.date)}</b> · Giới tính: <b>{GENDER_LABEL[patient.gender]}</b>
             </span>
-            <button type="button" onClick={onClose} className="rounded-[8px] p-1 text-ink-3 hover:bg-subtle hover:text-ink" aria-label="Đóng">
+            <button type="button" onClick={requestClose} className="rounded-[8px] p-1 text-ink-3 hover:bg-subtle hover:text-ink" aria-label="Đóng">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -156,7 +190,10 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
                       </div>
                     ))}
                   </div>
-                  <button type="button" onClick={() => setImages([])} className="flex items-center justify-center gap-1 rounded-[10px] border border-accent-line bg-surface py-1.5 text-[12.5px] font-medium text-accent-ink hover:bg-accent-soft">
+                  <button
+                    type="button"
+                    onClick={() => setAsk({ title: 'Xoá tất cả ảnh?', description: `Xoá ${images.length} ảnh của phiếu này.`, confirmLabel: 'Xoá', danger: true, run: () => setImages([]) })}
+                    className="flex items-center justify-center gap-1 rounded-[10px] border border-accent-line bg-surface py-1.5 text-[12.5px] font-medium text-accent-ink hover:bg-accent-soft">
                     <Trash2 className="h-3.5 w-3.5" /> Xoá tất cả ảnh
                   </button>
                 </>
@@ -175,6 +212,20 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
         </div>
       </div>
 
+      <ConfirmDiscardModal
+        open={!!ask}
+        title={ask?.title}
+        description={ask?.description}
+        cancelLabel="Huỷ"
+        confirmLabel={ask?.confirmLabel}
+        danger={ask?.danger}
+        onCancel={() => setAsk(null)}
+        onConfirm={() => {
+          const run = ask?.run
+          setAsk(null)
+          run?.()
+        }}
+      />
       {folderOpen && <ResultFolderModal files={files} onChange={setFiles} onClose={() => setFolderOpen(false)} />}
       <PrintPreviewModal
         open={printOpen}

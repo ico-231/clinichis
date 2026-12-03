@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { AlertTriangle, BookmarkPlus, ChevronDown, Eraser, FileText, Pill, Plus, Printer, Search, Send, Settings2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { DropdownMenu, MenuItem } from '@/components/ui/DropdownMenu'
 import { Modal } from '@/components/ui/Modal'
 import { Popover } from '@/components/ui/Popover'
@@ -54,6 +55,7 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, o
   const items = draft.prescription
   const searchRef = useRef<HTMLInputElement>(null)
   const [saveTplOpen, setSaveTplOpen] = useState(false)
+  const [clearAsk, setClearAsk] = useState(false)
 
   const setItems = (next: PrescriptionItem[]) => update({ prescription: next })
   const allergyNote = allergyTextFor(draft, patientAllergies)
@@ -105,7 +107,7 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, o
             <MenuItem icon={<BookmarkPlus className="h-3.5 w-3.5" />} disabled={!items.length} onSelect={() => setSaveTplOpen(true)}>
               Lưu thành đơn mẫu
             </MenuItem>
-            <MenuItem icon={<Eraser className="h-3.5 w-3.5" />} danger disabled={!items.length} onSelect={() => setItems([])}>
+            <MenuItem icon={<Eraser className="h-3.5 w-3.5" />} danger disabled={!items.length} onSelect={() => setClearAsk(true)}>
               Xoá toàn bộ thuốc
             </MenuItem>
           </DropdownMenu>
@@ -225,6 +227,19 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, o
       />
 
       {saveTplOpen && <SaveTemplateModal draft={draft} onClose={() => setSaveTplOpen(false)} />}
+      <ConfirmDiscardModal
+        open={clearAsk}
+        title="Xoá toàn bộ thuốc?"
+        description={`Xoá ${items.length} thuốc khỏi đơn đang kê.`}
+        cancelLabel="Huỷ"
+        confirmLabel="Xoá"
+        danger
+        onCancel={() => setClearAsk(false)}
+        onConfirm={() => {
+          setClearAsk(false)
+          setItems([])
+        }}
+      />
     </Section>
   )
 }

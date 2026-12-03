@@ -79,9 +79,10 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ hộp xác nhận focus sẵn nút Huỷ/Không; 5 hộp xoá dùng nút "Xác nhận" đỏ như ảnh 117. Đã thử: xoá người bệnh → focus "Huỷ", nút đỏ.
 - [x] **1-18. Đóng hộp thoại có ô autoFocus thì focus rơi về `body`.** `ui/Modal.tsx:30, 72`. Lợi: người dùng bàn phím.
   _Đã sửa:_ nhớ lịch sử focus, tìm đúng nút đã mở (kể cả mở từ menu Thao tác đã đóng). +1 E2E; thử tay: Thêm / Thao tác → Chỉnh sửa → Esc trả focus đúng nút.
-- [ ] **1-19. Thiếu hỏi lại khi đóng lúc còn thay đổi / thao tác xoá hàng loạt:** Trả kết quả CĐHA (Esc mất chữ + ảnh, chọn mẫu ghi đè, xoá tất cả ảnh),
+- [x] **1-19. Thiếu hỏi lại khi đóng lúc còn thay đổi / thao tác xoá hàng loạt:** Trả kết quả CĐHA (Esc mất chữ + ảnh, chọn mẫu ghi đè, xoá tất cả ảnh),
   "Xoá toàn bộ thuốc", ngăn Thêm/Sửa người bệnh, Xoá lịch làm việc/nghỉ. `paraclinical/ImagingResultEditor.tsx`, `PrescriptionSection.tsx:106`,
   `PatientFormDrawer.tsx:119`, `schedule/scheduleModals.tsx:288,365`. Lợi: CLS, BS, LT, QL.
+  _Đã sửa:_ CĐHA: đóng khi chưa lưu / chọn mẫu đè chữ đang nhập / xoá tất cả ảnh đều hỏi lại; Xoá toàn bộ thuốc, Xoá lịch (làm việc, nghỉ) hỏi lại; ngăn Thêm/Sửa người bệnh đóng khi đã sửa thì hỏi "Huỷ các thay đổi?". +3 test, +1 E2E; thử tay CĐHA và Xoá lịch.
 - [ ] **1-20. Hộp "Tìm người bệnh cũ" chặn mọi Enter ⇒ Tab tới "Thêm bệnh mới" + Enter lại chọn người đang tô sáng.**
   `reception/ExistingPatientSpotlightModal.tsx:68-93`. Lợi: LT.
 - [ ] **1-21. Lịch làm việc: Enter trên lịch có sẵn lại mở hộp "Thêm".** `schedule/SchedulePage.tsx:181-185`. Lợi: QL.
