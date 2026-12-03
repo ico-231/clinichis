@@ -8,7 +8,7 @@ import { syncCatalogs, syncRuntime } from './catalogSync'
 import { todayISO } from '@/lib/date'
 import { isNavRoute } from '@/navigation'
 import { adoptSavedState, createActions, reducer, type Action } from './storeLogic'
-import { DEMO_DAY_KEY, daysBetweenISO, shiftDemoDates } from './demoShift'
+import { DEMO_DAY_KEY, daysBetweenISO, saveWithDemoDay, shiftDemoDates } from './demoShift'
 import type { ClinicState } from './types'
 
 export type { ClinicActions } from './storeLogic'
@@ -129,7 +129,7 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
       if (!next) return
       pendingSave.current = null
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+        saveWithDemoDay(window.localStorage, STORAGE_KEY, JSON.stringify(next), todayISO())
       } catch {
         // Bộ nhớ trình duyệt đầy (thường do ảnh / tệp kết quả lớn) – báo cho giao diện hiển thị cảnh báo
         window.dispatchEvent(new CustomEvent('clinic:storage-full'))
@@ -168,7 +168,7 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
     () => () => {
       if (pendingSave.current) {
         try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingSave.current))
+          saveWithDemoDay(window.localStorage, STORAGE_KEY, JSON.stringify(pendingSave.current), todayISO())
         } catch {
           /* bỏ qua */
         }

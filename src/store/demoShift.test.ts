@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { daysBetweenISO, shiftDemoDates } from './demoShift'
+import { DEMO_DAY_KEY, daysBetweenISO, saveWithDemoDay, shiftDemoDates } from './demoShift'
 
 describe('Dời ngày dữ liệu demo', () => {
+  it('lưu xong thì ngày của bộ dữ liệu = hôm nay: tab mở qua đêm, tải lại không dời lượt vừa nhập', () => {
+    const mem = new Map<string, string>([[DEMO_DAY_KEY, '2026-12-03']])
+    const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) }
+    saveWithDemoDay(storage, 'state', '{"visits":[{"date":"2026-12-04"}]}', '2026-12-04')
+    expect(mem.get('state')).toContain('2026-12-04')
+    expect(mem.get(DEMO_DAY_KEY)).toBe('2026-12-04')
+    expect(daysBetweenISO(mem.get(DEMO_DAY_KEY)!, '2026-12-04')).toBe(0)
+  })
+
   it('đếm số ngày theo lịch, qua tháng / năm', () => {
     expect(daysBetweenISO('2026-11-26', '2026-11-29')).toBe(3)
     expect(daysBetweenISO('2026-12-30', '2027-01-02')).toBe(3)
