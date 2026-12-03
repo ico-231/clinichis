@@ -123,7 +123,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [ ] **1-35.** Còn `ink-5` cho chữ (`ClsSettingsPage.tsx:141`, `PatientProfile.tsx:161`, `index.css:333`); tiêu đề cột tiền căn trái ở Báo cáo / Báo cáo CLS.
 - [x] **1-36.** Hiệu năng màn khám: `JSON.stringify` cả bản nháp (kèm ảnh base64) mỗi phím; `revenueEntries` gọi 2 lần; `paidLineKeys` lặp theo từng chỉ định.
   _Đã sửa:_ bản chụp "chưa lưu" bỏ kết quả CLS (ảnh / tệp) và chỉ tính lại khi bản nháp đổi; `paidLineKeys` nhớ theo đối tượng lượt (WeakMap, dữ liệu không sửa tại chỗ); báo cáo tổng quan tính doanh thu một lần. +1 test; thử tay: gõ → "Chưa lưu", xoá lại → hết.
-- [ ] **1-37.** Dọn mã chết: ~~`forms.tsx`~~ (đã xoá ở 1-31), action `ADD_RESULT_TEMPLATE`, import rỗng `ExamWorkspace.tsx:20`.
+- [x] **1-37.** Dọn mã chết: ~~`forms.tsx`~~ (đã xoá ở 1-31), action `ADD_RESULT_TEMPLATE`, import rỗng `ExamWorkspace.tsx:20`.
+  _Đã sửa:_ bỏ action `ADD_RESULT_TEMPLATE` (không nơi nào gọi) và import rỗng (trùng với thay đổi chưa commit ở `clinic/` — gộp không xung đột vì giống hệt).
 - [ ] **1-38.** Trạng thái trống khi đang lọc ở Người bệnh / Bệnh án / CLS chỉ "Không có dữ liệu" (Lễ tân ghi rõ + nút xoá lọc).
 - [ ] **1-39.** Nhãn trình đọc màn hình chung chung ("Thao tác", "Xoá", "Giảm giá" mọi dòng); ô chọn số dòng / phương thức thu thiếu nhãn; thiếu `aria-sort`.
 - [ ] **1-40.** Định dạng tiền "150.000 đ" vs "150.000đ", ngày giờ 4 kiểu khác nhau.

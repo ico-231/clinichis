@@ -62,7 +62,6 @@ export type Action =
   | { type: 'SET_SYSTEM'; system: SystemSettings }
   | { type: 'SET_SERVICES'; services: Service[] }
   | { type: 'SET_CLS_SERVICES'; services: ParaclinicalServiceItem[] }
-  | { type: 'ADD_RESULT_TEMPLATE'; template: ResultTemplate }
   | { type: 'UPDATE_RESULT_TEMPLATES'; templates: ResultTemplate[] }
   | { type: 'SET_CLINIC_PROFILE'; profile: ClinicProfile }
   | { type: 'SET_DEFAULT_PROVIDER'; providerId: string }
@@ -104,8 +103,6 @@ export function reducer(state: ClinicState, action: Action): ClinicState {
       return { ...state, services: action.services }
     case 'SET_CLS_SERVICES':
       return { ...state, clsServices: action.services }
-    case 'ADD_RESULT_TEMPLATE':
-      return { ...state, resultTemplates: [action.template, ...(state.resultTemplates ?? [])] }
     case 'UPDATE_RESULT_TEMPLATES':
       return { ...state, resultTemplates: action.templates }
     case 'SET_SCHEDULES':
