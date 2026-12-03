@@ -31,9 +31,10 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   về Chờ thực hiện; đổi theo cả phiếu ghi đè cả chỉ định đã xong; không hỏi lại. `paraclinical/ParaclinicalListPage.tsx:104-110, 443`.
   Tái hiện: CLS › Xét nghiệm → phiếu đã có KQ chưa thu → menu trạng thái → Đã huỷ → phí lượt giảm. Lợi: CLS, TN.
   _Đã sửa:_ đã có KQ thì chip cố định "Hoàn thành" (store cũng chặn); đổi cả phiếu bỏ qua chỉ định đã làm / có KQ; Huỷ / NB không đến hỏi lại. +3 test.
-- [ ] **1-03. Chỉ định CLS nhập ở form Tiếp nhận không tới phòng CLS.** Không có `sentAt` nên danh sách CLS / Báo cáo CLS bỏ qua; lượt "Cận lâm sàng"
+- [x] **1-03. Chỉ định CLS nhập ở form Tiếp nhận không tới phòng CLS.** Không có `sentAt` nên danh sách CLS / Báo cáo CLS bỏ qua; lượt "Cận lâm sàng"
   (không qua bác sĩ) không làm được. `reception/ReceptionIntakeView.tsx:418`, `paraclinical/clsData.ts:68`. Tái hiện: Thêm bệnh mới → CK "Mặc định"
   → thêm XN → Đăng ký khám → CLS › Xét nghiệm trống. Lợi: LT, CLS, QL.
+  _Đã sửa:_ tiếp nhận (Khám bệnh / chuyển Chờ khám) là gửi chỉ định chưa gửi tới nơi thực hiện, như nút "Gửi" ở màn khám. +1 test, +1 E2E.
 - [ ] **1-04. Chia doanh thu Công khám / CLS sai, có thể âm.** Phiếu không ghi dòng tính hết vào CK; phiếu có "Đã tạm thu trước" tính CK đủ giá.
   `reports/reportData.ts:55-95` (Tổng quan + Báo cáo). Tái hiện: Lễ tân lọc "Một phần" → Thu tiền → Tổng quan: Doanh thu dịch vụ bị trừ. Lợi: QL.
 - [ ] **1-05. Mở app ở 2 tab thì tab lưu sau xoá thao tác của tab kia.** Không nghe sự kiện `storage`. `store/ClinicStore.tsx:109-142`.

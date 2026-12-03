@@ -119,6 +119,18 @@ describe('Tiếp nhận', () => {
     expect(visit.checkedInAt).toBeUndefined()
   })
 
+  it('chỉ định nhập ở quầy được gửi tới phòng CLS khi tiếp nhận (lượt đặt trước thì gửi lúc tiếp nhận)', () => {
+    const now = actions.registerNewPatient(patientInput(), visitInput({ paraclinicalOrders: [order('a', 200_000)], fee: 350_000 })).visit
+    expect(now.paraclinicalOrders![0].sentAt).toBeTruthy()
+    expect(now.paraclinicalOrders![0].resultStatus).toBe('waiting')
+    const later = actions.registerNewPatient(patientInput({ phone: '0900000002' }), visitInput({ checkInNow: false, paraclinicalOrders: [order('b', 200_000)], fee: 350_000 })).visit
+    expect(later.status).toBe('registered')
+    expect(later.paraclinicalOrders![0].sentAt).toBeUndefined()
+    actions.setVisitStatus(later.id, 'waiting')
+    expect(visitOf(later.id).paraclinicalOrders![0].sentAt).toBeTruthy()
+    expect(visitOf(later.id).paraclinicalOrders![0].resultStatus).toBe('waiting')
+  })
+
   it('thêm lượt cho bệnh cũ: patientType returning và cập nhật thông tin hồ sơ', () => {
     const p = state.patients[0]
     const v = actions.registerVisit(p.id, visitInput(), { phone: '0911111111' })

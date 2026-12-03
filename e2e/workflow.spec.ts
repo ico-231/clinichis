@@ -103,3 +103,30 @@ test.describe('Thu tiền', () => {
     expect(errors).toEqual([])
   })
 })
+
+test.describe('Cận lâm sàng', () => {
+  test('chỉ định xét nghiệm nhập ở quầy tới phòng Xét nghiệm ngay khi tiếp nhận', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Phan Xét Nghiệm')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000111')
+    await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
+    await main.getByRole('button', { name: 'Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('button', { name: 'TP. Hồ Chí Minh' }).click()
+
+    await main.getByRole('button', { name: 'Thêm chỉ định' }).first().click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: /^Xét nghiệm/ }).first().click()
+    await dialog.getByRole('button', { name: 'Thêm chỉ định' }).first().click()
+    await dialog.getByRole('button', { name: 'Tạo chỉ định' }).click()
+    await expect(dialog).toHaveCount(0)
+
+    await main.getByRole('button', { name: 'Khám bệnh' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Khám bệnh' })).toBeVisible()
+    await openScreen(page, 'Cận lâm sàng', 'Xét nghiệm')
+    await expect(page.locator('main tbody tr', { hasText: /PHAN XÉT NGHIỆM/i })).toHaveCount(1)
+    expect(errors).toEqual([])
+  })
+})

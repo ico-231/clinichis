@@ -134,6 +134,11 @@ export function reducer(state: ClinicState, action: Action): ClinicState {
 
 const uid = (prefix: string) => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`
 
+/** Gửi các chỉ định chưa gửi tới nơi thực hiện (giống nút "Gửi" ở màn khám) */
+function sendOrders(orders: ParaclinicalOrderItem[], at: string): ParaclinicalOrderItem[] {
+  return orders.map((o) => (o.sentAt ? o : { ...o, sentAt: at, resultStatus: o.resultStatus ?? 'waiting' }))
+}
+
 function nextPatientCode(patients: Patient[]) {
   const max = patients.reduce((m, p) => Math.max(m, Number(p.code.replace(/\D/g, '')) || 0), 0)
   return `BN${String(max + 1).padStart(6, '0')}`
@@ -186,6 +191,8 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
           ]
         : []
     const status: VisitStatus = input.initialStatus ?? (input.checkInNow ? 'waiting' : 'registered')
+    // Chỉ định nhập ở quầy: tiếp nhận xong là gửi tới nơi thực hiện (lượt chỉ làm CLS không qua bác sĩ vẫn làm được)
+    const orders = status === 'registered' ? (input.paraclinicalOrders ?? []) : sendOrders(input.paraclinicalOrders ?? [], now())
     const paymentStatus: PaymentStatus = input.payNow
       ? totalFee === 0 || payAmt >= totalFee
         ? 'paid'
@@ -209,7 +216,7 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
       serviceId: input.serviceId,
       consultationFee: ck,
       medicationFee: 0,
-      paraclinicalOrders: input.paraclinicalOrders ?? [],
+      paraclinicalOrders: orders,
       fee: totalFee,
       payments,
       paymentStatus,
@@ -377,6 +384,11 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
 
     setVisitStatus: (id: string, status: VisitStatus) => {
       const patch: Partial<Visit> = { status }
+      const visit = getState().visits.find((v) => v.id === id)
+      // Tiếp nhận lượt đặt trước: chỉ định nhập lúc đặt lịch được gửi tới nơi thực hiện
+      if (visit?.status === 'registered' && (status === 'waiting' || status === 'in_progress') && visit.paraclinicalOrders?.some((o) => !o.sentAt)) {
+        patch.paraclinicalOrders = sendOrders(visit.paraclinicalOrders, now())
+      }
       if (status === 'waiting') patch.checkedInAt = now()
       if (status === 'in_progress') patch.startedAt = now()
       if (status === 'done') patch.finishedAt = now()
