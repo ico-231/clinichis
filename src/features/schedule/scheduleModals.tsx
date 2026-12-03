@@ -136,13 +136,14 @@ export function WeeklySetupModal({ initial, onClose, onApply }: { initial: Fixed
         </>
       }
     >
-      <div className="mb-3 flex items-center gap-3">
-        <span className="text-[13px] font-medium">Loại lịch làm việc:</span>
+      {/* <label> bọc cả chữ và ô chọn: trình đọc màn hình đọc được tên ô */}
+      <label className="mb-3 flex items-center gap-3">
+        <span className="shrink-0 text-[13px] font-medium">Loại lịch làm việc:</span>
         <select value={kind} onChange={(e) => setKind(e.target.value as ScheduleKind)} className={cn(input, 'w-[230px]')}>
           <option value="exam">Lịch khám</option>
           <option value="online">Lịch tư vấn trực tuyến</option>
         </select>
-      </div>
+      </label>
       <div className="space-y-2">
         {WEEKDAY_LABEL.map((label, wd) => {
           const list = mine(wd)

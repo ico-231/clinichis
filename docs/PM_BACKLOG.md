@@ -220,3 +220,6 @@ Nguồn: tự rà các phần chưa đi qua ở 2 ca chạy tay (Bệnh án đi�
   Chuyên khoa, Lý do vào viện, Tiền sử…), 5 ô chẩn đoán cùng đọc "Tìm kiếm..." (a11y). _Đã sửa:_ khung nhãn của bệnh án gắn nhãn vào ô
   bằng `useControlLabel` sẵn có; ô chẩn đoán nhận tên riêng ("Chẩn đoán ban đầu", "Chẩn đoán ra viện – bệnh chính"…). Đã quét mọi màn:
   không còn ô nào thiếu tên. +E2E.
+- [x] **3-06.** Quét tiếp các hộp thoại / ngăn kéo (Thêm bệnh mới / cũ, Người bệnh, Thu tiền, Thông tin hoá đơn, Huỷ lượt, Hệ thống, Lịch làm việc,
+  Thiết lập CLS): còn 3 ô chọn không có tên — "Loại lịch làm việc" (hộp Điều chỉnh lịch cố định), "Trả kết quả" và "Loại in" (ngăn Thêm CLS) (a11y).
+  _Đã sửa:_ bọc chữ + ô chọn trong `<label>`; chữ "Loại lịch làm việc:" không còn xuống 2 dòng ở 1024px. +E2E.

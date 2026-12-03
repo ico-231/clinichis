@@ -405,20 +405,21 @@ function ServiceDrawer({ value, isNew, onClose, onSave }: { value: ParaclinicalS
             <option>Mặc định</option>
           </select>
         </ReqField>
-        <div>
+        {/* <label> bọc chữ + ô chọn: trình đọc màn hình đọc được tên ô */}
+        <label className="block">
           <span className="mb-1 block text-[12.5px] font-medium text-ink-2">Trả kết quả</span>
           <select value={s.returnsResult ? 'yes' : 'no'} onChange={(e) => set({ returnsResult: e.target.value === 'yes' })} className={input}>
             <option value="yes">Trả kết quả</option>
             <option value="no">Không trả kết quả</option>
           </select>
-        </div>
-        <div>
+        </label>
+        <label className="block">
           <span className="mb-1 block text-[12.5px] font-medium text-ink-2">Loại in</span>
           <select value={s.printLayout ?? 'portrait'} onChange={(e) => set({ printLayout: e.target.value as 'portrait' | 'landscape' })} className={input}>
             <option value="landscape">In ngang</option>
             <option value="portrait">In dọc</option>
           </select>
-        </div>
+        </label>
       </div>
     </Drawer>
   )

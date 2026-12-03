@@ -165,4 +165,22 @@ test.describe('Dùng bằng bàn phím', () => {
     await expect(main.locator('tbody tr', { hasText: 'Phòng E2E' })).toHaveCount(1)
     expect(errors).toEqual([])
   })
+
+  test('ô chọn trong hộp Điều chỉnh lịch cố định và ngăn Thêm CLS đọc được tên', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Lịch', 'Lịch làm việc')
+    await page.locator('main').getByRole('button', { name: 'Điều chỉnh', exact: true }).click()
+    const adjust = page.getByRole('dialog')
+    await expect(adjust.getByRole('combobox', { name: /Loại lịch làm việc/ })).toHaveValue('exam')
+    await page.keyboard.press('Escape')
+    await expect(adjust).toHaveCount(0)
+
+    await openScreen(page, 'Cận lâm sàng', 'Thiết lập')
+    await page.locator('main').getByRole('button', { name: /^Thêm/ }).first().click()
+    const drawer = page.getByRole('dialog')
+    await expect(drawer.getByRole('combobox', { name: 'Trả kết quả' })).toBeVisible()
+    await expect(drawer.getByRole('combobox', { name: 'Loại in' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
 })
