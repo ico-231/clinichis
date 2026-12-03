@@ -213,3 +213,24 @@ Giữ nguyên nghiệp vụ, trường và luồng của 1.0; chỉ thay lớp n
   - **Chưa làm (cần người dùng quyết):** gán bác sĩ theo dịch vụ hay rút còn 1 bác sĩ; mã phiếu thu trùng dạng mã khám (đối chiếu ảnh 042);
     danh mục địa giới cũ/mới lẫn lộn; quy tắc huỷ lượt "Đang khám" và hoàn tiền theo dòng CLS; cảnh báo bé đã có lượt mở trong ngày,
     giới hạn ngày khám ở form tiếp nhận; ô Dị ứng ở form tiếp nhận; không ghi đè hồ sơ (tên IN HOA) khi nhận bệnh cũ; khoảng tham chiếu XN theo tuổi.
+
+## Giai đoạn Q — Hoàn thiện tự chủ theo vòng (nhánh `auto/hoan-thien`, từ 03/12/2026)
+
+`[CC]` làm trong worktree riêng `clinic-auto/`, tách từ `ui/2026-11` @ `f9fa69b`; chỉ hoàn thiện tính năng sẵn có, không thêm màn / trường /
+trạng thái. Chi tiết từng mục, commit và việc chờ người dùng quyết: `docs/PM_BACKLOG.md`.
+
+- [x] Q1. `[CC]` (03–04/12) Vòng 1 — 43 mục:
+  - **Tiền / trạng thái / dữ liệu (P0):** khoá Công khám khi đã thu; chỉ định có kết quả không huỷ được; chỉ định nhập ở quầy tới phòng CLS;
+    chia doanh thu Công khám / CLS đúng khi có tạm thu; nhiều tab không ghi đè nhau; tab mở qua đêm không dời ngày lượt; chọn khoảng ngày tuỳ chọn.
+  - **Luồng (P1):** cảnh báo dị ứng theo hồ sơ; combo không tăng chỉ định đã thu; không sinh phiếu thu 0đ; chỉ định huỷ / NB không đến hiện rõ,
+    không tính tiền, chỉ định lại được; Dịch vụ chưa thu trừ tạm thu; đặt lịch ngày tới là lịch đặt trước; hoàn thành khi còn chờ kết quả có
+    nhắc; hỏi lại trước khi bỏ thay đổi / ghi đè / xoá hàng loạt; đổi ngày khám cấp lại STT; số lượng thuốc không làm tròn sai; ngày tạo hồ sơ
+    theo giờ máy; sửa hồ sơ từ ngăn lượt dùng đúng ngăn Người bệnh; bản in nhiều trang; store tự chặn chuyển trạng thái sai / thu trùng;
+    hoàn tiền mặc định theo cách khách trả.
+  - **Bàn phím / trình đọc màn hình:** focus trả về nút mở; hộp thoại luôn nhận focus và giữ Tab; Enter lưu ở hộp sửa; chuyển màn đưa focus
+    vào nội dung; ô chọn ở Tiếp nhận dùng phím được; ô lỗi đánh dấu, Lưu đưa tới ô lỗi đầu; ô ngày gõ thẳng được; nhãn từng dòng cụ thể;
+    `aria-sort`; một `h1` ở màn khám.
+  - **Giao diện:** thông báo nổi không che thanh nút cuối màn; tên dài rê chuột xem đủ; chữ mờ đủ tương phản; cột tiền căn phải; trạng thái
+    trống khi lọc có nút xoá lọc; tiền một kiểu "150.000đ"; điện thoại: Hồ sơ người bệnh, Bệnh án, kết quả CĐHA xếp dọc, khung `h-dvh`.
+  - **Hiệu năng / mã:** màn khám gõ không chậm khi có ảnh; doanh thu tính một lần; bỏ mã chết.
+  - Tổng 179 test Vitest + 29 test E2E. Đã chạy tay ca đủ luồng và đối chiếu Tổng quan / Doanh thu / Báo cáo CLS khớp nhau.

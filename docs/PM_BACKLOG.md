@@ -138,3 +138,20 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ `Modal`/`Drawer` nhận `onSubmit` (thân + chân hộp nằm trong `<form>`, nút lưu `type="submit"`): Enter lưu ở hộp Công khám, Cơ cấu tổ chức, Nhân viên, Hoá đơn điện tử, Khung giờ / Lịch linh hoạt / Lịch nghỉ, Điều chỉnh CLS (hộp thu tiền **không** dùng để tránh thu nhầm). Chuyển màn ⇒ focus vào vùng nội dung (bỏ qua khi có hộp thoại hoặc màn mới tự focus ô). Màn khám: hàng chờ là `h2`, chỉ còn 1 `h1` (lượt đang khám). **Phát hiện thêm khi thử tay:** `Portal` chỉ vẽ ở lần render thứ hai nên hộp thoại không có ô tự focus không nhận focus và Tab thoát ra ngoài hộp — sửa `Portal` vẽ ngay. +2 E2E (Enter lưu; focus + Tab vòng trong hộp), sửa 2 E2E theo hành vi mới.
 - [x] **1-43.** Dời ngày demo dời cả Lịch nghỉ / Lịch linh hoạt người dùng tự đặt; báo cáo Hoá đơn không đánh dấu phiếu đã hoàn.
   _Đã sửa:_ báo cáo Hoá đơn: phiếu của lượt đã hoàn tiền gạch số tiền + nhãn "Đã hoàn tiền" (rê chuột xem số và giờ hoàn), file tải về ghi kèm. _Giữ nguyên:_ dời ngày demo áp cho mọi dữ liệu người xem đã tạo (lượt khám cũng dời) nên lịch nghỉ / linh hoạt dời theo là nhất quán. Thử tay: 30 ngày có 2 phiếu đã hoàn.
+
+### Báo cáo vòng 1 (03–04/12)
+
+- **Kết quả:** 43/43 mục xong (P0 7, P1 24, P2 12), không mục nào bỏ. 44 commit `[CC]` từ `f985c26` tới `d959955`, mỗi commit đã qua
+  `tsc` + Vitest + Playwright E2E + thử trên trình duyệt cổng 8445. Test: Vitest 139 → **179**, E2E 12 → **29**.
+- **Phát hiện thêm trong lúc làm (đã sửa luôn trong task):** `Portal` vẽ chậm một nhịp nên hộp thoại không có ô tự focus không nhận
+  focus và Tab thoát ra ngoài hộp (1-42); trạng thái trống trong bảng rộng trôi khỏi màn điện thoại (1-41).
+- **Chạy tay ca đủ luồng (04/12, cổng 8445, 1280 px):** tiếp nhận NB mới (đăng ký → Tiếp nhận → Vào khám) → khám (sinh hiệu) → chỉ định
+  X-quang + Công thức máu, gửi lab → CĐHA trả kết quả (mô tả, kết luận), XN trả kết quả kèm tệp PDF → khám lại (thấy "Kết quả 2", sinh hiệu
+  còn nguyên) → chẩn đoán J20.9 → kê Paracetamol (3 ngày × 2 = 6 gói) → thu tiền (giảm 20.000đ toàn phiếu, khách đưa 400.000đ, thừa 60.000đ)
+  → Hoàn thành. 0 lỗi console.
+- **Đối chiếu báo cáo (hôm nay, trước → sau):** Tổng quan 650.000 → 990.000đ (Phòng khám 780.000 + Dịch vụ 210.000), lượt khám 2 → 3,
+  đơn thuốc 0 → 1, chỉ định 1 → 3, khách mới 0 → 1. Doanh thu bán hàng: 4 phiếu, gốc 1.010.000 − giảm 20.000 = thuần 990.000đ — khớp Tổng quan.
+  Báo cáo CLS: 2 dòng của ca này "Đã thanh toán", 120.000 + 90.000, giảm 0 (giảm toàn phiếu tính vào công khám) — khớp phần Dịch vụ 210.000.
+- **Ghi lại cho vòng 2:** thông báo nổi đè lên chân hộp Thu tiền / phiếu thu (chân hộp cách đáy màn > 48px nên không được nâng);
+  ô tìm chẩn đoán còn giữ chữ sau khi chọn mã.
+- **Chưa kiểm:** in ra giấy / PDF thật; điện thoại thật (mới thử khổ 375×812 giả lập); giao diện tối sau các thay đổi vòng 1.
