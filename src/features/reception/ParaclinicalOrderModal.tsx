@@ -52,6 +52,15 @@ export function ParaclinicalOrderModal(props: ParaclinicalOrderModalProps) {
 
 const NO_LOCKS = new Map<string, string>()
 
+/**
+ * Áp combo lên chỉ định đã có cùng dịch vụ: lấy số lượng lớn hơn, trừ chỉ định đã khoá
+ * (đã thu tiền / phòng CLS đang hoặc đã làm) thì giữ nguyên để tiền thu khớp số lượng.
+ */
+export function comboQuantity(order: ParaclinicalOrderItem, comboQty: number, locked: Map<string, string>): ParaclinicalOrderItem {
+  if (locked.has(order.id)) return order
+  return { ...order, quantity: Math.max(order.quantity, comboQty) }
+}
+
 function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = NO_LOCKS }: ParaclinicalOrderModalProps) {
   const { defaultProviderId, paraclinicalCombos } = useClinicState()
   const { setDefaultProvider, saveParaclinicalCombo } = useClinicActions()
@@ -158,7 +167,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
         if (!svc) continue
         const existingIdx = next.findIndex((o) => o.serviceId === svc.id)
         if (existingIdx >= 0) {
-          next[existingIdx] = { ...next[existingIdx], quantity: Math.max(next[existingIdx].quantity, ci.quantity) }
+          next[existingIdx] = comboQuantity(next[existingIdx], ci.quantity, locked)
         } else {
           next.push({
             id: `ord_${svc.id}_${Math.random().toString(36).slice(2, 6)}`,
