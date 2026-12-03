@@ -15,7 +15,7 @@ import { Donut, HBars, MiniArea, SERIES, StackedBarLine, CATEGORICAL } from '@/c
 import { useClinicState } from '@/store/ClinicStore'
 import { useVisitRows } from '@/store/selectors'
 import { DOCTORS, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL } from '@/store/catalog'
-import { billableLines, clsCharge, isLinePaid } from '@/store/billing'
+import { clsCharge } from '@/store/billing'
 import { ICD10 } from '@/store/icd10'
 import { addDays, ageInYears, formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
 import { formatNumber, formatPhone, normalizeText } from '@/lib/format'
@@ -23,7 +23,7 @@ import { downloadText } from '@/lib/csv'
 import { cn } from '@/lib/cn'
 import { ReceiptModal } from '../billing/ReceiptModal'
 import { LegendRow } from '../dashboard/DashboardPage'
-import { AGE_GROUP_LABEL, ageGroupOf, countBy, localDate, dailyAttendance, inRange, isAttended, netOf, pctChange, previousRange, revenueEntries, type AgeGroup } from './reportData'
+import { AGE_GROUP_LABEL, ageGroupOf, countBy, localDate, dailyAttendance, inRange, isAttended, netOf, pctChange, previousRange, revenueEntries, unpaidReportLines, type AgeGroup } from './reportData'
 import { useExport } from './useExport'
 import type { PaymentMethod } from '@/store/types'
 
@@ -504,7 +504,7 @@ function UnpaidReport() {
   const groups = useMemo(() => {
     const items = rows
       .filter(({ visit: v }) => isAttended(v) && inRange(v.date, from, to) && (doctor === 'all' || v.doctorId === doctor))
-      .flatMap(({ visit, patient }) => billableLines(visit).filter((l) => l.unitPrice > 0 && !isLinePaid(visit, l)).map((l) => ({ visit, patient, line: l })))
+      .flatMap(({ visit, patient }) => unpaidReportLines(visit).map((l) => ({ visit, patient, line: l })))
     const byDate = new Map<string, typeof items>()
     items.forEach((x) => byDate.set(x.visit.date, [...(byDate.get(x.visit.date) ?? []), x]))
     return [...byDate.entries()].sort((a, b) => b[0].localeCompare(a[0]))

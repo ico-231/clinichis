@@ -1,6 +1,6 @@
 import { addDays, ageInYears, parseISODate, toISODate } from '@/lib/date'
-import { lineNet } from '@/store/billing'
-import type { PaymentMethod, Patient, Visit } from '@/store/types'
+import { lineNet, prepaidCredit, unpaidLines } from '@/store/billing'
+import type { PaymentMethod, Patient, ReceiptLine, Visit } from '@/store/types'
 
 /** Ngày địa phương (YYYY-MM-DD) của một ISO datetime */
 export const localDate = (iso: string) => toISODate(new Date(iso))
@@ -106,6 +106,17 @@ export function revenueEntries(visits: Visit[]): RevenueEntry[] {
     }
   }
   return out
+}
+
+/**
+ * Các dòng còn phải thu của một lượt (báo cáo "Dịch vụ chưa thu"): dịch vụ chưa thu (giá > 0) và, nếu đã tạm thu trước
+ * một phần chưa gắn dòng nào, thêm một dòng âm "Đã tạm thu trước" để tổng khớp số "Còn lại" của lượt.
+ */
+export function unpaidReportLines(visit: Visit): ReceiptLine[] {
+  const lines = unpaidLines(visit).filter((l) => l.unitPrice > 0)
+  if (!lines.length) return []
+  const credit = prepaidCredit(visit)
+  return credit > 0 ? [...lines, { kind: 'consultation', refId: 'prepaid', name: 'Đã tạm thu trước', unit: '', quantity: 1, unitPrice: -credit, discount: 0 }] : lines
 }
 
 export const netOf = (e: RevenueEntry) => (e.kind === 'payment' ? e.amount : -e.amount)

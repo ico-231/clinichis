@@ -64,8 +64,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [x] **1-12. Báo cáo CLS: doanh thu cộng cả chỉ định huỷ / chưa thu; phiếu có 1 chỉ định huỷ thì mãi "Chưa thanh toán".**
   `paraclinical/clsData.ts:83-84`, `ClsReportPage.tsx:54-62`. Lợi: QL.
   _Đã sửa:_ `buildOrderGroups` (thuần): tổng tiền chỉ tính chỉ định còn tính phí, "Đã thanh toán" xét trên chỉ định tính phí, phiếu toàn huỷ là "Không tính tiền"; lọc thanh toán theo đó. +2 test.
-- [ ] **1-13. "Dịch vụ chưa thu" báo nợ cao hơn thực tế** (không trừ tiền đã tạm thu). `reports/ReportsPage.tsx:507`. Lượt mẫu "Một phần"
+- [x] **1-13. "Dịch vụ chưa thu" báo nợ cao hơn thực tế** (không trừ tiền đã tạm thu). `reports/ReportsPage.tsx:507`. Lượt mẫu "Một phần"
   CK 150k đã thu 80k ⇒ báo nợ 150k. Lợi: TN, QL.
+  _Đã sửa:_ thêm dòng âm "Đã tạm thu trước" cho lượt có tạm thu (`unpaidReportLines`), tổng khớp số còn lại. +2 test.
 - [ ] **1-14. Chỉ định lại dịch vụ đã huỷ / NB không đến vẫn mang trạng thái cũ** (`mergeOrders` ghép theo nơi làm + dịch vụ).
   `examination/ExamWorkspace.tsx:198-206`. Lợi: BS, CLS.
 - [ ] **1-15. Đặt lịch ngày tới ở quầy không hiện trong Lịch hẹn** (luôn `walk_in`). `ReceptionIntakeView.tsx:422`, `schedule/AppointmentsPage.tsx:51`. Lợi: LT.

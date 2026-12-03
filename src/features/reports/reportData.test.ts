@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { netOf, revenueEntries } from './reportData'
+import { netOf, revenueEntries, unpaidReportLines } from './reportData'
 import type { Visit } from '@/store/types'
 
 const visit = (payments: Visit['payments'], consultationFee?: number) => ({ id: 'v1', payments, consultationFee }) as Visit
@@ -79,5 +79,28 @@ describe('revenueEntries', () => {
     ])
     expect(es[0]).toMatchObject({ consultation: 80_000, paraclinical: 200_000 })
     expect(es[1]).toMatchObject({ consultation: -80_000, paraclinical: -200_000 })
+  })
+})
+
+describe('Dịch vụ chưa thu', () => {
+  it('trừ phần đã tạm thu: tổng các dòng bằng số còn lại của lượt', () => {
+    // CK 150k, đã tạm thu 80k (phiếu không dòng) => còn 70k
+    const v = {
+      id: 'v1',
+      serviceId: 's1',
+      consultationFee: 150_000,
+      fee: 150_000,
+      paymentStatus: 'partial',
+      paraclinicalOrders: [],
+      payments: [{ id: 'p1', kind: 'payment', amount: 80_000, method: 'cash', at }],
+    } as unknown as Visit
+    const lines = unpaidReportLines(v)
+    expect(lines.map((l) => l.name)).toContain('Đã tạm thu trước')
+    expect(lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0)).toBe(70_000)
+  })
+
+  it('lượt đã thu đủ: không có dòng nào', () => {
+    const v = { id: 'v2', serviceId: 's1', consultationFee: 150_000, fee: 150_000, paymentStatus: 'paid', paraclinicalOrders: [], payments: [{ id: 'p', kind: 'payment', amount: 150_000, method: 'cash', at }] } as unknown as Visit
+    expect(unpaidReportLines(v)).toEqual([])
   })
 })
