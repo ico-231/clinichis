@@ -179,10 +179,15 @@ export function SchedulePage() {
                   return (
                     <div
                       key={c.iso}
-                      role="button"
-                      tabIndex={0}
+                      role={c.iso >= today ? 'button' : undefined}
+                      tabIndex={c.iso >= today ? 0 : undefined}
                       onClick={() => c.iso >= today && openAdd(c.iso)}
-                      onKeyDown={(e) => e.key === 'Enter' && c.iso >= today && openAdd(c.iso)}
+                      onKeyDown={(e) => {
+                        // Enter / Space trên lịch có sẵn (nút bên trong ô) chỉ mở lịch đó, không mở thêm hộp "Thêm"
+                        if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ') || c.iso < today) return
+                        e.preventDefault()
+                        openAdd(c.iso)
+                      }}
                       className={cn(
                         'thin-scroll min-h-[78px] overflow-y-auto border-r border-b border-line p-1.5 text-right text-[12px] transition-colors [&:nth-child(7n)]:border-r-0',
                         isToday && 'bg-accent-tint',
@@ -235,6 +240,7 @@ export function SchedulePage() {
       )}
       {editFixed && (
         <SlotEditModal
+          key={editFixed.id}
           title="Điều chỉnh lịch làm việc cố định"
           slot={editFixed}
           others={sch.fixed.filter((s) => s.weekday === editFixed.weekday && s.kind === editFixed.kind && s.enabled)}
@@ -251,6 +257,7 @@ export function SchedulePage() {
       )}
       {editFlex && (
         <SlotEditModal
+          key={editFlex.slot.id}
           title={editFlex.isNew ? 'Thêm lịch làm việc linh hoạt' : 'Điều chỉnh lịch làm việc linh hoạt'}
           slot={editFlex.slot}
           others={sch.flexible.filter((f) => f.date === editFlex.slot.date && f.enabled)}
@@ -265,6 +272,7 @@ export function SchedulePage() {
       )}
       {editLeave && (
         <LeaveModal
+          key={editLeave.leave.id}
           leave={editLeave.leave}
           onClose={() => setEditLeave(null)}
           onDelete={editLeave.isNew ? undefined : () => (save({ ...sch, leaves: sch.leaves.filter((l) => l.id !== editLeave.leave.id) }, 'Đã xoá lịch nghỉ'), setEditLeave(null))}
