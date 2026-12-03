@@ -72,6 +72,16 @@ export function draftFromVisit(visit: Visit, knownAllergies?: string): ExamDraft
   }
 }
 
+/**
+ * Ghi chú dị ứng dùng để cảnh báo khi kê đơn: gộp ô "Dị ứng" của phiếu khám với tiền sử dị ứng trong hồ sơ
+ * (hồ sơ có thể được sửa trong lúc khám / sau lần lưu đầu nên phiếu khám không tự có).
+ */
+export function allergyTextFor(draft: Pick<ExamDraft, 'allergy' | 'allergyNote'>, patientAllergies?: string) {
+  const parts = [draft.allergy ? draft.allergyNote.trim() : '', patientAllergies?.trim() ?? ''].filter(Boolean)
+  const unique = parts.filter((p, i) => parts.findIndex((q) => q.toLocaleLowerCase('vi') === p.toLocaleLowerCase('vi')) === i)
+  return unique.join('; ')
+}
+
 /** Phí công khám theo dịch vụ đang chọn */
 export const consultationFeeOf = (serviceId: string) => serviceById(serviceId)?.price ?? 0
 

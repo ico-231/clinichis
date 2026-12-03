@@ -50,8 +50,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 
 ### P1
 
-- [ ] **1-08. Cảnh báo dị ứng khi kê chỉ dựa vào bản nháp.** Thêm dị ứng vào hồ sơ trong lúc khám / sau lần lưu đầu thì kê đúng thuốc đó không cảnh báo.
+- [x] **1-08. Cảnh báo dị ứng khi kê chỉ dựa vào bản nháp.** Thêm dị ứng vào hồ sơ trong lúc khám / sau lần lưu đầu thì kê đúng thuốc đó không cảnh báo.
   `examination/PrescriptionSection.tsx:56-75`. Lợi: BS.
+  _Đã sửa:_ đối chiếu cả ô Dị ứng của phiếu khám lẫn tiền sử dị ứng trong hồ sơ (`allergyTextFor`). +1 test.
 - [ ] **1-09. Áp combo làm tăng số lượng chỉ định đã thu / đang làm** (bỏ qua khoá). `reception/ParaclinicalOrderModal.tsx:159`. Lợi: TN.
 - [ ] **1-10. Thu trước ở Tiếp nhận rồi tổng về 0đ ⇒ phiếu thu 0đ + "Đã thanh toán"** (trái K5); tổng giảm thì không nhắc trả lại khách.
   `reception/ReceptionIntakeView.tsx:431-433, 1131`, `storeLogic.ts:165-190`. Lợi: LT, TN.

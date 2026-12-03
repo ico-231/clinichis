@@ -11,7 +11,7 @@ import { normalizeText } from '@/lib/format'
 import { formatDateTimeVN } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import { Section, boxInput, type DraftUpdate } from './ExamSections'
-import { computeQuantity, type ExamDraft } from './examDraft'
+import { allergyTextFor, computeQuantity, type ExamDraft } from './examDraft'
 import { TemplateManagerModal } from './TemplateManagerModal'
 import type { Drug, PrescriptionItem, PrescriptionTemplate } from '@/store/types'
 
@@ -19,6 +19,8 @@ interface Props {
   draft: ExamDraft
   update: DraftUpdate
   sentAt?: string
+  /** Tiền sử dị ứng trong hồ sơ người bệnh (cảnh báo cả khi phiếu khám chưa ghi) */
+  patientAllergies?: string
   onPrint: () => void
   onSend: () => void
 }
@@ -47,14 +49,14 @@ function itemFromDrug(d: Drug): PrescriptionItem {
 }
 
 /** Kê đơn thuốc (chỉ kê – không bán thuốc). Số lượng tự tính theo số ngày × liều. */
-export function PrescriptionSection({ draft, update, sentAt, onPrint, onSend }: Props) {
+export function PrescriptionSection({ draft, update, sentAt, patientAllergies, onPrint, onSend }: Props) {
   const toast = useToast()
   const items = draft.prescription
   const searchRef = useRef<HTMLInputElement>(null)
   const [saveTplOpen, setSaveTplOpen] = useState(false)
 
   const setItems = (next: PrescriptionItem[]) => update({ prescription: next })
-  const allergyNote = draft.allergy ? draft.allergyNote : ''
+  const allergyNote = allergyTextFor(draft, patientAllergies)
   const patchItem = (id: string, patch: Partial<PrescriptionItem>) =>
     setItems(
       items.map((it) => {

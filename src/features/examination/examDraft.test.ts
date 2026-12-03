@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { computeBmi, computeQuantity, doseSummary } from './examDraft'
+import { allergyTextFor, computeBmi, computeQuantity, doseSummary } from './examDraft'
+import { allergyConflict, drugById } from '@/store/drugCatalog'
 import { RUNTIME, runtimeCode } from '@/store/runtime'
 import { emrCodeOf } from '../emr/emrData'
 import type { PrescriptionItem, Visit } from '@/store/types'
 
 describe('tính toán khi khám', () => {
+  it('cảnh báo dị ứng dựa cả vào hồ sơ người bệnh, không chỉ ô dị ứng của phiếu khám', () => {
+    const amox = drugById('dr06')!
+    const note = allergyTextFor({ allergy: false, allergyNote: '' }, 'Penicillin')
+    expect(note).toBe('Penicillin')
+    expect(allergyConflict(amox, note)).toBe(true)
+    expect(allergyTextFor({ allergy: true, allergyNote: 'Penicillin' }, 'penicillin')).toBe('Penicillin')
+    expect(allergyTextFor({ allergy: true, allergyNote: 'Sữa bò' }, 'Penicillin')).toBe('Sữa bò; Penicillin')
+    expect(allergyTextFor({ allergy: false, allergyNote: 'cũ' }, undefined)).toBe('')
+  })
+
   it('BMI = cân nặng / (chiều cao m)^2, chấp nhận dấu phẩy', () => {
     expect(computeBmi('68', '8,2')).toBe('17.7')
     expect(computeBmi('', '20')).toBe('')
