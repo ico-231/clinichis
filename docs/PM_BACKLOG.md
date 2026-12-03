@@ -95,8 +95,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [x] **1-24. `UnderlineSelect` (Công khám, Nhóm máu, Mối quan hệ ở Tiếp nhận) không chọn được bằng phím, nút thiếu nhãn.**
   `reception/UnderlineControls.tsx:206-221`. Lợi: LT.
   _Đã sửa:_ nút là `combobox` có nhãn "Tên ô: giá trị", danh sách `listbox/option`; ô không tìm kiếm: ↓/↑ mở và đi dòng, Home/End, Enter/Space chọn, Tab đóng; lỗi gắn `aria-invalid`/`aria-describedby`. +1 E2E, sửa 3 bộ chọn E2E cũ theo vai mới.
-- [ ] **1-25. Lỗi kiểm tra ô không gắn `aria-invalid`/`aria-describedby`; ngăn Người bệnh bấm Lưu có lỗi không đưa tới ô lỗi.**
+- [x] **1-25. Lỗi kiểm tra ô không gắn `aria-invalid`/`aria-describedby`; ngăn Người bệnh bấm Lưu có lỗi không đưa tới ô lỗi.**
   `UnderlineControls.tsx:34,79,226`, `PatientFormDrawer.tsx:302`. Lợi: LT.
+  _Đã sửa:_ ô nhập / ô ngày / ô chọn ở Tiếp nhận gắn `aria-invalid` + `aria-describedby` tới dòng lỗi; ngăn Người bệnh bấm Lưu còn lỗi thì focus ô lỗi đầu tiên (ô Họ tên, SĐT… giờ được gắn nhãn tự động). +1 E2E; thử tay form Tiếp nhận: 4 ô lỗi đều được đánh dấu.
 - [ ] **1-26. `DatePicker` không gõ được ngày, nút không có nhãn cho trình đọc màn hình.** `ui/DatePicker.tsx:38-56`. Lợi: LT, BS.
 - [ ] **1-27. Bản in dài có thể chỉ ra trang đầu** (lớp phủ `fixed overflow` khi in); thiếu `break-inside: avoid`. `index.css:305-320`. Lợi: BS, TN.
 - [ ] **1-28. Đổi "Ngày khám" ở màn khám giữ STT/mã của ngày cũ ⇒ trùng STT, trùng mã bệnh án ở ngày mới.** `ExamSections.tsx:118`. Lợi: LT, BS.

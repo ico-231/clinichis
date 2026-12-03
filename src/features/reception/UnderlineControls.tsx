@@ -31,8 +31,9 @@ export function CardSectionHeader({
   )
 }
 
-export function FieldLabel({ label, required }: { label: string; required?: boolean }) {
-  const { ref, labelId } = useControlLabel<HTMLLabelElement>()
+/** Nhãn trên ô; có `error` + `errorId` thì ô nhập đi kèm được đánh dấu lỗi và trỏ tới dòng lỗi (trình đọc màn hình) */
+export function FieldLabel({ label, required, error, errorId }: { label: string; required?: boolean; error?: string; errorId?: string }) {
+  const { ref, labelId } = useControlLabel<HTMLLabelElement>(error, errorId)
   return (
     <label ref={ref} id={labelId} className="block text-[12.5px] font-semibold text-ink">
       {label}
@@ -63,9 +64,10 @@ export function UnderlineInput({
   className,
   ...props
 }: UnderlineInputProps) {
+  const errorId = useId()
   return (
     <div className={wrapperClassName}>
-      <FieldLabel label={label} required={required} />
+      <FieldLabel label={label} required={required} error={error} errorId={errorId} />
       <div className="relative mt-0.5 flex items-center">
         <input
           {...props}
@@ -79,7 +81,9 @@ export function UnderlineInput({
         {rightSlot && <div className="absolute right-2 flex items-center">{rightSlot}</div>}
       </div>
       {error ? (
-        <p className="mt-1 text-[11px] text-danger-ink">{error}</p>
+        <p id={errorId} className="mt-1 text-[11px] text-danger-ink">
+          {error}
+        </p>
       ) : helper ? (
         <p className="mt-1 text-[11px] text-ink-4">{helper}</p>
       ) : null}
@@ -359,6 +363,7 @@ export function UnderlineDateField({
   className?: string
 }) {
   const [open, setOpen] = useState(false)
+  const errorId = useId()
   const [text, setText] = useState(() => isoToDisplay(value))
   const [cursor, setCursor] = useState(() => parseISODate(value || todayISO()))
   const [view, setView] = useState<'days' | 'months' | 'years'>('days')
@@ -412,7 +417,7 @@ export function UnderlineDateField({
 
   return (
     <div className={className}>
-      <FieldLabel label={label} required={required} />
+      <FieldLabel label={label} required={required} error={error} errorId={errorId} />
       <div
         ref={wrapRef}
         className={cn(
@@ -443,7 +448,11 @@ export function UnderlineDateField({
           <CalendarDays className="h-3.5 w-3.5" />
         </button>
       </div>
-      {error && <p className="mt-1 text-[11px] text-danger-ink">{error}</p>}
+      {error && (
+        <p id={errorId} className="mt-1 text-[11px] text-danger-ink">
+          {error}
+        </p>
+      )}
 
       <Popover open={open} onClose={() => setOpen(false)} anchorRef={wrapRef} className="w-[252px] p-3">
         <div className="select-none">
