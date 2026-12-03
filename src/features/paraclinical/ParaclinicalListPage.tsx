@@ -259,7 +259,7 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
                         </td>
                         <td className="px-3 py-2.5 font-semibold text-info-ink tabular-nums">{g.code}</td>
                         <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-                          <PerformMenu value={g.perform} choices={groupChoices(g)} onChange={(to) => setGroupPerform(g, to)} />
+                          <PerformMenu label={`phiếu ${g.code}`} value={g.perform} choices={groupChoices(g)} onChange={(to) => setGroupPerform(g, to)} />
                         </td>
                         {show('patient') && (
                           <td className="px-3 py-2.5">
@@ -289,10 +289,10 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
                         )}
                         <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                           <span className="inline-flex gap-1.5">
-                            <IconBtn label="Xem phiếu thu" onClick={() => setReceiptsFor(g)}>
+                            <IconBtn label={`Xem phiếu thu ${g.code}`} onClick={() => setReceiptsFor(g)}>
                               <ReceiptText className="h-3.5 w-3.5" />
                             </IconBtn>
-                            <IconBtn label="In phiếu chỉ định" onClick={() => setPrintFor(g)}>
+                            <IconBtn label={`In phiếu chỉ định ${g.code}`} onClick={() => setPrintFor(g)}>
                               <Printer className="h-3.5 w-3.5" />
                             </IconBtn>
                           </span>
@@ -420,7 +420,7 @@ function GroupDetail({
                   {showD('amount') && <td className="py-2.5 text-right font-medium text-ink tabular-nums">{formatNumber(o.unitPrice * o.quantity)}</td>}
                   {showD('perform') && (
                     <td className="py-2.5 pl-4">
-                      <PerformMenu value={st} choices={performChoices(o)} onChange={(to) => onPerform(o, to)} />
+                      <PerformMenu label={o.name} value={st} choices={performChoices(o)} onChange={(to) => onPerform(o, to)} />
                     </td>
                   )}
                   <td className="py-2.5">
@@ -432,11 +432,18 @@ function GroupDetail({
                   <td className="py-2.5 pr-3.5 text-right">
                     <span className="inline-flex gap-1.5">
                       {has && (
-                        <Button size="sm" variant="ghost" onClick={() => onView(o)}>
+                        <Button size="sm" variant="ghost" onClick={() => onView(o)} aria-label={`Xem kết quả ${o.name}`}>
                           Xem
                         </Button>
                       )}
-                      <Button size="sm" variant="outline" disabled={locked} leftIcon={has ? <Pencil className="h-3.5 w-3.5" /> : <Upload className="h-3.5 w-3.5" />} onClick={() => onEdit(o)}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={locked}
+                        leftIcon={has ? <Pencil className="h-3.5 w-3.5" /> : <Upload className="h-3.5 w-3.5" />}
+                        onClick={() => onEdit(o)}
+                        aria-label={`${has ? 'Cập nhật kết quả' : 'Trả kết quả'} ${o.name}`}
+                      >
                         {has ? 'Cập nhật kết quả' : 'Trả kết quả'}
                       </Button>
                     </span>
@@ -478,7 +485,8 @@ function GroupDetail({
   )
 }
 
-function PerformMenu({ value, choices, onChange }: { value: PerformStatus; choices: PerformStatus[]; onChange: (to: PerformStatus) => void }) {
+/** `label`: tên dịch vụ / mã phiếu để trình đọc màn hình phân biệt các nút trạng thái giống nhau trên từng dòng */
+function PerformMenu({ label, value, choices, onChange }: { label: string; value: PerformStatus; choices: PerformStatus[]; onChange: (to: PerformStatus) => void }) {
   const tone = PERFORM_STATUS[value].tone
   const chip = cn(
     'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap',
@@ -500,11 +508,14 @@ function PerformMenu({ value, choices, onChange }: { value: PerformStatus; choic
     <DropdownMenu
       align="start"
       className="w-44"
-      renderTrigger={({ ref, toggle }) => (
+      renderTrigger={({ ref, toggle, open }) => (
         <button
           ref={ref}
           type="button"
           onClick={toggle}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={`Trạng thái thực hiện ${label}: ${PERFORM_STATUS[value].label}`}
           className={cn(chip, 'transition-opacity hover:opacity-90')}
         >
           {value === 'done' ? <Check className="h-3 w-3" /> : <Hourglass className="h-3 w-3" />}

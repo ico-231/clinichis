@@ -102,7 +102,7 @@ export function ParaclinicalSection({ draft, update, savedOrders, isPaid, onAdd,
                 <span className="block truncate text-[13px] font-medium text-ink">{o.name}</span>
                 <span className="block truncate text-xs text-ink-4">{o.result?.conclusion ? `Kết luận: ${htmlToText(o.result.conclusion)}` : `${o.result?.files.length ?? 0} tệp kết quả`}</span>
               </span>
-              <Button size="sm" variant="outline" leftIcon={<Eye className="h-3.5 w-3.5" />} onClick={() => onViewResult(o.id)}>
+              <Button size="sm" variant="outline" leftIcon={<Eye className="h-3.5 w-3.5" />} onClick={() => onViewResult(o.id)} aria-label={`Xem kết quả ${o.name}`}>
                 Xem kết quả
               </Button>
             </li>
@@ -210,7 +210,7 @@ export function ParaclinicalSection({ draft, update, savedOrders, isPaid, onAdd,
                           )}
                         </div>
                         <div className="flex items-center justify-end gap-1">
-                          <Button size="sm" variant="ghost" disabled={o.resultStatus !== 'has_result'} onClick={() => onViewResult(o.id)} leftIcon={<Eye className="h-3.5 w-3.5" />}>
+                          <Button size="sm" variant="ghost" disabled={o.resultStatus !== 'has_result'} onClick={() => onViewResult(o.id)} leftIcon={<Eye className="h-3.5 w-3.5" />} aria-label={`Xem kết quả ${o.name}`}>
                             Xem kết quả
                           </Button>
                           <DropdownMenu

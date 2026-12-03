@@ -169,7 +169,12 @@ test.describe('Cận lâm sàng', () => {
     // Màn khám chỉ có một h1: lượt đang khám
     await expect(page.locator('main h1')).toHaveCount(1)
     await openScreen(page, 'Cận lâm sàng', 'Xét nghiệm')
-    await expect(page.locator('main tbody tr', { hasText: /PHAN XÉT NGHIỆM/i })).toHaveCount(1)
+    const row = page.locator('main tbody tr', { hasText: /PHAN XÉT NGHIỆM/i })
+    await expect(row).toHaveCount(1)
+    // Nút trên từng dòng đọc kèm mã phiếu / tên dịch vụ: trình đọc màn hình phân biệt được các dòng
+    await expect(row.getByRole('button', { name: /^Trạng thái thực hiện phiếu I\d+: Chờ thực hiện$/ })).toBeVisible()
+    await row.getByRole('button', { name: /^Mở chỉ định I\d+$/ }).click()
+    await expect(page.locator('main').getByRole('button', { name: /^Trả kết quả \S/ })).toBeVisible()
     expect(errors).toEqual([])
   })
 })

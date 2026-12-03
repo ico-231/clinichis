@@ -209,3 +209,7 @@ Nguồn: tự rà các phần chưa đi qua ở 2 ca chạy tay (Bệnh án đi�
 - [x] **3-02.** Bệnh án: ô "Ngày tạo" chia 3 cột với Giờ tạo / Đối tượng nên ở màn dưới 1280px và điện thoại bị cắt mất số cuối của năm
   ("04 / 12 / 202") (UI). _Đã sửa:_ dưới 1280px hàng này chia 2 cột (ngày rộng hơn giờ), Đối tượng xuống dòng; từ 1280px giữ 3 cột.
   Đã quét mọi màn ở 1024px và 375px: không còn ô nào bị cắt chữ. +E2E (1280 / 1024 / 375px ô Ngày tạo hiện đủ).
+- [x] **3-03.** Danh sách Xét nghiệm / CĐHA: nút "Trả kết quả", "Xem", nút trạng thái thực hiện ở mỗi dòng và "Xem phiếu thu" / "In phiếu chỉ định"
+  ở mỗi phiếu đọc giống hệt nhau — trình đọc màn hình không biết đang ở dòng nào; nút "Xem kết quả" ở màn Khám cũng vậy (a11y).
+  _Đã sửa:_ nhãn đọc kèm tên dịch vụ / mã phiếu ("Trả kết quả CRP định lượng", "Trạng thái thực hiện phiếu I…: Chờ thực hiện");
+  nút trạng thái báo đang mở / đóng menu. Chữ hiện trên màn giữ nguyên. +E2E.
