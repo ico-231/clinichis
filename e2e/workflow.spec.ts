@@ -255,4 +255,18 @@ test.describe('Người bệnh', () => {
     await expect(detail.getByRole('button', { name: 'Sửa hồ sơ' })).toBeVisible()
     expect(errors).toEqual([])
   })
+
+  test('tìm không ra: báo rõ từ khoá và có nút xoá từ khoá', async ({ page }) => {
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Người bệnh')
+    const main = page.locator('main')
+    await expect(main.locator('tbody tr').first()).toBeVisible()
+    const rowsBefore = await main.locator('tbody tr').count()
+    await main.getByRole('textbox', { name: 'Tìm theo số điện thoại hoặc họ tên' }).fill('zzz không có')
+    await main.getByRole('button', { name: 'Tìm', exact: true }).click()
+    await expect(main.getByText('Không tìm thấy người bệnh')).toBeVisible()
+    await main.getByRole('button', { name: 'Xoá từ khoá' }).click()
+    await expect(main.locator('tbody tr')).toHaveCount(rowsBefore)
+    await expect(main.getByRole('textbox', { name: 'Tìm theo số điện thoại hoặc họ tên' })).toHaveValue('')
+  })
 })

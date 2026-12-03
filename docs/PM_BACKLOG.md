@@ -126,7 +126,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ bản chụp "chưa lưu" bỏ kết quả CLS (ảnh / tệp) và chỉ tính lại khi bản nháp đổi; `paidLineKeys` nhớ theo đối tượng lượt (WeakMap, dữ liệu không sửa tại chỗ); báo cáo tổng quan tính doanh thu một lần. +1 test; thử tay: gõ → "Chưa lưu", xoá lại → hết.
 - [x] **1-37.** Dọn mã chết: ~~`forms.tsx`~~ (đã xoá ở 1-31), action `ADD_RESULT_TEMPLATE`, import rỗng `ExamWorkspace.tsx:20`.
   _Đã sửa:_ bỏ action `ADD_RESULT_TEMPLATE` (không nơi nào gọi) và import rỗng (trùng với thay đổi chưa commit ở `clinic/` — gộp không xung đột vì giống hệt).
-- [ ] **1-38.** Trạng thái trống khi đang lọc ở Người bệnh / Bệnh án / CLS chỉ "Không có dữ liệu" (Lễ tân ghi rõ + nút xoá lọc).
+- [x] **1-38.** Trạng thái trống khi đang lọc ở Người bệnh / Bệnh án / CLS chỉ "Không có dữ liệu" (Lễ tân ghi rõ + nút xoá lọc).
+  _Đã sửa:_ Người bệnh (tìm không ra ⇒ nêu từ khoá + "Xoá từ khoá"; không từ khoá ⇒ nhắc tìm trên toàn bộ hồ sơ), Bệnh án điện tử và danh sách CLS (đang lọc ⇒ "Xoá bộ lọc"). Chỉ chữ + nút, như Lễ tân. +1 E2E; thử tay danh sách Xét nghiệm.
 - [ ] **1-39.** Nhãn trình đọc màn hình chung chung ("Thao tác", "Xoá", "Giảm giá" mọi dòng); ô chọn số dòng / phương thức thu thiếu nhãn; thiếu `aria-sort`.
 - [ ] **1-40.** Định dạng tiền "150.000 đ" vs "150.000đ", ngày giờ 4 kiểu khác nhau.
 - [ ] **1-41.** Điện thoại: Hồ sơ người bệnh / Xem kết quả / Trả kết quả CĐHA / Bệnh án 2 cột cố định; khung `h-screen` bị thanh địa chỉ che.

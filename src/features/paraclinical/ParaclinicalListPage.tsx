@@ -229,7 +229,22 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
                 {pageRows.length === 0 && (
                   <tr>
                     <td colSpan={colCount + 1}>
-                      <EmptyState />
+                      {query || providerId !== 'all' || perform !== 'all' || result !== 'all' || adv.payment !== 'all' || adv.orderedAt !== 'all' || adv.performedAt !== 'all' ? (
+                        <EmptyState
+                          description="Không có chỉ định phù hợp với bộ lọc hiện tại (trong khoảng ngày đã chọn)."
+                          action={
+                            <Button
+                              size="sm"
+                              variant="soft"
+                              onClick={() => (setQuery(''), setProviderId('all'), setPerform('all'), setResult('all'), setAdv({ payment: 'all', orderedAt: 'all', performedAt: 'all' }), setPage(1))}
+                            >
+                              Xoá bộ lọc
+                            </Button>
+                          }
+                        />
+                      ) : (
+                        <EmptyState description="Không có chỉ định trong khoảng ngày đã chọn." />
+                      )}
                     </td>
                   </tr>
                 )}

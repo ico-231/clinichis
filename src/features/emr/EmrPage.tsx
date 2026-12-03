@@ -121,7 +121,22 @@ export function EmrPage() {
                 {pageRows.length === 0 && (
                   <tr>
                     <td colSpan={9}>
-                      <EmptyState />
+                      {query || from || to || state !== 'all' || sign !== 'all' ? (
+                        <EmptyState
+                          description="Không có bệnh án phù hợp với bộ lọc hiện tại."
+                          action={
+                            <Button
+                              size="sm"
+                              variant="soft"
+                              onClick={() => (setInput(''), setQuery(''), setFrom(''), setTo(''), setState('all'), setSign('all'), setPage(1))}
+                            >
+                              Xoá bộ lọc
+                            </Button>
+                          }
+                        />
+                      ) : (
+                        <EmptyState description="Bệnh án được tạo khi người bệnh đã khám." />
+                      )}
                     </td>
                   </tr>
                 )}

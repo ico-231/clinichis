@@ -145,7 +145,20 @@ export function PatientsPage() {
                 {pageRows.length === 0 && (
                   <tr>
                     <td colSpan={9}>
-                      <EmptyState />
+                      {/* Có từ khoá: đã tìm trên toàn bộ hồ sơ; không có: chỉ xét người tạo mới / đến khám trong khoảng ngày */}
+                      {query ? (
+                        <EmptyState
+                          title="Không tìm thấy người bệnh"
+                          description={`Không có hồ sơ nào khớp “${query}” (tìm theo họ tên, mã NB hoặc số điện thoại).`}
+                          action={
+                            <Button size="sm" variant="soft" onClick={() => (setInput(''), setQuery(''), setPage(1))}>
+                              Xoá từ khoá
+                            </Button>
+                          }
+                        />
+                      ) : (
+                        <EmptyState description="Không có người bệnh tạo mới hoặc đến khám trong khoảng ngày đã chọn. Nhập tên / số điện thoại để tìm trên toàn bộ hồ sơ." />
+                      )}
                     </td>
                   </tr>
                 )}
