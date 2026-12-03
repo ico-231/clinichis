@@ -234,3 +234,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
     trống khi lọc có nút xoá lọc; tiền một kiểu "150.000đ"; điện thoại: Hồ sơ người bệnh, Bệnh án, kết quả CĐHA xếp dọc, khung `h-dvh`.
   - **Hiệu năng / mã:** màn khám gõ không chậm khi có ảnh; doanh thu tính một lần; bỏ mã chết.
   - Tổng 179 test Vitest + 29 test E2E. Đã chạy tay ca đủ luồng và đối chiếu Tổng quan / Doanh thu / Báo cáo CLS khớp nhau.
+- [x] Q2. `[CC]` (04/12) Vòng 2 — 5 mục, phần lớn thấy khi chạy tay ca đủ luồng: thông báo nổi không đè chân hộp Thu tiền / phiếu thu
+  (chỉ né thanh nút của lớp phủ trên cùng, đo lại khi hộp mở / đóng); form Tiếp nhận còn lỗi thì đưa con trỏ tới ô lỗi đầu; ô tìm chẩn đoán
+  xoá chữ đã dùng khi đóng danh sách; điện thoại: cột Người bệnh ở danh sách CLS không bị bóp; hộp Thêm chỉ định CLS đọc kèm tên dịch vụ.
+  Chạy tay ca thứ hai (hoàn thành trước, thu sau; giảm % theo dòng; chuyển khoản) — Tổng quan / Doanh thu / Báo cáo CLS khớp. 180 Vitest + 30 E2E.

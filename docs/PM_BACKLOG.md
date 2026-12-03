@@ -172,7 +172,24 @@ sắp xếp làm đổi mảng gốc của store — hai mục sau không thấy
 ### P2
 - [x] **2-02.** Ô tìm chẩn đoán còn giữ chữ (vd. "J02") sau khi đã chọn mã và đóng danh sách — trông như chưa nhập xong (BS).
   _Đã sửa:_ chữ tìm đã dùng để chọn mã thì đóng danh sách (Esc, bấm ra ngoài, Tab) là xoá; chữ chưa dùng vẫn giữ để thêm chẩn đoán tự do. Ô này dùng chung ở màn khám và Bệnh án. Bổ sung E2E khám bệnh.
-- [ ] **2-05.** Hộp Thêm chỉđịnh CLS: nút "+" / "Bỏ chọn" mỗi dòng, nút tăng / giảm / xoá số lượng đều cùng một tên — trình đọc màn hình
+- [x] **2-05.** Hộp Thêm chỉ định CLS: nút "+" / "Bỏ chọn" mỗi dòng, nút tăng / giảm / xoá số lượng đều cùng một tên — trình đọc màn hình
   không biết đang thêm dịch vụ nào (BS, LT).
+  _Đã sửa (`5559dbf`):_ đọc kèm tên dịch vụ ("Thêm chỉ định Siêu âm bụng tổng quát", "Tăng số lượng …", "Xoá chỉ định …"). Ô chọn mẫu /
+  camera ở hộp trả kết quả CĐHA đã có nhãn (kiểm lại, không sửa).
 - [x] **2-03.** Điện thoại: cột "Người bệnh" ở danh sách CĐHA / Xét nghiệm bị bóp còn vài chữ một dòng (CLS).
   _Đã sửa:_ cột giữ tối thiểu 180px (bảng cuộn ngang). Thử 375px: các bảng khác không có cột chữ nào bị bóp (cột hẹp còn lại là STT / ô tích / liều).
+
+### Báo cáo vòng 2 (04/12)
+
+- **Kết quả:** 5/5 mục xong (P1: 2-01, 2-04; P2: 2-02, 2-03, 2-05), không mục nào bỏ. Commit `0da14b5`, `320090e`, `5e195d3`, `3172a72`,
+  `5559dbf`; mỗi commit qua `tsc` + Vitest (180) + E2E (30) + thử trên trình duyệt cổng 8445.
+- **Chạy tay ca đủ luồng lần 2 (đi đường khác vòng 1):** form tiếp nhận bấm thẳng "Khám bệnh" (thiếu Tỉnh ⇒ chặn, con trỏ tới ô lỗi — từ đây
+  ra 2-04) → khám (sinh hiệu) → chỉ định Siêu âm bụng, gửi → CĐHA trả kết quả bằng mẫu "bình thường" → khám lại thấy "Kết quả 1" → chẩn đoán
+  K59.0 và kê Men vi sinh chỉ bằng bàn phím (gõ + Enter; ô tìm tự trống) → **Hoàn thành trước, thu sau** ở bảng Lễ tân: giảm 10% dòng Siêu âm,
+  chuyển khoản → phiếu thu đúng (Siêu âm 150.000 − 15.000 = 135.000; tổng 435.000đ). Toast không đè chân hộp phiếu. 0 lỗi console.
+- **Đối chiếu báo cáo (hôm nay, sau ca vòng 1 → sau ca vòng 2):** Tổng quan 990.000 → 1.425.000đ (Phòng khám 1.080.000 + Dịch vụ 345.000),
+  4 lượt khám, 2 đơn thuốc, 4 chỉ định, 2 khách mới. Doanh thu bán hàng: 5 phiếu, gốc 1.460.000 − giảm 35.000 (20.000 toàn phiếu + 15.000
+  dòng) = thuần 1.425.000đ — khớp. Báo cáo CLS: dòng Siêu âm 150.000 / giảm 15.000 / 135.000, "Đã thanh toán" — khớp phần Dịch vụ.
+- **Đã rà, không thấy lỗi:** sắp xếp danh sách đều làm trên bản sao (không đổi dữ liệu store); mọi `<button>` có `type` rõ (form mới ở
+  1-42 không bị nút lạ gửi nhầm); giao diện tối của hộp sửa / hồ sơ người bệnh; các bảng ở 375px không còn cột chữ bị bóp.
+- **Chưa kiểm:** in ra giấy / PDF thật; điện thoại thật.
