@@ -18,7 +18,7 @@ import { DOCTORS, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL } from '@/stor
 import { clsCharge } from '@/store/billing'
 import { ICD10 } from '@/store/icd10'
 import { addDays, ageInYears, formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
-import { formatNumber, formatPhone, normalizeText } from '@/lib/format'
+import { formatMoney, formatNumber, formatPhone, normalizeText } from '@/lib/format'
 import { downloadText } from '@/lib/csv'
 import { cn } from '@/lib/cn'
 import { ReceiptModal } from '../billing/ReceiptModal'
@@ -355,9 +355,9 @@ function SalesReport() {
       </Toolbar>
       <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Tổng số đơn bán" value={formatNumber(sum('count'))} hint="Số phiếu thu trong kỳ" />
-        <Stat label="Doanh thu gốc" value={`${formatNumber(sum('gross'))}đ`} hint="Trước giảm giá" />
-        <Stat label="Giảm giá" value={`${formatNumber(sum('discount'))}đ`} accent="text-accent-ink" />
-        <Stat label="Doanh thu thuần" value={`${formatNumber(sum('net'))}đ`} accent="text-brand-ink" hint="Sau giảm giá và hoàn tiền" />
+        <Stat label="Doanh thu gốc" value={formatMoney(sum('gross'))} hint="Trước giảm giá" />
+        <Stat label="Giảm giá" value={formatMoney(sum('discount'))} accent="text-accent-ink" />
+        <Stat label="Doanh thu thuần" value={formatMoney(sum('net'))} accent="text-brand-ink" hint="Sau giảm giá và hoàn tiền" />
       </div>
       <Card title="Doanh thu theo ngày">
         <Table head={['', 'Thời gian', 'Số đơn bán', 'Phòng khám', 'Doanh thu gốc', 'Giảm giá', 'Hoàn tiền', 'Doanh thu thuần']} right={[2, 3, 4, 5, 6, 7]}>

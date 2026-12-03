@@ -7,7 +7,7 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { Select } from '@/components/ui/Select'
 import { GENDER_LABEL, SERVICES } from '@/store/catalog'
 import { addDays, formatDateTimeVN, formatDateVN, parseISODate } from '@/lib/date'
-import { formatNumber, formatPhone } from '@/lib/format'
+import { formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { PatientFormDrawer } from '../patients/PatientFormDrawer'
 import { computeBmi, type ExamDraft } from './examDraft'
@@ -134,7 +134,7 @@ export function InfoSection({
             label="Công khám"
             required
             value={draft.serviceId}
-            options={SERVICES.map((s) => ({ value: s.id, label: `${s.name} (${formatNumber(s.price)} đ)` }))}
+            options={SERVICES.map((s) => ({ value: s.id, label: `${s.name} (${formatMoney(s.price)})` }))}
             onChange={(serviceId) => update({ serviceId })}
             disabled={!!serviceLockReason}
             hint={serviceLockReason}

@@ -33,7 +33,7 @@ import {
 } from '@/store/administrativeCatalog'
 import { DOCTORS, PAYMENT_METHOD_LABEL, RELATION_LABEL, SERVICES, serviceById, toOptions } from '@/store/catalog'
 import { addMinutesToTime, formatDateVN, nowTime, pad, todayISO } from '@/lib/date'
-import { formatMoney, formatNumber, formatPhone, normalizeText } from '@/lib/format'
+import { formatMoney, formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { CostSummary } from '@/components/clinic/CostSummary'
 import { TimeInput } from '@/components/ui/TimeInput'
@@ -829,7 +829,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 value={vForm.serviceId}
                 options={SERVICES.map((s) => ({
                   value: s.id,
-                  label: `${s.name} (${formatNumber(s.price)} đ)`,
+                  label: `${s.name} (${formatMoney(s.price)})`,
                 }))}
                 onChange={(serviceId) => setVForm((f) => ({ ...f, serviceId }))}
               />

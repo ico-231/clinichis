@@ -85,7 +85,7 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
               <PaymentStatusBadge status={visit.paymentStatus} />
             </div>
             <p className="mt-1 text-ink-3">
-              {formatDateVN(visit.date)} · {visit.time} · {roomById(visit.roomId)?.name}
+              {visit.time} {formatDateVN(visit.date)} · {roomById(visit.roomId)?.name}
             </p>
             <p className="text-ink-3">{doctorLabel(visit.doctorId)}</p>
             <VisitTimes visit={visit} />

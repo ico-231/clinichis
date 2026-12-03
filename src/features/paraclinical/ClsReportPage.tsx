@@ -10,7 +10,7 @@ import { Pagination } from '@/components/ui/Pagination'
 import { Select } from '@/components/ui/Select'
 import { isLinePaid } from '@/store/billing'
 import { formatDateVN } from '@/lib/date'
-import { formatNumber, normalizeText } from '@/lib/format'
+import { formatMoney, formatNumber, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useExport } from '../reports/useExport'
 import { PERFORM_STATUS, groupPayLabel, performOf, useOrderGroups, type OrderGroup } from './clsData'
@@ -91,8 +91,8 @@ export function ClsReportPage() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Số phiếu chỉ định" value={formatNumber(stats.orders)} />
             <Stat label="Số người bệnh" value={formatNumber(stats.patients)} />
-            <Stat label="Doanh thu tại lab nội bộ" value={`${formatNumber(stats.internal)}đ`} accent="teal" />
-            <Stat label="Giá trị gửi lab vệ tinh" value={`${formatNumber(stats.outgoing)}đ`} accent="coral" />
+            <Stat label="Doanh thu tại lab nội bộ" value={formatMoney(stats.internal)} accent="teal" />
+            <Stat label="Giá trị gửi lab vệ tinh" value={formatMoney(stats.outgoing)} accent="coral" />
           </div>
 
           <div className="flex flex-wrap items-end gap-2">
