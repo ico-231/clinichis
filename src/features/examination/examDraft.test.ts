@@ -45,6 +45,10 @@ describe('tính toán khi khám', () => {
     expect(computeQuantity({ days: 3, morning: 1, noon: 0, afternoon: 1, evening: 0 })).toBe(6)
     expect(computeQuantity({ days: 5, morning: 0.5, noon: 0, afternoon: 0.5, evening: 0 })).toBe(5)
     expect(computeQuantity({ days: 3, morning: 0.5, noon: 0, afternoon: 0, evening: 0 })).toBe(2)
+    // lỗi số thực: 0,2 + 0,2 + 0,2 = 0,6000000000000001 ⇒ × 5 ngày không được làm tròn lên 4
+    expect(computeQuantity({ days: 5, morning: 0.2, noon: 0.2, afternoon: 0.2, evening: 0 })).toBe(3)
+    expect(computeQuantity({ days: 7, morning: 0.1, noon: 0.1, afternoon: 0.1, evening: 0 })).toBe(3)
+    expect(computeQuantity({ days: 7, morning: 0.3, noon: 0, afternoon: 0.3, evening: 0.3 })).toBe(7)
   })
 
   it('diễn giải liều cho bản in', () => {

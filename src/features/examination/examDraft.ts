@@ -151,10 +151,13 @@ export function computeBmi(heightCm: string, weightKg: string) {
   return (w / (h * h)).toFixed(1)
 }
 
-/** Tổng số lượng thuốc = số ngày × tổng liều trong ngày */
+/**
+ * Tổng số lượng thuốc = số ngày × tổng liều trong ngày, làm tròn lên.
+ * Làm tròn tới 6 chữ số thập phân trước khi làm tròn lên: 0,2 × 3 × 5 trong máy là 3,0000000000000004 (không được thành 4).
+ */
 export function computeQuantity(item: Pick<PrescriptionItem, 'days' | 'morning' | 'noon' | 'afternoon' | 'evening'>) {
   const perDay = item.morning + item.noon + item.afternoon + item.evening
-  return Math.ceil(item.days * perDay)
+  return Math.ceil(Math.round(item.days * perDay * 1e6) / 1e6)
 }
 
 /** Diễn giải liều để in đơn: "Uống, Sáng: 1 Gói, Chiều: 1 Gói" */
