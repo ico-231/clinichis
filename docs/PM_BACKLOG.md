@@ -193,3 +193,13 @@ sắp xếp làm đổi mảng gốc của store — hai mục sau không thấy
 - **Đã rà, không thấy lỗi:** sắp xếp danh sách đều làm trên bản sao (không đổi dữ liệu store); mọi `<button>` có `type` rõ (form mới ở
   1-42 không bị nút lạ gửi nhầm); giao diện tối của hộp sửa / hồ sơ người bệnh; các bảng ở 375px không còn cột chữ bị bóp.
 - **Chưa kiểm:** in ra giấy / PDF thật; điện thoại thật.
+
+## Vòng 3 (04/12)
+
+Nguồn: tự rà các phần chưa đi qua ở 2 ca chạy tay (Bệnh án điện tử, các báo cáo phụ). `ui/2026-11` vẫn `f9fa69b`.
+
+### P1
+- [x] **3-01.** Bệnh án điện tử còn 4 ô ngày gốc của trình duyệt (Ngày tạo, Thời hạn BHYT, Điều trị từ / đến ngày): hiện theo ngôn ngữ máy
+  ("12/04/2026" cho ngày 04/12) — dễ đọc / nhập nhầm ngày tháng, lệch với mọi màn khác (BS).
+  _Đã sửa:_ dùng ô ngày chung "dd / mm / yyyy" (gõ thẳng được) + ô giờ 24h; dữ liệu lưu giữ nguyên dạng cũ (không cần migration).
+  "Từ ngày" / "Đến ngày" mỗi mục một dòng cho đủ chỗ ngày + giờ. +1 E2E (không còn ô ngày gốc; gõ 31122026 ⇒ bản xem trước có 31/12/2026).

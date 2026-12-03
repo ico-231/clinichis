@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Switch as SwitchControl } from '@/components/ui/Switch'
 import { TimeInput } from '@/components/ui/TimeInput'
+import { DatePicker } from '@/components/ui/DatePicker'
 import { ChevronDown, ChevronLeft, ChevronRight, Download, FileText, FlaskConical, Printer, Save } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { GENDER_LABEL } from '@/store/catalog'
-import { formatDateTimeVN, formatDateVN } from '@/lib/date'
+import { formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import { DiagnosisInput } from '../examination/DiagnosisSection'
 import { PrescriptionDoc, PrintPreviewModal } from '../examination/PrintDocs'
@@ -177,7 +178,8 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 </Row>
                 <div className="grid grid-cols-3 gap-2">
                   <Row label="Ngày tạo">
-                    <input type="date" value={emr.createdAt.slice(0, 10)} onChange={(e) => set({ createdAt: `${e.target.value}${emr.createdAt.slice(10)}` })} className={cn(box, 'h-9 tabular-nums')} />
+                    {/* Ô ngày dùng chung (dd / mm / yyyy): ô gốc của trình duyệt hiện theo ngôn ngữ máy (12/04 dễ đọc nhầm thành 12 tháng 4) */}
+                    <DatePicker ariaLabel="Ngày tạo" value={emr.createdAt.slice(0, 10)} onChange={(d) => d && set({ createdAt: `${d}${emr.createdAt.slice(10)}` })} />
                   </Row>
                   <Row label="Giờ tạo">
                     <TimeInput value={emr.createdAt.slice(11, 16)} onChange={(v) => set({ createdAt: `${emr.createdAt.slice(0, 11)}${v}` })} className={cn(box, 'h-9 tabular-nums')} />
@@ -198,7 +200,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                     <input value={patient.insuranceNumber ?? ''} readOnly placeholder="Chưa cập nhật (sửa ở hồ sơ người bệnh)" className={cn(box, 'h-9 bg-canvas text-ink-3')} />
                   </Row>
                   <Row label="Thời hạn BHYT">
-                    <input type="date" value={emr.insuranceExpiry} onChange={(e) => set({ insuranceExpiry: e.target.value })} className={cn(box, 'h-9 tabular-nums')} />
+                    <DatePicker ariaLabel="Thời hạn BHYT" value={emr.insuranceExpiry} onChange={(insuranceExpiry) => set({ insuranceExpiry })} />
                   </Row>
                   <Row label="Họ tên người nhà">
                     <input value={patient.relative?.fullName || patient.guardianName || ''} readOnly className={cn(box, 'h-9 bg-canvas text-ink-3')} />
@@ -233,12 +235,12 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                   <DiagnosisInput compact value={emr.dischargeDiagnosis} onChange={(dischargeDiagnosis) => set({ dischargeDiagnosis })} placeholder="Tìm kiếm..." />
                 </Row>
                 <Heading>Điều trị ngoại trú</Heading>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   <Row label="Từ ngày">
-                    <input type="datetime-local" value={emr.treatFrom} onChange={(e) => set({ treatFrom: e.target.value })} className={cn(box, 'h-9 tabular-nums')} />
+                    <DateTimeField label="Điều trị từ ngày" value={emr.treatFrom} onChange={(treatFrom) => set({ treatFrom })} />
                   </Row>
                   <Row label="Đến ngày">
-                    <input type="datetime-local" value={emr.treatTo} min={emr.treatFrom} onChange={(e) => set({ treatTo: e.target.value })} className={cn(box, 'h-9 tabular-nums')} />
+                    <DateTimeField label="Điều trị đến ngày" value={emr.treatTo} min={emr.treatFrom.slice(0, 10)} onChange={(treatTo) => set({ treatTo })} />
                   </Row>
                 </div>
               </>
@@ -371,6 +373,20 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
       <PrintPreviewModal open={printOpen} title="Bệnh án ngoại trú" onClose={() => setPrintOpen(false)}>
         <EmrPrintDoc visit={visit} patient={patient} emr={emr} />
       </PrintPreviewModal>
+    </div>
+  )
+}
+
+/** Ngày + giờ (giá trị `yyyy-mm-ddTHH:mm` như ô datetime-local cũ) bằng ô ngày và ô giờ dùng chung */
+function DateTimeField({ label, value, min, onChange }: { label: string; value: string; min?: string; onChange: (v: string) => void }) {
+  const date = value.slice(0, 10)
+  const time = value.slice(11, 16)
+  return (
+    <div className="flex gap-1.5">
+      <DatePicker ariaLabel={label} value={date} min={min} className="min-w-0 flex-1" onChange={(d) => onChange(d ? `${d}T${time || '00:00'}` : '')} />
+      <div className="w-[92px] shrink-0">
+        <TimeInput aria-label={`Giờ – ${label.toLowerCase()}`} value={time} onChange={(t) => onChange(`${date || todayISO()}T${t}`)} className={cn(box, 'h-9 tabular-nums')} />
+      </div>
     </div>
   )
 }
