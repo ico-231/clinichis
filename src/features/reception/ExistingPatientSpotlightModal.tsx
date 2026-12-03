@@ -65,7 +65,8 @@ function SpotlightBody({
     setActiveIndex(0)
   }, [query])
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  // Chỉ ô tìm kiếm điều khiển danh sách: Enter trên nút (người bệnh, "Thêm bệnh mới") chạy đúng nút đó
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       setActiveIndex((i) => Math.min(i + 1, Math.max(results.length - 1, 0)))
@@ -90,7 +91,6 @@ function SpotlightBody({
           role="dialog"
           aria-modal="true"
           aria-label="Tìm người bệnh cũ"
-          onKeyDown={handleKeyDown}
           className="w-full max-w-[500px] animate-pop-in overflow-hidden rounded-[18px] border border-line bg-surface shadow-pop"
         >
           {/* Thanh tìm kiếm */}
@@ -100,6 +100,7 @@ function SpotlightBody({
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
               placeholder="Tìm tên, số điện thoại người bệnh..."
               aria-label="Tìm tên, số điện thoại người bệnh"
               className="w-full bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-3/60"
@@ -118,6 +119,7 @@ function SpotlightBody({
                     key={p.id}
                     type="button"
                     onMouseEnter={() => setActiveIndex(idx)}
+                    onFocus={() => setActiveIndex(idx)}
                     onClick={() => onSelectPatient(p)}
                     className={cn(
                       'flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors',

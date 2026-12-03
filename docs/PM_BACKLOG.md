@@ -83,8 +83,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   "Xoá toàn bộ thuốc", ngăn Thêm/Sửa người bệnh, Xoá lịch làm việc/nghỉ. `paraclinical/ImagingResultEditor.tsx`, `PrescriptionSection.tsx:106`,
   `PatientFormDrawer.tsx:119`, `schedule/scheduleModals.tsx:288,365`. Lợi: CLS, BS, LT, QL.
   _Đã sửa:_ CĐHA: đóng khi chưa lưu / chọn mẫu đè chữ đang nhập / xoá tất cả ảnh đều hỏi lại; Xoá toàn bộ thuốc, Xoá lịch (làm việc, nghỉ) hỏi lại; ngăn Thêm/Sửa người bệnh đóng khi đã sửa thì hỏi "Huỷ các thay đổi?". +3 test, +1 E2E; thử tay CĐHA và Xoá lịch.
-- [ ] **1-20. Hộp "Tìm người bệnh cũ" chặn mọi Enter ⇒ Tab tới "Thêm bệnh mới" + Enter lại chọn người đang tô sáng.**
+- [x] **1-20. Hộp "Tìm người bệnh cũ" chặn mọi Enter ⇒ Tab tới "Thêm bệnh mới" + Enter lại chọn người đang tô sáng.**
   `reception/ExistingPatientSpotlightModal.tsx:68-93`. Lợi: LT.
+  _Đã sửa:_ phím mũi tên / Enter chỉ điều khiển danh sách khi đang ở ô tìm; Tab tới nút nào thì tô sáng nút đó. +1 E2E; thử tay: gõ tên + Enter vẫn chọn đúng người.
 - [ ] **1-21. Lịch làm việc: Enter trên lịch có sẵn lại mở hộp "Thêm".** `schedule/SchedulePage.tsx:181-185`. Lợi: QL.
 - [ ] **1-22. Toast che nút Lưu / Hoàn thành / Đăng ký ở thanh cuối, rê chuột vào thì không tắt.** `ui/Toast.tsx:50`. Lợi: BS, LT.
 - [ ] **1-23. Tên người bệnh bị cắt không xem được tên đủ** (bảng Lễ tân/Khám/Lịch hẹn, thẻ điều phối, hàng chờ). `reception/columns.tsx:44`. Lợi: LT, BS.
