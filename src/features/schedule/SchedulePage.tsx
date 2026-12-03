@@ -191,7 +191,7 @@ export function SchedulePage() {
                       className={cn(
                         'thin-scroll min-h-[78px] overflow-y-auto border-r border-b border-line p-1.5 text-right text-[12px] transition-colors [&:nth-child(7n)]:border-r-0',
                         isToday && 'bg-accent-tint',
-                        !c.inMonth && !isToday && 'bg-canvas/70 text-ink-5',
+                        !c.inMonth && !isToday && 'bg-canvas/70 text-ink-4',
                         c.iso < today ? 'cursor-default bg-canvas/60' : 'cursor-pointer hover:bg-brand-wash',
                       )}
                       aria-label={`Ngày ${c.day}${c.iso >= today ? ' – bấm để thêm lịch' : ''}`}
@@ -200,7 +200,7 @@ export function SchedulePage() {
                         <span
                           className={cn(
                             'inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[12px] font-semibold tabular-nums',
-                            isToday ? 'bg-accent text-white' : c.inMonth ? 'text-ink-2' : 'text-ink-5',
+                            isToday ? 'bg-accent text-white' : c.inMonth ? 'text-ink-2' : 'text-ink-4',
                           )}
                         >
                           {c.day}

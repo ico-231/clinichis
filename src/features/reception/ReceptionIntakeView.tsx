@@ -896,7 +896,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                       onChange={(e) => updateVitals({ bpSystolic: e.target.value.replace(/\D/g, '').slice(0, 3) })}
                       className="w-9 bg-transparent text-ink outline-none"
                     />
-                    {(vitals.bpSystolic || vitals.bpDiastolic) && <span className="text-ink-5">/</span>}
+                    {(vitals.bpSystolic || vitals.bpDiastolic) && <span className="text-ink-4">/</span>}
                     <input
                       value={vitals.bpDiastolic ?? ''}
                       aria-label="Huyết áp tâm trương"

@@ -158,7 +158,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
                     {pageRows.map((v, i) => {
                       const dx = v.exam?.diagnoses ?? []
                       return (
-                        <tr key={v.id} onClick={() => setDetailId(v.id)} className={cn('cursor-pointer transition-colors hover:bg-brand-wash', v.status === 'cancelled' && 'text-ink-5')}>
+                        <tr key={v.id} onClick={() => setDetailId(v.id)} className={cn('cursor-pointer transition-colors hover:bg-brand-wash', v.status === 'cancelled' && 'text-ink-4')}>
                           <td className="px-3 py-2 text-ink-3 tabular-nums">{(page - 1) * pageSize + i + 1}</td>
                           <td className="px-3 py-2">
                             <button type="button" onClick={() => setDetailId(v.id)} className="font-semibold text-info-ink hover:underline tabular-nums">

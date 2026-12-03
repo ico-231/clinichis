@@ -162,8 +162,9 @@ export function ClsReportPage() {
               <table className="w-full min-w-[1100px] text-[13px]">
                 <thead className="border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
                   <tr>
-                    {['', 'Mã chỉ định', 'Người bệnh', 'Nơi chỉ định', 'Nơi thực hiện', 'Phân loại', 'Ngày chỉ định', 'Thanh toán', 'Tổng tiền dịch vụ', 'Giảm giá', 'Tổng tiền'].map((h) => (
-                      <th key={h} className="px-3 py-2.5 text-left font-semibold whitespace-nowrap">
+                    {['', 'Mã chỉ định', 'Người bệnh', 'Nơi chỉ định', 'Nơi thực hiện', 'Phân loại', 'Ngày chỉ định', 'Thanh toán', 'Tổng tiền dịch vụ', 'Giảm giá', 'Tổng tiền'].map((h, i) => (
+                      // 3 cột tiền cuối căn phải cho thẳng hàng với số
+                      <th key={h} className={cn('px-3 py-2.5 font-semibold whitespace-nowrap', i >= 8 ? 'text-right' : 'text-left')}>
                         {h}
                       </th>
                     ))}

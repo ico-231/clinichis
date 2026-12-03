@@ -120,7 +120,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ hình thức hoàn mặc định theo phiếu thu gần nhất (`defaultRefundMethod`), cả ở hộp Huỷ lượt và trong store; vẫn đổi được. +1 test; thử tay: lượt trả bằng ví ⇒ hộp huỷ chọn sẵn "Ví điện tử".
 - [x] **1-34.** Store không tự chặn chuyển trạng thái sai (`setVisitStatus`, `cancelVisit` lượt đã khám, `checkout` dòng đã thu) + test.
   _Đã sửa:_ `STATUS_FLOW` (Đã đăng ký → Chờ / Đang khám → Đã khám; huỷ chỉ qua `cancelVisit`); không huỷ lượt đã khám / đã huỷ; thu tiền bỏ dòng đã thu, dòng lặp, lượt đã huỷ. Các nơi gọi báo cảnh báo khi bị chặn thay vì báo thành công giả. +3 test; thử tay: Tiếp nhận từ ngăn chi tiết vẫn chạy.
-- [ ] **1-35.** Còn `ink-5` cho chữ (`ClsSettingsPage.tsx:141`, `PatientProfile.tsx:161`, `index.css:333`); tiêu đề cột tiền căn trái ở Báo cáo / Báo cáo CLS.
+- [x] **1-35.** Còn `ink-5` cho chữ (`ClsSettingsPage.tsx:141`, `PatientProfile.tsx:161`, `index.css:333`); tiêu đề cột tiền căn trái ở Báo cáo / Báo cáo CLS.
+  _Đã sửa:_ chữ `ink-5` → `ink-4` (dịch vụ tạm dừng, lượt đã huỷ trong hồ sơ, chữ "đ" ở ô tiền, dấu "/" huyết áp, ngày ngoài tháng ở Lịch làm việc, gợi ý ô soạn thảo); giữ `ink-5` cho biểu tượng trang trí, nút bị khoá, dòng chấm in. Tiêu đề cột số / tiền căn phải ở 5 bảng Báo cáo và Báo cáo CLS. Thử tay: Doanh thu bán hàng.
 - [x] **1-36.** Hiệu năng màn khám: `JSON.stringify` cả bản nháp (kèm ảnh base64) mỗi phím; `revenueEntries` gọi 2 lần; `paidLineKeys` lặp theo từng chỉ định.
   _Đã sửa:_ bản chụp "chưa lưu" bỏ kết quả CLS (ảnh / tệp) và chỉ tính lại khi bản nháp đổi; `paidLineKeys` nhớ theo đối tượng lượt (WeakMap, dữ liệu không sửa tại chỗ); báo cáo tổng quan tính doanh thu một lần. +1 test; thử tay: gõ → "Chưa lưu", xoá lại → hết.
 - [x] **1-37.** Dọn mã chết: ~~`forms.tsx`~~ (đã xoá ở 1-31), action `ADD_RESULT_TEMPLATE`, import rỗng `ExamWorkspace.tsx:20`.

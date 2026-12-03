@@ -241,7 +241,7 @@ export function ClinicalSections({ draft, update, vitalErrors }: { draft: ExamDr
             <Label>Huyết áp (mmHg)</Label>
             <div className="flex items-center gap-1">
               {vitalInput('bpSystolic', 'Huyết áp tâm thu', 'mmHg', 'px-2', 'Tâm thu')}
-              <span className="text-ink-5">/</span>
+              <span className="text-ink-4">/</span>
               {vitalInput('bpDiastolic', 'Huyết áp tâm trương', 'mmHg', 'px-2', 'T.trương')}
             </div>
           </div>

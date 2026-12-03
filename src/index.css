@@ -364,7 +364,7 @@ select:disabled {
   }
   .rich-editor:empty::before {
     content: attr(data-placeholder);
-    color: var(--color-ink-5);
+    color: var(--color-ink-4);
     pointer-events: none;
   }
 }

@@ -141,7 +141,7 @@ export function ClsSettingsPage() {
                       <tr key={s.id} className={cn('transition-colors hover:bg-brand-wash', s.paused && 'text-ink-5')}>
                         <td className="px-3 py-2.5 text-ink-3 tabular-nums">{(page - 1) * pageSize + i + 1}</td>
                         <td className="px-3 py-2.5 font-semibold text-ink">
-                          <span className={cn(s.paused && 'text-ink-5')}>{s.name}</span>
+                          <span className={cn(s.paused && 'text-ink-4')}>{s.name}</span>
                           {s.paused && <span className="ml-2 rounded-full bg-subtle px-2 py-0.5 text-[11px] font-medium text-ink-3">Tạm ngưng</span>}
                         </td>
                         <td className="px-3 py-2.5 text-ink-2">{s.classification}</td>

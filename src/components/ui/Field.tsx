@@ -100,7 +100,7 @@ export function MoneyField({ label, value, onChange, error, hint, className, dis
           onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, '')) || 0)}
           onFocus={(e) => e.target.select()}
         />
-        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px] text-ink-5">đ</span>
+        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px] text-ink-4">đ</span>
       </div>
     </FieldShell>
   )

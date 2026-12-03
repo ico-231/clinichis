@@ -119,14 +119,15 @@ function Stat({ label, value, hint, accent }: { label: string; value: ReactNode;
   )
 }
 
-function Table({ head, children, minWidth = 760 }: { head: ReactNode[]; children: ReactNode; minWidth?: number }) {
+/** `right`: thứ tự các cột số / tiền — tiêu đề căn phải cho thẳng hàng với số bên dưới */
+function Table({ head, children, minWidth = 760, right = [] }: { head: ReactNode[]; children: ReactNode; minWidth?: number; right?: number[] }) {
   return (
     <div className="thin-scroll overflow-x-auto rounded-[14px] border border-line bg-surface">
       <table className="w-full text-[13px]" style={{ minWidth }}>
         <thead className="border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
           <tr>
             {head.map((h, i) => (
-              <th key={i} className="px-3 py-2.5 text-left font-semibold whitespace-nowrap">
+              <th key={i} className={cn('px-3 py-2.5 font-semibold whitespace-nowrap', right.includes(i) ? 'text-right' : 'text-left')}>
                 {h}
               </th>
             ))}
@@ -359,7 +360,7 @@ function SalesReport() {
         <Stat label="Doanh thu thuần" value={`${formatNumber(sum('net'))}đ`} accent="text-brand-ink" hint="Sau giảm giá và hoàn tiền" />
       </div>
       <Card title="Doanh thu theo ngày">
-        <Table head={['', 'Thời gian', 'Số đơn bán', 'Phòng khám', 'Doanh thu gốc', 'Giảm giá', 'Hoàn tiền', 'Doanh thu thuần']}>
+        <Table head={['', 'Thời gian', 'Số đơn bán', 'Phòng khám', 'Doanh thu gốc', 'Giảm giá', 'Hoàn tiền', 'Doanh thu thuần']} right={[2, 3, 4, 5, 6, 7]}>
           {rows.length === 0 && (
             <tr>
               <td colSpan={8}>
@@ -472,7 +473,7 @@ function IcdReport() {
           }
         />
       </Toolbar>
-      <Table head={['#', 'Tên chẩn đoán', 'Số lượng']} minWidth={600}>
+      <Table head={['#', 'Tên chẩn đoán', 'Số lượng']} minWidth={600} right={[2]}>
         {rows.length === 0 && (
           <tr>
             <td colSpan={3}>
@@ -532,7 +533,7 @@ function UnpaidReport() {
           }
         />
       </Toolbar>
-      <Table head={['#', 'Tên', 'ĐVT', 'Đơn giá', 'Số lượng', 'Thành tiền']} minWidth={700}>
+      <Table head={['#', 'Tên', 'ĐVT', 'Đơn giá', 'Số lượng', 'Thành tiền']} minWidth={700} right={[3, 4, 5]}>
         {groups.length === 0 && (
           <tr>
             <td colSpan={6}>
@@ -673,7 +674,7 @@ function InvoicesReport() {
           }
         />
       </Toolbar>
-      <Table head={['#', 'Mã hoá đơn', 'Khách hàng', 'Ngày thanh toán', 'PT thanh toán', 'Tổng tiền', 'Trạng thái HĐĐT', '']}>
+      <Table head={['#', 'Mã hoá đơn', 'Khách hàng', 'Ngày thanh toán', 'PT thanh toán', 'Tổng tiền', 'Trạng thái HĐĐT', '']} right={[5]}>
         {pageRows.length === 0 && (
           <tr>
             <td colSpan={8}>
@@ -778,7 +779,7 @@ function ExamReport() {
           }
         />
       </Toolbar>
-      <Table head={['#', 'Người bệnh', 'Chẩn đoán', 'Tiền CK', 'Tiền CLS', 'Tiền thuốc', 'Giảm giá', 'Tổng cộng']}>
+      <Table head={['#', 'Người bệnh', 'Chẩn đoán', 'Tiền CK', 'Tiền CLS', 'Tiền thuốc', 'Giảm giá', 'Tổng cộng']} right={[3, 4, 5, 6, 7]}>
         {days.length === 0 && (
           <tr>
             <td colSpan={8}>
