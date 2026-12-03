@@ -155,3 +155,18 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - **Ghi lại cho vòng 2:** thông báo nổi đè lên chân hộp Thu tiền / phiếu thu (chân hộp cách đáy màn > 48px nên không được nâng);
   ô tìm chẩn đoán còn giữ chữ sau khi chọn mã.
 - **Chưa kiểm:** in ra giấy / PDF thật; điện thoại thật (mới thử khổ 375×812 giả lập); giao diện tối sau các thay đổi vòng 1.
+
+## Vòng 2 (04/12)
+
+Nguồn: lỗi thấy khi chạy tay ca đủ luồng cuối vòng 1 + tự rà (giao diện tối, khổ điện thoại 375px, nút thiếu `type` trong form mới,
+sắp xếp làm đổi mảng gốc của store — hai mục sau không thấy lỗi). `ui/2026-11` không có commit mới (vẫn `f9fa69b`).
+
+### P1
+- [x] **2-01.** Thông báo nổi đè lên nút ở chân hộp Thu tiền / phiếu thu (TN). Nguyên nhân: toast vẫn né thanh nút của màn khám nằm dưới
+  lớp phủ nên bị nâng đúng vào chân hộp, và không đo lại khi hộp mở / đóng.
+  _Đã sửa:_ có hộp thoại thì chỉ né thanh nút của lớp trên cùng; đo lại khi lớp phủ mở / đóng; xét cả chiều cao chồng toast (chân hộp
+  lọt vào chỗ toast đang nằm thì nâng lên). +1 test đơn vị, +1 E2E (1280×600: lưu ở màn khám rồi mở Thu tiền, toast không chồng chân hộp).
+
+### P2
+- [ ] **2-02.** Ô tìm chẩn đoán còn giữ chữ (vd. "J02") sau khi đã chọn mã và đóng danh sách — trông như chưa nhập xong (BS).
+- [ ] **2-03.** Điện thoại: cột "Người bệnh" ở danh sách CĐHA / Xét nghiệm bị bóp còn vài chữ một dòng (CLS).

@@ -81,6 +81,35 @@ test.describe('Khám bệnh', () => {
   })
 })
 
+test.describe('Thông báo nổi', () => {
+  test('lưu ở màn khám rồi mở hộp Thu tiền: thông báo không đè lên nút ở chân hộp', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 })
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Phòng khám', 'Khám bệnh')
+    await page.locator('main').getByRole('button', { name: /^Chờ khám \(/ }).click()
+    await page.locator('main tbody tr').first().click()
+    const main = page.locator('main')
+    // Chọn công khám có phí để có nút Thu tiền
+    await main.getByRole('button', { name: /^Công khám:/ }).click()
+    await page.getByRole('option', { name: /Khám nhi tổng quát/ }).click()
+    await main.getByRole('textbox', { name: 'Chiều cao (cm)' }).fill('96')
+    await main.getByRole('button', { name: 'Lưu', exact: true }).click()
+    const toast = page.getByRole('status').filter({ hasText: 'Đã lưu thông tin khám' })
+    await expect(toast).toBeVisible()
+    await main.getByRole('button', { name: 'Thu tiền', exact: true }).click()
+    const footer = page.getByRole('dialog', { name: 'Thu tiền' }).locator('[data-bottom-bar]')
+    await expect(footer).toBeVisible()
+    // Đợi hộp thoại hết hiệu ứng mở rồi so vị trí
+    await page.waitForTimeout(400)
+    const a = (await toast.locator('> div').first().boundingBox())!
+    const b = (await footer.boundingBox())!
+    const overlap = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+    expect(overlap).toBe(false)
+    expect(errors).toEqual([])
+  })
+})
+
 test.describe('Thu tiền', () => {
   test('thu đủ tiền một lượt chưa thanh toán → dòng chuyển "Đã thanh toán"', async ({ page }) => {
     const errors = trackErrors(page)

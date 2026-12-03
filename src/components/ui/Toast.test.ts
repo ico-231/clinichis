@@ -23,4 +23,11 @@ describe('bottomBarLift — toast không che thanh nút cuối màn', () => {
     expect(bottomBarLift([box(0, 800, 1280, 800)], 1280, 800)).toBe(0)
     expect(bottomBarLift([box(0, 744, 1280, 800), box(980, 690, 1268, 772)], 1280, 800)).toBe(110)
   })
+
+  it('chân hộp thoại cách đáy hơn 48px nhưng lọt vào chỗ chồng toast đang nằm: nâng lên trên chân hộp', () => {
+    // chồng toast cao 70px nằm ở 514–584; chân hộp 520–556
+    expect(bottomBarLift([box(860, 520, 1100, 556)], 1280, 600, 70)).toBe(80)
+    // chân hộp nằm cao hơn chồng toast: giữ sát đáy
+    expect(bottomBarLift([box(860, 432, 1100, 468)], 1280, 600, 70)).toBe(0)
+  })
 })

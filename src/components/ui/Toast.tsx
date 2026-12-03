@@ -18,16 +18,28 @@ type Box = Pick<DOMRect, 'top' | 'bottom' | 'left' | 'right' | 'height'>
 
 /**
  * Khoảng nâng toast lên để không che thanh nút cuối màn (chân màn Khám / Tiếp nhận, chân ngăn kéo, hộp thoại)
- * nằm sát đáy màn hình và chồng lên cột toast ở góc phải.
+ * chồng lên cột toast ở góc phải: thanh nằm sát đáy màn, hoặc lọt vào chỗ chồng toast đang nằm
+ * (`stackHeight`: chiều cao chồng toast, vd. chân hộp thoại thấp hơn đáy màn một chút).
  */
-export function bottomBarLift(bars: Box[], vw: number, vh: number) {
+export function bottomBarLift(bars: Box[], vw: number, vh: number, stackHeight = 0) {
   const left = vw - EDGE - Math.min(TOAST_WIDTH, vw - 2 * EDGE)
+  const stackTop = vh - EDGE - stackHeight
   let lift = 0
   for (const r of bars) {
-    if (!r.height || r.bottom < vh - 48 || r.right < left || r.left > vw - EDGE) continue
+    if (!r.height || r.right < left || r.left > vw - EDGE) continue
+    const nearBottom = r.bottom >= vh - 48
+    const underStack = stackHeight > 0 && r.bottom > stackTop && r.top < vh - EDGE
+    if (!nearBottom && !underStack) continue
     lift = Math.max(lift, vh - r.top)
   }
   return lift
+}
+
+/** Thanh nút cần né: đang có hộp thoại thì chỉ lấy thanh của lớp trên cùng (thanh của màn bên dưới đã bị lớp phủ che) */
+function visibleBottomBars() {
+  const overlays = document.querySelectorAll('[aria-modal="true"]')
+  const scope: ParentNode = overlays.length ? overlays[overlays.length - 1] : document
+  return [...scope.querySelectorAll('footer, [data-bottom-bar]')].map((el) => el.getBoundingClientRect())
 }
 
 const ToastContext = createContext<(t: Omit<ToastItem, 'id' | 'tone'> & { tone?: ToastTone }) => void>(() => {})
@@ -36,9 +48,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([])
   const [lift, setLift] = useState(0)
   const timers = useRef(new Map<number, number>())
+  const stackRef = useRef<HTMLDivElement>(null)
   const measure = useCallback(() => {
-    const bars = [...document.querySelectorAll('footer, [data-bottom-bar]')].map((el) => el.getBoundingClientRect())
-    setLift(bottomBarLift(bars, window.innerWidth, window.innerHeight))
+    setLift(bottomBarLift(visibleBottomBars(), window.innerWidth, window.innerHeight, stackRef.current?.offsetHeight ?? 0))
   }, [])
   // Đo lại sau khi giao diện đổi cùng lúc với toast (vd. lưu xong đóng ngăn kéo) và khi đổi cỡ cửa sổ
   useLayoutEffect(() => {
@@ -47,7 +59,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!items.length) return
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    // Hộp thoại mở / đóng khi toast đang hiện (lớp phủ gắn thẳng vào body): đo lại
+    const observer = new MutationObserver(measure)
+    observer.observe(document.body, { childList: true })
+    return () => {
+      window.removeEventListener('resize', measure)
+      observer.disconnect()
+    }
   }, [items.length, measure])
   const dismiss = useCallback((id: number) => {
     window.clearTimeout(timers.current.get(id))
@@ -81,6 +99,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <Portal>
         <div
+          ref={stackRef}
           role="status"
           aria-live="polite"
           style={{ bottom: EDGE + (lift ? lift + 8 : 0) }}
