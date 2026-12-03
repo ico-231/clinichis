@@ -32,6 +32,24 @@ export function resultStateOf(o: ParaclinicalOrderItem): ResultFilter {
   return 'waiting'
 }
 
+/** Trạng thái thực hiện chọn được cho một chỉ định: đã có kết quả thì chỉ còn "Hoàn thành" */
+export const performChoices = (o: ParaclinicalOrderItem): PerformStatus[] =>
+  o.resultStatus === 'has_result' ? ['done'] : (Object.keys(PERFORM_STATUS) as PerformStatus[])
+
+/** Trạng thái đổi theo cả phiếu sẽ bỏ qua (không ghi đè) chỉ định này */
+const isVoidTarget = (to: PerformStatus) => to === 'cancelled' || to === 'no_show'
+
+/**
+ * Chỉ định đổi theo khi đổi trạng thái cả phiếu: bỏ chỉ định đã huỷ, đã ở trạng thái đích, đã có kết quả;
+ * huỷ / NB không đến thì không đụng chỉ định đã làm xong.
+ */
+export const groupPerformTargets = (items: ParaclinicalOrderItem[], to: PerformStatus) =>
+  items.filter((o) => {
+    const cur = performOf(o)
+    if (cur === 'cancelled' || cur === to || !performChoices(o).includes(to)) return false
+    return !(isVoidTarget(to) && cur === 'done')
+  })
+
 /** Gộp trạng thái thực hiện của cả phiếu */
 export function groupPerform(items: ParaclinicalOrderItem[]): PerformStatus {
   const st = items.map(performOf)

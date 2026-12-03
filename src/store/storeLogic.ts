@@ -318,6 +318,12 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     updateOrder: (visitId: string, orderId: string, patch: Partial<ParaclinicalOrderItem>) => {
       const visit = getState().visits.find((v) => v.id === visitId)
       if (!visit) return
+      const current = (visit.paraclinicalOrders ?? []).find((o) => o.id === orderId)
+      // Chỉ định đã có kết quả thì luôn "Hoàn thành" (không huỷ / NB không đến / về chờ được nữa)
+      if (current && patch.performStatus && patch.performStatus !== 'done' && (patch.resultStatus ?? current.resultStatus) === 'has_result') {
+        const { performStatus: _p, ...rest } = patch
+        patch = rest
+      }
       const paraclinicalOrders = (visit.paraclinicalOrders ?? []).map((o) => (o.id === orderId ? { ...o, ...patch } : o))
       // Huỷ / NB không đến làm đổi số tiền phải thu => tính lại phí và trạng thái thanh toán
       const fee = (visit.consultationFee ?? 0) + clsCharge(paraclinicalOrders, visit.payments) + (visit.medicationFee ?? 0)

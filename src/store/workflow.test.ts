@@ -226,6 +226,19 @@ describe('Khám → chỉ định → thu tiền', () => {
     expect(remainingAmount(v)).toBe(0)
   })
 
+  it('chỉ định đã có kết quả không chuyển sang Huỷ / NB không đến / Chờ được (không thôi tính tiền)', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ paraclinicalOrders: [order('a', 200_000)], fee: 350_000 }))
+    actions.updateOrder(visit.id, 'a', { resultStatus: 'has_result', performStatus: 'done' })
+    actions.updateOrder(visit.id, 'a', { performStatus: 'cancelled' })
+    actions.updateOrder(visit.id, 'a', { performStatus: 'pending' })
+    const v = visitOf(visit.id)
+    expect(v.paraclinicalOrders![0].performStatus).toBe('done')
+    expect(v.fee).toBe(350_000)
+    // Bỏ kết quả cùng lúc với đổi trạng thái thì vẫn được
+    actions.updateOrder(visit.id, 'a', { resultStatus: 'waiting', performStatus: 'in_progress' })
+    expect(visitOf(visit.id).paraclinicalOrders![0].performStatus).toBe('in_progress')
+  })
+
   it('không cho trừ "tạm thu" nhiều hơn số thực có', () => {
     const { visit } = actions.registerNewPatient(patientInput(), visitInput())
     const r = actions.checkout(visit.id, { lines: unpaidLines(visitOf(visit.id)), discount: 0, customerPaid: 150_000, method: 'cash', prepaid: 999_999 })!

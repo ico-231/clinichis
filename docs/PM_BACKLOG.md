@@ -27,9 +27,10 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   phí tính theo giá mới nhưng dòng `consultation:ck` vẫn "đã thu". `examination/ExamSections.tsx:122`, `billing.ts:63-99`.
   Tái hiện: tiếp nhận 150k thu đủ → màn khám đổi sang dịch vụ 200k → Lưu → Thu tiền báo "đã thanh toán đủ" nhưng Lễ tân còn nợ 50k. Lợi: TN, QL.
   _Đã sửa:_ ô Công khám khoá + chú thích khi dòng CK đã thu; `saveExam` cũng giữ dịch vụ/giá đã chốt. +2 test.
-- [ ] **1-02. Phòng CLS đổi trạng thái thực hiện tuỳ ý.** Chỉ định đã có kết quả vẫn chuyển được sang Đã huỷ / NB không đến (thôi tính tiền) hoặc
+- [x] **1-02. Phòng CLS đổi trạng thái thực hiện tuỳ ý.** Chỉ định đã có kết quả vẫn chuyển được sang Đã huỷ / NB không đến (thôi tính tiền) hoặc
   về Chờ thực hiện; đổi theo cả phiếu ghi đè cả chỉ định đã xong; không hỏi lại. `paraclinical/ParaclinicalListPage.tsx:104-110, 443`.
   Tái hiện: CLS › Xét nghiệm → phiếu đã có KQ chưa thu → menu trạng thái → Đã huỷ → phí lượt giảm. Lợi: CLS, TN.
+  _Đã sửa:_ đã có KQ thì chip cố định "Hoàn thành" (store cũng chặn); đổi cả phiếu bỏ qua chỉ định đã làm / có KQ; Huỷ / NB không đến hỏi lại. +3 test.
 - [ ] **1-03. Chỉ định CLS nhập ở form Tiếp nhận không tới phòng CLS.** Không có `sentAt` nên danh sách CLS / Báo cáo CLS bỏ qua; lượt "Cận lâm sàng"
   (không qua bác sĩ) không làm được. `reception/ReceptionIntakeView.tsx:418`, `paraclinical/clsData.ts:68`. Tái hiện: Thêm bệnh mới → CK "Mặc định"
   → thêm XN → Đăng ký khám → CLS › Xét nghiệm trống. Lợi: LT, CLS, QL.
