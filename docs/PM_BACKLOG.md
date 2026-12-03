@@ -170,4 +170,5 @@ sắp xếp làm đổi mảng gốc của store — hai mục sau không thấy
 ### P2
 - [x] **2-02.** Ô tìm chẩn đoán còn giữ chữ (vd. "J02") sau khi đã chọn mã và đóng danh sách — trông như chưa nhập xong (BS).
   _Đã sửa:_ chữ tìm đã dùng để chọn mã thì đóng danh sách (Esc, bấm ra ngoài, Tab) là xoá; chữ chưa dùng vẫn giữ để thêm chẩn đoán tự do. Ô này dùng chung ở màn khám và Bệnh án. Bổ sung E2E khám bệnh.
-- [ ] **2-03.** Điện thoại: cột "Người bệnh" ở danh sách CĐHA / Xét nghiệm bị bóp còn vài chữ một dòng (CLS).
+- [x] **2-03.** Điện thoại: cột "Người bệnh" ở danh sách CĐHA / Xét nghiệm bị bóp còn vài chữ một dòng (CLS).
+  _Đã sửa:_ cột giữ tối thiểu 180px (bảng cuộn ngang). Thử 375px: các bảng khác không có cột chữ nào bị bóp (cột hẹp còn lại là STT / ô tích / liều).

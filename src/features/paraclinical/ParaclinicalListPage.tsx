@@ -218,7 +218,8 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
                   <th className="w-9" />
                   <th className="px-3 py-2.5 text-left font-semibold">Mã chỉ định</th>
                   <th className="px-3 py-2.5 text-left font-semibold">Trạng thái thực hiện</th>
-                  {show('patient') && <th className="px-3 py-2.5 text-left font-semibold">Người bệnh</th>}
+                  {/* min-w: màn hẹp (bảng cuộn ngang) tên người bệnh không bị bóp còn vài chữ một dòng */}
+                  {show('patient') && <th className="min-w-[180px] px-3 py-2.5 text-left font-semibold">Người bệnh</th>}
                   {show('orderedAt') && <th className="px-3 py-2.5 text-left font-semibold">Nơi chỉ định</th>}
                   {show('performedAt') && <th className="px-3 py-2.5 text-left font-semibold">Nơi thực hiện</th>}
                   {(show('total') || show('payment')) && <th className="px-3 py-2.5 text-right font-semibold">Tổng tiền</th>}
