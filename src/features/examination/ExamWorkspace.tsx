@@ -7,7 +7,7 @@ import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { remainingAmount, useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { GENDER_LABEL } from '@/store/catalog'
-import { paidLineKeys } from '@/store/billing'
+import { isVoidOrder, paidLineKeys } from '@/store/billing'
 import { ageLabel } from '@/lib/date'
 import { formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -99,6 +99,10 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
   // Lượt 0đ chưa có phiếu thu: không có gì để thu (trạng thái "Không thanh toán")
   const free = tt === 0 && !visit.payments.some((p) => p.kind === 'payment')
 
+  /** Chỉ định còn chờ kết quả (không tính chỉ định đã huỷ / NB không đến): nhắc khi hoàn thành để hẹn khám lại */
+  const pendingResults = liveDraft.orders.filter((o) => !isVoidOrder(o) && o.resultStatus !== 'has_result').length
+  const pendingNote = pendingResults ? `Còn ${pendingResults} chỉ định cận lâm sàng chờ kết quả: khi có kết quả, mở lại lượt khám để khám lại.` : ''
+
   /** Chỉ định không được xoá / sửa số lượng nữa: tiền đã thu hoặc phòng CLS đã làm */
   const lockedOrders = useMemo(() => {
     const m = new Map<string, string>()
@@ -161,10 +165,10 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
     persist(next, { status: 'done', finishedAt: now, startedAt: visit.startedAt ?? now, checkedInAt: visit.checkedInAt ?? now })
     toast({
       title: `Đã hoàn thành khám: ${patient.fullName}`,
-      description: draft.diagnoses.length ? `Chẩn đoán: ${draft.diagnoses.map((d) => d.code || d.name).join(', ')}` : 'Chưa nhập chẩn đoán',
+      description: [draft.diagnoses.length ? `Chẩn đoán: ${draft.diagnoses.map((d) => d.code || d.name).join(', ')}` : 'Chưa nhập chẩn đoán', pendingNote].filter(Boolean).join(' · '),
       tone: 'success',
     })
-  }, [draft, persist, toast, visit.startedAt, visit.checkedInAt, patient.fullName, scrollToSection, readOnly])
+  }, [draft, persist, toast, visit.startedAt, visit.checkedInAt, patient.fullName, scrollToSection, readOnly, pendingNote])
 
   const sendOrders = useCallback(() => {
     if (readOnly || !draft.orders.length) return
@@ -426,7 +430,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
       <ConfirmDiscardModal
         open={confirmNoDx}
         title="Hoàn thành khi chưa có chẩn đoán?"
-        description="Lượt khám chưa có chẩn đoán. Bạn có thể quay lại nhập chẩn đoán (ICD-10) hoặc vẫn hoàn thành khám."
+        description={`Lượt khám chưa có chẩn đoán. Bạn có thể quay lại nhập chẩn đoán (ICD-10) hoặc vẫn hoàn thành khám.${pendingNote ? ` ${pendingNote}` : ''}`}
         cancelLabel="Nhập chẩn đoán"
         confirmLabel="Vẫn hoàn thành"
         onCancel={() => {
