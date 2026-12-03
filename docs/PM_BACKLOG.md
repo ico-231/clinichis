@@ -88,7 +88,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ phím mũi tên / Enter chỉ điều khiển danh sách khi đang ở ô tìm; Tab tới nút nào thì tô sáng nút đó. +1 E2E; thử tay: gõ tên + Enter vẫn chọn đúng người.
 - [x] **1-21. Lịch làm việc: Enter trên lịch có sẵn lại mở hộp "Thêm".** `schedule/SchedulePage.tsx:181-185`. Lợi: QL.
   _Đã sửa:_ ô ngày chỉ nhận Enter/Space khi chính ô được focus; ngày đã qua không còn là nút. Trước đây hộp "Điều chỉnh" mở ra với form trống (lưu sẽ sai) — thêm `key` theo id lịch để form luôn nạp đúng. +1 E2E (đã xác nhận test hỏng trên code cũ).
-- [ ] **1-22. Toast che nút Lưu / Hoàn thành / Đăng ký ở thanh cuối, rê chuột vào thì không tắt.** `ui/Toast.tsx:50`. Lợi: BS, LT.
+- [x] **1-22. Toast che nút Lưu / Hoàn thành / Đăng ký ở thanh cuối, rê chuột vào thì không tắt.** `ui/Toast.tsx:50`. Lợi: BS, LT.
+  _Đã sửa:_ toast tự nâng lên trên thanh nút cuối đang hiện (chân màn Khám / Tiếp nhận, chân ngăn kéo / hộp thoại, cột nút CĐHA), đo lại khi đổi cỡ cửa sổ. +4 test; thử tay: Lưu ở màn Khám → toast nằm trên thanh nút.
 - [ ] **1-23. Tên người bệnh bị cắt không xem được tên đủ** (bảng Lễ tân/Khám/Lịch hẹn, thẻ điều phối, hàng chờ). `reception/columns.tsx:44`. Lợi: LT, BS.
 - [ ] **1-24. `UnderlineSelect` (Công khám, Nhóm máu, Mối quan hệ ở Tiếp nhận) không chọn được bằng phím, nút thiếu nhãn.**
   `reception/UnderlineControls.tsx:206-221`. Lợi: LT.

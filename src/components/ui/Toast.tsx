@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react'
 import { Portal } from './Portal'
 import { cn } from '@/lib/cn'
@@ -11,11 +11,44 @@ interface ToastItem {
   tone: ToastTone
 }
 
+const TOAST_WIDTH = 340
+const EDGE = 16
+
+type Box = Pick<DOMRect, 'top' | 'bottom' | 'left' | 'right' | 'height'>
+
+/**
+ * Khoảng nâng toast lên để không che thanh nút cuối màn (chân màn Khám / Tiếp nhận, chân ngăn kéo, hộp thoại)
+ * nằm sát đáy màn hình và chồng lên cột toast ở góc phải.
+ */
+export function bottomBarLift(bars: Box[], vw: number, vh: number) {
+  const left = vw - EDGE - Math.min(TOAST_WIDTH, vw - 2 * EDGE)
+  let lift = 0
+  for (const r of bars) {
+    if (!r.height || r.bottom < vh - 48 || r.right < left || r.left > vw - EDGE) continue
+    lift = Math.max(lift, vh - r.top)
+  }
+  return lift
+}
+
 const ToastContext = createContext<(t: Omit<ToastItem, 'id' | 'tone'> & { tone?: ToastTone }) => void>(() => {})
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([])
+  const [lift, setLift] = useState(0)
   const timers = useRef(new Map<number, number>())
+  const measure = useCallback(() => {
+    const bars = [...document.querySelectorAll('footer, [data-bottom-bar]')].map((el) => el.getBoundingClientRect())
+    setLift(bottomBarLift(bars, window.innerWidth, window.innerHeight))
+  }, [])
+  // Đo lại sau khi giao diện đổi cùng lúc với toast (vd. lưu xong đóng ngăn kéo) và khi đổi cỡ cửa sổ
+  useLayoutEffect(() => {
+    if (items.length) measure()
+  }, [items, measure])
+  useEffect(() => {
+    if (!items.length) return
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [items.length, measure])
   const dismiss = useCallback((id: number) => {
     window.clearTimeout(timers.current.get(id))
     timers.current.delete(id)
@@ -47,7 +80,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={push}>
       {children}
       <Portal>
-        <div role="status" aria-live="polite" className="pointer-events-none fixed right-4 bottom-4 z-[90] flex w-[min(340px,calc(100vw-2rem))] flex-col gap-2">
+        <div
+          role="status"
+          aria-live="polite"
+          style={{ bottom: EDGE + (lift ? lift + 8 : 0) }}
+          className="pointer-events-none fixed right-4 z-[90] flex w-[min(340px,calc(100vw-2rem))] flex-col gap-2"
+        >
           {items.map((t) => (
             <div
               key={t.id}

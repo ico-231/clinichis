@@ -134,7 +134,11 @@ export function Modal({ open, onClose, title, description, size = 'md', footer, 
             </button>
           </div>
           <div className={cn('flex-1 overflow-y-auto px-5 py-5', bodyClassName)}>{children}</div>
-          {footer && <div className="flex items-center justify-end gap-2 rounded-b-[18px] border-t border-line bg-canvas px-5 py-3">{footer}</div>}
+          {footer && (
+            <div data-bottom-bar className="flex items-center justify-end gap-2 rounded-b-[18px] border-t border-line bg-canvas px-5 py-3">
+              {footer}
+            </div>
+          )}
         </div>
       </div>
     </Portal>
@@ -169,7 +173,11 @@ export function Drawer({ open, onClose, title, width = 'w-[340px]', footer, chil
             </button>
           </div>
           <div className="flex-1 overflow-y-auto">{children}</div>
-          {footer && <div className="border-t border-line bg-canvas px-5 py-3">{footer}</div>}
+          {footer && (
+            <div data-bottom-bar className="border-t border-line bg-canvas px-5 py-3">
+              {footer}
+            </div>
+          )}
         </aside>
       </div>
     </Portal>

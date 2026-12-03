@@ -252,7 +252,7 @@ export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Pat
               )}
             </div>
           </div>
-          <div className="flex justify-end border-t border-line-soft px-4 py-2.5">
+          <div data-bottom-bar className="flex justify-end border-t border-line-soft px-4 py-2.5">
             <Button onClick={save}>
               Lưu
             </Button>

@@ -199,7 +199,7 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
                 </>
               )}
               {/* Hai nút xếp dọc: cột 300px không đủ chỗ cho chữ + nhãn phím khi đặt cạnh nhau */}
-              <div className="mt-auto flex flex-col gap-1.5 pt-1">
+              <div data-bottom-bar className="mt-auto flex flex-col gap-1.5 pt-1">
                 <Button size="sm" className="w-full" onClick={() => save(false)}>
                   Lưu kết quả
                 </Button>
