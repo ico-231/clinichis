@@ -34,3 +34,21 @@ test('quản lý đơn mẫu từ màn khám: đổi tên rồi xoá', async ({ 
   await expect(dialog.getByText('Mẫu E2E đổi tên')).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+test('quản lý đơn mẫu: đóng rồi mở lại thì ô tìm trống', async ({ page }) => {
+  await page.goto('/')
+  await openScreen(page, 'Phòng khám', 'Khám bệnh')
+  await page.locator('main').getByRole('button', { name: /^Chờ khám \(/ }).click()
+  await page.locator('main tbody tr').first().click()
+  const openManager = async () => {
+    await page.locator('main').getByRole('button', { name: 'Chọn đơn mẫu' }).click()
+    await page.getByRole('button', { name: 'Quản lý đơn mẫu' }).click()
+    return page.getByRole('dialog', { name: 'Quản lý đơn mẫu' })
+  }
+  let dialog = await openManager()
+  await dialog.getByRole('textbox', { name: 'Tìm đơn mẫu' }).fill('không có đơn này')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  dialog = await openManager()
+  await expect(dialog.getByRole('textbox', { name: 'Tìm đơn mẫu' })).toHaveValue('')
+})

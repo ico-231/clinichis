@@ -171,6 +171,14 @@ export const STATUS_FLOW: Record<VisitStatus, VisitStatus[]> = {
   cancelled: [],
 }
 
+/** Lỗi tên đơn mẫu (rỗng / trùng đơn mẫu khác, không phân biệt hoa thường); hợp lệ ⇒ null */
+export function templateNameError(list: Pick<PrescriptionTemplate, 'id' | 'name'>[], name: string, exceptId?: string): string | null {
+  const clean = name.trim().replace(/\s+/g, ' ')
+  if (!clean) return 'Tên đơn mẫu không được để trống'
+  const key = clean.toLocaleLowerCase('vi')
+  return list.some((t) => t.id !== exceptId && t.name.toLocaleLowerCase('vi') === key) ? 'Đã có đơn mẫu cùng tên' : null
+}
+
 function nextQueue(visits: Visit[], date: string) {
   const sameDay = visits.filter((v) => v.date === date)
   const queue = sameDay.reduce((m, v) => Math.max(m, v.queueNumber), 0) + 1
@@ -333,8 +341,11 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
       dispatch({ type: 'UPDATE_VISIT', id, patch: { ...patch, fee, paymentStatus } })
     },
 
-    savePrescriptionTemplate: (template: Omit<PrescriptionTemplate, 'id'>) => {
-      const full: PrescriptionTemplate = { ...template, id: uid('tpl') }
+    /** Lưu đơn mẫu mới; tên rỗng / trùng đơn mẫu khác ⇒ không lưu, trả null */
+    savePrescriptionTemplate: (template: Omit<PrescriptionTemplate, 'id'>): PrescriptionTemplate | null => {
+      const name = template.name.trim().replace(/\s+/g, ' ')
+      if (templateNameError(getState().prescriptionTemplates ?? [], name)) return null
+      const full: PrescriptionTemplate = { ...template, name, id: uid('tpl') }
       dispatch({ type: 'ADD_PRESCRIPTION_TEMPLATE', template: full })
       return full
     },
@@ -342,9 +353,8 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     /** Đổi tên đơn mẫu; tên rỗng hoặc trùng (không phân biệt hoa thường) ⇒ trả lỗi, không đổi */
     renamePrescriptionTemplate: (id: string, name: string): string | null => {
       const clean = name.trim().replace(/\s+/g, ' ')
-      if (!clean) return 'Tên đơn mẫu không được để trống'
-      const list = getState().prescriptionTemplates ?? []
-      if (list.some((t) => t.id !== id && t.name.toLocaleLowerCase('vi') === clean.toLocaleLowerCase('vi'))) return 'Đã có đơn mẫu cùng tên'
+      const error = templateNameError(getState().prescriptionTemplates ?? [], clean, id)
+      if (error) return error
       dispatch({ type: 'UPDATE_PRESCRIPTION_TEMPLATE', id, patch: { name: clean } })
       return null
     },

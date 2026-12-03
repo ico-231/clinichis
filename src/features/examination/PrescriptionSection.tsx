@@ -7,6 +7,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Popover } from '@/components/ui/Popover'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
+import { templateNameError } from '@/store/storeLogic'
 import { DOSE_UNITS, DRUGS, allergyConflict, defaultDoseUnit, isContainerUnit } from '@/store/drugCatalog'
 import { normalizeText } from '@/lib/format'
 import { formatDateTimeVN } from '@/lib/date'
@@ -401,23 +402,28 @@ function TemplatePicker({ onPick }: { onPick: (t: PrescriptionTemplate) => void 
           </ul>
         )}
       </Popover>
-      <TemplateManagerModal open={manageOpen} onClose={() => setManageOpen(false)} />
+      {/* Gắn lại mỗi lần mở: không còn ô tìm / ô đổi tên dở của lần trước */}
+      {manageOpen && <TemplateManagerModal open onClose={() => setManageOpen(false)} />}
     </>
   )
 }
 
 function SaveTemplateModal({ draft, onClose }: { draft: ExamDraft; onClose: () => void }) {
   const { savePrescriptionTemplate } = useClinicActions()
+  const templates = useClinicState().prescriptionTemplates ?? []
   const toast = useToast()
   const [name, setName] = useState(() => draft.diagnoses[0]?.name ?? '')
+  // Báo ngay khi trùng tên đơn mẫu đã có (cùng quy tắc với đổi tên)
+  const error = name.trim() ? templateNameError(templates, name) : null
   const save = () => {
-    if (!name.trim()) return
-    savePrescriptionTemplate({
-      name: name.trim(),
+    if (!name.trim() || error) return
+    const saved = savePrescriptionTemplate({
+      name,
       advice: draft.advice.trim(),
       items: draft.prescription.map(({ id: _id, ...rest }) => rest),
     })
-    toast({ title: `Đã lưu đơn mẫu "${name.trim()}"`, tone: 'success' })
+    if (!saved) return
+    toast({ title: `Đã lưu đơn mẫu "${saved.name}"`, tone: 'success' })
     onClose()
   }
   return (
@@ -432,7 +438,7 @@ function SaveTemplateModal({ draft, onClose }: { draft: ExamDraft; onClose: () =
           <Button variant="outline" onClick={onClose}>
             Huỷ
           </Button>
-          <Button onClick={save} disabled={!name.trim()}>
+          <Button onClick={save} disabled={!name.trim() || !!error}>
             Lưu đơn mẫu
           </Button>
         </>
@@ -440,7 +446,20 @@ function SaveTemplateModal({ draft, onClose }: { draft: ExamDraft; onClose: () =
     >
       <label className="block">
         <span className="mb-1 block text-[13px] font-medium text-ink">Tên đơn mẫu</span>
-        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} className={cn(boxInput, 'h-9')} />
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && save()}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'tpl-name-err' : undefined}
+          className={cn(boxInput, 'h-9', error && '!border-danger')}
+        />
+        {error && (
+          <span id="tpl-name-err" className="mt-1 block text-xs text-danger-ink">
+            {error}
+          </span>
+        )}
       </label>
     </Modal>
   )

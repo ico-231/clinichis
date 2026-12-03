@@ -457,8 +457,8 @@ describe('Đơn mẫu', () => {
   beforeEach(() => makeStore(createSeedState()))
 
   it('đổi tên (cắt khoảng trắng), chặn tên rỗng / trùng, xoá', () => {
-    const a = actions.savePrescriptionTemplate({ name: 'Mẫu thử A', advice: '', items: [] })
-    const b = actions.savePrescriptionTemplate({ name: 'Mẫu thử B', advice: '', items: [] })
+    const a = actions.savePrescriptionTemplate({ name: 'Mẫu thử A', advice: '', items: [] })!
+    const b = actions.savePrescriptionTemplate({ name: 'Mẫu thử B', advice: '', items: [] })!
     expect(actions.renamePrescriptionTemplate(a.id, '  Mẫu   thử A1 ')).toBeNull()
     expect(state.prescriptionTemplates!.find((t) => t.id === a.id)!.name).toBe('Mẫu thử A1')
     expect(actions.renamePrescriptionTemplate(a.id, '   ')).toMatch(/trống/)
@@ -467,5 +467,13 @@ describe('Đơn mẫu', () => {
     actions.deletePrescriptionTemplate(b.id)
     expect(state.prescriptionTemplates!.some((t) => t.id === b.id)).toBe(false)
     expect(state.prescriptionTemplates!.some((t) => t.id === a.id)).toBe(true)
+  })
+
+  it('lưu đơn mẫu mới: chặn tên rỗng / trùng (không phân biệt hoa thường), gom khoảng trắng', () => {
+    const before = state.prescriptionTemplates!.length
+    expect(actions.savePrescriptionTemplate({ name: '  Viêm   họng ', advice: '', items: [] })!.name).toBe('Viêm họng')
+    expect(actions.savePrescriptionTemplate({ name: 'VIÊM HỌNG', advice: '', items: [] })).toBeNull()
+    expect(actions.savePrescriptionTemplate({ name: '   ', advice: '', items: [] })).toBeNull()
+    expect(state.prescriptionTemplates!.length).toBe(before + 1)
   })
 })
