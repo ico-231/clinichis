@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { trackErrors } from './helpers'
+import { openScreen, trackErrors } from './helpers'
 
 test.describe('Dùng bằng bàn phím', () => {
   test('mở menu bằng Enter, mũi tên xuống rồi Enter để vào màn', async ({ page }) => {
@@ -47,5 +47,17 @@ test.describe('Dùng bằng bàn phím', () => {
     await waiting.click()
     await expect(waiting).toHaveAttribute('aria-pressed', 'true')
     await expect(all).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('đóng ngăn có ô tự focus thì focus trở về nút đã mở', async ({ page }) => {
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Người bệnh')
+    const add = page.locator('main').getByRole('button', { name: 'Thêm', exact: true })
+    await add.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog').getByRole('textbox', { name: /^Họ và tên/ })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(add).toBeFocused()
   })
 })

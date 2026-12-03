@@ -16,6 +16,32 @@ const claimed = new WeakSet<Element>()
 const focusables = (root: Element) => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement)
 
 /**
+ * Lịch sử focus gần đây (null = focus rơi ra nền trang). Ô `autoFocus` trong hộp thoại nhận focus
+ * trước khi hook chạy, nên phải nhìn lại lịch sử mới biết phần tử nào đã mở hộp thoại.
+ */
+const focusHistory: (HTMLElement | null)[] = []
+const remember = (el: HTMLElement | null) => {
+  focusHistory.push(el)
+  if (focusHistory.length > 12) focusHistory.shift()
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('focusin', (e) => e.target instanceof HTMLElement && remember(e.target), true)
+  document.addEventListener('focusout', (e) => !e.relatedTarget && remember(null), true)
+}
+
+/** Phần tử đã mở hộp thoại: focus hiện tại, hoặc nếu focus đã nằm trong hộp thì phần tử được focus ngay trước đó */
+export function findOpener(container: Element | null, active: Element | null, history: readonly (HTMLElement | null)[]): HTMLElement | null {
+  if (!container || !active || !container.contains(active)) return active instanceof HTMLElement ? active : null
+  for (let i = history.length - 1; i >= 0; i--) {
+    const el = history[i]
+    // Bỏ qua phần tử trong hộp thoại và mục menu đã đóng (không còn trên trang)
+    if (el && (container.contains(el) || !el.isConnected)) continue
+    return el
+  }
+  return null
+}
+
+/**
  * Hành vi chung của lớp phủ (Modal, Drawer, hộp xác nhận…):
  * Esc đóng lớp trên cùng, khoá cuộn trang, đưa focus vào hộp thoại, giữ Tab bên trong
  * và trả focus về phần tử đã mở nó khi đóng (cho người dùng bàn phím / trình đọc màn hình).
@@ -27,9 +53,9 @@ export function useOverlayBehavior(open: boolean, onClose: () => void) {
     if (!open) return
     const id = Symbol('overlay')
     overlayStack.push(id)
-    const opener = document.activeElement as HTMLElement | null
     // Hộp thoại vừa render: phần tử aria-modal mới nhất chưa thuộc lớp phủ nào khác
     const container = [...document.querySelectorAll('[aria-modal="true"]')].reverse().find((el) => !claimed.has(el)) ?? null
+    const opener = findOpener(container, document.activeElement, focusHistory)
     if (container) {
       claimed.add(container)
       if (!container.contains(document.activeElement)) {

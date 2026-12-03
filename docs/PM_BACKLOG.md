@@ -77,7 +77,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [x] **1-17. Hộp xác nhận focus sẵn nút nguy hiểm; nút xoá không đồng bộ** (xoá người bệnh / CLS / mục Hệ thống là nút xanh "Xác nhận").
   `ui/ConfirmDiscardModal.tsx:52`, `PatientsPage.tsx:197`, `PatientProfile.tsx:248`, `ClsSettingsPage.tsx:220`, `systemSections.tsx:503,801`. Lợi: mọi vai.
   _Đã sửa:_ hộp xác nhận focus sẵn nút Huỷ/Không; 5 hộp xoá dùng nút "Xác nhận" đỏ như ảnh 117. Đã thử: xoá người bệnh → focus "Huỷ", nút đỏ.
-- [ ] **1-18. Đóng hộp thoại có ô autoFocus thì focus rơi về `body`.** `ui/Modal.tsx:30, 72`. Lợi: người dùng bàn phím.
+- [x] **1-18. Đóng hộp thoại có ô autoFocus thì focus rơi về `body`.** `ui/Modal.tsx:30, 72`. Lợi: người dùng bàn phím.
+  _Đã sửa:_ nhớ lịch sử focus, tìm đúng nút đã mở (kể cả mở từ menu Thao tác đã đóng). +1 E2E; thử tay: Thêm / Thao tác → Chỉnh sửa → Esc trả focus đúng nút.
 - [ ] **1-19. Thiếu hỏi lại khi đóng lúc còn thay đổi / thao tác xoá hàng loạt:** Trả kết quả CĐHA (Esc mất chữ + ảnh, chọn mẫu ghi đè, xoá tất cả ảnh),
   "Xoá toàn bộ thuốc", ngăn Thêm/Sửa người bệnh, Xoá lịch làm việc/nghỉ. `paraclinical/ImagingResultEditor.tsx`, `PrescriptionSection.tsx:106`,
   `PatientFormDrawer.tsx:119`, `schedule/scheduleModals.tsx:288,365`. Lợi: CLS, BS, LT, QL.
