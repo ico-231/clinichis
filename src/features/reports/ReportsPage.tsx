@@ -889,7 +889,8 @@ function ExamBook() {
     return [
       i + 1,
       p.code,
-      p.fullName,
+      // Sổ ghi tên in hoa như ảnh tham chiếu (hồ sơ cũ lưu chữ thường, hồ sơ mới lưu in hoa)
+      p.fullName.toLocaleUpperCase('vi'),
       formatPhone(p.phone),
       p.gender === 'male' ? age : '',
       p.gender === 'female' ? age : '',

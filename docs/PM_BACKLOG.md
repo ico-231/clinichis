@@ -246,3 +246,12 @@ Nguồn: tự rà các phần chưa đi qua ở 2 ca chạy tay (Bệnh án đi�
   chính ở 1024px và 375px không còn ô bị cắt chữ; mọi ô nhập ở các màn / hộp thoại chính đều có tên đọc được (sau 3-05, 3-06).
 - **Nhỏ, để lại:** thông báo cảnh báo dị ứng vẫn hiện vài giây sau khi đã xoá thuốc khỏi đơn (tự tắt; dòng thuốc không còn nên không gây nhầm).
 - **Chưa kiểm:** in ra giấy / PDF thật; điện thoại thật; trình đọc màn hình thật (mới kiểm tên ô / nút qua cây trợ năng).
+
+## Vòng 4 (04/12)
+
+Nguồn: rà các tab báo cáo chưa đối chiếu ở 3 ca (Dịch vụ chưa thu, Chẩn đoán ICD, Báo cáo khám bệnh, Sổ khám bệnh) và đối chiếu Tổng quan
+7 ngày với Doanh thu theo ngày. `ui/2026-11` vẫn `f9fa69b`.
+
+### P2
+- [x] **4-01.** Sổ khám bệnh: cột Họ và tên lúc in hoa lúc chữ thường ("NGUYỄN NGỌC BÍCH" cạnh "Nguyễn Ngọc Bích") vì hồ sơ cũ lưu chữ thường,
+  hồ sơ mới lưu in hoa; ảnh tham chiếu 151 ghi in hoa (UI). _Đã sửa:_ sổ (bảng và file tải về) ghi tên in hoa; dữ liệu hồ sơ không đổi.
