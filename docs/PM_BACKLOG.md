@@ -223,3 +223,6 @@ Nguồn: tự rà các phần chưa đi qua ở 2 ca chạy tay (Bệnh án đi�
 - [x] **3-06.** Quét tiếp các hộp thoại / ngăn kéo (Thêm bệnh mới / cũ, Người bệnh, Thu tiền, Thông tin hoá đơn, Huỷ lượt, Hệ thống, Lịch làm việc,
   Thiết lập CLS): còn 3 ô chọn không có tên — "Loại lịch làm việc" (hộp Điều chỉnh lịch cố định), "Trả kết quả" và "Loại in" (ngăn Thêm CLS) (a11y).
   _Đã sửa:_ bọc chữ + ô chọn trong `<label>`; chữ "Loại lịch làm việc:" không còn xuống 2 dòng ở 1024px. +E2E.
+- [x] **3-07.** Hộp Thu tiền: ô giảm giá cho gõ quá giá dòng / tổng tiền hoặc quá 100% (vd. 999.999 cho dòng 150.000, 150%) và vẫn hiện
+  nguyên số gõ, trong khi số thật được giảm chỉ bằng giá dòng — thu ngân gõ thừa một số 0 khó nhận ra (tiền). _Đã sửa:_ ô dừng ở mức tối đa
+  (giá dòng, tổng tiền dịch vụ, hoặc 100%) và luôn hiện đúng số thật được giảm. Cách tính tiền không đổi (vốn đã chặn ở mức tối đa). +E2E.

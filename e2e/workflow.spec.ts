@@ -143,6 +143,30 @@ test.describe('Thu tiền', () => {
     await expect(page.locator('main tbody tr', { hasText: code })).toContainText('Đã thanh toán')
     expect(errors).toEqual([])
   })
+
+  test('ô giảm giá không vượt giá dòng / 100%: gõ thừa số 0 thì ô dừng ở đúng số thật được giảm', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    const row = page.locator('main tbody tr', { hasText: 'Chưa thanh toán' }).first()
+    const code = (await row.locator('td').nth(1).innerText()).trim()
+    await row.getByRole('button', { name: `Thu tiền lượt ${code}` }).click()
+    const dialog = page.getByRole('dialog', { name: 'Thu tiền' })
+    // Dòng dịch vụ đầu tiên, giữ cố định theo tên (tên ô giảm giá đổi khi chuyển VNĐ / %)
+    const firstLine = dialog.locator('tbody tr').filter({ has: page.getByRole('textbox', { name: /^Giảm giá .+ \(VNĐ\)$/ }) }).first()
+    const name = (await firstLine.locator('td').nth(1).innerText()).trim()
+    const line = dialog.locator('tbody tr').filter({ has: page.getByRole('cell', { name, exact: true }) })
+    const price = (await line.locator('td').nth(4).innerText()).trim()
+    const discount = line.getByRole('textbox', { name: /^Giảm giá / })
+    await discount.fill('999999999')
+    await expect(discount).toHaveValue(price)
+    await expect(line.locator('td').last()).toHaveText('0')
+    // Chuyển sang %: gõ 150 thì dừng ở 100
+    await line.getByRole('button', { name: /theo %$/ }).click()
+    await discount.fill('150')
+    await expect(discount).toHaveValue('100')
+    await expect(line.locator('td').last()).toHaveText('0')
+    expect(errors).toEqual([])
+  })
 })
 
 test.describe('Cận lâm sàng', () => {
