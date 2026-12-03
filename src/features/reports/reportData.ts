@@ -51,39 +51,53 @@ export interface RevenueEntry {
   cashier?: string
 }
 
+/**
+ * Phần công khám của từng phiếu thu (theo thứ tự thu), phần còn lại là CLS:
+ * - phiếu không ghi dòng (thu trước / thu thiếu lúc tiếp nhận): tính vào công khám tới hết phí công khám của lượt, phần dư là CLS;
+ * - phiếu ghi dòng: công khám thực thu = dòng công khám − giảm giá tổng − phần "đã tạm thu trước" (khoản tạm thu đã được tính ở phiếu trước).
+ */
+function consultationShares(v: Visit): Map<string, number> {
+  const out = new Map<string, number>()
+  let ckLeft = v.consultationFee ?? Number.POSITIVE_INFINITY
+  for (const p of v.payments) {
+    if (p.kind !== 'payment') continue
+    const ls = p.lines ?? []
+    const ck = ls.length
+      ? Math.max(ls.filter((l) => l.kind === 'consultation').reduce((s, l) => s + lineNet(l), 0) - (p.discount ?? 0) - (p.prepaid ?? 0), 0)
+      : Math.max(ckLeft, 0)
+    const share = Math.min(ck, p.amount)
+    ckLeft -= share
+    out.set(p.id, share)
+  }
+  return out
+}
+
 /** Mọi khoản thu / hoàn (theo ngày thu thực tế) */
 export function revenueEntries(visits: Visit[]): RevenueEntry[] {
   const out: RevenueEntry[] = []
   for (const v of visits) {
+    const ckOf = consultationShares(v)
     // Tỉ lệ công khám / CLS đã thu của lượt, dùng để chia khoản hoàn tiền cho đúng từng phần
     let paidCk = 0
-    let paidCls = 0
+    let paidAll = 0
     for (const p of v.payments) {
       if (p.kind !== 'payment') continue
-      const ls = p.lines ?? []
-      if (!ls.length) {
-        paidCk += p.amount
-        continue
-      }
-      const ck = Math.max(ls.filter((l) => l.kind === 'consultation').reduce((s, l) => s + lineNet(l), 0) - (p.discount ?? 0), 0)
-      paidCk += ck
-      paidCls += p.amount - ck
+      paidCk += ckOf.get(p.id) ?? 0
+      paidAll += p.amount
     }
-    const ckShare = paidCk + paidCls > 0 ? paidCk / (paidCk + paidCls) : 1
+    const ckShare = paidAll > 0 ? paidCk / paidAll : 1
     for (const p of v.payments) {
       const lines = p.lines ?? []
-      const ck = lines.filter((l) => l.kind === 'consultation').reduce((s, l) => s + lineNet(l), 0)
       const discount = (p.discount ?? 0) + lines.reduce((s, l) => s + l.discount, 0)
-      // phiếu cũ không có dòng: tính vào công khám
-      const consultation = lines.length ? Math.max(ck - (p.discount ?? 0), 0) : p.amount
+      const consultation = p.kind === 'refund' ? -Math.round(p.amount * ckShare) : (ckOf.get(p.id) ?? 0)
       out.push({
         visit: v,
         date: localDate(p.at),
         at: p.at,
         kind: p.kind,
         amount: p.amount,
-        consultation: p.kind === 'refund' ? -Math.round(p.amount * ckShare) : consultation,
-        paraclinical: p.kind === 'refund' ? -(p.amount - Math.round(p.amount * ckShare)) : lines.length ? p.amount - consultation : 0,
+        consultation,
+        paraclinical: p.kind === 'refund' ? -(p.amount + consultation) : p.amount - consultation,
         discount,
         method: p.method,
         code: p.code,
