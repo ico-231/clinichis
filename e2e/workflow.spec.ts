@@ -236,7 +236,7 @@ test.describe('Người bệnh', () => {
     await dob.fill('3102')
     await dob.blur()
     await expect(dob).toHaveValue('01 / 02 / 2020')
-    await expect(drawer.getByRole('button', { name: 'Chọn ngày sinh trên lịch' })).toBeVisible()
+    await expect(drawer.getByRole('button', { name: 'Mở lịch: Ngày sinh' })).toBeVisible()
   })
 
   test('sửa hồ sơ từ ngăn chi tiết lượt: mở đúng ngăn Chỉnh sửa người bệnh (đủ tỉnh / phường, người thân)', async ({ page }) => {

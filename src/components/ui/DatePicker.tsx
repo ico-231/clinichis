@@ -67,7 +67,7 @@ export function DatePicker({ label, required, value, onChange, min, max, error, 
         <button
           type="button"
           onClick={() => (open ? setOpen(false) : show())}
-          aria-label={`Chọn ${(label ?? ariaLabel ?? 'ngày').toLowerCase()} trên lịch`}
+          aria-label={`Mở lịch: ${label ?? ariaLabel ?? 'Ngày'}`}
           aria-expanded={open}
           className="shrink-0 rounded text-ink-3 hover:text-ink"
         >
