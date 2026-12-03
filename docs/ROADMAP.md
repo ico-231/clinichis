@@ -243,3 +243,6 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   tên dịch vụ; danh mục ICD thêm mã cúm J10.1 / J11.1; ô chọn còn thiếu tên ở Lịch làm việc / Thiết lập CLS; ô giảm giá ở Thu tiền dừng ở giá
   dòng / tổng tiền / 100%. Thử huỷ lượt đã thu + hoàn tiền và chạy tay ca thứ ba (khách đặt lịch đã trả trước → xét nghiệm → thu lần hai →
   bệnh án) — Tổng quan / Doanh thu / Hoá đơn / Báo cáo CLS khớp. 182 Vitest + 33 E2E.
+- [x] Q4. `[CC]` (04/12) Vòng 4 — 2 mục, rồi dừng (không còn P0/P1): Sổ khám bệnh ghi tên in hoa đồng đều như ảnh 151; Hồ sơ người bệnh:
+  ô tick Toa thuốc / CLS chỉ-để-xem không nhận Tab. Chạy tay ca thứ tư (lượt miễn phí + CLS có thu, tiền mặt có tiền thừa, chẩn đoán J11.1) —
+  các báo cáo khớp. 182 Vitest + 34 E2E. Tổng đợt: 57 mục, 0 bỏ; chờ người dùng quyết Q-1 … Q-3 (xem `docs/PM_BACKLOG.md`).

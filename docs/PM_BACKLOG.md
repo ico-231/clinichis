@@ -16,6 +16,10 @@
 - **Q-2. Bộ nhớ trình duyệt đầy (~5 MB) khi đính kèm nhiều tệp kết quả.** 5 tệp × 2 MB / chỉ định là vượt hạn mức; sau đó mọi thay đổi
   không lưu được. Đã làm trong phạm vi: báo rõ hơn khi lưu hỏng. Cần quyết: giới hạn tổng dung lượng tệp (chặn khi vượt) hay chuyển
   tệp sang IndexedDB (đổi cách lưu). File: `lib/files.ts`, `store/ClinicStore.tsx`. Lợi: CLS, mọi vai.
+- **Q-3. Báo cáo "Dịch vụ chưa thu" lệch bố cục ảnh 142** (thấy ở vòng 4). Ảnh nhóm 3 cấp Ngày › Bác sĩ › **Người bệnh (mã)**, cuối bảng có
+  "Tổng cộng N người bệnh"; app chỉ nhóm Ngày › Bác sĩ, tên người bệnh ghép vào từng dòng dịch vụ. Số tiền đúng, chỉ khác cách nhóm.
+  Chọn: (a) làm theo ảnh (thêm cấp Người bệnh + dòng tổng số người bệnh) hay (b) giữ như hiện nay. File: `reports/ReportsPage.tsx`
+  (khối Dịch vụ chưa thu, quanh dòng 520–580). Lợi: TN, QL.
 
 ## Vòng 1 (03/12)
 
@@ -258,3 +262,25 @@ Nguồn: rà các tab báo cáo chưa đối chiếu ở 3 ca (Dịch vụ chưa
 - [x] **4-02.** Hồ sơ người bệnh › Lịch sử khám: 2 ô tick chỉ-để-xem (Toa thuốc, CLS) vẫn nhận Tab — thêm 2 điểm dừng thừa mỗi lượt, và bấm
   Space trên ô thì sự kiện nổi lên dòng, mở nhầm ngăn chi tiết lượt (bàn phím). _Đã sửa:_ ô tick không nhận Tab (vẫn đọc được trong bảng);
   nút ngày khám ở cùng dòng vẫn mở chi tiết. +E2E.
+
+### Báo cáo vòng 4 (04/12) — dừng
+
+- **Kết quả:** 2/2 mục P2 xong (`a320b83`, `e1006d6`), không có P0/P1. Đủ điều kiện dừng (vòng rà không có P0/P1 và dưới 3 mục P2 đáng làm).
+  Mỗi commit qua `tsc` + Vitest (182) + E2E (34) + thử trên trình duyệt cổng 8445.
+- **Đã rà, không thấy lỗi:** Dịch vụ chưa thu, Chẩn đoán ICD, Báo cáo khám bệnh, Sổ khám bệnh khớp với 3 ca đã chạy; Tổng quan 7 ngày
+  (9.225.000đ trước ca 3) bằng tổng cột thuần của Doanh thu theo ngày; bộ lọc Lịch hẹn (lọc "Đã hoàn tiền" ra đúng lượt đã huỷ + hoàn);
+  Bảng điều phối ở Lễ tân. Có một chỗ lệch bố cục ảnh tham chiếu → ghi Q-3, không tự sửa.
+- **Chạy tay ca thứ tư (đường chưa đi):** lượt **miễn phí** (Tư vấn tiêm chủng 0đ) đã đặt lịch → Tiếp nhận → khám (cân nặng gõ "11,8") →
+  chỉ định Test cúm 150.000đ, gửi → Thu tiền: phiếu chỉ có dòng CLS (không hiện dòng công khám 0đ), tiền mặt khách đưa 200.000 → thừa
+  50.000 → Xét nghiệm trả kết quả → chẩn đoán gõ "J11.1" + Enter (mã thêm ở 3-04) → Hoàn thành.
+- **Đối chiếu báo cáo (hôm nay, sau ca thứ tư):** Tổng quan 1.695.000đ = Phòng khám 930.000 + Dịch vụ 765.000; Doanh thu 04/12: 7 phiếu,
+  gốc 1.880.000 − giảm 35.000 − hoàn 150.000 = thuần 1.695.000đ; Báo cáo khám bệnh 4 lượt đã khám: CK 650.000 + CLS 780.000 − giảm 35.000
+  = 1.395.000đ (khớp phần đã khám); Chẩn đoán ICD có J11.1 × 1 — khớp.
+- **Chưa kiểm:** in ra giấy / PDF thật; điện thoại thật; trình đọc màn hình thật.
+
+## Tổng kết đợt chạy (03–04/12)
+
+- 4 vòng, **57 mục xong, 0 mục bỏ** (vòng 1: 43, vòng 2: 5, vòng 3: 7, vòng 4: 2). 4 ca chạy tay đủ luồng theo 4 đường khác nhau, lần nào
+  Tổng quan / Doanh thu / Hoá đơn / Báo cáo CLS / Báo cáo khám bệnh cũng khớp. Vitest 179 → 182, E2E 29 → 34.
+- Không đổi `STATE_VERSION`, không thêm thư viện, không thêm màn / trường / trạng thái. Chờ người dùng quyết: Q-1, Q-2, Q-3.
+- Gộp vào `ui/2026-11`: người dùng duyệt. Trước khi gộp, commit (hoặc tự xử lý) phần P12 đang sửa dở trong `clinic/`.
