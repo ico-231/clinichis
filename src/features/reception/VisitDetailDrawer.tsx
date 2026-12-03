@@ -9,7 +9,7 @@ import { PaymentStatusBadge, PatientTypeTag, VisitStatusBadge } from '@/componen
 import { paidAmount, remainingAmount, useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { usePatientVisits } from '@/store/selectors'
 import { CATEGORY_LABEL, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL, RELATION_LABEL, roomById, serviceById, SOURCE_LABEL } from '@/store/catalog'
-import { ageLabel, formatDateTimeVN, formatDateVN } from '@/lib/date'
+import { ageLabel, formatDateTimeVN, formatDateVN, localDateOf } from '@/lib/date'
 import { formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { draftToPatientInput, PatientFields, patientToDraft, validatePatient, type Errors, type PatientDraft } from './forms'
@@ -354,7 +354,7 @@ function PatientTab({ patientId }: { patientId: string }) {
       <InfoGrid
         items={[
           { label: 'Mã người bệnh', value: patient.code },
-          { label: 'Ngày tạo hồ sơ', value: formatDateVN(patient.createdAt.slice(0, 10)) },
+          { label: 'Ngày tạo hồ sơ', value: formatDateVN(localDateOf(patient.createdAt)) },
           { label: 'Ngày sinh', value: `${formatDateVN(patient.dob)} (${ageLabel(patient.dob)})` },
           { label: 'Giới tính', value: GENDER_LABEL[patient.gender] },
           { label: 'Điện thoại', value: formatPhone(patient.phone) },

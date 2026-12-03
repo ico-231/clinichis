@@ -106,7 +106,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
   _Đã sửa:_ lưu khám với ngày khác ⇒ cấp lại STT + mã lượt theo ngày mới (trong `saveExam`). +1 test; thử tay: đổi 03/12 → 04/12, mã thành `YMD20261204…07`, không trùng.
 - [x] **1-29. Số lượng thuốc tính sai do số thực** (0,2 × 3 × 5 = 3,0000000004 ⇒ làm tròn lên 4). `examination/examDraft.ts:131-134`. Lợi: BS.
   _Đã sửa:_ làm tròn tới 6 chữ số thập phân trước khi làm tròn lên. +3 ca test (0,2×3×5 = 3; 0,1×3×7 = 3; 0,3×3×7 = 7).
-- [ ] **1-30. Ngày tạo hồ sơ lấy theo giờ UTC** (tạo lúc 0–7h hiện ngày hôm trước). `PatientsPage.tsx:55,184`, `VisitDetailDrawer.tsx:357`. Lợi: LT.
+- [x] **1-30. Ngày tạo hồ sơ lấy theo giờ UTC** (tạo lúc 0–7h hiện ngày hôm trước). `PatientsPage.tsx:55,184`, `VisitDetailDrawer.tsx:357`. Lợi: LT.
+  _Đã sửa:_ hàm `localDateOf` (lib/date) đổi mốc UTC sang ngày giờ máy; dùng cho cột/lọc "Ngày tạo" ở Người bệnh và ngăn chi tiết lượt. +2 test; thử tay cột Ngày tạo.
 - [ ] **1-31. Sửa hồ sơ trong ngăn chi tiết lượt chỉ sửa địa chỉ chữ tự do ⇒ lượt sau form Tiếp nhận nạp lại địa chỉ / người thân cũ.**
   `reception/forms.tsx:64-75`, `VisitDetailDrawer.tsx:319`. Lợi: LT.
 

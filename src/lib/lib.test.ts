@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toCsv } from './csv'
-import { addDays, addMinutesToTime, ageInYears, ageLabel, formatDateVN, isoToTyped, readTypedDate } from './date'
+import { addDays, addMinutesToTime, ageInYears, ageLabel, formatDateVN, isoToTyped, localDateOf, readTypedDate } from './date'
 import { formatMoney, formatPhone, initials, normalizeText } from './format'
 
 const BOM = '﻿'
@@ -84,5 +84,15 @@ describe('readTypedDate — gõ ngày tay ở ô ngày', () => {
   it('isoToTyped hiển thị lại đúng định dạng', () => {
     expect(isoToTyped('2020-02-01')).toBe('01 / 02 / 2020')
     expect(isoToTyped('')).toBe('')
+  })
+})
+
+describe('localDateOf — ngày theo giờ máy của mốc thời gian UTC', () => {
+  it('tạo lúc 6 giờ sáng ngày 04/12 ở Việt Nam (23:00 UTC ngày 03) vẫn là ngày 04/12', () => {
+    const at = new Date(2026, 11, 4, 6, 0).toISOString()
+    expect(localDateOf(at)).toBe('2026-12-04')
+  })
+  it('chuỗi chỉ có ngày giữ nguyên', () => {
+    expect(localDateOf('2026-12-04')).toBe('2026-12-04')
   })
 })

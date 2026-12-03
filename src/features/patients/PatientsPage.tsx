@@ -10,7 +10,7 @@ import { Pagination } from '@/components/ui/Pagination'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { GENDER_LABEL } from '@/store/catalog'
-import { addDays, ageInYears, ageLabel, formatDateVN, todayISO } from '@/lib/date'
+import { addDays, ageInYears, ageLabel, formatDateVN, localDateOf, todayISO } from '@/lib/date'
 import { formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { PatientFormDrawer } from './PatientFormDrawer'
@@ -52,7 +52,7 @@ export function PatientsPage() {
     const q = normalizeText(query)
     const digits = q.replace(/\D/g, '')
     const list = patients.filter((p) => {
-      const created = p.createdAt.slice(0, 10)
+      const created = localDateOf(p.createdAt)
       const lv = lastVisit.get(p.id)?.slice(0, 10)
       const inRange = (d?: string) => !!d && d >= from && d <= to
       // Có từ khoá thì tìm trên toàn bộ người bệnh (người lâu không đến khám vẫn phải tìm ra)
@@ -181,7 +181,7 @@ export function PatientsPage() {
                     <td className="px-3 py-2.5 text-ink-2">{GENDER_LABEL[p.gender]}</td>
                     <td className="max-w-[260px] truncate px-3 py-2.5 text-ink-2" title={p.address}>{p.address}</td>
                     <td className="px-3 py-2.5 text-ink-2 tabular-nums">{lastVisit.get(p.id) ? formatDateVN(lastVisit.get(p.id)!.slice(0, 10)) : '--'}</td>
-                    <td className="px-3 py-2.5 text-ink-2 tabular-nums">{formatDateVN(p.createdAt.slice(0, 10))}</td>
+                    <td className="px-3 py-2.5 text-ink-2 tabular-nums">{formatDateVN(localDateOf(p.createdAt))}</td>
                   </tr>
                 ))}
               </tbody>

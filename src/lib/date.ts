@@ -51,6 +51,16 @@ export function formatDateVN(iso?: string) {
   return `${d}/${m}/${y}`
 }
 
+/**
+ * Ngày (giờ máy) của một mốc thời gian lưu dạng ISO UTC (createdAt, updatedAt…).
+ * Cắt chuỗi `slice(0, 10)` lấy ngày UTC: tạo lúc 0–7 giờ sáng ở Việt Nam sẽ thành ngày hôm trước.
+ */
+export function localDateOf(isoDateTime: string) {
+  if (isoDateTime.length <= 10) return isoDateTime
+  const d = new Date(isoDateTime)
+  return Number.isNaN(d.getTime()) ? isoDateTime.slice(0, 10) : toISODate(d)
+}
+
 export function formatDateTimeVN(isoDateTime?: string) {
   if (!isoDateTime) return ''
   const d = new Date(isoDateTime)
