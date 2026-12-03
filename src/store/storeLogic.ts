@@ -4,7 +4,7 @@
  */
 import type { Dispatch } from 'react'
 import { createSeedState } from './seed'
-import { clsCharge, clsUnit, derivePaymentStatus, nextReceiptCode, paidAmount, patientDeleteBlock, prepaidCredit } from './billing'
+import { clsCharge, clsUnit, derivePaymentStatus, nextReceiptCode, paidAmount, paidLineKeys, patientDeleteBlock, prepaidCredit } from './billing'
 import { currentUser, runtimeCode } from './runtime'
 import { addMinutesToTime, todayISO } from '@/lib/date'
 import { serviceById } from './catalog'
@@ -284,6 +284,11 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     saveExam: (id: string, patch: Partial<Visit>) => {
       const visit = getState().visits.find((v) => v.id === id)
       if (!visit) return
+      // Công khám đã thu thì giữ nguyên dịch vụ + giá đã chốt (đổi giá sẽ sinh khoản chênh không thu / hoàn được)
+      if (patch.serviceId && patch.serviceId !== visit.serviceId && (visit.consultationFee ?? 0) > 0 && paidLineKeys(visit).has('consultation:ck')) {
+        const { serviceId: _s, consultationFee: _c, ...rest } = patch
+        patch = rest
+      }
       const merged = { ...visit, ...patch }
       const cls = clsCharge(merged.paraclinicalOrders, merged.payments)
       const fee = (merged.consultationFee ?? 0) + cls + (merged.medicationFee ?? 0)

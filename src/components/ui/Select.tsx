@@ -21,6 +21,8 @@ interface SelectProps<T extends string> {
   className?: string
   triggerClassName?: string
   disabled?: boolean
+  /** Chú thích nhỏ dưới ô (vd. lý do ô bị khoá) */
+  hint?: string
   menuMinWidth?: number
 }
 
@@ -35,6 +37,7 @@ export function Select<T extends string>({
   className,
   triggerClassName,
   disabled,
+  hint,
   menuMinWidth,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false)
@@ -53,7 +56,7 @@ export function Select<T extends string>({
   }
 
   return (
-    <FieldShell label={label} required={required} error={error} className={className}>
+    <FieldShell label={label} required={required} error={error} hint={hint} className={className}>
       <button
         ref={anchorRef}
         type="button"

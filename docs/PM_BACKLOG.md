@@ -1,0 +1,98 @@
+# PM backlog — hoàn thiện tính năng sẵn có (nhánh `auto/hoan-thien`)
+
+> `[CC]` làm theo vòng, trong worktree `clinic-auto/` (tách từ `ui/2026-11` @ `f9fa69b`, 03/12/2026).
+> Mức: **P0** sai tiền / mất-hỏng dữ liệu / sập màn / sai trạng thái · **P1** luồng vướng, ca biên, chữ gây hiểu nhầm,
+> bàn phím / trình đọc màn hình, lệch giữa các màn · **P2** đánh bóng, hiệu năng, nâng cấp sâu.
+> Trạng thái: `[ ]` chưa làm · `[x]` xong (kèm commit) · `[-]` bỏ (kèm lý do).
+> Mục ở "Chờ tôi quyết": người dùng đánh `[duyệt]` thì lần chạy sau làm luôn.
+> Vai: LT = lễ tân, BS = bác sĩ, CLS = kỹ thuật viên CLS, TN = thu ngân, QL = quản lý.
+
+## Chờ tôi quyết
+
+- **Q-1. Quy tắc hồ sơ lệch giữa 3 form.** Ngăn Người bệnh và ngăn chi tiết lượt bắt buộc người thân cho bé dưới 16 tuổi + kiểm
+  định dạng CCCD/BHYT; form Tiếp nhận không kiểm. Hồ sơ tạo ở quầy sau này sửa không lưu được nếu chưa thêm người thân.
+  Chọn: (a) thêm kiểm tra vào form Tiếp nhận (chặn thêm khi nhập) hay (b) nới ở 2 form kia. File: `reception/forms.tsx:93`,
+  `patients/PatientFormDrawer.tsx:74-84`, `reception/ReceptionIntakeView.tsx:323-346`. Lợi: LT.
+- **Q-2. Bộ nhớ trình duyệt đầy (~5 MB) khi đính kèm nhiều tệp kết quả.** 5 tệp × 2 MB / chỉ định là vượt hạn mức; sau đó mọi thay đổi
+  không lưu được. Đã làm trong phạm vi: báo rõ hơn khi lưu hỏng. Cần quyết: giới hạn tổng dung lượng tệp (chặn khi vượt) hay chuyển
+  tệp sang IndexedDB (đổi cách lưu). File: `lib/files.ts`, `store/ClinicStore.tsx`. Lợi: CLS, mọi vai.
+
+## Vòng 1 (03/12)
+
+Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự kiểm chứng code. Đã lọc trùng, bỏ mục đã chờ quyết ở `HANDOFF.md` mục 9.
+
+### P0
+
+- [x] **1-01. Đổi Công khám sau khi đã thu ⇒ nợ treo không thu được / thu thừa.** Màn khám, ô Công khám không khoá khi dòng CK đã thu;
+  phí tính theo giá mới nhưng dòng `consultation:ck` vẫn "đã thu". `examination/ExamSections.tsx:122`, `billing.ts:63-99`.
+  Tái hiện: tiếp nhận 150k thu đủ → màn khám đổi sang dịch vụ 200k → Lưu → Thu tiền báo "đã thanh toán đủ" nhưng Lễ tân còn nợ 50k. Lợi: TN, QL.
+  _Đã sửa:_ ô Công khám khoá + chú thích khi dòng CK đã thu; `saveExam` cũng giữ dịch vụ/giá đã chốt. +2 test.
+- [ ] **1-02. Phòng CLS đổi trạng thái thực hiện tuỳ ý.** Chỉ định đã có kết quả vẫn chuyển được sang Đã huỷ / NB không đến (thôi tính tiền) hoặc
+  về Chờ thực hiện; đổi theo cả phiếu ghi đè cả chỉ định đã xong; không hỏi lại. `paraclinical/ParaclinicalListPage.tsx:104-110, 443`.
+  Tái hiện: CLS › Xét nghiệm → phiếu đã có KQ chưa thu → menu trạng thái → Đã huỷ → phí lượt giảm. Lợi: CLS, TN.
+- [ ] **1-03. Chỉ định CLS nhập ở form Tiếp nhận không tới phòng CLS.** Không có `sentAt` nên danh sách CLS / Báo cáo CLS bỏ qua; lượt "Cận lâm sàng"
+  (không qua bác sĩ) không làm được. `reception/ReceptionIntakeView.tsx:418`, `paraclinical/clsData.ts:68`. Tái hiện: Thêm bệnh mới → CK "Mặc định"
+  → thêm XN → Đăng ký khám → CLS › Xét nghiệm trống. Lợi: LT, CLS, QL.
+- [ ] **1-04. Chia doanh thu Công khám / CLS sai, có thể âm.** Phiếu không ghi dòng tính hết vào CK; phiếu có "Đã tạm thu trước" tính CK đủ giá.
+  `reports/reportData.ts:55-95` (Tổng quan + Báo cáo). Tái hiện: Lễ tân lọc "Một phần" → Thu tiền → Tổng quan: Doanh thu dịch vụ bị trừ. Lợi: QL.
+- [ ] **1-05. Mở app ở 2 tab thì tab lưu sau xoá thao tác của tab kia.** Không nghe sự kiện `storage`. `store/ClinicStore.tsx:109-142`.
+  Tái hiện: tab A tiếp nhận bé mới → tab B (mở trước) bấm đổi màn → tải lại: bé mới mất. Lợi: mọi vai.
+- [ ] **1-06. Để tab mở qua đêm ⇒ lần tải sau dời ngày cả lượt thật vừa nhập.** `demo-day` chỉ ghi lúc nạp. `store/ClinicStore.tsx:21-49`,
+  `demoShift.ts`. Tái hiện: mở 03/12, để qua 04/12 tiếp nhận vài bé, tải lại ⇒ các lượt đó nhảy sang 05/12. Lợi: mọi vai.
+- [ ] **1-07. Chọn khoảng ngày "Tuỳ chọn" không bấm được ngày** (nghi: lịch con nằm portal khác, Popover cha đóng khi mousedown).
+  `ui/DateRangePicker.tsx:109`, `ui/Popover.tsx:58-70`; dùng ở Báo cáo, Báo cáo CLS, danh sách CLS. Lợi: QL, TN, CLS.
+
+### P1
+
+- [ ] **1-08. Cảnh báo dị ứng khi kê chỉ dựa vào bản nháp.** Thêm dị ứng vào hồ sơ trong lúc khám / sau lần lưu đầu thì kê đúng thuốc đó không cảnh báo.
+  `examination/PrescriptionSection.tsx:56-75`. Lợi: BS.
+- [ ] **1-09. Áp combo làm tăng số lượng chỉ định đã thu / đang làm** (bỏ qua khoá). `reception/ParaclinicalOrderModal.tsx:159`. Lợi: TN.
+- [ ] **1-10. Thu trước ở Tiếp nhận rồi tổng về 0đ ⇒ phiếu thu 0đ + "Đã thanh toán"** (trái K5); tổng giảm thì không nhắc trả lại khách.
+  `reception/ReceptionIntakeView.tsx:431-433, 1131`, `storeLogic.ts:165-190`. Lợi: LT, TN.
+- [ ] **1-11. Màn khám không hiện chỉ định bị CLS huỷ / NB không đến;** "Tạm tính" nhóm CLS cộng cả chúng ⇒ lệch thanh tổng.
+  `examination/ParaclinicalSection.tsx:131, 180-191`. Lợi: BS.
+- [ ] **1-12. Báo cáo CLS: doanh thu cộng cả chỉ định huỷ / chưa thu; phiếu có 1 chỉ định huỷ thì mãi "Chưa thanh toán".**
+  `paraclinical/clsData.ts:83-84`, `ClsReportPage.tsx:54-62`. Lợi: QL.
+- [ ] **1-13. "Dịch vụ chưa thu" báo nợ cao hơn thực tế** (không trừ tiền đã tạm thu). `reports/ReportsPage.tsx:507`. Lượt mẫu "Một phần"
+  CK 150k đã thu 80k ⇒ báo nợ 150k. Lợi: TN, QL.
+- [ ] **1-14. Chỉ định lại dịch vụ đã huỷ / NB không đến vẫn mang trạng thái cũ** (`mergeOrders` ghép theo nơi làm + dịch vụ).
+  `examination/ExamWorkspace.tsx:198-206`. Lợi: BS, CLS.
+- [ ] **1-15. Đặt lịch ngày tới ở quầy không hiện trong Lịch hẹn** (luôn `walk_in`). `ReceptionIntakeView.tsx:422`, `schedule/AppointmentsPage.tsx:51`. Lợi: LT.
+- [ ] **1-16. Hoàn thành khi còn chỉ định chờ kết quả không có nhắc.** `ExamWorkspace.tsx:138-165` — thêm dòng nhắc vào hộp xác nhận sẵn có. Lợi: BS.
+- [ ] **1-17. Hộp xác nhận focus sẵn nút nguy hiểm; nút xoá không đồng bộ** (xoá người bệnh / CLS / mục Hệ thống là nút xanh "Xác nhận").
+  `ui/ConfirmDiscardModal.tsx:52`, `PatientsPage.tsx:197`, `PatientProfile.tsx:248`, `ClsSettingsPage.tsx:220`, `systemSections.tsx:503,801`. Lợi: mọi vai.
+- [ ] **1-18. Đóng hộp thoại có ô autoFocus thì focus rơi về `body`.** `ui/Modal.tsx:30, 72`. Lợi: người dùng bàn phím.
+- [ ] **1-19. Thiếu hỏi lại khi đóng lúc còn thay đổi / thao tác xoá hàng loạt:** Trả kết quả CĐHA (Esc mất chữ + ảnh, chọn mẫu ghi đè, xoá tất cả ảnh),
+  "Xoá toàn bộ thuốc", ngăn Thêm/Sửa người bệnh, Xoá lịch làm việc/nghỉ. `paraclinical/ImagingResultEditor.tsx`, `PrescriptionSection.tsx:106`,
+  `PatientFormDrawer.tsx:119`, `schedule/scheduleModals.tsx:288,365`. Lợi: CLS, BS, LT, QL.
+- [ ] **1-20. Hộp "Tìm người bệnh cũ" chặn mọi Enter ⇒ Tab tới "Thêm bệnh mới" + Enter lại chọn người đang tô sáng.**
+  `reception/ExistingPatientSpotlightModal.tsx:68-93`. Lợi: LT.
+- [ ] **1-21. Lịch làm việc: Enter trên lịch có sẵn lại mở hộp "Thêm".** `schedule/SchedulePage.tsx:181-185`. Lợi: QL.
+- [ ] **1-22. Toast che nút Lưu / Hoàn thành / Đăng ký ở thanh cuối, rê chuột vào thì không tắt.** `ui/Toast.tsx:50`. Lợi: BS, LT.
+- [ ] **1-23. Tên người bệnh bị cắt không xem được tên đủ** (bảng Lễ tân/Khám/Lịch hẹn, thẻ điều phối, hàng chờ). `reception/columns.tsx:44`. Lợi: LT, BS.
+- [ ] **1-24. `UnderlineSelect` (Công khám, Nhóm máu, Mối quan hệ ở Tiếp nhận) không chọn được bằng phím, nút thiếu nhãn.**
+  `reception/UnderlineControls.tsx:206-221`. Lợi: LT.
+- [ ] **1-25. Lỗi kiểm tra ô không gắn `aria-invalid`/`aria-describedby`; ngăn Người bệnh bấm Lưu có lỗi không đưa tới ô lỗi.**
+  `UnderlineControls.tsx:34,79,226`, `PatientFormDrawer.tsx:302`. Lợi: LT.
+- [ ] **1-26. `DatePicker` không gõ được ngày, nút không có nhãn cho trình đọc màn hình.** `ui/DatePicker.tsx:38-56`. Lợi: LT, BS.
+- [ ] **1-27. Bản in dài có thể chỉ ra trang đầu** (lớp phủ `fixed overflow` khi in); thiếu `break-inside: avoid`. `index.css:305-320`. Lợi: BS, TN.
+- [ ] **1-28. Đổi "Ngày khám" ở màn khám giữ STT/mã của ngày cũ ⇒ trùng STT, trùng mã bệnh án ở ngày mới.** `ExamSections.tsx:118`. Lợi: LT, BS.
+- [ ] **1-29. Số lượng thuốc tính sai do số thực** (0,2 × 3 × 5 = 3,0000000004 ⇒ làm tròn lên 4). `examination/examDraft.ts:131-134`. Lợi: BS.
+- [ ] **1-30. Ngày tạo hồ sơ lấy theo giờ UTC** (tạo lúc 0–7h hiện ngày hôm trước). `PatientsPage.tsx:55,184`, `VisitDetailDrawer.tsx:357`. Lợi: LT.
+- [ ] **1-31. Sửa hồ sơ trong ngăn chi tiết lượt chỉ sửa địa chỉ chữ tự do ⇒ lượt sau form Tiếp nhận nạp lại địa chỉ / người thân cũ.**
+  `reception/forms.tsx:64-75`, `VisitDetailDrawer.tsx:319`. Lợi: LT.
+
+### P2
+
+- [ ] **1-32.** Hộp Quản lý đơn mẫu mở lại còn dữ liệu cũ; "Lưu thành đơn mẫu" không chặn tên trùng. `TemplateManagerModal.tsx:21`, `PrescriptionSection.tsx:396`.
+- [ ] **1-33.** Hoàn tiền khi huỷ lượt mặc định Tiền mặt dù khách trả bằng ví/chuyển khoản. `reception/PaymentModals.tsx:40`.
+- [ ] **1-34.** Store không tự chặn chuyển trạng thái sai (`setVisitStatus`, `cancelVisit` lượt đã khám, `checkout` dòng đã thu) + test.
+- [ ] **1-35.** Còn `ink-5` cho chữ (`ClsSettingsPage.tsx:141`, `PatientProfile.tsx:161`, `index.css:333`); tiêu đề cột tiền căn trái ở Báo cáo / Báo cáo CLS.
+- [ ] **1-36.** Hiệu năng màn khám: `JSON.stringify` cả bản nháp (kèm ảnh base64) mỗi phím; `revenueEntries` gọi 2 lần; `paidLineKeys` lặp theo từng chỉ định.
+- [ ] **1-37.** Dọn mã chết: `forms.tsx` (`emptyPatientDraft`, `createVisitDraft`, `VisitFields`…), action `ADD_RESULT_TEMPLATE`, import rỗng `ExamWorkspace.tsx:20`.
+- [ ] **1-38.** Trạng thái trống khi đang lọc ở Người bệnh / Bệnh án / CLS chỉ "Không có dữ liệu" (Lễ tân ghi rõ + nút xoá lọc).
+- [ ] **1-39.** Nhãn trình đọc màn hình chung chung ("Thao tác", "Xoá", "Giảm giá" mọi dòng); ô chọn số dòng / phương thức thu thiếu nhãn; thiếu `aria-sort`.
+- [ ] **1-40.** Định dạng tiền "150.000 đ" vs "150.000đ", ngày giờ 4 kiểu khác nhau.
+- [ ] **1-41.** Điện thoại: Hồ sơ người bệnh / Xem kết quả / Trả kết quả CĐHA / Bệnh án 2 cột cố định; khung `h-screen` bị thanh địa chỉ che.
+- [ ] **1-42.** Enter không gửi form ở các hộp sửa; chuyển màn không đưa focus vào nội dung; màn khám 2 `h1`.
+- [ ] **1-43.** Dời ngày demo dời cả Lịch nghỉ / Lịch linh hoạt người dùng tự đặt; báo cáo Hoá đơn không đánh dấu phiếu đã hoàn.

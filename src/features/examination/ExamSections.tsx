@@ -102,7 +102,18 @@ export function TextBox({
 /* Thông tin lượt khám + người bệnh                                    */
 /* ------------------------------------------------------------------ */
 
-export function InfoSection({ draft, update, patient }: { draft: ExamDraft; update: DraftUpdate; patient: Patient }) {
+export function InfoSection({
+  draft,
+  update,
+  patient,
+  serviceLockReason,
+}: {
+  draft: ExamDraft
+  update: DraftUpdate
+  patient: Patient
+  /** Lý do không đổi được Công khám (vd. đã thu tiền) */
+  serviceLockReason?: string
+}) {
   const [editOpen, setEditOpen] = useState(false)
   const rel = patient.relative
   const relativeName = rel?.fullName || patient.guardianName
@@ -125,6 +136,8 @@ export function InfoSection({ draft, update, patient }: { draft: ExamDraft; upda
             value={draft.serviceId}
             options={SERVICES.map((s) => ({ value: s.id, label: `${s.name} (${formatNumber(s.price)} đ)` }))}
             onChange={(serviceId) => update({ serviceId })}
+            disabled={!!serviceLockReason}
+            hint={serviceLockReason}
           />
         </div>
       </section>

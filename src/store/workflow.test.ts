@@ -138,6 +138,27 @@ describe('Khám → chỉ định → thu tiền', () => {
     expect(unpaidLines(v).map((l) => l.refId)).toEqual(['a'])
   })
 
+  it('công khám đã thu thì lưu khám không đổi được dịch vụ / giá công khám (không sinh nợ treo)', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ payNow: true }))
+    actions.saveExam(visit.id, { serviceId: 's2', consultationFee: 300_000, reason: 'Ho' })
+    const v = visitOf(visit.id)
+    expect(v.serviceId).toBe('s1')
+    expect(v.consultationFee).toBe(150_000)
+    expect(v.reason).toBe('Ho')
+    expect(v.fee).toBe(150_000)
+    expect(v.paymentStatus).toBe('paid')
+    expect(remainingAmount(v)).toBe(0)
+  })
+
+  it('công khám chưa thu thì vẫn đổi được dịch vụ, phí theo giá mới', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput())
+    actions.saveExam(visit.id, { serviceId: 's2', consultationFee: 300_000 })
+    const v = visitOf(visit.id)
+    expect(v.serviceId).toBe('s2')
+    expect(v.fee).toBe(300_000)
+    expect(v.paymentStatus).toBe('unpaid')
+  })
+
   it('checkout theo dòng có giảm giá dòng + giảm tổng: số tiền phiếu đúng, mã phiếu tăng', () => {
     const { visit } = actions.registerNewPatient(patientInput(), visitInput({ paraclinicalOrders: [order('a', 200_000)], fee: 350_000 }))
     const lines = unpaidLines(visitOf(visit.id)).map((l) => (l.refId === 'a' ? { ...l, discount: 20_000 } : l))

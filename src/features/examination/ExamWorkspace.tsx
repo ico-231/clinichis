@@ -93,6 +93,8 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
   const th = 0 // Phạm vi chỉ kê đơn, không bán thuốc
   const tt = ck + cls + th
   const paidKeys = useMemo(() => paidLineKeys(visit), [visit])
+  // Công khám đã thu: không cho đổi dịch vụ (đổi giá sẽ sinh khoản chênh không thu / hoàn được)
+  const ckLockReason = (visit.consultationFee ?? 0) > 0 && paidKeys.has('consultation:ck') ? 'Đã thu tiền công khám nên không đổi được dịch vụ' : undefined
   const fullyPaid = remainingAmount({ payments: visit.payments, fee: tt }) === 0 && (tt > 0 || visit.paymentStatus === 'paid')
   // Lượt 0đ chưa có phiếu thu: không có gì để thu (trạng thái "Không thanh toán")
   const free = tt === 0 && !visit.payments.some((p) => p.kind === 'payment')
@@ -335,7 +337,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
           <div className="mx-auto max-w-[1400px] space-y-3">
             {/* Lượt đã huỷ: khoá mọi ô nhập / nút bên trong */}
             <fieldset disabled={readOnly} className="contents">
-              <InfoSection draft={draft} update={update} patient={patient} />
+              <InfoSection draft={draft} update={update} patient={patient} serviceLockReason={ckLockReason} />
               <ClinicalSections draft={draft} update={update} vitalErrors={vitalErrors} />
               <ParaclinicalSection
                 draft={liveDraft}
