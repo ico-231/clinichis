@@ -10,6 +10,7 @@ import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { GENDER_LABEL } from '@/store/catalog'
 import { formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
 import { cn } from '@/lib/cn'
+import { useControlLabel } from '@/lib/useControlLabel'
 import { DiagnosisInput } from '../examination/DiagnosisSection'
 import { PrescriptionDoc, PrintPreviewModal } from '../examination/PrintDocs'
 import { draftFromVisit } from '../examination/examDraft'
@@ -213,7 +214,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <Heading>Đến khám bệnh lúc</Heading>
                 <p className="text-ink-2 tabular-nums">{formatDateTimeVN(emr.createdAt)}</p>
                 <Row label="Chẩn đoán của nơi giới thiệu">
-                  <DiagnosisInput compact value={emr.referralDiagnosis} onChange={(referralDiagnosis) => set({ referralDiagnosis })} placeholder="Tìm kiếm..." />
+                  <DiagnosisInput compact value={emr.referralDiagnosis} onChange={(referralDiagnosis) => set({ referralDiagnosis })} placeholder="Tìm kiếm..." ariaLabel="Chẩn đoán của nơi giới thiệu" />
                 </Row>
                 <Area label="Lý do vào viện" value={emr.admissionReason} onChange={(admissionReason) => set({ admissionReason })} />
                 <Heading>Chỉ số sinh hiệu</Heading>
@@ -229,11 +230,11 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <Area label="Các bộ phận" value={emr.organExam} onChange={(organExam) => set({ organExam })} />
                 <Area label="Tóm tắt kết quả cận lâm sàng" value={emr.clsSummary} onChange={(clsSummary) => set({ clsSummary })} />
                 <Row label="Chẩn đoán ban đầu">
-                  <DiagnosisInput compact value={emr.initialDiagnosis} onChange={(initialDiagnosis) => set({ initialDiagnosis })} placeholder="Tìm kiếm..." />
+                  <DiagnosisInput compact value={emr.initialDiagnosis} onChange={(initialDiagnosis) => set({ initialDiagnosis })} placeholder="Tìm kiếm..." ariaLabel="Chẩn đoán ban đầu" />
                 </Row>
                 <Area label="Đã xử lý (thuốc, chăm sóc)" value={emr.treatmentGiven} onChange={(treatmentGiven) => set({ treatmentGiven })} />
                 <Row label="Chẩn đoán khi ra viện">
-                  <DiagnosisInput compact value={emr.dischargeDiagnosis} onChange={(dischargeDiagnosis) => set({ dischargeDiagnosis })} placeholder="Tìm kiếm..." />
+                  <DiagnosisInput compact value={emr.dischargeDiagnosis} onChange={(dischargeDiagnosis) => set({ dischargeDiagnosis })} placeholder="Tìm kiếm..." ariaLabel="Chẩn đoán khi ra viện" />
                 </Row>
                 <Heading>Điều trị ngoại trú</Heading>
                 <div className="grid grid-cols-1 gap-2">
@@ -302,10 +303,10 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <Heading>Chẩn đoán ra viện</Heading>
                 <div className="grid grid-cols-2 gap-2">
                   <Row label="Bệnh chính">
-                    <DiagnosisInput compact value={emr.summary.mainDisease} onChange={(mainDisease) => setSum({ mainDisease })} placeholder="Tìm kiếm..." />
+                    <DiagnosisInput compact value={emr.summary.mainDisease} onChange={(mainDisease) => setSum({ mainDisease })} placeholder="Tìm kiếm..." ariaLabel="Chẩn đoán ra viện – bệnh chính" />
                   </Row>
                   <Row label="Bệnh kèm theo">
-                    <DiagnosisInput compact value={emr.summary.comorbid} onChange={(comorbid) => setSum({ comorbid })} placeholder="Tìm kiếm..." />
+                    <DiagnosisInput compact value={emr.summary.comorbid} onChange={(comorbid) => setSum({ comorbid })} placeholder="Tìm kiếm..." ariaLabel="Chẩn đoán ra viện – bệnh kèm theo" />
                   </Row>
                 </div>
                 <Area label="Phương pháp điều trị" value={emr.summary.method} onChange={(method) => setSum({ method })} />
@@ -401,10 +402,14 @@ function Info({ label, value }: { label: string; value: ReactNode }) {
   )
 }
 
+/** Nhãn + ô nhập: ô đầu tiên trong khối được gắn nhãn cho trình đọc màn hình (trừ ô đã tự có aria-label) */
 function Row({ label, children }: { label: string; children: ReactNode }) {
+  const { ref, labelId } = useControlLabel<HTMLSpanElement>()
   return (
     <div>
-      <span className="mb-1 block text-[12.5px] font-medium text-ink-2">{label}</span>
+      <span ref={ref} id={labelId} className="mb-1 block text-[12.5px] font-medium text-ink-2">
+        {label}
+      </span>
       {children}
     </div>
   )

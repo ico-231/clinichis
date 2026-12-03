@@ -216,3 +216,7 @@ Nguồn: tự rà các phần chưa đi qua ở 2 ca chạy tay (Bệnh án đi�
 - [x] **3-04.** Danh mục ICD rút gọn không có mã cúm, trong khi danh mục CLS có "Test nhanh cúm A/B": bác sĩ phải gõ chữ tự do
   "(không mã ICD)", chẩn đoán đó không vào được báo cáo Chẩn đoán ICD (BS). _Đã sửa:_ thêm J10.1 / J11.1 vào danh mục (chỉ thêm dòng dữ liệu,
   không đổi trường / màn). +2 unit test (mã không trùng và đúng thứ tự; gõ "cum" không dấu ra mã cúm).
+- [x] **3-05.** Bệnh án điện tử: nhãn ô chỉ là chữ đứng trên, không gắn vào ô — trình đọc màn hình đọc 15 ô không tên (Loại bệnh án,
+  Chuyên khoa, Lý do vào viện, Tiền sử…), 5 ô chẩn đoán cùng đọc "Tìm kiếm..." (a11y). _Đã sửa:_ khung nhãn của bệnh án gắn nhãn vào ô
+  bằng `useControlLabel` sẵn có; ô chẩn đoán nhận tên riêng ("Chẩn đoán ban đầu", "Chẩn đoán ra viện – bệnh chính"…). Đã quét mọi màn:
+  không còn ô nào thiếu tên. +E2E.

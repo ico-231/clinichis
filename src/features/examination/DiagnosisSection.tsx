@@ -25,11 +25,14 @@ export function DiagnosisInput({
   value,
   onChange,
   placeholder = "Tìm hoặc thêm chẩn đoán (mã ICD-10 / tên bệnh)",
+  ariaLabel,
   compact,
 }: {
   value: Diagnosis[];
   onChange: (v: Diagnosis[]) => void;
   placeholder?: string;
+  /** Tên đọc cho trình đọc màn hình khi có nhiều ô chẩn đoán cùng chữ gợi ý (mặc định: chữ gợi ý) */
+  ariaLabel?: string;
   /** Bố cục dọc gọn (dùng trong form bệnh án) */
   compact?: boolean;
 }) {
@@ -76,7 +79,7 @@ export function DiagnosisInput({
       <div ref={anchorRef} className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-4" />
         <input
-          aria-label={placeholder}
+          aria-label={ariaLabel ?? placeholder}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);

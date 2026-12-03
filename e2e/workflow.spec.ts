@@ -337,6 +337,10 @@ test.describe('Bệnh án điện tử', () => {
       await expect.poll(() => created.evaluate((el: HTMLInputElement) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     }
     await page.setViewportSize({ width: 1440, height: 900 })
+    // Nhãn gắn vào ô: trình đọc màn hình đọc đúng tên từng ô (trước đây chỉ là chữ đứng cạnh)
+    await expect(main.getByRole('combobox', { name: 'Loại bệnh án' })).toBeVisible()
+    await expect(main.getByRole('textbox', { name: 'Lý do vào viện', exact: true })).toBeVisible()
+    await expect(main.getByRole('textbox', { name: 'Chẩn đoán ban đầu', exact: true })).toBeVisible()
     const to = main.getByRole('textbox', { name: 'Điều trị đến ngày', exact: true })
     await to.fill('')
     await to.pressSequentially('31122026')
