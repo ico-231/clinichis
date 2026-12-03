@@ -213,3 +213,6 @@ Nguồn: tự rà các phần chưa đi qua ở 2 ca chạy tay (Bệnh án đi�
   ở mỗi phiếu đọc giống hệt nhau — trình đọc màn hình không biết đang ở dòng nào; nút "Xem kết quả" ở màn Khám cũng vậy (a11y).
   _Đã sửa:_ nhãn đọc kèm tên dịch vụ / mã phiếu ("Trả kết quả CRP định lượng", "Trạng thái thực hiện phiếu I…: Chờ thực hiện");
   nút trạng thái báo đang mở / đóng menu. Chữ hiện trên màn giữ nguyên. +E2E.
+- [x] **3-04.** Danh mục ICD rút gọn không có mã cúm, trong khi danh mục CLS có "Test nhanh cúm A/B": bác sĩ phải gõ chữ tự do
+  "(không mã ICD)", chẩn đoán đó không vào được báo cáo Chẩn đoán ICD (BS). _Đã sửa:_ thêm J10.1 / J11.1 vào danh mục (chỉ thêm dòng dữ liệu,
+  không đổi trường / màn). +2 unit test (mã không trùng và đúng thứ tự; gõ "cum" không dấu ra mã cúm).
