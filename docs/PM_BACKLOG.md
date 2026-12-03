@@ -255,3 +255,6 @@ Nguồn: rà các tab báo cáo chưa đối chiếu ở 3 ca (Dịch vụ chưa
 ### P2
 - [x] **4-01.** Sổ khám bệnh: cột Họ và tên lúc in hoa lúc chữ thường ("NGUYỄN NGỌC BÍCH" cạnh "Nguyễn Ngọc Bích") vì hồ sơ cũ lưu chữ thường,
   hồ sơ mới lưu in hoa; ảnh tham chiếu 151 ghi in hoa (UI). _Đã sửa:_ sổ (bảng và file tải về) ghi tên in hoa; dữ liệu hồ sơ không đổi.
+- [x] **4-02.** Hồ sơ người bệnh › Lịch sử khám: 2 ô tick chỉ-để-xem (Toa thuốc, CLS) vẫn nhận Tab — thêm 2 điểm dừng thừa mỗi lượt, và bấm
+  Space trên ô thì sự kiện nổi lên dòng, mở nhầm ngăn chi tiết lượt (bàn phím). _Đã sửa:_ ô tick không nhận Tab (vẫn đọc được trong bảng);
+  nút ngày khám ở cùng dòng vẫn mở chi tiết. +E2E.

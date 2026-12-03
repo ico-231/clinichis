@@ -168,10 +168,11 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
                             {v.status === 'cancelled' && <span className="ml-1.5 text-xs text-accent-ink">(đã huỷ)</span>}
                           </td>
                           <td className="px-3 py-2">
-                            <input type="checkbox" readOnly checked={!!v.exam?.prescription.length} aria-label="Có toa thuốc" className="pointer-events-none accent-brand" />
+                            {/* Ô tick chỉ để xem: không nhận Tab (Space trên ô từng nổi lên dòng và mở chi tiết); nút ngày khám đã mở được chi tiết */}
+                            <input type="checkbox" readOnly tabIndex={-1} checked={!!v.exam?.prescription.length} aria-label="Có toa thuốc" className="pointer-events-none accent-brand" />
                           </td>
                           <td className="px-3 py-2">
-                            <input type="checkbox" readOnly checked={!!v.paraclinicalOrders?.length} aria-label="Có chỉ định CLS" className="pointer-events-none accent-brand" />
+                            <input type="checkbox" readOnly tabIndex={-1} checked={!!v.paraclinicalOrders?.length} aria-label="Có chỉ định CLS" className="pointer-events-none accent-brand" />
                           </td>
                           <td className="max-w-[260px] truncate px-3 py-2 text-ink-2" title={dx.map(formatDiagnosis).join('; ')}>
                             {dx.length ? formatDiagnosis(dx[0]) : ''}

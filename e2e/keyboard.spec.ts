@@ -183,4 +183,16 @@ test.describe('Dùng bằng bàn phím', () => {
     await expect(drawer.getByRole('combobox', { name: 'Loại in' })).toBeVisible()
     expect(errors).toEqual([])
   })
+
+  test('Hồ sơ người bệnh: ô tick Toa thuốc / CLS chỉ để xem, không nhận Tab (Space không mở nhầm chi tiết lượt)', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Người bệnh')
+    await page.locator('main tbody tr').first().click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Hồ sơ người bệnh' })).toBeVisible()
+    const ticks = page.locator('main tbody input[type="checkbox"]')
+    await expect(ticks.first()).toBeVisible()
+    await expect(page.locator('main tbody input[type="checkbox"]:not([tabindex="-1"])')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
 })
