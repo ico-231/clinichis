@@ -176,7 +176,8 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <Row label="Chuyên khoa">
                   <input value={emr.specialty} onChange={(e) => set({ specialty: e.target.value })} placeholder="Nhập thông tin..." className={cn(box, 'h-9')} />
                 </Row>
-                <div className="grid grid-cols-3 gap-2">
+                {/* Dưới 1280px cột hẹp: ô ngày "dd / mm / yyyy" bị cắt nếu chia 3 => 2 cột (ngày rộng hơn giờ), Đối tượng xuống dòng */}
+                <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2 xl:grid-cols-3">
                   <Row label="Ngày tạo">
                     {/* Ô ngày dùng chung (dd / mm / yyyy): ô gốc của trình duyệt hiện theo ngôn ngữ máy (12/04 dễ đọc nhầm thành 12 tháng 4) */}
                     <DatePicker ariaLabel="Ngày tạo" value={emr.createdAt.slice(0, 10)} onChange={(d) => d && set({ createdAt: `${d}${emr.createdAt.slice(10)}` })} />

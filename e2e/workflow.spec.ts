@@ -324,7 +324,14 @@ test.describe('Bệnh án điện tử', () => {
     await expect(main.getByRole('heading', { level: 1, name: 'Chi tiết bệnh án điện tử' })).toBeVisible()
     // Không còn ô ngày gốc của trình duyệt (hiện theo ngôn ngữ máy, vd. 12/04/2026 cho ngày 04/12)
     await expect(main.locator('input[type="date"], input[type="datetime-local"]')).toHaveCount(0)
-    await expect(main.getByRole('textbox', { name: 'Ngày tạo', exact: true })).toHaveValue(/^\d{2} \/ \d{2} \/ \d{4}$/)
+    const created = main.getByRole('textbox', { name: 'Ngày tạo', exact: true })
+    await expect(created).toHaveValue(/^\d{2} \/ \d{2} \/ \d{4}$/)
+    // Cột trái hẹp (1024px, điện thoại): ô Ngày tạo vẫn hiện đủ "dd / mm / yyyy", không bị cắt mất số năm
+    for (const width of [1280, 1024, 375]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expect.poll(() => created.evaluate((el: HTMLInputElement) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
     const to = main.getByRole('textbox', { name: 'Điều trị đến ngày', exact: true })
     await to.fill('')
     await to.pressSequentially('31122026')
