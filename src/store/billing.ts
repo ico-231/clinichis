@@ -1,6 +1,6 @@
 import { serviceById } from './catalog.js'
 import { PARACLINICAL_SERVICES } from './paraclinicalCatalog.js'
-import type { ParaclinicalOrderItem, PaymentRecord, PaymentStatus, ReceiptLine, Visit } from './types.js'
+import type { ParaclinicalOrderItem, PaymentMethod, PaymentRecord, PaymentStatus, ReceiptLine, Visit } from './types.js'
 
 import { RUNTIME } from './runtime.js'
 
@@ -123,6 +123,12 @@ export function nextReceiptCode(visits: Visit[], dateIso: string) {
     .map((p) => (p.code?.startsWith(prefix) ? Number(p.code.slice(prefix.length)) : 0))
     .reduce((m, n) => Math.max(m, n), 0)
   return `${prefix}${String(max + 1).padStart(RUNTIME.seqDigits, '0')}`
+}
+
+/** Hình thức hoàn mặc định: theo cách khách đã trả ở phiếu thu gần nhất (chưa có phiếu thì Tiền mặt) */
+export function defaultRefundMethod(visit: Pick<Visit, 'payments'>): PaymentMethod {
+  const last = [...visit.payments].sort((a, b) => a.at.localeCompare(b.at)).reverse().find((p) => p.kind === 'payment' && p.amount > 0)
+  return last?.method ?? 'cash'
 }
 
 /** Phiếu thu hiển thị được (có mã); phiếu cũ được gán mã hiển thị từ id */

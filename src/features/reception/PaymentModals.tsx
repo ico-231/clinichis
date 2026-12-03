@@ -5,6 +5,7 @@ import { Checkbox, TextArea } from '@/components/ui/Field'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { paidAmount, useClinicActions, useClinicState } from '@/store/ClinicStore'
+import { defaultRefundMethod } from '@/store/billing'
 import { PAYMENT_METHOD_LABEL, toOptions } from '@/store/catalog'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -37,7 +38,8 @@ function CancelForm({ visitId, onClose }: { visitId: string; onClose: () => void
   const toast = useToast()
   const [reason, setReason] = useState('')
   const [refund, setRefund] = useState(true)
-  const [method, setMethod] = useState<PaymentMethod>('cash')
+  // Hoàn theo cách khách đã trả (ví / chuyển khoản…), vẫn đổi được
+  const [method, setMethod] = useState<PaymentMethod>(() => (visit ? defaultRefundMethod(visit) : 'cash'))
   const [touched, setTouched] = useState(false)
   if (!visit || !patient) return null
   const paid = paidAmount(visit)

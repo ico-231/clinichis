@@ -5,7 +5,7 @@
 import type { Dispatch } from 'react'
 import { createSeedState } from './seed'
 import { migrateState } from './migrations'
-import { clsCharge, clsUnit, derivePaymentStatus, nextReceiptCode, paidAmount, paidLineKeys, patientDeleteBlock, prepaidCredit } from './billing'
+import { clsCharge, clsUnit, defaultRefundMethod, derivePaymentStatus, nextReceiptCode, paidAmount, paidLineKeys, patientDeleteBlock, prepaidCredit } from './billing'
 import { currentUser, runtimeCode } from './runtime'
 import { addMinutesToTime, todayISO } from '@/lib/date'
 import { serviceById } from './catalog'
@@ -463,13 +463,15 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
       dispatch({ type: 'UPDATE_VISIT', id: visitId, patch: { payments: visit.payments.map((p) => (p.id === paymentId ? { ...p, invoice } : p)) } })
     },
 
-    cancelVisit: (id: string, reason: string, refund: boolean, refundMethod: PaymentMethod = 'cash') => {
+    /** Không truyền hình thức hoàn ⇒ hoàn theo cách khách đã trả ở phiếu thu gần nhất */
+    cancelVisit: (id: string, reason: string, refund: boolean, refundMethod?: PaymentMethod) => {
       const visit = getState().visits.find((v) => v.id === id)
       if (!visit) return
       const paid = paidAmount(visit)
+      const method = refundMethod ?? defaultRefundMethod(visit)
       const payments =
         refund && paid > 0
-          ? [...visit.payments, { id: uid('pay'), kind: 'refund' as const, amount: paid, method: refundMethod, at: now(), note: 'Hoàn tiền do huỷ lượt khám' }]
+          ? [...visit.payments, { id: uid('pay'), kind: 'refund' as const, amount: paid, method, at: now(), note: 'Hoàn tiền do huỷ lượt khám' }]
           : visit.payments
       dispatch({
         type: 'UPDATE_VISIT',

@@ -115,7 +115,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 ### P2
 
 - [ ] **1-32.** Hộp Quản lý đơn mẫu mở lại còn dữ liệu cũ; "Lưu thành đơn mẫu" không chặn tên trùng. `TemplateManagerModal.tsx:21`, `PrescriptionSection.tsx:396`.
-- [ ] **1-33.** Hoàn tiền khi huỷ lượt mặc định Tiền mặt dù khách trả bằng ví/chuyển khoản. `reception/PaymentModals.tsx:40`.
+- [x] **1-33.** Hoàn tiền khi huỷ lượt mặc định Tiền mặt dù khách trả bằng ví/chuyển khoản. `reception/PaymentModals.tsx:40`.
+  _Đã sửa:_ hình thức hoàn mặc định theo phiếu thu gần nhất (`defaultRefundMethod`), cả ở hộp Huỷ lượt và trong store; vẫn đổi được. +1 test; thử tay: lượt trả bằng ví ⇒ hộp huỷ chọn sẵn "Ví điện tử".
 - [ ] **1-34.** Store không tự chặn chuyển trạng thái sai (`setVisitStatus`, `cancelVisit` lượt đã khám, `checkout` dòng đã thu) + test.
 - [ ] **1-35.** Còn `ink-5` cho chữ (`ClsSettingsPage.tsx:141`, `PatientProfile.tsx:161`, `index.css:333`); tiêu đề cột tiền căn trái ở Báo cáo / Báo cáo CLS.
 - [ ] **1-36.** Hiệu năng màn khám: `JSON.stringify` cả bản nháp (kèm ảnh base64) mỗi phím; `revenueEntries` gọi 2 lần; `paidLineKeys` lặp theo từng chỉ định.

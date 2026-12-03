@@ -302,6 +302,17 @@ describe('Huỷ lượt khám', () => {
     expect(v.paraclinicalOrders!.find((o) => o.id === 'b')!.performStatus).toBe('done')
   })
 
+  it('huỷ có hoàn tiền, không chọn hình thức: hoàn theo cách khách đã trả', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ payNow: true, payMethod: 'ewallet' }))
+    actions.cancelVisit(visit.id, 'Đổi ngày', true)
+    const refund = visitOf(visit.id).payments.find((p) => p.kind === 'refund')!
+    expect(refund.method).toBe('ewallet')
+    // Chọn rõ hình thức khác thì theo lựa chọn
+    const other = actions.registerNewPatient(patientInput({ fullName: 'Bé B', phone: '0900000002' }), visitInput({ payNow: true, payMethod: 'transfer' })).visit
+    actions.cancelVisit(other.id, 'x', true, 'cash')
+    expect(visitOf(other.id).payments.find((p) => p.kind === 'refund')!.method).toBe('cash')
+  })
+
   it('huỷ lượt chưa thu => Đã huỷ, không sinh phiếu hoàn', () => {
     const { visit } = actions.registerNewPatient(patientInput(), visitInput())
     actions.cancelVisit(visit.id, 'Không đến', true)
