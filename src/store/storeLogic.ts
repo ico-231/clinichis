@@ -232,7 +232,8 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
       status,
       patientType,
       visitKind: input.visitKind ?? 'Lịch khám',
-      category: input.category,
+      // Đặt lịch cho ngày tới ngay tại quầy là lịch đặt trước (hiện trong Lịch hẹn), không phải khách tại phòng khám
+      category: input.category === 'walk_in' && input.date > todayISO() ? 'booked' : input.category,
       source: input.source,
       reason: input.reason.trim(),
       symptoms: input.symptoms?.trim() ?? '',

@@ -70,7 +70,8 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [x] **1-14. Chỉ định lại dịch vụ đã huỷ / NB không đến vẫn mang trạng thái cũ** (`mergeOrders` ghép theo nơi làm + dịch vụ).
   `examination/ExamWorkspace.tsx:198-206`. Lợi: BS, CLS.
   _Đã sửa:_ `mergeOrderStatus` (thuần): chọn lại dịch vụ đã huỷ / NB không đến thành chỉ định mới. +1 test.
-- [ ] **1-15. Đặt lịch ngày tới ở quầy không hiện trong Lịch hẹn** (luôn `walk_in`). `ReceptionIntakeView.tsx:422`, `schedule/AppointmentsPage.tsx:51`. Lợi: LT.
+- [x] **1-15. Đặt lịch ngày tới ở quầy không hiện trong Lịch hẹn** (luôn `walk_in`). `ReceptionIntakeView.tsx:422`, `schedule/AppointmentsPage.tsx:51`. Lợi: LT.
+  _Đã sửa:_ lượt tạo ở quầy cho ngày sau hôm nay là "Đặt trước" (`booked`). +1 test, +1 E2E.
 - [ ] **1-16. Hoàn thành khi còn chỉ định chờ kết quả không có nhắc.** `ExamWorkspace.tsx:138-165` — thêm dòng nhắc vào hộp xác nhận sẵn có. Lợi: BS.
 - [ ] **1-17. Hộp xác nhận focus sẵn nút nguy hiểm; nút xoá không đồng bộ** (xoá người bệnh / CLS / mục Hệ thống là nút xanh "Xác nhận").
   `ui/ConfirmDiscardModal.tsx:52`, `PatientsPage.tsx:197`, `PatientProfile.tsx:248`, `ClsSettingsPage.tsx:220`, `systemSections.tsx:503,801`. Lợi: mọi vai.

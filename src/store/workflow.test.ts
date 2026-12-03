@@ -119,6 +119,14 @@ describe('Tiếp nhận', () => {
     expect(visit.paymentStatus).toBe('none')
   })
 
+  it('đặt lịch ngày tới ở quầy là lịch đặt trước (hiện trong Lịch hẹn); trong ngày vẫn là tại phòng khám', () => {
+    const tomorrow = new Date(Date.now() + 86_400_000).toLocaleDateString('sv')
+    const later = actions.registerNewPatient(patientInput(), visitInput({ date: tomorrow, checkInNow: false })).visit
+    expect(later.category).toBe('booked')
+    const now = actions.registerNewPatient(patientInput({ phone: '0900000003' }), visitInput()).visit
+    expect(now.category).toBe('walk_in')
+  })
+
   it('đặt lịch (không tiếp nhận ngay) => Đã đăng ký, chưa có giờ check-in', () => {
     const { visit } = actions.registerNewPatient(patientInput(), visitInput({ checkInNow: false }))
     expect(visit.status).toBe('registered')

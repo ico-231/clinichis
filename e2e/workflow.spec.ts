@@ -157,3 +157,34 @@ test.describe('Báo cáo', () => {
     expect(errors).toEqual([])
   })
 })
+
+test.describe('Lịch hẹn', () => {
+  test('đặt lịch ngày mai ngay tại quầy → là lịch đặt trước (hiện trong Lịch hẹn)', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Võ Hẹn Mai')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000222')
+    await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
+    await main.getByRole('button', { name: 'Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('button', { name: 'TP. Hồ Chí Minh' }).click()
+    const t = new Date(Date.now() + 86_400_000)
+    const tomorrow = `${String(t.getDate()).padStart(2, '0')}/${String(t.getMonth() + 1).padStart(2, '0')}/${t.getFullYear()}`
+    const dateBox = main.getByRole('textbox', { name: 'Ngày khám*' })
+    await dateBox.fill(tomorrow)
+    await dateBox.press('Tab')
+    await main.getByRole('button', { name: 'Đăng ký khám', exact: true }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'VÕ HẸN MAI' })).toBeVisible()
+    // Dữ liệu lưu gom nhịp ~400ms: chờ tới khi có trong localStorage
+    const saved = () =>
+      page.evaluate(() => {
+        const st = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+        const p = st.patients?.find((x: { fullName: string }) => /VÕ HẸN MAI/i.test(x.fullName))
+        const v = p && st.visits.find((x: { patientId: string }) => x.patientId === p.id)
+        return v ? `${v.category}/${v.status}` : null
+      })
+    await expect.poll(saved).toBe('booked/registered')
+    expect(errors).toEqual([])
+  })
+})
