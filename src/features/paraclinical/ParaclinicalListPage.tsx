@@ -25,7 +25,7 @@ import { ReceiptsTab } from '../visit/VisitInfoDrawer'
 import { ImagingResultEditor } from './ImagingResultEditor'
 import { LabResultModal } from './LabResultModal'
 import { ResultViewer } from './ResultViewer'
-import { PERFORM_STATUS, RESULT_FILTER_LABEL, groupPerformTargets, performChoices, performOf, resultStateOf, useOrderGroups, type OrderGroup, type ResultFilter } from './clsData'
+import { PERFORM_STATUS, RESULT_FILTER_LABEL, groupPayLabel, groupPerformTargets, performChoices, performOf, resultStateOf, useOrderGroups, type OrderGroup, type ResultFilter } from './clsData'
 import type { ParaclinicalOrderItem, PerformStatus } from '@/store/types'
 
 type OverviewCol = 'patient' | 'orderedAt' | 'performedAt' | 'payment' | 'total'
@@ -88,7 +88,7 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
       if (providerId !== 'all' && g.providerId !== providerId) return false
       if (perform !== 'all' && !g.items.some((o) => performOf(o) === perform)) return false
       if (result !== 'all' && !g.items.some((o) => resultStateOf(o) === result)) return false
-      if (adv.payment !== 'all' && (adv.payment === 'paid') !== g.paid) return false
+      if (adv.payment !== 'all' && (adv.payment === 'paid' ? !g.paid : !g.charged || g.paid)) return false
       if (adv.orderedAt === 'external') return false // mọi chỉ định đều phát sinh tại phòng khám
       if (adv.performedAt !== 'all' && (adv.performedAt === 'internal') !== g.internal) return false
       if (q && !normalizeText(`${g.code} ${g.visit.code} ${g.patient.fullName} ${g.patient.phone}`).includes(q)) return false
@@ -268,7 +268,7 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
                         {(show('total') || show('payment')) && (
                           <td className="px-3 py-2.5 text-right">
                             {show('total') && <span className="block font-semibold text-ink tabular-nums">{formatNumber(g.total)}</span>}
-                            {show('payment') && <PayChip paid={g.paid} />}
+                            {show('payment') && <PayChip group={g} />}
                           </td>
                         )}
                         <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
@@ -506,8 +506,17 @@ function PerformMenu({ value, choices, onChange }: { value: PerformStatus; choic
   )
 }
 
-function PayChip({ paid }: { paid: boolean }) {
-  return <span className={cn('mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold', paid ? 'bg-brand-soft text-brand-ink' : 'bg-accent-soft text-accent-strong')}>{paid ? 'Đã thanh toán' : 'Chưa thanh toán'}</span>
+function PayChip({ group }: { group: OrderGroup }) {
+  return (
+    <span
+      className={cn(
+        'mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold',
+        !group.charged ? 'bg-subtle text-ink-3' : group.paid ? 'bg-brand-soft text-brand-ink' : 'bg-accent-soft text-accent-strong',
+      )}
+    >
+      {groupPayLabel(group)}
+    </span>
+  )
 }
 
 function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {

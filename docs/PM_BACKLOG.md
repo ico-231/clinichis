@@ -61,8 +61,9 @@ Nguồn: 3 agent chỉ đọc (nghiệp vụ, giao diện, code/test) + tự ki�
 - [x] **1-11. Màn khám không hiện chỉ định bị CLS huỷ / NB không đến;** "Tạm tính" nhóm CLS cộng cả chúng ⇒ lệch thanh tổng.
   `examination/ParaclinicalSection.tsx:131, 180-191`. Lợi: BS.
   _Đã sửa:_ nhãn "Đã huỷ" / "NB không đến" + "Không tính tiền"; tạm tính và số hoàn thành bỏ chỉ định đó (trừ khi đã thu).
-- [ ] **1-12. Báo cáo CLS: doanh thu cộng cả chỉ định huỷ / chưa thu; phiếu có 1 chỉ định huỷ thì mãi "Chưa thanh toán".**
+- [x] **1-12. Báo cáo CLS: doanh thu cộng cả chỉ định huỷ / chưa thu; phiếu có 1 chỉ định huỷ thì mãi "Chưa thanh toán".**
   `paraclinical/clsData.ts:83-84`, `ClsReportPage.tsx:54-62`. Lợi: QL.
+  _Đã sửa:_ `buildOrderGroups` (thuần): tổng tiền chỉ tính chỉ định còn tính phí, "Đã thanh toán" xét trên chỉ định tính phí, phiếu toàn huỷ là "Không tính tiền"; lọc thanh toán theo đó. +2 test.
 - [ ] **1-13. "Dịch vụ chưa thu" báo nợ cao hơn thực tế** (không trừ tiền đã tạm thu). `reports/ReportsPage.tsx:507`. Lượt mẫu "Một phần"
   CK 150k đã thu 80k ⇒ báo nợ 150k. Lợi: TN, QL.
 - [ ] **1-14. Chỉ định lại dịch vụ đã huỷ / NB không đến vẫn mang trạng thái cũ** (`mergeOrders` ghép theo nơi làm + dịch vụ).
