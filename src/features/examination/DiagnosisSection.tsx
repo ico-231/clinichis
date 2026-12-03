@@ -37,7 +37,14 @@ export function DiagnosisInput({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const anchorRef = useRef<HTMLDivElement>(null);
+  /** Đã chọn mã từ kết quả của chữ đang tìm: đóng danh sách thì xoá chữ (chữ chưa dùng thì giữ để thêm tự do) */
+  const usedQuery = useRef(false);
   const selected = value;
+  const close = () => {
+    setOpen(false);
+    if (usedQuery.current) setQuery("");
+    usedQuery.current = false;
+  };
 
   const results = useMemo(() => {
     const q = normalizeText(query);
@@ -46,6 +53,7 @@ export function DiagnosisInput({
   }, [query]);
 
   const toggle = (d: Diagnosis) => {
+    usedQuery.current = true;
     onChange(
       selected.some((x) => sameDx(x, d)) ? selected.filter((x) => !sameDx(x, d)) : [...selected, d],
     );
@@ -72,6 +80,7 @@ export function DiagnosisInput({
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
+            usedQuery.current = false;
             setActive(0);
             setOpen(true);
           }}
@@ -88,9 +97,10 @@ export function DiagnosisInput({
               if (results[active]) {
                 toggle(results[active]);
                 setQuery("");
+                usedQuery.current = false;
               } else addFreeText();
             } else if (e.key === "Tab") {
-              setOpen(false);
+              close();
             }
           }}
           placeholder={placeholder}
@@ -98,7 +108,7 @@ export function DiagnosisInput({
         />
         <Popover
           open={open}
-          onClose={() => setOpen(false)}
+          onClose={close}
           anchorRef={anchorRef}
           matchWidth
           className="py-1"

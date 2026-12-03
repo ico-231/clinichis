@@ -62,9 +62,13 @@ test.describe('Khám bệnh', () => {
     await main.getByRole('textbox', { name: 'Chiều cao (cm)' }).fill('95')
     await main.getByRole('textbox', { name: 'Cân nặng (kg)' }).fill('14')
 
-    await main.getByRole('textbox', { name: /Tìm hoặc thêm chẩn đoán/ }).fill('J02')
+    const dxSearch = main.getByRole('textbox', { name: /Tìm hoặc thêm chẩn đoán/ })
+    await dxSearch.fill('J02')
     await page.getByRole('option', { name: /J02\.9/ }).click()
     await expect(main.getByText('Viêm họng cấp, không đặc hiệu')).toBeVisible()
+    // Đã chọn mã thì đóng danh sách là xoá chữ tìm (không còn "J02" lơ lửng như chưa nhập xong)
+    await page.keyboard.press('Escape')
+    await expect(dxSearch).toHaveValue('')
 
     await main.getByRole('textbox', { name: 'Tìm theo tên thuốc, hoạt chất' }).fill('Para')
     await page.getByRole('option', { name: /Paracetamol 250mg/ }).click()

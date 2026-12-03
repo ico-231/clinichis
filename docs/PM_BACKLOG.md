@@ -168,5 +168,6 @@ sắp xếp làm đổi mảng gốc của store — hai mục sau không thấy
   lọt vào chỗ toast đang nằm thì nâng lên). +1 test đơn vị, +1 E2E (1280×600: lưu ở màn khám rồi mở Thu tiền, toast không chồng chân hộp).
 
 ### P2
-- [ ] **2-02.** Ô tìm chẩn đoán còn giữ chữ (vd. "J02") sau khi đã chọn mã và đóng danh sách — trông như chưa nhập xong (BS).
+- [x] **2-02.** Ô tìm chẩn đoán còn giữ chữ (vd. "J02") sau khi đã chọn mã và đóng danh sách — trông như chưa nhập xong (BS).
+  _Đã sửa:_ chữ tìm đã dùng để chọn mã thì đóng danh sách (Esc, bấm ra ngoài, Tab) là xoá; chữ chưa dùng vẫn giữ để thêm chẩn đoán tự do. Ô này dùng chung ở màn khám và Bệnh án. Bổ sung E2E khám bệnh.
 - [ ] **2-03.** Điện thoại: cột "Người bệnh" ở danh sách CĐHA / Xét nghiệm bị bóp còn vài chữ một dòng (CLS).
