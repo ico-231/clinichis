@@ -238,3 +238,8 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   (chỉ né thanh nút của lớp phủ trên cùng, đo lại khi hộp mở / đóng); form Tiếp nhận còn lỗi thì đưa con trỏ tới ô lỗi đầu; ô tìm chẩn đoán
   xoá chữ đã dùng khi đóng danh sách; điện thoại: cột Người bệnh ở danh sách CLS không bị bóp; hộp Thêm chỉ định CLS đọc kèm tên dịch vụ.
   Chạy tay ca thứ hai (hoàn thành trước, thu sau; giảm % theo dòng; chuyển khoản) — Tổng quan / Doanh thu / Báo cáo CLS khớp. 180 Vitest + 30 E2E.
+- [x] Q3. `[CC]` (04/12) Vòng 3 — 7 mục: Bệnh án dùng ô ngày "dd / mm / yyyy" chung (thay ô ngày của trình duyệt), ô Ngày tạo không bị cắt
+  ở màn hẹp / điện thoại, nhãn gắn vào từng ô, ô chẩn đoán có tên riêng; danh sách CLS: nút trả / xem kết quả, trạng thái từng dòng đọc kèm
+  tên dịch vụ; danh mục ICD thêm mã cúm J10.1 / J11.1; ô chọn còn thiếu tên ở Lịch làm việc / Thiết lập CLS; ô giảm giá ở Thu tiền dừng ở giá
+  dòng / tổng tiền / 100%. Thử huỷ lượt đã thu + hoàn tiền và chạy tay ca thứ ba (khách đặt lịch đã trả trước → xét nghiệm → thu lần hai →
+  bệnh án) — Tổng quan / Doanh thu / Hoá đơn / Báo cáo CLS khớp. 182 Vitest + 33 E2E.

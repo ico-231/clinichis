@@ -226,3 +226,23 @@ Nguồn: tự rà các phần chưa đi qua ở 2 ca chạy tay (Bệnh án đi�
 - [x] **3-07.** Hộp Thu tiền: ô giảm giá cho gõ quá giá dòng / tổng tiền hoặc quá 100% (vd. 999.999 cho dòng 150.000, 150%) và vẫn hiện
   nguyên số gõ, trong khi số thật được giảm chỉ bằng giá dòng — thu ngân gõ thừa một số 0 khó nhận ra (tiền). _Đã sửa:_ ô dừng ở mức tối đa
   (giá dòng, tổng tiền dịch vụ, hoặc 100%) và luôn hiện đúng số thật được giảm. Cách tính tiền không đổi (vốn đã chặn ở mức tối đa). +E2E.
+
+### Báo cáo vòng 3 (04/12)
+
+- **Kết quả:** 7/7 mục xong (P1: 3-01; P2: 3-02 … 3-07), không mục nào bỏ. Commit `6fe1a76`, `cac698c`, `83b59f2`, `8312e98`, `79e71f0`,
+  `e14d293`, `c4ecf5b`; mỗi commit qua `tsc` + Vitest (182) + E2E (33) + thử trên trình duyệt cổng 8445. Một lần E2E "Lễ tân › tiếp nhận người
+  bệnh mới … tải lại trang" hỏng khi chạy song song, chạy lại (riêng và cả bộ) đều qua — ghi nhận là chập chờn, không liên quan thay đổi.
+- **Huỷ lượt đã thu + hoàn tiền:** Nguyễn Hoàng Nam (trả 150.000đ bằng ví điện tử) → huỷ, hình thức hoàn mặc định đúng "Ví điện tử" →
+  Tổng quan 1.425.000 → 1.275.000đ; Doanh thu ngày 04/12 cột Hoàn tiền 150.000, thuần 1.275.000; Hoá đơn ghi "Đã hoàn tiền" — khớp.
+- **Chạy tay ca thứ ba (đường chưa đi):** khách đặt lịch (đã trả trước công khám 200.000đ bằng thẻ) → Lễ tân "Tiếp nhận" → khám, sinh hiệu gõ
+  dấu phẩy (28,5 kg; BMI tự tính) → chỉ định CRP + Test cúm, gửi → **thu lần hai** chỉ các dòng CLS 270.000đ bằng thẻ (thử gõ giảm 150% và
+  999.999đ — từ đây ra 3-07) → Xét nghiệm trả kết quả bằng tệp → kê Amoxicillin cho bé dị ứng Amoxicillin: cảnh báo hiện đúng, bỏ thuốc, kê
+  Paracetamol → tìm chẩn đoán "cum" không có mã (ra 3-04) → Hoàn thành → Bệnh án: sửa "Điều trị đến ngày" bằng bàn phím, lưu, bản xem
+  trước đúng (ra 3-02, 3-05).
+- **Đối chiếu báo cáo (hôm nay, sau ca thứ ba):** Tổng quan 1.545.000đ = Phòng khám 930.000 + Dịch vụ 615.000 (345.000 + 270.000), 4 lượt khám,
+  3 đơn thuốc, 6 chỉ định. Doanh thu bán hàng 04/12: 6 phiếu, gốc 1.730.000 − giảm 35.000 − hoàn 150.000 = thuần 1.545.000đ — khớp. Hoá đơn
+  có phiếu thẻ 270.000; Báo cáo CLS có phiếu I…0002 270.000 "Đã thanh toán".
+- **Đã rà, không thấy lỗi:** ô số tiền / số lượng đều bỏ ký tự lạ trước khi đổi số; cân nặng / chiều cao nhận dấu phẩy; mọi màn và hộp thoại
+  chính ở 1024px và 375px không còn ô bị cắt chữ; mọi ô nhập ở các màn / hộp thoại chính đều có tên đọc được (sau 3-05, 3-06).
+- **Nhỏ, để lại:** thông báo cảnh báo dị ứng vẫn hiện vài giây sau khi đã xoá thuốc khỏi đơn (tự tắt; dòng thuốc không còn nên không gây nhầm).
+- **Chưa kiểm:** in ra giấy / PDF thật; điện thoại thật; trình đọc màn hình thật (mới kiểm tên ô / nút qua cây trợ năng).
