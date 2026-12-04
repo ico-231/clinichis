@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
-import { Copy, Eye, FlaskConical, HeartPulse, Printer, ScanLine, Users, X } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Copy, Eye, FlaskConical, HeartPulse, Printer, ScanLine, Send, Users, X } from 'lucide-react'
 import { Tabs } from '@/components/ui/Tabs'
 import { useOverlayBehavior } from '@/components/ui/Modal'
 import { Portal } from '@/components/ui/Portal'
 import { useToast } from '@/components/ui/Toast'
 import { VisitStatusIcon } from '@/components/clinic/StatusBadges'
-import { useClinicState } from '@/store/ClinicStore'
+import { useClinicActions, useClinicState } from '@/store/ClinicStore'
+import { rxLinkBlock, rxLinkState } from '@/store/rxLink'
 import { isLinePaid, receiptsOf } from '@/store/billing'
 import { CATEGORY_LABEL, GENDER_LABEL, PAYMENT_STATUS, RELATION_LABEL, VISIT_STATUS } from '@/store/catalog'
 import { formatDiagnosis } from '@/store/icd10'
@@ -13,7 +14,7 @@ import { formatDateTimeVN, formatDateVN, formatTimeRange } from '@/lib/date'
 import { formatMoney, formatNumber, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { PrescriptionDoc, PrintPreviewModal } from '../examination/PrintDocs'
-import { draftFromVisit } from '../examination/examDraft'
+import { draftFromVisit, rxMissing } from '../examination/examDraft'
 import { ReceiptModal } from '../billing/ReceiptModal'
 import { ResultViewer } from '../paraclinical/ResultViewer'
 import type { Patient, Visit } from '@/store/types'
@@ -158,13 +159,41 @@ function InfoTab({ visit, patient }: { visit: Visit; patient: Patient }) {
 
 function RxTab({ visit, patient }: { visit: Visit; patient: Patient }) {
   const toast = useToast()
+  const { system } = useClinicState()
+  const { linkPrescription } = useClinicActions()
   const [printOpen, setPrintOpen] = useState(false)
   const draft = draftFromVisit(visit)
   if (!draft.prescription.length) return <Empty text="Lượt khám này không có toa thuốc." />
+  const link = visit.exam?.prescriptionLink
+  const linkState = rxLinkState(visit.exam)
+
+  // Liên thông Hệ thống đơn thuốc quốc gia (mô phỏng, ảnh 029): đơn thiếu mục bắt buộc thì báo, không gửi
+  const sendLink = () => {
+    const block = rxLinkBlock({
+      status: visit.status,
+      facilityCode: system?.general.rxFacilityCode ?? '',
+      items: draft.prescription.length,
+      missing: rxMissing(patient, visit.date, draft),
+    })
+    const done = block ? null : linkPrescription(visit.id)
+    if (!done) return toast({ title: 'Chưa liên thông được đơn thuốc', description: block ?? 'Lượt khám vừa được cập nhật ở nơi khác. Mở lại để kiểm tra.', tone: 'warning' })
+    toast({ title: 'Đã liên thông đơn thuốc (mô phỏng)', description: `Mã đơn thuốc quốc gia: ${done.code}`, tone: 'success' })
+  }
+
   return (
     <>
       <div className="mb-3 flex items-center justify-between">
-        <button
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={sendLink}
+            disabled={linkState === 'linked'}
+            className="flex items-center gap-1.5 rounded-md bg-brand-tint px-2.5 py-1 text-[12.5px] font-medium text-brand-ink hover:bg-brand-soft disabled:cursor-default disabled:opacity-60 disabled:hover:bg-brand-tint"
+          >
+            {linkState === 'linked' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
+            {linkState === 'linked' ? 'Đã liên thông' : linkState === 'stale' ? 'Liên thông lại' : 'Liên thông toa thuốc'}
+          </button>
+          <button
           type="button"
           onClick={() => {
             navigator.clipboard?.writeText(draft.prescription.map((i) => `${i.name} – ${i.quantity} ${i.quantityUnit}`).join('\n')).catch(() => {})
@@ -172,12 +201,26 @@ function RxTab({ visit, patient }: { visit: Visit; patient: Patient }) {
           }}
           className="flex items-center gap-1.5 rounded-md bg-brand-tint px-2.5 py-1 text-[12.5px] font-medium text-brand-ink hover:bg-brand-soft"
         >
-          <Copy className="h-3.5 w-3.5" /> Sao chép toa
-        </button>
+            <Copy className="h-3.5 w-3.5" /> Sao chép toa
+          </button>
+        </div>
         <button type="button" onClick={() => setPrintOpen(true)} className="rounded-md p-1.5 text-ink-3 hover:bg-subtle" aria-label="In đơn thuốc" title="In đơn thuốc">
           <Printer className="h-4 w-4" />
         </button>
       </div>
+      {link && linkState === 'linked' && (
+        <p className="mb-3 text-[12.5px] text-ink-3">
+          Đã liên thông Hệ thống đơn thuốc quốc gia (mô phỏng) lúc {formatDateTimeVN(link.at)} · {link.by} · mã <b className="text-ink tabular-nums">{link.code}</b>
+        </p>
+      )}
+      {link && linkState === 'stale' && (
+        <p role="note" className="mb-3 flex items-start gap-1.5 rounded-md border border-warn-line bg-warn-tint px-3 py-2 text-[12.5px] text-warn-strong">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            Đơn đã sửa sau khi liên thông (mã {link.code}, {formatDateTimeVN(link.at)}). Bấm Liên thông lại để gửi bản mới.
+          </span>
+        </p>
+      )}
       <div className="paper rounded-md border border-line bg-surface px-6 py-5 font-doc text-[12.5px] leading-6 text-black">
         <PrescriptionDoc visit={visit} patient={patient} draft={draft} />
       </div>

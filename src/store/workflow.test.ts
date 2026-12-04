@@ -7,7 +7,9 @@ import { adoptSavedState, canCancelVisit, createActions, reducer, type Action, t
 import { createSeedState } from './seed'
 import { paidAmount, paidLineKeys, prepaidCredit, receiptRefund, refundableLines, remainingAmount, unpaidLines } from './billing'
 import { todayISO } from '@/lib/date'
-import type { ClinicState, ParaclinicalOrderItem, PatientInput, VisitInput } from './types'
+import { draftFromVisit, draftToVisitPatch } from '@/features/examination/examDraft'
+import { rxLinkState } from './rxLink'
+import type { ClinicState, ExamRecord, ParaclinicalOrderItem, PatientInput, PrescriptionItem, VisitInput } from './types'
 
 let state: ClinicState
 let actions: ClinicActions
@@ -402,6 +404,45 @@ describe('Hoàn tiền theo dòng (Q-4)', () => {
     expect(lines[0]).toMatchObject({ value: 80_000, line: { refId: 'prepaid' } })
     actions.cancelVisit(visit.id, 'x', true)
     expect(visitOf(visit.id).paymentStatus).toBe('refunded')
+  })
+})
+
+describe('Liên thông đơn thuốc quốc gia (mô phỏng, Q-5)', () => {
+  const rx: PrescriptionItem = { id: 'r1', drugId: 'dr01', name: 'Paracetamol 80mg', activeIngredient: 'Paracetamol', strength: '80mg', days: 3, doseUnit: 'Gói', morning: 1, noon: 0, afternoon: 1, evening: 0, quantity: 6, quantityUnit: 'Gói', usage: 'Uống' }
+  const withRx = (id: string) => actions.saveExam(id, { exam: { ...visitOf(id).exam, prescription: [rx], diagnoses: [{ code: 'J02.9', name: 'Viêm họng cấp' }] } as ExamRecord })
+
+  it('chưa có đơn: không liên thông; có đơn: cấp mã 14 ký tự theo mã cơ sở, ghi người / lúc gửi', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput())
+    expect(actions.linkPrescription(visit.id)).toBeNull()
+    withRx(visit.id)
+    const link = actions.linkPrescription(visit.id)!
+    expect(link.code).toMatch(/^DEMO1[a-z0-9]{7}-c$/)
+    expect(visitOf(visit.id).exam!.prescriptionLink).toEqual(link)
+    expect(rxLinkState(visitOf(visit.id).exam)).toBe('linked')
+  })
+
+  it('lưu lại màn khám giữ lần liên thông; sửa đơn sau đó ⇒ báo liên thông lại', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput())
+    withRx(visit.id)
+    actions.linkPrescription(visit.id)
+    const v = visitOf(visit.id)
+    actions.saveExam(v.id, draftToVisitPatch(draftFromVisit(v), v))
+    expect(rxLinkState(visitOf(v.id).exam)).toBe('linked')
+    const d = draftFromVisit(visitOf(v.id))
+    actions.saveExam(v.id, draftToVisitPatch({ ...d, prescription: [{ ...rx, days: 5, quantity: 10 }] }, visitOf(v.id)))
+    expect(rxLinkState(visitOf(v.id).exam)).toBe('stale')
+  })
+
+  it('chưa khai mã cơ sở / lượt đã huỷ: không liên thông', () => {
+    makeStore({ ...state, system: { ...state.system!, general: { ...state.system!.general, rxFacilityCode: '' } } })
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput())
+    withRx(visit.id)
+    expect(actions.linkPrescription(visit.id)).toBeNull()
+    makeStore(createSeedState())
+    const other = actions.registerNewPatient(patientInput(), visitInput()).visit
+    withRx(other.id)
+    actions.cancelVisit(other.id, 'x', false)
+    expect(actions.linkPrescription(other.id)).toBeNull()
   })
 })
 

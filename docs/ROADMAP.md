@@ -268,3 +268,8 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   hạn mức chung 2,5 MB cho ảnh / tệp kết quả CLS (chặn từ lúc thêm, hiện đã dùng bao nhiêu); hoàn tiền theo từng dòng khi huỷ lượt (mặc định
   dòng chưa làm) và hoàn được sau khi đã huỷ, Doanh thu / Hoá đơn / phiếu thu phân biệt hoàn hết / hoàn một phần. 208 Vitest + 37 E2E.
   Q-5 (liên thông đơn thuốc quốc gia) để sau, khi làm chỉ mô phỏng.
+- [x] Q8. `[CC]` (04/12) Q-5 — mô phỏng liên thông Hệ thống đơn thuốc quốc gia (người dùng chốt: chỉ mô phỏng; ảnh 029): nút "Liên thông
+  toa thuốc" ở tab Toa thuốc của ngăn chi tiết lượt cấp mã đơn thuốc quốc gia 14 ký tự (mã liên thông cơ sở 5 ký tự ở Hệ thống › Cài đặt
+  chung — bản demo mặc định `DEMO1` — + 7 ký tự + "-c"), lưu giờ / người liên thông; chặn khi lượt đã huỷ, đơn chưa có thuốc, chưa khai mã
+  cơ sở hoặc đơn thiếu mục bắt buộc; sửa đơn sau khi liên thông thì báo và đổi nút thành "Liên thông lại"; mã in trên đơn thuốc khi còn khớp.
+  Không gọi máy chủ thật, không đổi `STATE_VERSION` (thêm trường tuỳ chọn `exam.prescriptionLink`). 216 Vitest + 38 E2E.

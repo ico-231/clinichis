@@ -122,6 +122,8 @@ export function draftToVisitPatch(draft: ExamDraft, base: Visit): Partial<Visit>
     prescription: draft.prescription,
     advice: draft.advice.trim(),
     prescriptionSentAt: base.exam?.prescriptionSentAt,
+    // Giữ lần liên thông; đơn sửa sau đó thì rxLinkState báo "đã sửa", không tự xoá
+    prescriptionLink: base.exam?.prescriptionLink,
     followUpEnabled: draft.followUpEnabled,
     followUpDays: draft.followUpDays,
     followUpDate: draft.followUpEnabled ? draft.followUpDate : '',

@@ -6,6 +6,7 @@ import { CLINIC, doctorLabel, GENDER_LABEL, RELATION_LABEL } from '@/store/catal
 import { formatDiagnosis } from '@/store/icd10'
 import { ageLabel, formatDateVN, isUnder72Months } from '@/lib/date'
 import { formatPhone } from '@/lib/format'
+import { rxLinkState } from '@/store/rxLink'
 import { rxNote, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
 import type { Patient, Visit } from '@/store/types'
 
@@ -34,7 +35,7 @@ export function PrintPreviewModal({ open, title, onClose, children }: { open: bo
   )
 }
 
-function DocHeader({ title, codeLabel, code }: { title: string; codeLabel: string; code: string }) {
+function DocHeader({ title, codeLabel, code, sub }: { title: string; codeLabel: string; code: string; sub?: ReactNode }) {
   return (
     <>
       <div className="flex items-start justify-between gap-4">
@@ -43,9 +44,12 @@ function DocHeader({ title, codeLabel, code }: { title: string; codeLabel: strin
           <p className="text-[12.5px]">{CLINIC.address}</p>
           <p className="text-[12.5px]">Điện thoại: {CLINIC.hotline}</p>
         </div>
-        <p className="text-right text-[12.5px]">
-          {codeLabel}: <b>{code}</b>
-        </p>
+        <div className="text-right text-[12.5px]">
+          <p>
+            {codeLabel}: <b>{code}</b>
+          </p>
+          {sub}
+        </div>
       </div>
       <h1 className="my-5 text-center text-xl font-bold uppercase">{title}</h1>
     </>
@@ -101,9 +105,24 @@ function Signature({ visit, label }: { visit: Visit; label: string }) {
 }
 
 export function PrescriptionDoc({ visit, patient, draft }: { visit: Visit; patient: Patient; draft: ExamDraft }) {
+  // Mã đơn thuốc quốc gia chỉ in khi đơn đang in đúng là đơn đã liên thông (sửa sau đó thì phải liên thông lại)
+  const link = visit.exam?.prescriptionLink
+  const linked = rxLinkState({ prescription: draft.prescription, prescriptionLink: link }) === 'linked'
   return (
     <>
-      <DocHeader title="Đơn thuốc" codeLabel="Mã đơn thuốc" code={visit.code} />
+      <DocHeader
+        title="Đơn thuốc"
+        codeLabel="Mã đơn thuốc"
+        code={visit.code}
+        sub={
+          linked &&
+          link && (
+            <p>
+              Mã đơn thuốc quốc gia (mô phỏng): <b>{link.code}</b>
+            </p>
+          )
+        }
+      />
       <PatientBlock patient={patient} draft={draft} date={visit.date} rx />
       <p className="mt-1 text-[13px]">
         Chẩn đoán: <b>{draft.diagnoses.length ? draft.diagnoses.map(formatDiagnosis).join('; ') : '—'}</b>

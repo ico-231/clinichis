@@ -7,6 +7,7 @@ import { createSeedState } from './seed'
 import { migrateState } from './migrations'
 import { clsCharge, clsUnit, defaultRefundMethod, derivePaymentStatus, lineKey, nextReceiptCode, paidAmount, paidLineKeys, patientDeleteBlock, prepaidCredit, refundableLines, refundRecordLines } from './billing'
 import { currentUser, runtimeCode } from './runtime'
+import { nationalRxCode, rxLinkBlock, rxSignature } from './rxLink'
 import { addMinutesToTime, todayISO } from '@/lib/date'
 import { serviceById } from './catalog'
 import type {
@@ -16,6 +17,7 @@ import type {
   PatientInput,
   PaymentMethod,
   PaymentRecord,
+  PrescriptionLink,
   PaymentStatus,
   ParaclinicalOrderItem,
   EmrAccessLog,
@@ -544,6 +546,21 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
         },
       })
       return true
+    },
+
+    /**
+     * Liên thông Hệ thống đơn thuốc quốc gia (mô phỏng, ảnh 029): cấp mã đơn 14 ký tự, ghi lúc / người gửi và nội dung đơn
+     * lúc gửi. Màn gọi kiểm thêm các mục bắt buộc của đơn (rxMissing) trước khi gọi.
+     */
+    linkPrescription: (id: string): PrescriptionLink | null => {
+      const state = getState()
+      const visit = state.visits.find((v) => v.id === id)
+      const facility = state.system?.general.rxFacilityCode ?? ''
+      const items = visit?.exam?.prescription ?? []
+      if (!visit?.exam || rxLinkBlock({ status: visit.status, facilityCode: facility, items: items.length, missing: [] })) return null
+      const link: PrescriptionLink = { code: nationalRxCode(facility), at: now(), by: currentUser(), signature: rxSignature(items) }
+      dispatch({ type: 'UPDATE_VISIT', id, patch: { exam: { ...visit.exam, prescriptionLink: link } } })
+      return link
     },
 
     /** Hoàn tiền cho lượt đã huỷ còn giữ tiền (huỷ không hoàn rồi người nhà xin lại): chỉ các dòng được chọn */

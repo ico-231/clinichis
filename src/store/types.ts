@@ -191,6 +191,17 @@ export interface PrescriptionItem {
   usage: string
 }
 
+/**
+ * Lần liên thông đơn thuốc (mô phỏng): mã đơn 14 ký tự, lúc / người gửi và nội dung đơn lúc gửi (`rxSignature`) —
+ * đơn sửa sau đó thì phải liên thông lại.
+ */
+export interface PrescriptionLink {
+  code: string
+  at: string
+  by: string
+  signature: string
+}
+
 export interface PrescriptionTemplate {
   id: string
   name: string
@@ -405,6 +416,8 @@ export interface ExamRecord {
   /** Lời dặn của bác sĩ */
   advice: string
   prescriptionSentAt?: string
+  /** Liên thông Hệ thống đơn thuốc quốc gia (mô phỏng, ảnh 029) */
+  prescriptionLink?: PrescriptionLink
   followUpEnabled: boolean
   followUpDays: number
   /** YYYY-MM-DD */

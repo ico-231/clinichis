@@ -21,7 +21,8 @@ export function defaultSystem(): SystemSettings {
       printTicketOnCheckIn: false,
       defaultLabId: 'lab_internal',
       rxInsuranceCode: '',
-      rxFacilityCode: '',
+      // Bản demo: mã cơ sở giả để thử Liên thông toa thuốc (mô phỏng); phòng khám thật nhập mã Sở Y tế cấp
+      rxFacilityCode: 'DEMO1',
       codePrefix: 'YMD',
       codeMinLength: 8,
     },

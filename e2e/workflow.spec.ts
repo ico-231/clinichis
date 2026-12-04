@@ -505,3 +505,28 @@ test.describe('Bệnh án điện tử', () => {
     expect(errors).toEqual([])
   })
 })
+
+test.describe('Liên thông đơn thuốc quốc gia (mô phỏng)', () => {
+  test('lượt đã có toa: bấm Liên thông toa thuốc → có mã đơn thuốc quốc gia 14 ký tự, in trên đơn', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Người bệnh')
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Tìm theo số điện thoại hoặc họ tên' }).fill('Võ Gia Hân')
+    await main.getByRole('button', { name: 'Tìm', exact: true }).click()
+    await main.locator('tbody tr', { hasText: 'VÕ GIA HÂN' }).first().click()
+    const visitRow = main.locator('tbody tr').filter({ has: page.getByRole('checkbox', { name: 'Có toa thuốc', checked: true }) }).first()
+    await visitRow.getByRole('button').first().click()
+    const detail = page.getByRole('dialog').first()
+    await detail.getByRole('tab', { name: 'Toa thuốc' }).click()
+    await detail.getByRole('button', { name: 'Liên thông toa thuốc' }).click()
+    await expect(detail.getByRole('button', { name: 'Đã liên thông' })).toBeDisabled()
+    // Mã cơ sở mặc định của bản demo là DEMO1: 5 ký tự cơ sở + 7 ký tự + "-c" = 14 ký tự (QĐ 808/QĐ-BYT)
+    const printed = detail.getByText(/Mã đơn thuốc quốc gia \(mô phỏng\): DEMO1[a-z0-9]{7}-c/)
+    await expect(printed).toBeVisible()
+    const code = (await printed.locator('b').textContent()) ?? ''
+    expect(code).toHaveLength(14)
+    await expect(detail.getByText(`mã ${code}`)).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})

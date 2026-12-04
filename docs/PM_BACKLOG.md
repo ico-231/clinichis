@@ -17,7 +17,7 @@
 ## Chờ tôi quyết
 
 > **04/12 người dùng chốt:** Q-1 (a), Q-2 (a), Q-3 (a), Q-4 (a), Q-5 (a) — làm ở vòng 7 (Q-5 để sau, khi làm thì chỉ mô phỏng).
-> **Đã làm ở vòng 7:** Q-1 → 7-01, Q-3 → 7-02, Q-2 → 7-03, Q-4 → 7-04. Còn Q-5 (để sau, chỉ mô phỏng).
+> **Đã làm ở vòng 7:** Q-1 → 7-01, Q-3 → 7-02, Q-2 → 7-03, Q-4 → 7-04. Q-5 → làm 04/12 theo lệnh người dùng, chỉ mô phỏng (mục "Q-5 (04/12)" cuối file).
 
 - **Q-1. Quy tắc hồ sơ lệch giữa 2 form** (từ 1-31 ngăn chi tiết lượt dùng chung ngăn Người bệnh). Ngăn Người bệnh bắt buộc người thân cho bé dưới 16 tuổi + kiểm
   định dạng CCCD/BHYT; form Tiếp nhận không kiểm. Hồ sơ tạo ở quầy sau này sửa không lưu được nếu chưa thêm người thân.
@@ -484,3 +484,23 @@ Nguồn: mục "Chờ tôi quyết", người dùng chốt 04/12: Q-1 (a), Q-2 (
   có nút "Hoàn tiền · 240.000đ".
 - **Còn lại:** Q-5 (liên thông đơn thuốc quốc gia — để sau, khi làm chỉ mô phỏng). API máy chủ `server/visits.ts` (chưa nối vào giao diện)
   vẫn huỷ kiểu hoàn toàn bộ / không hoàn.
+
+## Q-5 (04/12) — liên thông đơn thuốc quốc gia, mô phỏng
+
+Người dùng bảo "Làm Q-5" (04/12), chốt chỉ mô phỏng. Làm thẳng trên `ui/2026-11` trong `clinic/`.
+
+- **Đã làm:** nút "Liên thông toa thuốc" ở tab Toa thuốc của ngăn chi tiết lượt (ảnh 029, cạnh "Sao chép toa"). Bấm thì cấp mã đơn thuốc
+  quốc gia, lưu vào `exam.prescriptionLink` (mã, giờ, người bấm, chữ ký nội dung đơn), nút thành "Đã liên thông" + dòng ghi chú; mã in ở đầu
+  đơn thuốc "Mã đơn thuốc quốc gia (mô phỏng)". Sửa đơn sau khi liên thông (thuốc / liều / số ngày / số lượng / cách dùng) ⇒ ghi chú vàng
+  "Đơn đã sửa sau khi liên thông", nút "Liên thông lại", đơn in không còn mã cũ. Lưu ở màn Khám không làm mất mã (`draftToVisitPatch`).
+- **Chặn (báo lý do, không cấp mã):** lượt đã huỷ; đơn chưa có thuốc; chưa khai Mã liên thông cơ sở (5 ký tự) ở Hệ thống › Cài đặt chung;
+  đơn thiếu mục bắt buộc (dùng lại `rxMissing` — chẩn đoán, cân nặng, người thân của bé…).
+- **Mã đơn:** 14 ký tự — độ dài lấy từ bảng dữ liệu QĐ 808/QĐ-BYT (`ma_don_thuoc`, 14 ký tự). Cách chia 5 ký tự mã cơ sở + 7 ký tự + "-"
+  + loại đơn ("c" = đơn thường) là theo trí nhớ, **chưa tìm được văn bản xác nhận**. Mã cơ sở mặc định của bản demo là `DEMO1` (chỉ áp cho dữ
+  liệu mới; dữ liệu đã có trong trình duyệt mà ô trống thì app nhắc khai ở Cài đặt chung).
+- **File:** `store/rxLink.ts` (mới), `store/{types,storeLogic,systemDefaults}.ts`, `examination/{examDraft.ts,PrintDocs.tsx}`,
+  `visit/VisitInfoDrawer.tsx`; test `store/rxLink.test.ts`, `store/workflow.test.ts`, `examination/PrintDocs.test.ts`, `e2e/workflow.spec.ts`.
+- **Kiểm:** `tsc` sạch, 216 Vitest (+8), 38 E2E (+1), cổng 8443 khung 1366 × 768: ô mã cơ sở trống → báo chặn; khai `DEMO1` → liên thông
+  lượt 27/11 của VÕ GIA HÂN ra mã `DEMO1qyfhq5o-c`, in trên đơn; đổi số ngày một thuốc → ghi chú vàng, nút "Liên thông lại", đơn
+  in bỏ mã cũ, bấm lại ra mã mới; console 0 lỗi.
+- **Không làm (đúng quy tắc portfolio):** gọi API thật của Bộ Y tế, mã liên thông của từng bác sĩ, huỷ / sửa đơn trên hệ thống quốc gia.

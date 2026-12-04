@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { PrescriptionDoc } from './PrintDocs'
 import { rxMissing, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
+import { rxSignature } from '@/store/rxLink'
 import type { Patient, PrescriptionItem, Visit } from '@/store/types'
 
 const item = (p: Partial<PrescriptionItem>): PrescriptionItem => ({
@@ -103,5 +104,17 @@ describe('Nhắc mục bắt buộc của đơn thuốc khi kê', () => {
 
   it('chưa có chẩn đoán: nhắc với mọi tuổi', () => {
     expect(rxMissing({ ...child, dob: '1990-03-02' }, visit.date, d('', []))).toEqual(['chẩn đoán (phần Chẩn đoán)'])
+  })
+})
+
+describe('Mã đơn thuốc quốc gia trên đơn in (mô phỏng)', () => {
+  const linkFor = (items: PrescriptionItem[]) => ({ code: 'DEMO1ab12cd3-c', at: '2026-12-04T03:00:00.000Z', by: 'BS', signature: rxSignature(items) })
+  const print = (v: Visit, d: ExamDraft) => renderToStaticMarkup(createElement(PrescriptionDoc, { visit: v, patient: child, draft: d })).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+
+  it('đơn đã liên thông: in mã; đơn sửa sau khi liên thông: không in mã cũ', () => {
+    const v = { ...visit, exam: { prescriptionLink: linkFor([para]) } } as Visit
+    expect(print(v, draft([para]))).toContain('Mã đơn thuốc quốc gia (mô phỏng): DEMO1ab12cd3-c')
+    expect(print(v, draft([para, eyeDrop]))).not.toContain('Mã đơn thuốc quốc gia')
+    expect(print(visit, draft([para]))).not.toContain('Mã đơn thuốc quốc gia')
   })
 })
