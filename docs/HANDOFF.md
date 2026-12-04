@@ -1,4 +1,4 @@
-# Bàn giao phiên làm việc — ClinicHIS (cập nhật 03/12/2026)
+# Bàn giao phiên làm việc — ClinicHIS (cập nhật 04/12/2026)
 
 Tài liệu để một phiên Claude Code hoặc Antigravity mới bắt kịp và làm tiếp ngay.
 Đọc file này trước, rồi `README.md`, `docs/ROADMAP.md`, `docs/reference/INDEX.md`.
@@ -67,7 +67,10 @@ Transcript phiên trước nằm trên máy này:
 - **24–25/11 `[CC]`:** Nhánh `ui/2026-11` đã commit & push backend Supabase + Vercel (`5cec4be`…`cb89cfe`: bỏ phím tắt N1, lớp `server/` + `api/router.ts`, cron nạp dữ liệu mẫu & `/api/health`, CI GitHub Actions, dữ liệu mẫu 60 ngày tới). Chi tiết trong `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`.
 - **25/11 `[AG]`:** Dựng bộ demo thiết kế (`docs/2.0/design-demos/`) và áp dụng hướng **6C** đã chọn cho toàn bộ **14/14 màn** trong `clinic/src/` (52 file: `index.css`, `TopNav.tsx`, `ReceptionBoard.tsx`, `components/*`, `features/*`; không sửa `src/store/*` hay `server/*`).
 - **26/11 `[CC]`:** Người dùng giao toàn quyền hoàn thiện giao diện (kể cả phần AG vừa làm): hệ màu token + giao diện tối, TopNav đáp ứng màn hẹp, đồng bộ màn danh sách, vài sửa logic (ROADMAP giai đoạn P). Phần của AG và của CC commit chung theo yêu cầu "hoàn thiện, build hết" của người dùng.
-- **26/11 `[CC]` (sau đó):** P7–P11 commit `10c213e`, `f9fa69b`, đã push + triển khai. Đầu nhánh `ui/2026-11` là `f9fa69b` (kiểm 03/12); chỉ còn `docs/2.0/` cố ý không commit.
+- **26/11 `[CC]` (sau đó):** P7–P11 commit `10c213e`, `f9fa69b`, đã push + triển khai (bản đang chạy trên Vercel).
+- **04/12 `[CC]`:** commit P12 (`4b64eda`) rồi gộp nhánh `auto/hoan-thien` (giai đoạn Q, 79 commit) vào `ui/2026-11` ⇒ đầu nhánh `6b17440`,
+  **đi trước `origin/ui/2026-11` 81 commit, CHƯA PUSH** (push = lên production; chỉ khi người dùng nói rõ). Chỉ còn `docs/2.0/` cố ý không commit.
+  Worktree `clinic-auto/` (nhánh `auto/hoan-thien`, cổng dev 8445, E2E 4175) vẫn còn trên máy; đã gộp hết, không còn việc riêng.
 - Git có cảnh báo LF → CRLF khi commit trên Windows: vô hại, không cần xử lý.
 - Ảnh tham chiếu `docs/reference/screenshots/` (176 ảnh, 15 thư mục module, đọc theo số thứ tự) bị `.gitignore` (ảnh của bên thứ ba, có thể chứa dữ liệu
   người bệnh) — **không bao giờ commit**.
@@ -135,6 +138,10 @@ Transcript phiên trước nằm trên máy này:
 - **26/11 `[CC]`:** Giai đoạn P (ROADMAP): hệ màu token + giao diện tối chạy đúng mọi màn, TopNav đáp ứng màn hẹp (đổi tên nhóm "Lịch"), đồng bộ màn danh sách, `CostSummary`, sửa "Lịch sử bệnh" và thứ tự tìm bệnh cũ; ảnh README chụp lại.
   Sau đó P7–P11: `TimeInput` 24 giờ, bố cục giãn theo màn PC, bỏ màn Kê đơn (hộp Quản lý đơn mẫu), 12 test Playwright, sửa theo 2 báo cáo rà soát.
 - **03/12 `[CC]`:** P12 (ROADMAP): tài liệu khớp lại với code/git; mã phiếu thu đối chiếu ảnh 042, 159 ⇒ giữ cùng dạng với mã khám như phần mềm gốc.
+- **03–04/12 `[CC]`:** Giai đoạn Q (ROADMAP Q1–Q7, chi tiết `docs/PM_BACKLOG.md`): 7 vòng hoàn thiện tính năng sẵn có — tiền / trạng thái,
+  bàn phím, đơn thuốc theo TT 26/2025/TT-BYT, quy tắc huỷ lượt, lượt trùng trong ngày, lịch nghỉ ↔ lượt hẹn, form Tiếp nhận kiểm như ngăn
+  Người bệnh, Dịch vụ chưa thu theo ảnh 142, hạn mức tệp 2,5 MB, hoàn tiền theo từng dòng. Người dùng chốt 04/12: **nhi là chính, không chặn
+  người lớn**; dự án portfolio ⇒ kết nối ra ngoài (đơn thuốc quốc gia, HĐĐT, SMS…) chỉ mô phỏng. Còn Q-5 (liên thông đơn thuốc, để sau).
 - **24–25/11 `[CC]`:** Giai đoạn O (`O1–O6f`) — backend Supabase + Vercel, API `/api/*`, `/api/health`, cron reset demo hằng đêm & giữ Supabase hoạt động, CI GitHub Actions, dữ liệu mẫu 60 ngày tới (chi tiết ở `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`).
 - **25/11 `[AG]`:** Thiết kế & áp dụng giao diện **6C** toàn ứng dụng qua 6 batch cho đủ **14/14 màn** (`TopNav`, `DashboardPage` bento, `ReceptionBoard` 4 cột + `ReceptionPage`, `ExamWorkspace`/`ExamListPage`, `Kê đơn`, `Appointments`/`Schedule`, `EMR`/`Patients` gỡ `PanelLeft` thừa, toàn bộ 4 màn `Cận lâm sàng` + modal kết quả, `Reports`/`System`/`ClinicInfo`). Kiểm định sau lần sửa cuối: `tsc` 0 lỗi, `126/126` vitest pass, `vite build` pass (`3.34s`), Playwright `1440×900` quét 14/14 màn trên `http://localhost:8444` đạt `0` lỗi JS & `overflowX=0px`.
 
@@ -144,7 +151,7 @@ Transcript phiên trước nằm trên máy này:
 - Dữ liệu mẫu của app (localStorage) chỉ có 7 ngày trước tới 2 ngày sau: báo cáo "30 ngày" để trống ba tuần đầu (đúng dữ liệu, không phải lỗi).
 - Form tiếp nhận không có ô chọn bác sĩ/phòng (đúng ảnh 011–012, mô hình phòng khám một bác sĩ chính):
   lượt mới luôn gán bác sĩ đầu danh mục. Nếu muốn nhiều bác sĩ thì cần ảnh / hỏi người dùng.
-- Test E2E: đã có 12 test Playwright (`pnpm e2e`, ROADMAP P10), chạy cả trong CI. Luồng mới thì thêm test vào `e2e/`.
+- Test: 208 Vitest + 37 test Playwright (`pnpm e2e`, cổng 4174), chạy cả trong CI. Luồng mới thì thêm test vào `e2e/`.
 - Danh sách việc đang chờ người dùng quyết: `HANDOFF.md` ở thư mục gốc `portfolio 1/`, mục 9.
 - Nếu người dùng gửi thêm ảnh cho các trang chờ: phân loại vào `docs/reference/screenshots/<NN-module>/`,
   cập nhật INDEX, thêm giai đoạn mới vào ROADMAP rồi làm.
