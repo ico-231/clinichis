@@ -432,7 +432,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
       <ConfirmDiscardModal
         open={confirmNoDx}
         title="Hoàn thành khi chưa có chẩn đoán?"
-        description={`Lượt khám chưa có chẩn đoán. Bạn có thể quay lại nhập chẩn đoán (ICD-10) hoặc vẫn hoàn thành khám.${pendingNote ? ` ${pendingNote}` : ''}`}
+        description={`Lượt khám chưa có chẩn đoán.${draft.prescription.length ? ' Đơn thuốc đã kê bắt buộc ghi chẩn đoán (TT 26/2025).' : ''} Bạn có thể quay lại nhập chẩn đoán (ICD-10) hoặc vẫn hoàn thành khám.${pendingNote ? ` ${pendingNote}` : ''}`}
         cancelLabel="Nhập chẩn đoán"
         confirmLabel="Vẫn hoàn thành"
         onCancel={() => {

@@ -359,3 +359,8 @@ TT 13 (cần hạ tầng máy chủ, lộ trình tới cuối 2026); không làm
   _Đã sửa:_ ngày đã qua báo "Ngày khám không được trước hôm nay"; bấm Khám bệnh với ngày khác hôm nay báo "Khám ngay chỉ dùng cho hôm nay;
   ngày khác bấm Đăng ký khám" (đặt lịch ngày sau vẫn qua Đăng ký khám như cũ). Lỗi giữ đúng theo nút vừa bấm khi sửa tiếp form. E2E "đặt lịch
   ngày mai" thêm 2 bước này. Thử tay ở 1366px: lỗi hiện dưới ô Ngày khám, xuống 2 dòng, không đè ô khác.
+- [x] **5-06. Đơn thuốc chưa có chẩn đoán vẫn in / hoàn thành mà không nhắc** (tự rà sau 5-05). Đơn thuốc bắt buộc ghi chẩn đoán; app in
+  "Chẩn đoán: —". Hộp "Hoàn thành khi chưa có chẩn đoán?" không nói tới đơn thuốc. `examination/PrescriptionSection.tsx`, `ExamWorkspace.tsx`. Lợi: BS.
+  _Đã sửa:_ dòng nhắc ở phần Đơn thuốc đổi thành "Đơn thuốc còn thiếu: …" gom cả chẩn đoán (mọi tuổi) và hai mục của bé dưới 72 tháng;
+  hộp hỏi khi Hoàn thành thêm câu "Đơn thuốc đã kê bắt buộc ghi chẩn đoán". Chỉ nhắc. +1 test. Thử tay: Đinh Khả Hân (chưa chẩn đoán) thêm
+  Cetirizin → hiện nhắc; bấm Hoàn thành → hộp hỏi có câu mới; xoá thuốc → Lưu mờ lại (không còn thay đổi).

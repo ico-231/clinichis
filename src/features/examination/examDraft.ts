@@ -186,14 +186,15 @@ export const formatDose = (n: number) => (Number.isInteger(n) ? String(n) : Stri
 export const RX_MAX_DAYS = 30
 
 /**
- * Nhắc khi kê đơn cho bé dưới 72 tháng: đơn thuốc bắt buộc có cân nặng và họ tên bố / mẹ / người giám hộ (TT 26/2025 Điều 6).
- * Chỉ nhắc, không chặn lưu / in.
+ * Mục bắt buộc của đơn thuốc còn thiếu (TT 26/2025 Điều 6): chẩn đoán; với bé dưới 72 tháng thêm cân nặng và
+ * họ tên bố / mẹ / người giám hộ. Chỉ nhắc, không chặn lưu / in.
  */
-export function childRxMissing(patient: Pick<Patient, 'dob' | 'relative' | 'guardianName'>, visitDate: string, weightKg: string | undefined): string[] {
-  if (!isUnder72Months(patient.dob, visitDate)) return []
+export function rxMissing(patient: Pick<Patient, 'dob' | 'relative' | 'guardianName'>, visitDate: string, draft: { diagnoses: Diagnosis[]; vitals: Pick<VitalSigns, 'weightKg'> }): string[] {
   const out: string[] = []
-  if (!weightKg?.trim()) out.push('cân nặng (nhập ở Chỉ số sinh hiệu)')
-  if (!(patient.relative?.fullName || patient.guardianName)?.trim()) out.push('họ tên bố / mẹ / người giám hộ (bổ sung ở hồ sơ người bệnh)')
+  if (!draft.diagnoses.length) out.push('chẩn đoán (phần Chẩn đoán)')
+  if (!isUnder72Months(patient.dob, visitDate)) return out
+  if (!draft.vitals.weightKg?.trim()) out.push('cân nặng — bé dưới 72 tháng (nhập ở Chỉ số sinh hiệu)')
+  if (!(patient.relative?.fullName || patient.guardianName)?.trim()) out.push('họ tên bố / mẹ / người giám hộ — bé dưới 72 tháng (bổ sung ở hồ sơ người bệnh)')
   return out
 }
 

@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { PrescriptionDoc } from './PrintDocs'
-import { childRxMissing, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
+import { rxMissing, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
 import type { Patient, PrescriptionItem, Visit } from '@/store/types'
 
 const item = (p: Partial<PrescriptionItem>): PrescriptionItem => ({
@@ -83,15 +83,22 @@ describe('Đơn thuốc in theo TT 26/2025/TT-BYT', () => {
   })
 })
 
-describe('Nhắc khi kê đơn cho bé dưới 72 tháng', () => {
-  it('thiếu cân nặng / người thân thì nhắc, đủ thì không; người lớn không nhắc', () => {
-    expect(childRxMissing(child, visit.date, '13')).toEqual([])
-    expect(childRxMissing({ ...child, relative: undefined }, visit.date, ' ')).toEqual([
-      'cân nặng (nhập ở Chỉ số sinh hiệu)',
-      'họ tên bố / mẹ / người giám hộ (bổ sung ở hồ sơ người bệnh)',
+describe('Nhắc mục bắt buộc của đơn thuốc khi kê', () => {
+  const dx = [{ code: 'J02.9', name: 'Viêm họng cấp' }]
+  const d = (weightKg: string, diagnoses = dx) => ({ diagnoses, vitals: { weightKg } })
+
+  it('bé dưới 72 tháng: thiếu cân nặng / người thân thì nhắc, đủ thì không; người lớn không nhắc hai mục này', () => {
+    expect(rxMissing(child, visit.date, d('13'))).toEqual([])
+    expect(rxMissing({ ...child, relative: undefined }, visit.date, d(' '))).toEqual([
+      'cân nặng — bé dưới 72 tháng (nhập ở Chỉ số sinh hiệu)',
+      'họ tên bố / mẹ / người giám hộ — bé dưới 72 tháng (bổ sung ở hồ sơ người bệnh)',
     ])
     // hồ sơ cũ chỉ có guardianName (chưa có khối người thân) vẫn tính là có
-    expect(childRxMissing({ ...child, relative: undefined, guardianName: 'Lê Văn Cường' }, visit.date, '13')).toEqual([])
-    expect(childRxMissing({ ...child, dob: '2020-12-04', relative: undefined }, visit.date, '')).toEqual([])
+    expect(rxMissing({ ...child, relative: undefined, guardianName: 'Lê Văn Cường' }, visit.date, d('13'))).toEqual([])
+    expect(rxMissing({ ...child, dob: '2020-12-04', relative: undefined }, visit.date, d(''))).toEqual([])
+  })
+
+  it('chưa có chẩn đoán: nhắc với mọi tuổi', () => {
+    expect(rxMissing({ ...child, dob: '1990-03-02' }, visit.date, d('', []))).toEqual(['chẩn đoán (phần Chẩn đoán)'])
   })
 })

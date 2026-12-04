@@ -13,7 +13,7 @@ import { normalizeText } from '@/lib/format'
 import { formatDateTimeVN } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import { Section, boxInput, type DraftUpdate } from './ExamSections'
-import { RX_MAX_DAYS, allergyTextFor, childRxMissing, computeQuantity, type ExamDraft } from './examDraft'
+import { RX_MAX_DAYS, allergyTextFor, computeQuantity, rxMissing, type ExamDraft } from './examDraft'
 import { TemplateManagerModal } from './TemplateManagerModal'
 import type { Drug, Patient, PrescriptionItem, PrescriptionTemplate } from '@/store/types'
 
@@ -63,7 +63,7 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, p
 
   const setItems = (next: PrescriptionItem[]) => update({ prescription: next })
   const allergyNote = allergyTextFor(draft, patientAllergies)
-  const childMissing = items.length ? childRxMissing(patient, visitDate, draft.vitals.weightKg) : []
+  const missing = items.length ? rxMissing(patient, visitDate, draft) : []
   const patchItem = (id: string, patch: Partial<PrescriptionItem>) =>
     setItems(
       items.map((it) => {
@@ -133,11 +133,11 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, p
           </span>
         </p>
       )}
-      {childMissing.length > 0 && (
+      {missing.length > 0 && (
         <p role="note" className="mb-2 flex items-start gap-1.5 rounded-md border border-warn-line bg-warn-tint px-2.5 py-1.5 text-[12.5px] text-warn-strong">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
-            <b>Bé dưới 72 tháng:</b> đơn thuốc phải ghi {childMissing.join(' và ')} — hiện chưa có.
+            <b>Đơn thuốc còn thiếu:</b> {missing.join('; ')}.
           </span>
         </p>
       )}
