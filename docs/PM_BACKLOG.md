@@ -438,3 +438,12 @@ Nguồn: mục "Chờ tôi quyết", người dùng chốt 04/12: Q-1 (a), Q-2 (
   (mã)**, mỗi cấp có tổng tiền, cấp Ngày và Bác sĩ ghi số người bệnh trong ngoặc như ảnh; số thứ tự dịch vụ đếm lại trong từng người bệnh;
   dòng cuối "Tổng cộng N người bệnh"; tệp tải về theo cùng thứ tự. +1 Vitest. Thử tay: 28/11–04/12 có 6 ngày, 9 người bệnh, tổng 1.580.000
   = cộng 6 dòng ngày.
+- [x] **7-03 (Q-2). Hạn mức chung cho ảnh / tệp kết quả CLS.** Trước: mỗi phiếu 5 tệp × 2 MB, không có trần chung ⇒ vài phiếu là đầy
+  bộ nhớ trình duyệt (~5 MB cho cả dữ liệu), sau đó mọi thay đổi không lưu được. `lib/files.ts`, `paraclinical/LabResultModal.tsx`,
+  `paraclinical/ImagingResultEditor.tsx`. Lợi: CLS, mọi vai. _Đã sửa:_ trần chung 2,5 MB cho mọi ảnh + tệp kết quả (tệp lưu base64 to thêm ~1/3,
+  phần còn lại để cho dữ liệu khác); kiểm từ lúc thêm tệp — vượt thì không thêm, báo "tên tệp (dung lượng): vượt bộ nhớ tệp của bản demo — đã
+  dùng X / 2.5 MB. Xoá bớt ảnh / tệp kết quả cũ rồi thử lại."; hộp Trả kết quả xét nghiệm, cột ảnh và Thư mục kết quả CĐHA ghi "Bộ nhớ tệp
+  (bản demo): X / 2.5 MB" (tính cả bản đang soạn, không tính hai lần tệp đã lưu của chính phiếu đó). Thêm ảnh CĐHA kiểm ngoài `setState`
+  ⇒ thông báo "Tối đa 6 ảnh" / vượt bộ nhớ không còn hiện hai lần. Không đổi cách lưu (không chuyển IndexedDB). +2 Vitest. Thử tay: XN thả 2
+  PDF 1,5 MB → nhận 1, chặn 1; CĐHA thư mục 1,9 + 1,0 MB → chặn tệp sau; thêm ảnh tới khi chạm trần → ảnh thứ 4 bị chặn, một thông báo; đóng
+  không lưu, dữ liệu không đổi.

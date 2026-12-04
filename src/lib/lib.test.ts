@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { toCsv } from './csv'
 import { addDays, addMinutesToTime, ageInYears, ageLabel, formatDateVN, isoToTyped, isUnder72Months, localDateOf, readTypedDate } from './date'
 import { formatMoney, formatPhone, initials, normalizeText } from './format'
+import { FILE_BUDGET_BYTES, overBudget, storedFileBytes } from './files'
 
 const BOM = '﻿'
 const body = (csv: string) => csv.slice(BOM.length).split('\r\n')
@@ -103,5 +104,22 @@ describe('localDateOf — ngày theo giờ máy của mốc thời gian UTC', ()
   })
   it('chuỗi chỉ có ngày giữ nguyên', () => {
     expect(localDateOf('2026-12-04')).toBe('2026-12-04')
+  })
+})
+
+describe('Hạn mức tệp kết quả (bản demo lưu trong trình duyệt)', () => {
+  const f = (size: number) => ({ size })
+  const visits = [
+    { id: 'v1', paraclinicalOrders: [{ id: 'o1', result: { images: [f(100)], files: [f(200)] } }, { id: 'o2' }] },
+    { id: 'v2', paraclinicalOrders: [{ id: 'o3', result: { images: [], files: [f(1000)] } }] },
+    { id: 'v3' },
+  ]
+  it('cộng ảnh + tệp mọi phiếu; bỏ qua phiếu đang sửa', () => {
+    expect(storedFileBytes(visits)).toBe(1300)
+    expect(storedFileBytes(visits, { visitId: 'v2', orderId: 'o3' })).toBe(300)
+  })
+  it('chặn khi tổng vượt hạn mức, vừa khít thì cho', () => {
+    expect(overBudget(FILE_BUDGET_BYTES - 10, f(10))).toBe(false)
+    expect(overBudget(FILE_BUDGET_BYTES - 10, f(11))).toBe(true)
   })
 })

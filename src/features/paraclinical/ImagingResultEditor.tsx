@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Camera, CameraOff, FolderOpen, Plus, Trash2, Upload, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
@@ -10,7 +10,7 @@ import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { currentUser } from '@/store/runtime'
 import { GENDER_LABEL } from '@/store/catalog'
 import { ageLabel, formatDateTimeVN } from '@/lib/date'
-import { compressImage, formatBytes, imageResult, toResultFile } from '@/lib/files'
+import { budgetLabel, compressImage, formatBytes, imageResult, overBudget, overBudgetMessage, storedFileBytes, sumBytes, toResultFile } from '@/lib/files'
 import { cn } from '@/lib/cn'
 import { PrintPreviewModal } from '../examination/PrintDocs'
 import { ResultReportDoc } from './ResultViewer'
@@ -67,17 +67,33 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
 
   const templates = [...(resultTemplates ?? []), ...RESULT_TEMPLATES].filter((t) => !t.serviceId || t.serviceId === order?.serviceId)
 
+  // Hạn mức tệp chung của bản demo: ảnh / tệp các phiếu khác + bản đang soạn của phiếu này
+  const otherBytes = useMemo(() => storedFileBytes(visits, { visitId, orderId }), [visits, visitId, orderId])
+  const usedBytes = otherBytes + sumBytes(images) + sumBytes(files)
+
+  // Danh sách ảnh mới nhất (tải nhiều ảnh một lúc: mỗi ảnh phải thấy ảnh vừa thêm trước nó); kiểm tra ngoài setState
+  // để thông báo không bị gọi hai lần
+  const imagesRef = useRef(images)
+  useEffect(() => {
+    imagesRef.current = images
+  }, [images])
   const addImage = useCallback(
     (dataUrl: string) => {
-      setImages((list) => {
-        if (list.length >= MAX_IMAGES) {
-          toast({ title: `Tối đa ${MAX_IMAGES} ảnh cho một phiếu kết quả`, tone: 'warning' })
-          return list
-        }
-        return [...list, imageResult(dataUrl, `anh-${list.length + 1}.jpg`)]
-      })
+      const list = imagesRef.current
+      if (list.length >= MAX_IMAGES) {
+        toast({ title: `Tối đa ${MAX_IMAGES} ảnh cho một phiếu kết quả`, tone: 'warning' })
+        return
+      }
+      const img = imageResult(dataUrl, `anh-${list.length + 1}.jpg`)
+      const used = otherBytes + sumBytes(list) + sumBytes(files)
+      if (overBudget(used, img)) {
+        toast({ title: 'Không thêm được ảnh', description: overBudgetMessage(img, used), tone: 'warning' })
+        return
+      }
+      imagesRef.current = [...list, img]
+      setImages(imagesRef.current)
     },
-    [toast],
+    [toast, otherBytes, files],
   )
 
   const save = useCallback(
@@ -198,6 +214,7 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
                   </button>
                 </>
               )}
+              <p className="text-center text-[11.5px] text-ink-3 tabular-nums">{budgetLabel(usedBytes)}</p>
               {/* Hai nút xếp dọc: cột 300px không đủ chỗ cho chữ + nhãn phím khi đặt cạnh nhau */}
               <div data-bottom-bar className="mt-auto flex flex-col gap-1.5 pt-1">
                 <Button size="sm" className="w-full" onClick={() => save(false)}>
@@ -226,7 +243,7 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
           run?.()
         }}
       />
-      {folderOpen && <ResultFolderModal files={files} onChange={setFiles} onClose={() => setFolderOpen(false)} />}
+      {folderOpen && <ResultFolderModal files={files} baseBytes={otherBytes + sumBytes(images)} onChange={setFiles} onClose={() => setFolderOpen(false)} />}
       <PrintPreviewModal
         open={printOpen}
         title="Phiếu kết quả"
@@ -351,7 +368,8 @@ function UploadImagesButton({ onFiles }: { onFiles: (files: File[]) => void }) {
 }
 
 /** Thư mục kết quả: tệp PDF đính kèm phiếu (ảnh 055) */
-function ResultFolderModal({ files, onChange, onClose }: { files: ResultFile[]; onChange: (f: ResultFile[]) => void; onClose: () => void }) {
+/** baseBytes: dung lượng đã dùng ngoài thư mục này (phiếu khác + ảnh của phiếu này) */
+function ResultFolderModal({ files, baseBytes, onChange, onClose }: { files: ResultFile[]; baseBytes: number; onChange: (f: ResultFile[]) => void; onClose: () => void }) {
   const toast = useToast()
   const ref = useRef<HTMLInputElement>(null)
   return (
@@ -370,9 +388,16 @@ function ResultFolderModal({ files, onChange, onClose }: { files: ResultFile[]; 
             const picked = [...(e.target.files ?? [])].slice(0, 5 - files.length)
             e.target.value = ''
             const added: ResultFile[] = []
+            let used = baseBytes + sumBytes(files)
             for (const f of picked) {
               try {
-                added.push(await toResultFile(f))
+                const rf = await toResultFile(f)
+                if (overBudget(used, rf)) {
+                  toast({ title: 'Không thêm được tệp', description: overBudgetMessage(rf, used), tone: 'warning' })
+                  continue
+                }
+                used += rf.size
+                added.push(rf)
               } catch (err) {
                 toast({ title: (err as Error).message, tone: 'warning' })
               }
@@ -417,6 +442,7 @@ function ResultFolderModal({ files, onChange, onClose }: { files: ResultFile[]; 
           ))}
         </tbody>
       </table>
+      <p className="mt-3 text-xs text-ink-3 tabular-nums">{budgetLabel(baseBytes + sumBytes(files))}</p>
     </Modal>
   )
 }
