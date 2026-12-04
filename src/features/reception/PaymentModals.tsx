@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { AlertTriangle } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Checkbox, TextArea } from '@/components/ui/Field'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { paidAmount, useClinicActions, useClinicState } from '@/store/ClinicStore'
-import { defaultRefundMethod } from '@/store/billing'
+import { defaultRefundMethod, performedPaidOrders } from '@/store/billing'
 import { PAYMENT_METHOD_LABEL, toOptions } from '@/store/catalog'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -37,18 +38,21 @@ function CancelForm({ visitId, onClose }: { visitId: string; onClose: () => void
   const { cancelVisit } = useClinicActions()
   const toast = useToast()
   const [reason, setReason] = useState('')
-  const [refund, setRefund] = useState(true)
+  // Đã thu và đã làm CLS: mặc định không hoàn (tích hoàn là hoàn cả tiền dịch vụ đã làm)
+  const [refund, setRefund] = useState(() => !(visit && performedPaidOrders(visit).length))
   // Hoàn theo cách khách đã trả (ví / chuyển khoản…), vẫn đổi được
   const [method, setMethod] = useState<PaymentMethod>(() => (visit ? defaultRefundMethod(visit) : 'cash'))
   const [touched, setTouched] = useState(false)
   if (!visit || !patient) return null
   const paid = paidAmount(visit)
+  const performed = performedPaidOrders(visit)
+  const performedTotal = performed.reduce((s, o) => s + o.unitPrice * o.quantity, 0)
 
   const confirm = () => {
     setTouched(true)
     if (!reason.trim()) return
     if (!cancelVisit(visit.id, reason.trim(), refund, method)) {
-      toast({ title: 'Không huỷ được lượt khám', description: 'Lượt đã khám xong hoặc đã huỷ trước đó.', tone: 'warning' })
+      toast({ title: 'Không huỷ được lượt khám', description: 'Lượt đang khám, đã khám xong hoặc đã huỷ trước đó.', tone: 'warning' })
       return onClose()
     }
     toast({
@@ -101,6 +105,14 @@ function CancelForm({ visitId, onClose }: { visitId: string; onClose: () => void
       />
       {paid > 0 && (
         <div className="mt-4 space-y-3 rounded-[12px] border border-line bg-canvas p-3">
+          {performed.length > 0 && (
+            <p role="note" className="flex items-start gap-1.5 text-[12.5px] text-warn-strong">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                Đã làm {performed.map((o) => o.name).join(', ')} ({formatMoney(performedTotal)}). Tích hoàn tiền là hoàn cả phần này.
+              </span>
+            </p>
+          )}
           <Checkbox checked={refund} onChange={setRefund} label={`Hoàn tiền ${formatMoney(paid)} cho người bệnh`} description="Trạng thái thanh toán sẽ chuyển sang “Đã hoàn tiền”" />
           {refund && <Select label="Hình thức hoàn" value={method} options={toOptions(PAYMENT_METHOD_LABEL)} onChange={setMethod} triggerClassName="bg-surface" />}
         </div>

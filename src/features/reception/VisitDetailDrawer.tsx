@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/Toast'
 import { PaymentStatusBadge, PatientTypeTag, VisitStatusBadge } from '@/components/clinic/StatusBadges'
 import { paidAmount, remainingAmount, useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { usePatientVisits } from '@/store/selectors'
+import { canCancelVisit } from '@/store/storeLogic'
 import { CATEGORY_LABEL, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL, RELATION_LABEL, roomById, serviceById, SOURCE_LABEL } from '@/store/catalog'
 import { ageLabel, formatDateTimeVN, formatDateVN, localDateOf } from '@/lib/date'
 import { formatMoney, formatPhone } from '@/lib/format'
@@ -46,7 +47,7 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
   const step = NEXT_STEP[visit.status]
   const remaining = remainingAmount(visit)
   const canPay = visit.status !== 'cancelled' && remaining > 0
-  const canCancel = visit.status !== 'done' && visit.status !== 'cancelled'
+  const canCancel = canCancelVisit(visit)
 
   return (
     <Drawer

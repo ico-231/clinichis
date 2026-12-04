@@ -335,10 +335,14 @@ TT 13 (cần hạ tầng máy chủ, lộ trình tới cuối 2026); không làm
   _Đã sửa:_ phần Đơn thuốc có dòng nhắc vàng khi bé dưới 72 tháng đã có thuốc mà thiếu cân nặng / họ tên bố mẹ, người giám hộ (nói rõ
   bổ sung ở đâu); dòng thuốc kê quá 30 ngày hiện "Quá 30 ngày / lần kê" (rê chuột xem lý do, bệnh mạn tính được 90 ngày). Không chặn lưu / in.
   +1 test, E2E màn khám thêm bước nhập 35 ngày và kiểm bản in. Thử tay: Lê Gia Bảo (63 tháng, chưa có người thân) hiện nhắc; nhập 40 ngày hiện nhắc.
-- [ ] **5-03. Huỷ lượt: ngăn chi tiết cho huỷ lượt Đang khám, bảng (ảnh 019) thì không; huỷ lượt có CLS đã làm mặc định hoàn cả tiền CLS.**
+- [x] **5-03. Huỷ lượt: ngăn chi tiết cho huỷ lượt Đang khám, bảng (ảnh 019) thì không; huỷ lượt có CLS đã làm mặc định hoàn cả tiền CLS.**
   Huỷ một lượt bác sĩ đang khám làm mất dấu lượt khám (bác sĩ đã ghi), đúng ra bác sĩ Hoàn thành. Lượt đã thu + đã làm xét nghiệm, huỷ thì
   hộp thoại tích sẵn "Hoàn tiền" toàn bộ — mất tiền xét nghiệm đã làm. `reception/VisitDetailDrawer.tsx:49`, `store/storeLogic.ts` (`cancelVisit`),
   `reception/PaymentModals.tsx`. Lợi: TN, QL. (Hoàn theo dòng → Q-4.)
+  _Đã sửa:_ một quy tắc chung `canCancelVisit` (chỉ Đã đăng ký / Chờ khám) cho bảng, ngăn chi tiết và store — lượt Đang khám không còn nút
+  Huỷ lượt, bác sĩ kết thúc bằng Hoàn thành (được cả khi chưa có chẩn đoán). Hộp Huỷ lượt: lượt đã thu và đã làm CLS thì hiện "Đã làm …
+  (số tiền). Tích hoàn tiền là hoàn cả phần này." và mặc định **không** tích hoàn. +2 test. Thử tay: ngăn chi tiết Đinh Khả Hân (Đang khám)
+  không còn Huỷ lượt; Hồ Thiên Ân (Đã đăng ký) vẫn còn.
 - [ ] **5-04. Tiếp nhận không cảnh báo khi bé đã có lượt đang mở trong ngày.** Bấm Đăng ký / Khám bệnh cho bệnh cũ đang Chờ khám ⇒ lượt thứ
   hai, STT mới, công khám tính hai lần. Đã có hỏi trùng **hồ sơ** nhưng chưa hỏi trùng **lượt**. `reception/ReceptionIntakeView.tsx`. Lợi: LT, TN.
 

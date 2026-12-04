@@ -168,6 +168,12 @@ export const STATUS_FLOW: Record<VisitStatus, VisitStatus[]> = {
   cancelled: [],
 }
 
+/**
+ * Huỷ được khi lượt chưa vào khám (Đã đăng ký / Chờ khám) — đúng menu trên dòng (ảnh 017–019).
+ * Đang khám: bác sĩ đã ghi bệnh án, chỉ định ⇒ kết thúc bằng Hoàn thành (được hoàn thành cả khi chưa có chẩn đoán).
+ */
+export const canCancelVisit = (v: Pick<Visit, 'status'>) => v.status === 'registered' || v.status === 'waiting'
+
 /** Lỗi tên đơn mẫu (rỗng / trùng đơn mẫu khác, không phân biệt hoa thường); hợp lệ ⇒ null */
 export function templateNameError(list: Pick<PrescriptionTemplate, 'id' | 'name'>[], name: string, exceptId?: string): string | null {
   const clean = name.trim().replace(/\s+/g, ' ')
@@ -498,8 +504,8 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     /** Không truyền hình thức hoàn ⇒ hoàn theo cách khách đã trả ở phiếu thu gần nhất */
     cancelVisit: (id: string, reason: string, refund: boolean, refundMethod?: PaymentMethod): boolean => {
       const visit = getState().visits.find((v) => v.id === id)
-      // Lượt đã khám xong (bệnh án, chứng từ phải giữ) hoặc đã huỷ thì không huỷ được nữa
-      if (!visit || visit.status === 'done' || visit.status === 'cancelled') return false
+      // Lượt đang khám / đã khám xong (bệnh án, chứng từ phải giữ) hoặc đã huỷ thì không huỷ được
+      if (!visit || !canCancelVisit(visit)) return false
       const paid = paidAmount(visit)
       const method = refundMethod ?? defaultRefundMethod(visit)
       const payments =

@@ -49,6 +49,17 @@ export function isOrderCharged(o: ParaclinicalOrderItem, payments: PaymentRecord
   return payments.some((p) => p.kind === 'payment' && p.lines?.some((l) => l.kind === 'paraclinical' && l.refId === o.id))
 }
 
+/**
+ * Chỉ định đã thu tiền và đã làm (xong / có kết quả). Huỷ lượt mà hoàn toàn bộ là hoàn cả tiền dịch vụ đã làm,
+ * nên hộp Huỷ lượt cảnh báo và để mặc định không hoàn (hoàn theo từng dòng chưa có — chờ người dùng quyết, Q-4).
+ */
+export function performedPaidOrders(visit: Visit) {
+  const paid = paidLineKeys(visit)
+  return (visit.paraclinicalOrders ?? []).filter(
+    (o) => !isVoidOrder(o) && (o.performStatus === 'done' || o.resultStatus === 'has_result') && paid.has(lineKey({ kind: 'paraclinical', refId: o.id })),
+  )
+}
+
 /** Tổng tiền CLS tính phí của một lượt khám */
 export const clsCharge = (orders: ParaclinicalOrderItem[] = [], payments: PaymentRecord[] = []) =>
   orders.filter((o) => isOrderCharged(o, payments)).reduce((s, o) => s + o.unitPrice * o.quantity, 0)
