@@ -65,7 +65,8 @@ function SpotlightBody({
     setActiveIndex(0)
   }, [query])
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  // Chỉ ô tìm kiếm điều khiển danh sách: Enter trên nút (người bệnh, "Thêm bệnh mới") chạy đúng nút đó
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       setActiveIndex((i) => Math.min(i + 1, Math.max(results.length - 1, 0)))
@@ -90,7 +91,6 @@ function SpotlightBody({
           role="dialog"
           aria-modal="true"
           aria-label="Tìm người bệnh cũ"
-          onKeyDown={handleKeyDown}
           className="w-full max-w-[500px] animate-pop-in overflow-hidden rounded-[18px] border border-line bg-surface shadow-pop"
         >
           {/* Thanh tìm kiếm */}
@@ -100,6 +100,7 @@ function SpotlightBody({
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
               placeholder="Tìm tên, số điện thoại người bệnh..."
               aria-label="Tìm tên, số điện thoại người bệnh"
               className="w-full bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-3/60"
@@ -118,6 +119,7 @@ function SpotlightBody({
                     key={p.id}
                     type="button"
                     onMouseEnter={() => setActiveIndex(idx)}
+                    onFocus={() => setActiveIndex(idx)}
                     onClick={() => onSelectPatient(p)}
                     className={cn(
                       'flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors',
@@ -125,12 +127,18 @@ function SpotlightBody({
                     )}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13.5px] font-semibold text-ink uppercase">{p.fullName}</p>
+                      <p className="truncate text-[13.5px] font-semibold text-ink uppercase" title={p.fullName}>
+                        {p.fullName}
+                      </p>
                       <p className="mt-0.5 text-[12.5px] text-ink-3 tabular-nums">
                         {formatPhone(p.phone)}
                         {birthYear ? ` - ${birthYear}` : ''}
                       </p>
-                      {addr && <p className="mt-0.5 truncate text-[11.5px] text-ink-4">{addr}</p>}
+                      {addr && (
+                        <p className="mt-0.5 truncate text-[11.5px] text-ink-4" title={addr}>
+                          {addr}
+                        </p>
+                      )}
                     </div>
                     {active && (
                       <span className="inline-flex shrink-0 items-center gap-1.5">

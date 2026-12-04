@@ -15,15 +15,15 @@ import { Donut, HBars, MiniArea, SERIES, StackedBarLine, CATEGORICAL } from '@/c
 import { useClinicState } from '@/store/ClinicStore'
 import { useVisitRows } from '@/store/selectors'
 import { DOCTORS, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL } from '@/store/catalog'
-import { billableLines, clsCharge, isLinePaid } from '@/store/billing'
+import { clsCharge, receiptRefund } from '@/store/billing'
 import { ICD10 } from '@/store/icd10'
 import { addDays, ageInYears, formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
-import { formatNumber, formatPhone, normalizeText } from '@/lib/format'
+import { formatMoney, formatNumber, formatPhone, normalizeText } from '@/lib/format'
 import { downloadText } from '@/lib/csv'
 import { cn } from '@/lib/cn'
 import { ReceiptModal } from '../billing/ReceiptModal'
 import { LegendRow } from '../dashboard/DashboardPage'
-import { AGE_GROUP_LABEL, ageGroupOf, countBy, localDate, dailyAttendance, inRange, isAttended, netOf, pctChange, previousRange, revenueEntries, type AgeGroup } from './reportData'
+import { AGE_GROUP_LABEL, ageGroupOf, countBy, localDate, dailyAttendance, groupUnpaid, inRange, isAttended, netOf, pctChange, previousRange, revenueEntries, unpaidReportLines, type AgeGroup } from './reportData'
 import { useExport } from './useExport'
 import type { PaymentMethod } from '@/store/types'
 
@@ -119,14 +119,15 @@ function Stat({ label, value, hint, accent }: { label: string; value: ReactNode;
   )
 }
 
-function Table({ head, children, minWidth = 760 }: { head: ReactNode[]; children: ReactNode; minWidth?: number }) {
+/** `right`: thứ tự các cột số / tiền — tiêu đề căn phải cho thẳng hàng với số bên dưới */
+function Table({ head, children, minWidth = 760, right = [] }: { head: ReactNode[]; children: ReactNode; minWidth?: number; right?: number[] }) {
   return (
     <div className="thin-scroll overflow-x-auto rounded-[14px] border border-line bg-surface">
       <table className="w-full text-[13px]" style={{ minWidth }}>
         <thead className="border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
           <tr>
             {head.map((h, i) => (
-              <th key={i} className="px-3 py-2.5 text-left font-semibold whitespace-nowrap">
+              <th key={i} className={cn('px-3 py-2.5 font-semibold whitespace-nowrap', right.includes(i) ? 'text-right' : 'text-left')}>
                 {h}
               </th>
             ))}
@@ -171,12 +172,13 @@ function OverviewReport() {
     const pids = [...new Set(att.map((v) => v.patientId))]
     const pts = pids.map((id) => byId.get(id)!).filter(Boolean)
     const newIds = new Set(att.filter((v) => v.patientType === 'new').map((v) => v.patientId))
-    const rev = revenueEntries(visits).filter((e) => inRange(e.date, range.from, range.to))
+    const allRev = revenueEntries(visits)
+    const rev = allRev.filter((e) => inRange(e.date, range.from, range.to))
     const revenue = rev.reduce((s, e) => s + netOf(e), 0)
     const prev = previousRange(range.from, range.to)
     const prevAtt = visits.filter((v) => isAttended(v) && inRange(v.date, prev.from, prev.to))
     const prevPts = new Set(prevAtt.map((v) => v.patientId)).size
-    const prevRev = revenueEntries(visits).filter((e) => inRange(e.date, prev.from, prev.to)).reduce((s, e) => s + netOf(e), 0)
+    const prevRev = allRev.filter((e) => inRange(e.date, prev.from, prev.to)).reduce((s, e) => s + netOf(e), 0)
     const months = Number(freqMonths)
     const monthly = Array.from({ length: months }, (_, i) => {
       const dt = new Date(range.to)
@@ -353,12 +355,12 @@ function SalesReport() {
       </Toolbar>
       <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Tổng số đơn bán" value={formatNumber(sum('count'))} hint="Số phiếu thu trong kỳ" />
-        <Stat label="Doanh thu gốc" value={`${formatNumber(sum('gross'))}đ`} hint="Trước giảm giá" />
-        <Stat label="Giảm giá" value={`${formatNumber(sum('discount'))}đ`} accent="text-accent-ink" />
-        <Stat label="Doanh thu thuần" value={`${formatNumber(sum('net'))}đ`} accent="text-brand-ink" hint="Sau giảm giá và hoàn tiền" />
+        <Stat label="Doanh thu gốc" value={formatMoney(sum('gross'))} hint="Trước giảm giá" />
+        <Stat label="Giảm giá" value={formatMoney(sum('discount'))} accent="text-accent-ink" />
+        <Stat label="Doanh thu thuần" value={formatMoney(sum('net'))} accent="text-brand-ink" hint="Sau giảm giá và hoàn tiền" />
       </div>
       <Card title="Doanh thu theo ngày">
-        <Table head={['', 'Thời gian', 'Số đơn bán', 'Phòng khám', 'Doanh thu gốc', 'Giảm giá', 'Hoàn tiền', 'Doanh thu thuần']}>
+        <Table head={['', 'Thời gian', 'Số đơn bán', 'Phòng khám', 'Doanh thu gốc', 'Giảm giá', 'Hoàn tiền', 'Doanh thu thuần']} right={[2, 3, 4, 5, 6, 7]}>
           {rows.length === 0 && (
             <tr>
               <td colSpan={8}>
@@ -414,6 +416,9 @@ function SalesReport() {
     </>
   )
 }
+
+/** Nhãn hoàn tiền của một phiếu thu: hoàn hết / hoàn một phần (kèm số) */
+const refundLabel = (r: { amount: number; full: boolean }) => (r.full ? 'Đã hoàn tiền' : `Hoàn một phần · ${formatNumber(r.amount)}`)
 
 function FragmentRows({ children }: { children: ReactNode }) {
   return <>{children}</>
@@ -471,7 +476,7 @@ function IcdReport() {
           }
         />
       </Toolbar>
-      <Table head={['#', 'Tên chẩn đoán', 'Số lượng']} minWidth={600}>
+      <Table head={['#', 'Tên chẩn đoán', 'Số lượng']} minWidth={600} right={[2]}>
         {rows.length === 0 && (
           <tr>
             <td colSpan={3}>
@@ -501,15 +506,16 @@ function UnpaidReport() {
   const [from, setFrom] = useState(() => addDays(todayISO(), -6))
   const [to, setTo] = useState(todayISO)
   const [doctor, setDoctor] = useState('all')
-  const groups = useMemo(() => {
-    const items = rows
-      .filter(({ visit: v }) => isAttended(v) && inRange(v.date, from, to) && (doctor === 'all' || v.doctorId === doctor))
-      .flatMap(({ visit, patient }) => billableLines(visit).filter((l) => l.unitPrice > 0 && !isLinePaid(visit, l)).map((l) => ({ visit, patient, line: l })))
-    const byDate = new Map<string, typeof items>()
-    items.forEach((x) => byDate.set(x.visit.date, [...(byDate.get(x.visit.date) ?? []), x]))
-    return [...byDate.entries()].sort((a, b) => b[0].localeCompare(a[0]))
-  }, [rows, from, to, doctor])
-  const total = groups.reduce((s, [, l]) => s + l.reduce((a, x) => a + x.line.unitPrice * x.line.quantity, 0), 0)
+  const items = useMemo(
+    () =>
+      rows
+        .filter(({ visit: v }) => isAttended(v) && inRange(v.date, from, to) && (doctor === 'all' || v.doctorId === doctor))
+        .flatMap(({ visit, patient }) => unpaidReportLines(visit).map((l) => ({ visit, patient, line: l }))),
+    [rows, from, to, doctor],
+  )
+  const groups = useMemo(() => groupUnpaid(items), [items])
+  const total = groups.reduce((s, d) => s + d.total, 0)
+  const patientCount = new Set(items.map((x) => x.patient.id)).size
   return (
     <>
       <Toolbar>
@@ -524,14 +530,18 @@ function UnpaidReport() {
               rangeLabel: `${formatDateVN(from)} - ${formatDateVN(to)}`,
               filename: `dich-vu-chua-thu-${from}-${to}`,
               header: ['Ngày', 'Bác sĩ', 'Người bệnh', 'Mã NB', 'Dịch vụ', 'ĐVT', 'Đơn giá', 'Số lượng', 'Thành tiền'],
-              rows: groups.flatMap(([date, list]) =>
-                list.map((x) => [formatDateVN(date), doctorLabel(x.visit.doctorId), x.patient.fullName, x.patient.code, x.line.name, x.line.unit, x.line.unitPrice, x.line.quantity, x.line.unitPrice * x.line.quantity]),
+              rows: groups.flatMap((d) =>
+                d.doctors.flatMap((doc) =>
+                  doc.byPatient.flatMap((p) =>
+                    p.items.map((x) => [formatDateVN(d.date), doctorLabel(doc.doctorId), x.patient.fullName, x.patient.code, x.line.name, x.line.unit, x.line.unitPrice, x.line.quantity, x.line.unitPrice * x.line.quantity]),
+                  ),
+                ),
               ),
             })
           }
         />
       </Toolbar>
-      <Table head={['#', 'Tên', 'ĐVT', 'Đơn giá', 'Số lượng', 'Thành tiền']} minWidth={700}>
+      <Table head={['#', 'Tên', 'ĐVT', 'Đơn giá', 'Số lượng', 'Thành tiền']} minWidth={700} right={[3, 4, 5]}>
         {groups.length === 0 && (
           <tr>
             <td colSpan={6}>
@@ -539,49 +549,50 @@ function UnpaidReport() {
             </td>
           </tr>
         )}
-        {groups.map(([date, list]) => {
-          const byDoctor = new Map<string, typeof list>()
-          list.forEach((x) => byDoctor.set(x.visit.doctorId, [...(byDoctor.get(x.visit.doctorId) ?? []), x]))
-          return (
-            <FragmentRows key={date}>
-              <tr className="bg-inverse font-semibold text-on-inverse">
-                <td className="px-3 py-2" colSpan={5}>
-                  – NGÀY: {formatDateVN(date)} ({new Set(list.map((x) => x.patient.id)).size})
-                </td>
-                <td className="px-3 py-2 text-right tabular-nums">{formatNumber(list.reduce((s, x) => s + x.line.unitPrice * x.line.quantity, 0))}</td>
-              </tr>
-              {[...byDoctor.entries()].map(([did, dl]) => (
-                <FragmentRows key={did}>
-                  <tr className="bg-subtle font-semibold text-ink">
-                    <td className="px-3 py-2 pl-6" colSpan={5}>
-                      – BÁC SĨ: {doctorLabel(did).toUpperCase()}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatNumber(dl.reduce((s, x) => s + x.line.unitPrice * x.line.quantity, 0))}</td>
-                  </tr>
-                  {dl.map((x, i) => (
-                    <tr key={`${x.visit.id}${x.line.refId}`} className="transition-colors hover:bg-brand-wash">
-                      <td className={cn(td, 'text-ink-3 tabular-nums')}>{i + 1}</td>
-                      <td className={td}>
-                        <span className="font-medium text-ink">{x.line.name}</span>
-                        <span className="ml-1 text-xs text-ink-3">
-                          · {x.patient.fullName} ({x.patient.code})
-                        </span>
+        {groups.map((d) => (
+          <FragmentRows key={d.date}>
+            <tr className="bg-inverse font-semibold text-on-inverse">
+              <td className="px-3 py-2" colSpan={5}>
+                – NGÀY: {formatDateVN(d.date)} ({d.patients})
+              </td>
+              <td className="px-3 py-2 text-right tabular-nums">{formatNumber(d.total)}</td>
+            </tr>
+            {d.doctors.map((doc) => (
+              <FragmentRows key={doc.doctorId}>
+                <tr className="bg-subtle font-semibold text-ink">
+                  <td className="px-3 py-2 pl-6" colSpan={5}>
+                    – BÁC SĨ: {doctorLabel(doc.doctorId).toUpperCase()} ({doc.patients})
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">{formatNumber(doc.total)}</td>
+                </tr>
+                {doc.byPatient.map((p) => (
+                  <FragmentRows key={p.patient.id}>
+                    <tr className="bg-canvas font-semibold text-ink">
+                      <td className="px-3 py-2 pl-9" colSpan={5}>
+                        – NGƯỜI BỆNH: {p.patient.fullName.toLocaleUpperCase('vi')} ({p.patient.code})
                       </td>
-                      <td className={cn(td, 'text-ink-2')}>{x.line.unit}</td>
-                      <td className={tdR}>{formatNumber(x.line.unitPrice)}</td>
-                      <td className={tdR}>{x.line.quantity}</td>
-                      <td className={cn(tdR, 'font-medium text-ink')}>{formatNumber(x.line.unitPrice * x.line.quantity)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{formatNumber(p.total)}</td>
                     </tr>
-                  ))}
-                </FragmentRows>
-              ))}
-            </FragmentRows>
-          )
-        })}
+                    {p.items.map((x, i) => (
+                      <tr key={`${x.visit.id}${x.line.refId}`} className="transition-colors hover:bg-brand-wash">
+                        <td className={cn(td, 'text-ink-3 tabular-nums')}>{i + 1}</td>
+                        <td className={cn(td, 'font-medium text-ink')}>{x.line.name}</td>
+                        <td className={cn(td, 'text-ink-2')}>{x.line.unit}</td>
+                        <td className={tdR}>{formatNumber(x.line.unitPrice)}</td>
+                        <td className={tdR}>{x.line.quantity}</td>
+                        <td className={cn(tdR, 'font-medium text-ink')}>{formatNumber(x.line.unitPrice * x.line.quantity)}</td>
+                      </tr>
+                    ))}
+                  </FragmentRows>
+                ))}
+              </FragmentRows>
+            ))}
+          </FragmentRows>
+        ))}
         {groups.length > 0 && (
           <tr className="font-semibold">
             <td className={td} colSpan={5}>
-              Tổng cộng {new Set(groups.flatMap(([, l]) => l.map((x) => x.patient.id))).size} người bệnh
+              Tổng cộng {patientCount} người bệnh
             </td>
             <td className={tdR}>{formatNumber(total)}</td>
           </tr>
@@ -609,7 +620,10 @@ function InvoicesReport() {
   const rows = useMemo(
     () =>
       visits
-        .flatMap((v) => v.payments.filter((p) => p.kind === 'payment').map((p) => ({ v, p, patient: byId.get(v.patientId) })))
+        .flatMap((v) => {
+          // Phiếu thu đã hoàn (huỷ lượt): vẫn hiện nhưng đánh dấu — hoàn hết thì gạch số tiền, hoàn một phần thì ghi số đã hoàn
+          return v.payments.filter((p) => p.kind === 'payment').map((p) => ({ v, p, refund: receiptRefund(v, p), patient: byId.get(v.patientId) }))
+        })
         .filter(({ p }) => inRange(localDate(p.at), range.from, range.to))
         .filter(({ p }) => method === 'all' || p.method === method)
         .filter(({ p }) => status === 'all' || (p.invoice?.status === 'issued' ? 'issued' : 'not_issued') === status)
@@ -656,12 +670,19 @@ function InvoicesReport() {
               rangeLabel: rangeLabel(range),
               filename: `hoa-don-${range.from}-${range.to}`,
               header: ['Mã hoá đơn', 'Khách hàng', 'Ngày thanh toán', 'PT thanh toán', 'Tổng tiền', 'Trạng thái HĐĐT'],
-              rows: rows.map(({ p, patient }) => [p.code ?? p.id, patient?.fullName ?? '', formatDateTimeVN(p.at), PAYMENT_METHOD_LABEL[p.method], p.amount, p.invoice?.status === 'issued' ? 'Đã phát hành' : 'Chưa phát hành']),
+              rows: rows.map(({ p, refund, patient }) => [
+                p.code ?? p.id,
+                patient?.fullName ?? '',
+                formatDateTimeVN(p.at),
+                PAYMENT_METHOD_LABEL[p.method],
+                p.amount,
+                `${p.invoice?.status === 'issued' ? 'Đã phát hành' : 'Chưa phát hành'}${refund.amount > 0 ? ` · ${refundLabel(refund)} ${formatDateTimeVN(refund.at ?? p.at)}` : ''}`,
+              ]),
             })
           }
         />
       </Toolbar>
-      <Table head={['#', 'Mã hoá đơn', 'Khách hàng', 'Ngày thanh toán', 'PT thanh toán', 'Tổng tiền', 'Trạng thái HĐĐT', '']}>
+      <Table head={['#', 'Mã hoá đơn', 'Khách hàng', 'Ngày thanh toán', 'PT thanh toán', 'Tổng tiền', 'Trạng thái HĐĐT', '']} right={[5]}>
         {pageRows.length === 0 && (
           <tr>
             <td colSpan={8}>
@@ -669,7 +690,7 @@ function InvoicesReport() {
             </td>
           </tr>
         )}
-        {pageRows.map(({ v, p, patient }, i) => (
+        {pageRows.map(({ v, p, refund, patient }, i) => (
           <tr key={p.id} className="transition-colors hover:bg-brand-wash">
             <td className={cn(td, 'text-ink-3 tabular-nums')}>{(page - 1) * pageSize + i + 1}</td>
             <td className={td}>
@@ -680,17 +701,22 @@ function InvoicesReport() {
             <td className={cn(td, 'font-semibold text-ink uppercase')}>{patient?.fullName}</td>
             <td className={cn(td, 'text-ink-2 tabular-nums')}>{formatDateTimeVN(p.at).split(' ').reverse().join(' ')}</td>
             <td className={cn(td, 'text-ink-2')}>{PAYMENT_METHOD_LABEL[p.method]}</td>
-            <td className={cn(tdR, 'font-semibold text-ink')}>{formatNumber(p.amount)}</td>
+            <td className={cn(tdR, 'font-semibold', refund.full ? 'text-ink-3 line-through' : 'text-ink')}>{formatNumber(p.amount)}</td>
             <td className={td}>
               <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[11.5px]', p.invoice?.status === 'issued' ? 'bg-brand-soft font-semibold text-brand-ink' : 'bg-subtle font-medium text-ink-3')}>
                 {p.invoice?.status === 'issued' ? 'Đã phát hành' : 'Chưa phát hành'}
               </span>
+              {refund.amount > 0 && (
+                <span className="ml-1.5 inline-block rounded-full bg-danger-soft px-2.5 py-0.5 text-[11.5px] font-medium text-danger-ink" title={`Hoàn ${formatNumber(refund.amount)} lúc ${formatDateTimeVN(refund.at ?? p.at)}`}>
+                  {refundLabel(refund)}
+                </span>
+              )}
             </td>
             <td className={td}>
               <DropdownMenu
                 align="end"
                 renderTrigger={({ ref, toggle }) => (
-                  <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label="Thao tác">
+                  <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: hoá đơn ${p.code ?? p.id.toUpperCase()}`} title="Thao tác">
                     <MoreHorizontal className="h-4 w-4" />
                   </button>
                 )}
@@ -761,7 +787,7 @@ function ExamReport() {
           }
         />
       </Toolbar>
-      <Table head={['#', 'Người bệnh', 'Chẩn đoán', 'Tiền CK', 'Tiền CLS', 'Tiền thuốc', 'Giảm giá', 'Tổng cộng']}>
+      <Table head={['#', 'Người bệnh', 'Chẩn đoán', 'Tiền CK', 'Tiền CLS', 'Tiền thuốc', 'Giảm giá', 'Tổng cộng']} right={[3, 4, 5, 6, 7]}>
         {days.length === 0 && (
           <tr>
             <td colSpan={8}>
@@ -871,7 +897,8 @@ function ExamBook() {
     return [
       i + 1,
       p.code,
-      p.fullName,
+      // Sổ ghi tên in hoa như ảnh tham chiếu (hồ sơ cũ lưu chữ thường, hồ sơ mới lưu in hoa)
+      p.fullName.toLocaleUpperCase('vi'),
       formatPhone(p.phone),
       p.gender === 'male' ? age : '',
       p.gender === 'female' ? age : '',

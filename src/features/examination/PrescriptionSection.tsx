@@ -1,24 +1,31 @@
 import { useMemo, useRef, useState } from 'react'
 import { AlertTriangle, BookmarkPlus, ChevronDown, Eraser, FileText, Pill, Plus, Printer, Search, Send, Settings2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { DropdownMenu, MenuItem } from '@/components/ui/DropdownMenu'
 import { Modal } from '@/components/ui/Modal'
 import { Popover } from '@/components/ui/Popover'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
+import { templateNameError } from '@/store/storeLogic'
 import { DOSE_UNITS, DRUGS, allergyConflict, defaultDoseUnit, isContainerUnit } from '@/store/drugCatalog'
 import { normalizeText } from '@/lib/format'
 import { formatDateTimeVN } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import { Section, boxInput, type DraftUpdate } from './ExamSections'
-import { computeQuantity, type ExamDraft } from './examDraft'
+import { RX_MAX_DAYS, allergyTextFor, computeQuantity, rxMissing, type ExamDraft } from './examDraft'
 import { TemplateManagerModal } from './TemplateManagerModal'
-import type { Drug, PrescriptionItem, PrescriptionTemplate } from '@/store/types'
+import type { Drug, Patient, PrescriptionItem, PrescriptionTemplate } from '@/store/types'
 
 interface Props {
   draft: ExamDraft
   update: DraftUpdate
   sentAt?: string
+  /** Tiền sử dị ứng trong hồ sơ người bệnh (cảnh báo cả khi phiếu khám chưa ghi) */
+  patientAllergies?: string
+  /** Người bệnh + ngày khám: nhắc mục bắt buộc của đơn thuốc trẻ dưới 72 tháng */
+  patient: Pick<Patient, 'dob' | 'relative' | 'guardianName'>
+  visitDate: string
   onPrint: () => void
   onSend: () => void
 }
@@ -47,14 +54,16 @@ function itemFromDrug(d: Drug): PrescriptionItem {
 }
 
 /** Kê đơn thuốc (chỉ kê – không bán thuốc). Số lượng tự tính theo số ngày × liều. */
-export function PrescriptionSection({ draft, update, sentAt, onPrint, onSend }: Props) {
+export function PrescriptionSection({ draft, update, sentAt, patientAllergies, patient, visitDate, onPrint, onSend }: Props) {
   const toast = useToast()
   const items = draft.prescription
   const searchRef = useRef<HTMLInputElement>(null)
   const [saveTplOpen, setSaveTplOpen] = useState(false)
+  const [clearAsk, setClearAsk] = useState(false)
 
   const setItems = (next: PrescriptionItem[]) => update({ prescription: next })
-  const allergyNote = draft.allergy ? draft.allergyNote : ''
+  const allergyNote = allergyTextFor(draft, patientAllergies)
+  const missing = items.length ? rxMissing(patient, visitDate, draft) : []
   const patchItem = (id: string, patch: Partial<PrescriptionItem>) =>
     setItems(
       items.map((it) => {
@@ -103,7 +112,7 @@ export function PrescriptionSection({ draft, update, sentAt, onPrint, onSend }: 
             <MenuItem icon={<BookmarkPlus className="h-3.5 w-3.5" />} disabled={!items.length} onSelect={() => setSaveTplOpen(true)}>
               Lưu thành đơn mẫu
             </MenuItem>
-            <MenuItem icon={<Eraser className="h-3.5 w-3.5" />} danger disabled={!items.length} onSelect={() => setItems([])}>
+            <MenuItem icon={<Eraser className="h-3.5 w-3.5" />} danger disabled={!items.length} onSelect={() => setClearAsk(true)}>
               Xoá toàn bộ thuốc
             </MenuItem>
           </DropdownMenu>
@@ -121,6 +130,14 @@ export function PrescriptionSection({ draft, update, sentAt, onPrint, onSend }: 
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             <b>Lưu ý dị ứng:</b> {draft.allergyNote || 'người bệnh có tiền sử dị ứng'}
+          </span>
+        </p>
+      )}
+      {missing.length > 0 && (
+        <p role="note" className="mb-2 flex items-start gap-1.5 rounded-md border border-warn-line bg-warn-tint px-2.5 py-1.5 text-[12.5px] text-warn-strong">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            <b>Đơn thuốc còn thiếu:</b> {missing.join('; ')}.
           </span>
         </p>
       )}
@@ -170,6 +187,11 @@ export function PrescriptionSection({ draft, update, sentAt, onPrint, onSend }: 
                     {allergic && (
                       <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-danger-ink">
                         <AlertTriangle className="h-3 w-3 shrink-0" /> Trùng ghi chú dị ứng
+                      </p>
+                    )}
+                    {it.days > RX_MAX_DAYS && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-warn-strong" title="Mỗi lần kê tối đa 30 ngày; bệnh mạn tính được kê tới 90 ngày (TT 26/2025/TT-BYT)">
+                        <AlertTriangle className="h-3 w-3 shrink-0" /> Quá {RX_MAX_DAYS} ngày / lần kê
                       </p>
                     )}
                   </td>
@@ -223,6 +245,19 @@ export function PrescriptionSection({ draft, update, sentAt, onPrint, onSend }: 
       />
 
       {saveTplOpen && <SaveTemplateModal draft={draft} onClose={() => setSaveTplOpen(false)} />}
+      <ConfirmDiscardModal
+        open={clearAsk}
+        title="Xoá toàn bộ thuốc?"
+        description={`Xoá ${items.length} thuốc khỏi đơn đang kê.`}
+        cancelLabel="Huỷ"
+        confirmLabel="Xoá"
+        danger
+        onCancel={() => setClearAsk(false)}
+        onConfirm={() => {
+          setClearAsk(false)
+          setItems([])
+        }}
+      />
     </Section>
   )
 }
@@ -384,23 +419,28 @@ function TemplatePicker({ onPick }: { onPick: (t: PrescriptionTemplate) => void 
           </ul>
         )}
       </Popover>
-      <TemplateManagerModal open={manageOpen} onClose={() => setManageOpen(false)} />
+      {/* Gắn lại mỗi lần mở: không còn ô tìm / ô đổi tên dở của lần trước */}
+      {manageOpen && <TemplateManagerModal open onClose={() => setManageOpen(false)} />}
     </>
   )
 }
 
 function SaveTemplateModal({ draft, onClose }: { draft: ExamDraft; onClose: () => void }) {
   const { savePrescriptionTemplate } = useClinicActions()
+  const templates = useClinicState().prescriptionTemplates ?? []
   const toast = useToast()
   const [name, setName] = useState(() => draft.diagnoses[0]?.name ?? '')
+  // Báo ngay khi trùng tên đơn mẫu đã có (cùng quy tắc với đổi tên)
+  const error = name.trim() ? templateNameError(templates, name) : null
   const save = () => {
-    if (!name.trim()) return
-    savePrescriptionTemplate({
-      name: name.trim(),
+    if (!name.trim() || error) return
+    const saved = savePrescriptionTemplate({
+      name,
       advice: draft.advice.trim(),
       items: draft.prescription.map(({ id: _id, ...rest }) => rest),
     })
-    toast({ title: `Đã lưu đơn mẫu "${name.trim()}"`, tone: 'success' })
+    if (!saved) return
+    toast({ title: `Đã lưu đơn mẫu "${saved.name}"`, tone: 'success' })
     onClose()
   }
   return (
@@ -415,7 +455,7 @@ function SaveTemplateModal({ draft, onClose }: { draft: ExamDraft; onClose: () =
           <Button variant="outline" onClick={onClose}>
             Huỷ
           </Button>
-          <Button onClick={save} disabled={!name.trim()}>
+          <Button onClick={save} disabled={!name.trim() || !!error}>
             Lưu đơn mẫu
           </Button>
         </>
@@ -423,7 +463,20 @@ function SaveTemplateModal({ draft, onClose }: { draft: ExamDraft; onClose: () =
     >
       <label className="block">
         <span className="mb-1 block text-[13px] font-medium text-ink">Tên đơn mẫu</span>
-        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} className={cn(boxInput, 'h-9')} />
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && save()}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'tpl-name-err' : undefined}
+          className={cn(boxInput, 'h-9', error && '!border-danger')}
+        />
+        {error && (
+          <span id="tpl-name-err" className="mt-1 block text-xs text-danger-ink">
+            {error}
+          </span>
+        )}
       </label>
     </Modal>
   )

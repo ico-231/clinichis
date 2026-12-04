@@ -17,7 +17,8 @@ import {
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
-import { findDuplicatePatients } from '@/store/patientRules'
+import { findDuplicatePatients, patientRuleErrors } from '@/store/patientRules'
+import { leaveAt } from '@/store/scheduleRules'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Field'
@@ -31,13 +32,14 @@ import {
   OCCUPATIONS,
   PROVINCES,
 } from '@/store/administrativeCatalog'
-import { DOCTORS, PAYMENT_METHOD_LABEL, RELATION_LABEL, SERVICES, serviceById, toOptions } from '@/store/catalog'
-import { addMinutesToTime, formatDateVN, nowTime, pad, todayISO } from '@/lib/date'
-import { formatMoney, formatNumber, formatPhone, normalizeText } from '@/lib/format'
+import { DOCTORS, PAYMENT_METHOD_LABEL, RELATION_LABEL, SERVICES, serviceById, toOptions, VISIT_STATUS } from '@/store/catalog'
+import { addMinutesToTime, ageInYears, formatDateVN, nowTime, pad, todayISO } from '@/lib/date'
+import { formatMoney, formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { CostSummary } from '@/components/clinic/CostSummary'
 import { TimeInput } from '@/components/ui/TimeInput'
 import { ParaclinicalOrderModal } from './ParaclinicalOrderModal'
+import { findOpenVisit } from './visitFlow'
 import {
   CardSectionHeader,
   FieldLabel,
@@ -181,7 +183,7 @@ function buildInitialRelativeState(existing: Patient | undefined): RelativeFormS
 }
 
 export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntakeViewProps) {
-  const { patients } = useClinicState()
+  const { patients, visits, schedules } = useClinicState()
   const { registerNewPatient, registerVisit, setNavigationGuard, forceNavigate } = useClinicActions()
   const toast = useToast()
 
@@ -220,7 +222,17 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
   const [payModalOpen, setPayModalOpen] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitted, setSubmitted] = useState(false)
+  // Bấm Khám bệnh / Đăng ký khi còn lỗi: đưa con trỏ tới ô lỗi đầu tiên (form dài, ô lỗi thường khuất phía trên)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [errorTick, setErrorTick] = useState(0)
+  useEffect(() => {
+    if (!errorTick) return
+    const target = rootRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'center' })
+  }, [errorTick])
   const [dupPrompt, setDupPrompt] = useState<{ patient: Patient; status: VisitStatus; opts?: { print?: boolean } } | null>(null)
+  const [openVisitPrompt, setOpenVisitPrompt] = useState<{ visit: Visit; status: VisitStatus; opts?: { print?: boolean } } | null>(null)
 
   // Xác nhận huỷ thay đổi (khi bấm quay lại hoặc chuyển menu bên trái)
   const [discardTarget, setDiscardTarget] = useState<'back' | RouteKey | null>(null)
@@ -312,6 +324,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
   const grandTotal = medicationTotal + clsTotal + ckTotal
   /** Đã xác nhận thu nhưng tổng chi phí đổi sau đó (thêm/bớt CLS, đổi công khám) */
   const prepayMismatch = prepay.paid && prepay.amount !== grandTotal
+  const onLeave = leaveAt(schedules, vForm.date, vForm.time)
 
   const wardOptions = useMemo(() => {
     const prov = PROVINCES.find((p) => p.name === pForm.province)
@@ -319,7 +332,12 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
     return list.map((w) => ({ value: w, label: w }))
   }, [pForm.province])
 
-  const validateAll = useCallback((pf: PatientFormState, vf: VisitFormState) => {
+  // Dưới 16 tuổi bắt buộc có người thân (cùng luật ngăn Người bệnh)
+  const relRequired = !!pForm.dob && pForm.dob <= todayISO() && ageInYears(pForm.dob) < 16
+
+  // Nút vừa bấm (Đăng ký / Khám bệnh): kiểm tra lại khi sửa form phải theo đúng nút đó
+  const [submitTarget, setSubmitTarget] = useState<VisitStatus>('registered')
+  const validateAll = useCallback((pf: PatientFormState, vf: VisitFormState, rf: RelativeFormState, target: VisitStatus = 'registered') => {
     const e: Record<string, string> = {}
     if (pf.fullName.trim().split(/\s+/).filter(Boolean).length < 2) {
       e.fullName = 'Nhập đầy đủ họ và tên'
@@ -336,8 +354,26 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
     if (!pf.province) {
       e.province = 'Chọn tỉnh/thành phố'
     }
+    // CCCD, Mã BHYT, Email, người thân: cùng luật với ngăn Người bệnh (patientRuleErrors)
+    const hasRel = !!(rf.fullName.trim() || rf.phone.trim())
+    Object.assign(
+      e,
+      patientRuleErrors({
+        dob: pf.dob,
+        cccd: pf.cccd,
+        insuranceNumber: pf.insuranceNumber,
+        email: pf.email,
+        relative: hasRel ? { name: rf.fullName, phone: rf.phone } : null,
+      }),
+    )
     if (!vf.date) {
       e.visitDate = 'Chọn ngày khám'
+    } else if (vf.date < todayISO()) {
+      // Lượt ngày đã qua không ai khám, phiếu thu lại mang ngày hôm nay (lệch báo cáo)
+      e.visitDate = 'Ngày khám không được trước hôm nay'
+    } else if (target !== 'registered' && vf.date !== todayISO()) {
+      // "Khám bệnh" = vào khám ngay: lượt Đang khám ngày khác không hiện ở hàng chờ hôm nay
+      e.visitDate = 'Khám ngay chỉ dùng cho hôm nay; ngày khác bấm Đăng ký khám'
     }
     if (!/^\d{2}:\d{2}$/.test(vf.time)) {
       e.visitTime = 'Chọn giờ khám'
@@ -347,15 +383,17 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
 
   useEffect(() => {
     if (!submitted) return
-    setErrors(validateAll(pForm, vForm))
-  }, [submitted, pForm, vForm, validateAll])
+    setErrors(validateAll(pForm, vForm, rForm, submitTarget))
+  }, [submitted, pForm, vForm, rForm, validateAll, submitTarget])
 
   const handleSubmit = useCallback(
-    (targetStatus: VisitStatus, opts?: { print?: boolean; allowDuplicate?: boolean }) => {
+    (targetStatus: VisitStatus, opts?: { print?: boolean; allowDuplicate?: boolean; allowOpenVisit?: boolean }) => {
       setSubmitted(true)
-      const errs = validateAll(pForm, vForm)
+      setSubmitTarget(targetStatus)
+      const errs = validateAll(pForm, vForm, rForm, targetStatus)
       setErrors(errs)
       if (Object.keys(errs).length > 0) {
+        setErrorTick((n) => n + 1)
         toast({
           title: 'Vui lòng kiểm tra các trường bắt buộc (*)',
           description: Object.values(errs)[0],
@@ -369,6 +407,15 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         const dup = findDuplicatePatients(patients, { fullName: pForm.fullName, dob: pForm.dob, phone: pForm.phone })[0]
         if (dup) {
           setDupPrompt({ patient: dup, status: targetStatus, opts })
+          return
+        }
+      }
+
+      // Bệnh cũ đã có lượt chưa khám xong trong ngày khám => hỏi trước khi tạo lượt thứ hai (STT mới, công khám tính hai lần)
+      if (pForm.existingPatientId && !opts?.allowOpenVisit) {
+        const open = findOpenVisit(visits, pForm.existingPatientId, vForm.date)
+        if (open) {
+          setOpenVisitPrompt({ visit: open, status: targetStatus, opts })
           return
         }
       }
@@ -428,7 +475,8 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         visitKind: (orders.length > 0 && ckTotal === 0 && !vForm.reason.trim() ? 'Cận lâm sàng' : 'Lịch khám') as Visit['visitKind'],
         initialStatus: targetStatus,
         checkInNow: targetStatus !== 'registered',
-        payNow: prepay.paid,
+        // Tổng đã về 0đ sau khi xác nhận thu: không có gì để thu (không sinh phiếu thu 0đ)
+        payNow: prepay.paid && grandTotal > 0,
         // Chỉ ghi nhận đúng số đã xác nhận thu; nếu tổng tăng sau đó, phần chênh còn nợ (thu một phần)
         paidAmountNow: Math.min(prepay.amount, grandTotal),
         payMethod: prepay.method,
@@ -466,6 +514,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
       toast,
       onSaved,
       patients,
+      visits,
     ],
   )
 
@@ -474,7 +523,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
   }
 
   return (
-    <div className="flex h-full flex-col bg-subtle/75">
+    <div ref={rootRef} className="flex h-full flex-col bg-subtle/75">
       <PageHeader
         title="Lễ tân"
         subtitle={
@@ -571,6 +620,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 placeholder="Số CCCD"
                 inputMode="numeric"
                 value={pForm.cccd}
+                error={errors.cccd}
                 onChange={(e) => setPForm((f) => ({ ...f, cccd: e.target.value.replace(/\D/g, '').slice(0, 12) }))}
               />
 
@@ -604,6 +654,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 type="email"
                 placeholder="Email"
                 value={pForm.email}
+                error={errors.email}
                 onChange={(e) => setPForm((f) => ({ ...f, email: e.target.value }))}
               />
 
@@ -622,6 +673,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 label="Mã BHYT"
                 placeholder="Mã BHYT"
                 value={pForm.insuranceNumber}
+                error={errors.insuranceNumber}
                 onChange={(e) =>
                   setPForm((f) => ({ ...f, insuranceNumber: e.target.value.toUpperCase().slice(0, 15) }))
                 }
@@ -696,9 +748,11 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
               <div ref={relativeNameWrapRef} className="sm:col-span-2">
                 <UnderlineInput
                   label="Họ và tên"
+                  required={relRequired}
                   placeholder="HỌ VÀ TÊN"
                   helper="Nhập tên hoặc số điện thoại để tìm kiếm."
                   value={rForm.fullName}
+                  error={errors.relName}
                   onFocus={() => setRelativeLookupOpen(true)}
                   onChange={(e) => {
                     setRForm((f) => ({ ...f, fullName: e.target.value.toLocaleUpperCase('vi') }))
@@ -759,6 +813,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 inputMode="tel"
                 placeholder="Số điện thoại liên hệ"
                 value={rForm.phone}
+                error={errors.relPhone}
                 onChange={(e) =>
                   setRForm((f) => ({ ...f, phone: e.target.value.replace(/[^\d\s]/g, '').slice(0, 13) }))
                 }
@@ -828,10 +883,20 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 value={vForm.serviceId}
                 options={SERVICES.map((s) => ({
                   value: s.id,
-                  label: `${s.name} (${formatNumber(s.price)} đ)`,
+                  label: `${s.name} (${formatMoney(s.price)})`,
                 }))}
                 onChange={(serviceId) => setVForm((f) => ({ ...f, serviceId }))}
               />
+
+              {onLeave && (
+                // Lịch nghỉ không chặn tiếp nhận (khám ngoài giờ vẫn có), chỉ nhắc lễ tân trước khi hẹn
+                <p role="note" className="flex items-start gap-1.5 rounded-md border border-warn-line bg-warn-tint px-2.5 py-1.5 text-[12.5px] text-warn-strong sm:col-span-12">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    Giờ khám trùng lịch nghỉ {onLeave.start}–{onLeave.end} ngày {formatDateVN(onLeave.date)} (Lịch làm việc). Kiểm tra lại với bác sĩ trước khi hẹn.
+                  </span>
+                </p>
+              )}
 
               <UnderlineInput
                 wrapperClassName="sm:col-span-12"
@@ -895,7 +960,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                       onChange={(e) => updateVitals({ bpSystolic: e.target.value.replace(/\D/g, '').slice(0, 3) })}
                       className="w-9 bg-transparent text-ink outline-none"
                     />
-                    {(vitals.bpSystolic || vitals.bpDiastolic) && <span className="text-ink-5">/</span>}
+                    {(vitals.bpSystolic || vitals.bpDiastolic) && <span className="text-ink-4">/</span>}
                     <input
                       value={vitals.bpDiastolic ?? ''}
                       aria-label="Huyết áp tâm trương"
@@ -1048,7 +1113,8 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                           type="button"
                           onClick={() => setOrders((list) => list.filter((o) => o.id !== item.id))}
                           className="rounded p-1 text-danger-ink hover:bg-danger-soft hover:text-danger-ink"
-                          aria-label="Xoá"
+                          aria-label={`Xoá ${item.name}`}
+                          title="Xoá"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -1192,8 +1258,12 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
           <div className="mt-3 flex gap-2 rounded-lg border border-warn-line bg-warn-tint px-3 py-2 text-[12.5px] text-warn-strong">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
-              Đã xác nhận thu {formatMoney(prepay.amount)} trước khi tổng chi phí thay đổi. Bấm “Xác nhận thu” để thu theo tổng mới;
-              nếu không, lượt khám sẽ được lưu với số đã thu{prepay.amount < grandTotal ? ' (thu một phần)' : ' (tối đa bằng tổng mới)'}.
+              Đã xác nhận thu {formatMoney(prepay.amount)} trước khi tổng chi phí thay đổi.{' '}
+              {prepay.amount < grandTotal
+                ? `Bấm “Xác nhận thu” để thu theo tổng mới; nếu không, lượt khám được lưu là thu một phần (còn ${formatMoney(grandTotal - prepay.amount)}).`
+                : grandTotal > 0
+                  ? `Tổng mới thấp hơn: lượt khám chỉ ghi thu ${formatMoney(grandTotal)}, trả lại khách ${formatMoney(prepay.amount - grandTotal)}.`
+                  : `Tổng mới 0đ: không ghi phiếu thu, trả lại khách ${formatMoney(prepay.amount)}.`}
             </span>
           </div>
         )}
@@ -1254,6 +1324,45 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
               </p>
             </div>
             <p className="text-ink-3">Dùng hồ sơ cũ để lịch sử khám, dị ứng và bệnh án của bé nằm liền một mạch. Kiểm tra lại thông tin rồi bấm lưu lần nữa.</p>
+          </div>
+        )}
+      </Modal>
+
+      {/* Bệnh cũ đã có lượt chưa khám xong trong ngày */}
+      <Modal
+        open={openVisitPrompt !== null}
+        onClose={() => setOpenVisitPrompt(null)}
+        size="sm"
+        title="Bé đã có lượt khám trong ngày"
+        description="Lượt này chưa khám xong. Tạo thêm lượt sẽ cấp STT mới và tính công khám thêm một lần."
+        footer={
+          <>
+            <Button
+              variant="outline"
+              onClick={() => {
+                const d = openVisitPrompt
+                setOpenVisitPrompt(null)
+                if (d) handleSubmit(d.status, { ...d.opts, allowOpenVisit: true })
+              }}
+            >
+              Vẫn tạo lượt mới
+            </Button>
+            <Button autoFocus onClick={() => setOpenVisitPrompt(null)}>
+              Quay lại
+            </Button>
+          </>
+        }
+      >
+        {openVisitPrompt && (
+          <div className="space-y-2 text-[13px]">
+            <div className="rounded-lg border border-line p-3">
+              <p className="font-semibold text-ink uppercase">{pForm.fullName}</p>
+              <p className="mt-0.5 text-ink-3 tabular-nums">
+                {openVisitPrompt.visit.code} · STT {openVisitPrompt.visit.queueNumber} · {formatDateVN(openVisitPrompt.visit.date)} {openVisitPrompt.visit.time} ·{' '}
+                {VISIT_STATUS[openVisitPrompt.visit.status].label}
+              </p>
+            </div>
+            <p className="text-ink-3">Chỉ cần thu tiền, thêm chỉ định hay đổi giờ thì làm trên lượt đang có ở danh sách Lễ tân.</p>
           </div>
         )}
       </Modal>

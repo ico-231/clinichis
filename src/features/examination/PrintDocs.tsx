@@ -2,11 +2,11 @@ import type { ReactNode } from 'react'
 import { Printer } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
-import { CLINIC, doctorLabel, GENDER_LABEL } from '@/store/catalog'
+import { CLINIC, doctorLabel, GENDER_LABEL, RELATION_LABEL } from '@/store/catalog'
 import { formatDiagnosis } from '@/store/icd10'
-import { ageLabel, formatDateVN } from '@/lib/date'
+import { ageLabel, formatDateVN, isUnder72Months } from '@/lib/date'
 import { formatPhone } from '@/lib/format'
-import { doseSummary, formatDose, type ExamDraft } from './examDraft'
+import { rxNote, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
 import type { Patient, Visit } from '@/store/types'
 
 /** Xem trước bản in. Nút "In" gọi hộp thoại in của trình duyệt (chỉ in vùng .print-area). */
@@ -52,9 +52,16 @@ function DocHeader({ title, codeLabel, code }: { title: string; codeLabel: strin
   )
 }
 
-/** Tuổi tính theo ngày khám (in lại đơn cũ vẫn đúng tuổi lúc khám) */
-function PatientBlock({ patient, draft, date }: { patient: Patient; draft: ExamDraft; date: string }) {
+/**
+ * Tuổi tính theo ngày khám (in lại đơn cũ vẫn đúng tuổi lúc khám).
+ * `rx` (đơn thuốc): thêm các mục TT 26/2025/TT-BYT Điều 6 — số định danh / CCCD (nếu có); trẻ dưới 72 tháng ghi số tháng tuổi
+ * và họ tên bố / mẹ / người giám hộ (thiếu thì in "—" để bác sĩ thấy mà bổ sung).
+ */
+function PatientBlock({ patient, draft, date, rx }: { patient: Patient; draft: ExamDraft; date: string; rx?: boolean }) {
   const v = draft.vitals
+  const child = rx && isUnder72Months(patient.dob, date)
+  const guardian = patient.relative?.fullName || patient.guardianName
+  const relation = patient.relative?.relation ?? patient.guardianRelation
   return (
     <div className="grid grid-cols-3 gap-x-4 text-[13px]">
       <p className="col-span-2">
@@ -62,14 +69,20 @@ function PatientBlock({ patient, draft, date }: { patient: Patient; draft: ExamD
       </p>
       <p>Giới tính: {GENDER_LABEL[patient.gender]}</p>
       <p className="col-span-2">
-        Ngày sinh: {formatDateVN(patient.dob)} ({ageLabel(patient.dob, date)})
+        Ngày sinh: {formatDateVN(patient.dob)} ({ageLabel(patient.dob, date, child ? 72 : 24)})
       </p>
       <p>Cân nặng: {v.weightKg ? `${v.weightKg} kg` : '—'}</p>
       <p className="col-span-2">Điện thoại: {formatPhone(patient.phone)}</p>
       <p>Nhiệt độ: {v.temperatureC ? `${v.temperatureC} °C` : '—'}</p>
+      {rx && patient.cccd && <p className="col-span-3">Số định danh / CCCD: {patient.cccd}</p>}
       <p className="col-span-3">Địa chỉ: {patient.address || '—'}</p>
-      {(patient.relative?.fullName || patient.guardianName) && (
-        <p className="col-span-3">Người giám hộ: {patient.relative?.fullName || patient.guardianName}</p>
+      {child ? (
+        <p className="col-span-3">
+          Họ tên bố / mẹ / người giám hộ: {guardian || '—'}
+          {guardian && relation && relation !== 'other' ? ` (${RELATION_LABEL[relation]})` : ''}
+        </p>
+      ) : (
+        guardian && <p className="col-span-3">Người giám hộ: {guardian}</p>
       )}
     </div>
   )
@@ -91,7 +104,7 @@ export function PrescriptionDoc({ visit, patient, draft }: { visit: Visit; patie
   return (
     <>
       <DocHeader title="Đơn thuốc" codeLabel="Mã đơn thuốc" code={visit.code} />
-      <PatientBlock patient={patient} draft={draft} date={visit.date} />
+      <PatientBlock patient={patient} draft={draft} date={visit.date} rx />
       <p className="mt-1 text-[13px]">
         Chẩn đoán: <b>{draft.diagnoses.length ? draft.diagnoses.map(formatDiagnosis).join('; ') : '—'}</b>
       </p>
@@ -110,16 +123,16 @@ export function PrescriptionDoc({ visit, patient, draft }: { visit: Visit; patie
               <td className="py-1.5">
                 <b>{it.name}</b> <span className="text-[12px]">({it.activeIngredient})</span>
                 <br />
-                {doseSummary(it)} × {it.days} ngày
-                {it.usage && (
+                {rxUsageLine(it)}
+                {rxNote(it) && (
                   <>
                     <br />
-                    <i>Ghi chú: {it.usage}</i>
+                    <i>Ghi chú: {rxNote(it)}</i>
                   </>
                 )}
               </td>
               <td className="py-1.5 text-right">
-                {formatDose(it.quantity)} {it.quantityUnit}
+                {rxQuantity(it.quantity)} {it.quantityUnit}
               </td>
             </tr>
           ))}
@@ -128,7 +141,10 @@ export function PrescriptionDoc({ visit, patient, draft }: { visit: Visit; patie
       <p className="mt-3">Lời dặn: {draft.advice || '—'}</p>
       {draft.followUpEnabled && <p>Ngày tái khám: {formatDateVN(draft.followUpDate)}</p>}
       <Signature visit={visit} label="Bác sĩ" />
-      <p className="mt-4 border-t border-dashed border-black pt-2 text-[12px] italic">Đơn thuốc chỉ dùng trong lượt khám này, người bệnh không tự ý mua dùng thêm.</p>
+      <div className="mt-4 border-t border-dashed border-black pt-2 text-[12px] italic">
+        <p>Đơn thuốc chỉ dùng trong lượt khám này, người bệnh không tự ý mua dùng thêm.</p>
+        <p>Đơn có giá trị mua, lĩnh thuốc trong 05 ngày kể từ ngày kê đơn. Khi tái khám mang theo đơn này.</p>
+      </div>
     </>
   )
 }

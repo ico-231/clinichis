@@ -52,7 +52,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
   return (
     <div className="flex h-full flex-col bg-canvas">
       <header className="shrink-0 border-b border-line bg-surface">
-        <div className="mx-auto flex w-full max-w-[1920px] items-center gap-2.5 px-4 sm:px-6 2xl:px-8 py-2.5">
+        <div className="mx-auto flex w-full max-w-[1920px] flex-wrap items-center gap-2.5 px-4 sm:px-6 2xl:px-8 py-2.5">
           <button
             type="button"
             onClick={onBack}
@@ -62,8 +62,9 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
             <ChevronLeft className="h-4 w-4" />
           </button>
           <span className="h-5 w-px bg-line" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2.5">
+          {/* Điện thoại: tiêu đề chiếm cả dòng, nút Xoá / Chỉnh sửa xuống dòng dưới */}
+          <div className="min-w-[220px] flex-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <h1 className="text-[16px] font-bold tracking-[-0.01em] text-ink">Hồ sơ người bệnh</h1>
               <span className="rounded-full border border-brand-line bg-brand-tint px-2.5 py-0.5 text-[12px] font-semibold text-brand-ink tabular-nums">{patient.code}</span>
             </div>
@@ -94,8 +95,8 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
         </div>
       </header>
 
-      <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 py-4">
-        <aside className="thin-scroll w-[280px] shrink-0 overflow-y-auto rounded-[16px] border border-line bg-surface text-[13px]">
+      <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 py-4 max-md:flex-col max-md:overflow-y-auto">
+        <aside className="thin-scroll w-[280px] shrink-0 overflow-y-auto rounded-[16px] border border-line bg-surface text-[13px] max-md:w-full max-md:overflow-visible">
           <div className="flex flex-col items-center gap-1 border-b border-line px-4 py-4">
             <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-brand-line bg-brand-tint text-[15px] font-bold text-brand-ink">{initials(patient.fullName)}</span>
             <p className="mt-1.5 text-center text-[15px] font-bold text-ink uppercase">{patient.fullName}</p>
@@ -121,7 +122,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
           />
         </aside>
 
-        <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+        <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface max-md:min-h-[70dvh] max-md:flex-none">
           <div className="border-b border-line px-4 py-2.5">
             <Tabs
               variant="pill"
@@ -158,7 +159,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
                     {pageRows.map((v, i) => {
                       const dx = v.exam?.diagnoses ?? []
                       return (
-                        <tr key={v.id} onClick={() => setDetailId(v.id)} className={cn('cursor-pointer transition-colors hover:bg-brand-wash', v.status === 'cancelled' && 'text-ink-5')}>
+                        <tr key={v.id} onClick={() => setDetailId(v.id)} className={cn('cursor-pointer transition-colors hover:bg-brand-wash', v.status === 'cancelled' && 'text-ink-4')}>
                           <td className="px-3 py-2 text-ink-3 tabular-nums">{(page - 1) * pageSize + i + 1}</td>
                           <td className="px-3 py-2">
                             <button type="button" onClick={() => setDetailId(v.id)} className="font-semibold text-info-ink hover:underline tabular-nums">
@@ -167,10 +168,11 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
                             {v.status === 'cancelled' && <span className="ml-1.5 text-xs text-accent-ink">(đã huỷ)</span>}
                           </td>
                           <td className="px-3 py-2">
-                            <input type="checkbox" readOnly checked={!!v.exam?.prescription.length} aria-label="Có toa thuốc" className="pointer-events-none accent-brand" />
+                            {/* Ô tick chỉ để xem: không nhận Tab (Space trên ô từng nổi lên dòng và mở chi tiết); nút ngày khám đã mở được chi tiết */}
+                            <input type="checkbox" readOnly tabIndex={-1} checked={!!v.exam?.prescription.length} aria-label="Có toa thuốc" className="pointer-events-none accent-brand" />
                           </td>
                           <td className="px-3 py-2">
-                            <input type="checkbox" readOnly checked={!!v.paraclinicalOrders?.length} aria-label="Có chỉ định CLS" className="pointer-events-none accent-brand" />
+                            <input type="checkbox" readOnly tabIndex={-1} checked={!!v.paraclinicalOrders?.length} aria-label="Có chỉ định CLS" className="pointer-events-none accent-brand" />
                           </td>
                           <td className="max-w-[260px] truncate px-3 py-2 text-ink-2" title={dx.map(formatDiagnosis).join('; ')}>
                             {dx.length ? formatDiagnosis(dx[0]) : ''}
@@ -247,6 +249,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
       <VisitInfoDrawer visitId={detailId} onClose={() => setDetailId(null)} />
       <ConfirmDiscardModal
         open={confirmDelete}
+        danger
         title="Bạn có chắc muốn xoá?"
         description={`Xoá thông tin ${patient.fullName}${visits.length ? ' cùng các lượt đăng ký chưa khám' : ''}. Không thể hoàn tác.`}
         cancelLabel="Huỷ"

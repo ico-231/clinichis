@@ -3,6 +3,7 @@ import { Switch as SwitchControl } from '@/components/ui/Switch'
 import { TimeInput } from '@/components/ui/TimeInput'
 import { AlertCircle, CalendarDays, ChevronDown, Copy, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { Modal } from '@/components/ui/Modal'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { formatNumber } from '@/lib/format'
@@ -122,25 +123,27 @@ export function WeeklySetupModal({ initial, onClose, onApply }: { initial: Fixed
       size="lg"
       title="Thiết lập khung thời gian để khách hàng đặt lịch khám"
       description="Khung thời gian được lặp lại cố định theo các thứ trong tuần."
+      onSubmit={apply}
       footer={
         <>
           {error && <span className="mr-auto text-[12.5px] text-danger-ink">{error}</span>}
           <Button variant="outline" onClick={onClose}>
             Đóng
           </Button>
-          <Button onClick={apply}>
+          <Button type="submit">
             Áp dụng
           </Button>
         </>
       }
     >
-      <div className="mb-3 flex items-center gap-3">
-        <span className="text-[13px] font-medium">Loại lịch làm việc:</span>
+      {/* <label> bọc cả chữ và ô chọn: trình đọc màn hình đọc được tên ô */}
+      <label className="mb-3 flex items-center gap-3">
+        <span className="shrink-0 text-[13px] font-medium">Loại lịch làm việc:</span>
         <select value={kind} onChange={(e) => setKind(e.target.value as ScheduleKind)} className={cn(input, 'w-[230px]')}>
           <option value="exam">Lịch khám</option>
           <option value="online">Lịch tư vấn trực tuyến</option>
         </select>
-      </div>
+      </label>
       <div className="space-y-2">
         {WEEKDAY_LABEL.map((label, wd) => {
           const list = mine(wd)
@@ -248,6 +251,31 @@ function AdvancedFields({ slot, onChange }: { slot: Pick<FixedSlot, 'minDaysAhea
 
 type EditableSlot = (FixedSlot | FlexSlot) & { weekday?: number; date?: string }
 
+/** Nút "Xoá lịch" kèm hộp hỏi lại (giống hộp xoá ở ảnh 117) */
+function DeleteScheduleButton({ what, onDelete }: { what: string; onDelete: () => void }) {
+  const [ask, setAsk] = useState(false)
+  return (
+    <>
+      <Button variant="danger" size="sm" onClick={() => setAsk(true)}>
+        Xoá lịch
+      </Button>
+      <ConfirmDiscardModal
+        open={ask}
+        danger
+        title="Bạn có chắc muốn xoá?"
+        description={`Xoá ${what} này. Không thể hoàn tác.`}
+        cancelLabel="Huỷ"
+        confirmLabel="Xác nhận"
+        onCancel={() => setAsk(false)}
+        onConfirm={() => {
+          setAsk(false)
+          onDelete()
+        }}
+      />
+    </>
+  )
+}
+
 export function SlotEditModal({
   title,
   slot,
@@ -280,20 +308,17 @@ export function SlotEditModal({
       onClose={onClose}
       size="sm"
       title={title}
+      onSubmit={save}
       footer={
         <div className="flex w-full items-center gap-2">
           <Toggle label="Bật/Tắt lịch" checked={s.enabled} onChange={(enabled) => set({ enabled })} />
           {error && <span className="ml-2 text-[12px] text-danger-ink">{error}</span>}
           <span className="ml-auto" />
-          {onDelete && (
-            <Button variant="danger" size="sm" onClick={onDelete}>
-              Xoá lịch
-            </Button>
-          )}
+          {onDelete && <DeleteScheduleButton what={isFlex ? 'lịch linh hoạt' : 'khung giờ làm việc'} onDelete={onDelete} />}
           <Button variant="outline" size="sm" onClick={onClose}>
             Đóng
           </Button>
-          <Button size="sm" onClick={save}>
+          <Button size="sm" type="submit">
             {onDelete ? 'Cập nhật' : 'Thêm mới'}
           </Button>
         </div>
@@ -348,36 +373,45 @@ export function SlotEditModal({
 /* Lịch nghỉ (ảnh 082, 084)                                            */
 /* ------------------------------------------------------------------ */
 
-export function LeaveModal({ leave, onClose, onSave, onDelete }: { leave: LeaveSlot; onClose: () => void; onSave: (l: LeaveSlot) => void; onDelete?: () => void }) {
+export function LeaveModal({
+  leave,
+  onClose,
+  onSave,
+  onDelete,
+  bookedIn,
+}: {
+  leave: LeaveSlot
+  onClose: () => void
+  onSave: (l: LeaveSlot) => void
+  onDelete?: () => void
+  /** Lượt đã hẹn nằm trong khung đang nhập ("08:30 · TÊN") — để lễ tân biết cần báo lại ai */
+  bookedIn?: (l: LeaveSlot) => string[]
+}) {
   const [l, setL] = useState(leave)
+  const booked = bookedIn && !validateSlot(l) ? bookedIn(l) : []
   const [error, setError] = useState<string | null>(null)
+  const save = () => {
+    const e = validateSlot(l)
+    if (e) return setError(e)
+    onSave(l)
+  }
   return (
     <Modal
       open
       onClose={onClose}
       size="sm"
       title={onDelete ? 'Điều chỉnh lịch nghỉ' : 'Thêm lịch nghỉ'}
+      onSubmit={save}
       footer={
         <div className="flex w-full items-center gap-2">
           {onDelete && <Toggle label="Bật/Tắt lịch" checked={l.enabled} onChange={(enabled) => setL((x) => ({ ...x, enabled }))} />}
           {error && <span className="ml-2 text-[12px] text-danger-ink">{error}</span>}
           <span className="ml-auto" />
-          {onDelete && (
-            <Button variant="danger" size="sm" onClick={onDelete}>
-              Xoá lịch
-            </Button>
-          )}
+          {onDelete && <DeleteScheduleButton what="lịch nghỉ" onDelete={onDelete} />}
           <Button variant="outline" size="sm" onClick={onClose}>
             Đóng
           </Button>
-          <Button
-            size="sm"
-            onClick={() => {
-              const e = validateSlot(l)
-              if (e) return setError(e)
-              onSave(l)
-            }}
-          >
+          <Button size="sm" type="submit">
             {onDelete ? 'Cập nhật' : 'Thêm mới'}
           </Button>
         </div>
@@ -391,6 +425,19 @@ export function LeaveModal({ leave, onClose, onSave, onDelete }: { leave: LeaveS
           Khung giờ nghỉ được đánh dấu trên lịch làm việc. Các lịch hẹn đã đặt trước trong khung giờ này không tự huỷ: hãy kiểm tra và báo lại người bệnh.
         </span>
       </p>
+      {booked.length > 0 && (
+        <div role="note" className="mb-3 rounded-[12px] border border-warn-line bg-warn-tint px-3 py-2 text-[12px] text-warn-strong">
+          <p className="flex items-center gap-1.5 font-semibold">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+            Đã có {booked.length} lượt hẹn trong khung này
+          </p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 tabular-nums">
+            {booked.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="space-y-3">
         <DatePicker label="Ngày nghỉ" required value={l.date} onChange={(date) => setL((x) => ({ ...x, date }))} />
         <div className="grid grid-cols-2 gap-2">

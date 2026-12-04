@@ -4,7 +4,8 @@
  */
 import type { Dispatch } from 'react'
 import { createSeedState } from './seed'
-import { clsCharge, clsUnit, derivePaymentStatus, nextReceiptCode, paidAmount, patientDeleteBlock, prepaidCredit } from './billing'
+import { migrateState } from './migrations'
+import { clsCharge, clsUnit, defaultRefundMethod, derivePaymentStatus, lineKey, nextReceiptCode, paidAmount, paidLineKeys, patientDeleteBlock, prepaidCredit, refundableLines, refundRecordLines } from './billing'
 import { currentUser, runtimeCode } from './runtime'
 import { addMinutesToTime, todayISO } from '@/lib/date'
 import { serviceById } from './catalog'
@@ -61,7 +62,6 @@ export type Action =
   | { type: 'SET_SYSTEM'; system: SystemSettings }
   | { type: 'SET_SERVICES'; services: Service[] }
   | { type: 'SET_CLS_SERVICES'; services: ParaclinicalServiceItem[] }
-  | { type: 'ADD_RESULT_TEMPLATE'; template: ResultTemplate }
   | { type: 'UPDATE_RESULT_TEMPLATES'; templates: ResultTemplate[] }
   | { type: 'SET_CLINIC_PROFILE'; profile: ClinicProfile }
   | { type: 'SET_DEFAULT_PROVIDER'; providerId: string }
@@ -103,8 +103,6 @@ export function reducer(state: ClinicState, action: Action): ClinicState {
       return { ...state, services: action.services }
     case 'SET_CLS_SERVICES':
       return { ...state, clsServices: action.services }
-    case 'ADD_RESULT_TEMPLATE':
-      return { ...state, resultTemplates: [action.template, ...(state.resultTemplates ?? [])] }
     case 'UPDATE_RESULT_TEMPLATES':
       return { ...state, resultTemplates: action.templates }
     case 'SET_SCHEDULES':
@@ -128,15 +126,68 @@ export function reducer(state: ClinicState, action: Action): ClinicState {
   }
 }
 
+/**
+ * Dữ liệu vừa được tab khác lưu (sự kiện `storage`): lấy dữ liệu đó, giữ màn / bộ lọc / lượt đang mở của tab này.
+ * Trả null nếu chuỗi hỏng hoặc phiên bản lạ (giữ nguyên dữ liệu đang có).
+ */
+export function adoptSavedState(raw: string | null, local: ClinicState): ClinicState | null {
+  if (!raw) return null
+  try {
+    const next = migrateState(JSON.parse(raw))
+    return next ? { ...next, ui: local.ui } : null
+  } catch {
+    return null
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
 
 const uid = (prefix: string) => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`
 
+/** Gửi các chỉ định chưa gửi tới nơi thực hiện (giống nút "Gửi" ở màn khám) */
+function sendOrders(orders: ParaclinicalOrderItem[], at: string): ParaclinicalOrderItem[] {
+  return orders.map((o) => (o.sentAt ? o : { ...o, sentAt: at, resultStatus: o.resultStatus ?? 'waiting' }))
+}
+
 function nextPatientCode(patients: Patient[]) {
   const max = patients.reduce((m, p) => Math.max(m, Number(p.code.replace(/\D/g, '')) || 0), 0)
   return `BN${String(max + 1).padStart(6, '0')}`
+}
+
+/**
+ * Bước chuyển trạng thái được phép (5 trạng thái lượt khám). Huỷ đi qua `cancelVisit` (kèm hoàn tiền),
+ * Hoàn thành do bác sĩ bấm ở màn khám. Màn khác (tab khác vừa đổi) gửi bước sai thì store bỏ qua.
+ */
+export const STATUS_FLOW: Record<VisitStatus, VisitStatus[]> = {
+  registered: ['waiting', 'in_progress'],
+  waiting: ['in_progress'],
+  in_progress: ['done'],
+  done: [],
+  cancelled: [],
+}
+
+/** Bác sĩ đã ghi nội dung có hệ quả: chẩn đoán, đơn thuốc, hoặc CLS đã làm / có kết quả */
+export const hasClinicalRecord = (v: Pick<Visit, 'exam' | 'paraclinicalOrders'>) =>
+  !!v.exam?.diagnoses?.length ||
+  !!v.exam?.prescription?.length ||
+  (v.paraclinicalOrders ?? []).some((o) => o.performStatus === 'done' || o.resultStatus === 'has_result')
+
+/**
+ * Huỷ được khi lượt chưa vào khám (Đã đăng ký / Chờ khám) — menu trên dòng (ảnh 017–019).
+ * Đang khám: đã có chẩn đoán / đơn thuốc / CLS đã làm ⇒ không huỷ, bác sĩ kết thúc bằng Hoàn thành; chưa ghi gì (bé bỏ về trước
+ * khi được đo, khám — Hoàn thành lại bắt buộc chiều cao, cân nặng) thì vẫn huỷ được ở ngăn chi tiết.
+ */
+export const canCancelVisit = (v: Pick<Visit, 'status' | 'exam' | 'paraclinicalOrders'>) =>
+  v.status === 'registered' || v.status === 'waiting' || (v.status === 'in_progress' && !hasClinicalRecord(v))
+
+/** Lỗi tên đơn mẫu (rỗng / trùng đơn mẫu khác, không phân biệt hoa thường); hợp lệ ⇒ null */
+export function templateNameError(list: Pick<PrescriptionTemplate, 'id' | 'name'>[], name: string, exceptId?: string): string | null {
+  const clean = name.trim().replace(/\s+/g, ' ')
+  if (!clean) return 'Tên đơn mẫu không được để trống'
+  const key = clean.toLocaleLowerCase('vi')
+  return list.some((t) => t.id !== exceptId && t.name.toLocaleLowerCase('vi') === key) ? 'Đã có đơn mẫu cùng tên' : null
 }
 
 function nextQueue(visits: Visit[], date: string) {
@@ -163,8 +214,9 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     const ck = input.consultationFee ?? Math.max(input.fee - clsTotal, 0)
     const totalFee = ck + clsTotal
     const payAmt = input.payNow ? (input.paidAmountNow ?? totalFee) : 0
+    // Không sinh phiếu thu 0đ (lượt 0đ là "Không thanh toán")
     const payments: PaymentRecord[] =
-      input.payNow && (payAmt > 0 || totalFee === 0)
+      input.payNow && payAmt > 0
         ? [
             {
               id: uid('pay'),
@@ -186,15 +238,10 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
           ]
         : []
     const status: VisitStatus = input.initialStatus ?? (input.checkInNow ? 'waiting' : 'registered')
-    const paymentStatus: PaymentStatus = input.payNow
-      ? totalFee === 0 || payAmt >= totalFee
-        ? 'paid'
-        : payAmt > 0
-          ? 'partial'
-          : 'unpaid'
-      : totalFee === 0
-        ? 'none'
-        : 'unpaid'
+    // Chỉ định nhập ở quầy: tiếp nhận xong là gửi tới nơi thực hiện (lượt chỉ làm CLS không qua bác sĩ vẫn làm được)
+    const orders = status === 'registered' ? (input.paraclinicalOrders ?? []) : sendOrders(input.paraclinicalOrders ?? [], now())
+    const paymentStatus: PaymentStatus =
+      totalFee === 0 ? 'none' : input.payNow && payAmt >= totalFee ? 'paid' : input.payNow && payAmt > 0 ? 'partial' : 'unpaid'
 
     return {
       id: uid('v'),
@@ -209,14 +256,15 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
       serviceId: input.serviceId,
       consultationFee: ck,
       medicationFee: 0,
-      paraclinicalOrders: input.paraclinicalOrders ?? [],
+      paraclinicalOrders: orders,
       fee: totalFee,
       payments,
       paymentStatus,
       status,
       patientType,
       visitKind: input.visitKind ?? 'Lịch khám',
-      category: input.category,
+      // Đặt lịch cho ngày tới ngay tại quầy là lịch đặt trước (hiện trong Lịch hẹn), không phải khách tại phòng khám
+      category: input.category === 'walk_in' && input.date > todayISO() ? 'booked' : input.category,
       source: input.source,
       reason: input.reason.trim(),
       symptoms: input.symptoms?.trim() ?? '',
@@ -284,6 +332,19 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     saveExam: (id: string, patch: Partial<Visit>) => {
       const visit = getState().visits.find((v) => v.id === id)
       if (!visit) return
+      // Công khám đã thu thì giữ nguyên dịch vụ + giá đã chốt (đổi giá sẽ sinh khoản chênh không thu / hoàn được)
+      if (patch.serviceId && patch.serviceId !== visit.serviceId && (visit.consultationFee ?? 0) > 0 && paidLineKeys(visit).has('consultation:ck')) {
+        const { serviceId: _s, consultationFee: _c, ...rest } = patch
+        patch = rest
+      }
+      // Đổi ngày khám: cấp STT + mã lượt theo ngày mới (giữ số của ngày cũ sẽ trùng với lượt có sẵn ở ngày đó)
+      if (patch.date && patch.date !== visit.date) {
+        const { queue, code } = nextQueue(
+          getState().visits.filter((v) => v.id !== id),
+          patch.date,
+        )
+        patch = { ...patch, queueNumber: queue, code }
+      }
       const merged = { ...visit, ...patch }
       const cls = clsCharge(merged.paraclinicalOrders, merged.payments)
       const fee = (merged.consultationFee ?? 0) + cls + (merged.medicationFee ?? 0)
@@ -291,8 +352,11 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
       dispatch({ type: 'UPDATE_VISIT', id, patch: { ...patch, fee, paymentStatus } })
     },
 
-    savePrescriptionTemplate: (template: Omit<PrescriptionTemplate, 'id'>) => {
-      const full: PrescriptionTemplate = { ...template, id: uid('tpl') }
+    /** Lưu đơn mẫu mới; tên rỗng / trùng đơn mẫu khác ⇒ không lưu, trả null */
+    savePrescriptionTemplate: (template: Omit<PrescriptionTemplate, 'id'>): PrescriptionTemplate | null => {
+      const name = template.name.trim().replace(/\s+/g, ' ')
+      if (templateNameError(getState().prescriptionTemplates ?? [], name)) return null
+      const full: PrescriptionTemplate = { ...template, name, id: uid('tpl') }
       dispatch({ type: 'ADD_PRESCRIPTION_TEMPLATE', template: full })
       return full
     },
@@ -300,9 +364,8 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     /** Đổi tên đơn mẫu; tên rỗng hoặc trùng (không phân biệt hoa thường) ⇒ trả lỗi, không đổi */
     renamePrescriptionTemplate: (id: string, name: string): string | null => {
       const clean = name.trim().replace(/\s+/g, ' ')
-      if (!clean) return 'Tên đơn mẫu không được để trống'
-      const list = getState().prescriptionTemplates ?? []
-      if (list.some((t) => t.id !== id && t.name.toLocaleLowerCase('vi') === clean.toLocaleLowerCase('vi'))) return 'Đã có đơn mẫu cùng tên'
+      const error = templateNameError(getState().prescriptionTemplates ?? [], clean, id)
+      if (error) return error
       dispatch({ type: 'UPDATE_PRESCRIPTION_TEMPLATE', id, patch: { name: clean } })
       return null
     },
@@ -313,6 +376,12 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     updateOrder: (visitId: string, orderId: string, patch: Partial<ParaclinicalOrderItem>) => {
       const visit = getState().visits.find((v) => v.id === visitId)
       if (!visit) return
+      const current = (visit.paraclinicalOrders ?? []).find((o) => o.id === orderId)
+      // Chỉ định đã có kết quả thì luôn "Hoàn thành" (không huỷ / NB không đến / về chờ được nữa)
+      if (current && patch.performStatus && patch.performStatus !== 'done' && (patch.resultStatus ?? current.resultStatus) === 'has_result') {
+        const { performStatus: _p, ...rest } = patch
+        patch = rest
+      }
       const paraclinicalOrders = (visit.paraclinicalOrders ?? []).map((o) => (o.id === orderId ? { ...o, ...patch } : o))
       // Huỷ / NB không đến làm đổi số tiền phải thu => tính lại phí và trạng thái thanh toán
       const fee = (visit.consultationFee ?? 0) + clsCharge(paraclinicalOrders, visit.payments) + (visit.medicationFee ?? 0)
@@ -364,12 +433,20 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     },
     updateVisit: (id: string, patch: Partial<Visit>) => dispatch({ type: 'UPDATE_VISIT', id, patch }),
 
-    setVisitStatus: (id: string, status: VisitStatus) => {
+    /** Trả false (không đổi gì) nếu bước chuyển không hợp lệ với trạng thái hiện tại */
+    setVisitStatus: (id: string, status: VisitStatus): boolean => {
       const patch: Partial<Visit> = { status }
+      const visit = getState().visits.find((v) => v.id === id)
+      if (!visit || !STATUS_FLOW[visit.status].includes(status)) return false
+      // Tiếp nhận lượt đặt trước: chỉ định nhập lúc đặt lịch được gửi tới nơi thực hiện
+      if (visit.status === 'registered' && (status === 'waiting' || status === 'in_progress') && visit.paraclinicalOrders?.some((o) => !o.sentAt)) {
+        patch.paraclinicalOrders = sendOrders(visit.paraclinicalOrders, now())
+      }
       if (status === 'waiting') patch.checkedInAt = now()
       if (status === 'in_progress') patch.startedAt = now()
       if (status === 'done') patch.finishedAt = now()
       dispatch({ type: 'UPDATE_VISIT', id, patch })
+      return true
     },
 
     collectPayment: (id: string, amount: number, method: PaymentMethod, note?: string) => {
@@ -389,8 +466,18 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     ): PaymentRecord | null => {
       const state = getState()
       const visit = state.visits.find((v) => v.id === id)
-      if (!visit || input.lines.length === 0) return null
-      const gross = input.lines.reduce((s, l) => s + Math.max(l.unitPrice * l.quantity - l.discount, 0), 0)
+      if (!visit || visit.status === 'cancelled') return null
+      // Bỏ dòng đã thu ở phiếu khác (hộp thu mở từ trước, bấm hai lần, tab khác vừa thu) để không thu trùng
+      const paid = paidLineKeys(visit)
+      const seen = new Set<string>()
+      const lines = input.lines.filter((l) => {
+        const key = `${l.kind}:${l.refId}`
+        if (paid.has(key) || seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      if (lines.length === 0) return null
+      const gross = lines.reduce((s, l) => s + Math.max(l.unitPrice * l.quantity - l.discount, 0), 0)
       // Trừ phần đã tạm thu trước (không vượt quá số của phiếu này) để không thu trùng
       const prepaid = Math.min(Math.max(input.prepaid ?? 0, 0), Math.max(gross - input.discount, 0), prepaidCredit(visit))
       const amount = Math.max(gross - input.discount - prepaid, 0)
@@ -403,7 +490,7 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
         at,
         note: input.note,
         code: nextReceiptCode(state.visits, todayISO()),
-        lines: input.lines,
+        lines,
         discount: input.discount,
         customerPaid: input.customerPaid,
         ...(prepaid > 0 ? { prepaid } : {}),
@@ -422,14 +509,25 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
       dispatch({ type: 'UPDATE_VISIT', id: visitId, patch: { payments: visit.payments.map((p) => (p.id === paymentId ? { ...p, invoice } : p)) } })
     },
 
-    cancelVisit: (id: string, reason: string, refund: boolean, refundMethod: PaymentMethod = 'cash') => {
+    /**
+     * Huỷ lượt. refund: true = hoàn mọi dòng đã thu, false = không hoàn, danh sách khoá dòng (`kind:refId`, xem
+     * refundableLines) = chỉ hoàn các dòng đó (vd. hoàn công khám, giữ tiền xét nghiệm đã làm).
+     * Không truyền hình thức hoàn ⇒ hoàn theo cách khách đã trả ở phiếu thu gần nhất.
+     */
+    cancelVisit: (id: string, reason: string, refund: boolean | readonly string[], refundMethod?: PaymentMethod): boolean => {
       const visit = getState().visits.find((v) => v.id === id)
-      if (!visit) return
+      // Lượt đã khám xong / đang khám đã có chẩn đoán, đơn thuốc, CLS đã làm (bệnh án, chứng từ phải giữ) hoặc đã huỷ thì không huỷ được
+      if (!visit || !canCancelVisit(visit)) return false
       const paid = paidAmount(visit)
+      const all = refundableLines(visit)
+      const pick = refund === true ? all : refund === false ? [] : all.filter((r) => refund.includes(lineKey(r.line)))
+      const amount = pick.reduce((s, r) => s + r.value, 0)
+      const method = refundMethod ?? defaultRefundMethod(visit)
       const payments =
-        refund && paid > 0
-          ? [...visit.payments, { id: uid('pay'), kind: 'refund' as const, amount: paid, method: refundMethod, at: now(), note: 'Hoàn tiền do huỷ lượt khám' }]
+        amount > 0
+          ? [...visit.payments, { id: uid('pay'), kind: 'refund' as const, amount, method, at: now(), note: 'Hoàn tiền do huỷ lượt khám', lines: refundRecordLines(pick), cashier: currentUser() }]
           : visit.payments
+      const left = paid - amount
       dispatch({
         type: 'UPDATE_VISIT',
         id,
@@ -441,9 +539,24 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
           paraclinicalOrders: (visit.paraclinicalOrders ?? []).map((o) =>
             o.resultStatus === 'has_result' || o.performStatus === 'done' ? o : { ...o, performStatus: 'cancelled' as const },
           ),
-          paymentStatus: refund && paid > 0 ? 'refunded' : paid > 0 ? visit.paymentStatus : visit.fee === 0 ? 'none' : 'cancelled',
+          // Hoàn hết ⇒ "Đã hoàn tiền"; còn giữ tiền (vd. xét nghiệm đã làm) ⇒ giữ trạng thái thanh toán
+          paymentStatus: amount > 0 && left <= 0 ? 'refunded' : left > 0 ? visit.paymentStatus : visit.fee === 0 ? 'none' : 'cancelled',
         },
       })
+      return true
+    },
+
+    /** Hoàn tiền cho lượt đã huỷ còn giữ tiền (huỷ không hoàn rồi người nhà xin lại): chỉ các dòng được chọn */
+    refundVisit: (id: string, keys: readonly string[], method: PaymentMethod): PaymentRecord | null => {
+      const visit = getState().visits.find((v) => v.id === id)
+      if (!visit || visit.status !== 'cancelled') return null
+      const pick = refundableLines(visit).filter((r) => keys.includes(lineKey(r.line)))
+      const amount = pick.reduce((s, r) => s + r.value, 0)
+      if (amount <= 0) return null
+      const record: PaymentRecord = { id: uid('pay'), kind: 'refund', amount, method, at: now(), note: 'Hoàn tiền sau khi huỷ lượt', lines: refundRecordLines(pick), cashier: currentUser() }
+      const left = paidAmount(visit) - amount
+      dispatch({ type: 'UPDATE_VISIT', id, patch: { payments: [...visit.payments, record], paymentStatus: left <= 0 ? 'refunded' : visit.paymentStatus } })
+      return record
     },
   }
 }

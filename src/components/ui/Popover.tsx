@@ -15,6 +15,12 @@ interface PopoverProps {
 }
 
 /**
+ * Các lớp nổi đang mở, theo thứ tự mở. Lớp nổi lồng nhau (vd. lịch chọn ngày trong bảng chọn khoảng ngày)
+ * nằm ở Portal riêng: bấm vào lớp mở sau không được tính là "bấm ra ngoài" lớp mở trước, và Esc chỉ đóng lớp trên cùng.
+ */
+const openStack: RefObject<HTMLDivElement | null>[] = []
+
+/**
  * Lớp nổi định vị cố định theo phần tử neo (không bị cắt bởi overflow của bảng/modal).
  * Tự lật lên trên khi thiếu chỗ, đóng khi click ra ngoài hoặc nhấn Esc.
  */
@@ -55,21 +61,26 @@ export function Popover({ open, onClose, anchorRef, align = 'start', matchWidth,
 
   useEffect(() => {
     if (!open) return
+    openStack.push(panelRef)
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
       if (panelRef.current?.contains(t) || anchorRef.current?.contains(t)) return
+      // Bấm trong lớp nổi mở sau (lồng bên trong lớp này) thì không đóng
+      const above = openStack.slice(openStack.indexOf(panelRef) + 1)
+      if (above.some((r) => r.current?.contains(t))) return
       onCloseRef.current()
     }
-    // capture để Esc chỉ đóng popover, không đóng luôn Modal/Drawer phía dưới
+    // capture để Esc chỉ đóng popover, không đóng luôn Modal/Drawer phía dưới; có lớp lồng thì chỉ lớp trên cùng đóng
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        onCloseRef.current()
-      }
+      if (e.key !== 'Escape' || openStack[openStack.length - 1] !== panelRef) return
+      e.stopPropagation()
+      onCloseRef.current()
     }
     document.addEventListener('mousedown', onDown)
     window.addEventListener('keydown', onKey, true)
     return () => {
+      const i = openStack.indexOf(panelRef)
+      if (i >= 0) openStack.splice(i, 1)
       document.removeEventListener('mousedown', onDown)
       window.removeEventListener('keydown', onKey, true)
     }

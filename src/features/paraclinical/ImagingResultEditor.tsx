@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Camera, CameraOff, FolderOpen, Plus, Trash2, Upload, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { Modal, useOverlayBehavior } from '@/components/ui/Modal'
 import { Portal } from '@/components/ui/Portal'
 import { RichTextArea, htmlToText } from '@/components/ui/RichText'
@@ -9,7 +10,7 @@ import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { currentUser } from '@/store/runtime'
 import { GENDER_LABEL } from '@/store/catalog'
 import { ageLabel, formatDateTimeVN } from '@/lib/date'
-import { compressImage, formatBytes, imageResult, toResultFile } from '@/lib/files'
+import { budgetLabel, compressImage, formatBytes, imageResult, overBudget, overBudgetMessage, storedFileBytes, sumBytes, toResultFile } from '@/lib/files'
 import { cn } from '@/lib/cn'
 import { PrintPreviewModal } from '../examination/PrintDocs'
 import { ResultReportDoc } from './ResultViewer'
@@ -17,6 +18,27 @@ import { RESULT_TEMPLATES } from './resultTemplates'
 import type { ParaclinicalResult, ResultFile } from '@/store/types'
 
 const MAX_IMAGES = 6
+
+const sameFiles = (a: ResultFile[] = [], b: ResultFile[] = []) => a.length === b.length && a.every((f, i) => f.id === b[i].id)
+
+/** Phiếu đang sửa khác bản đã lưu (để hỏi lại trước khi đóng) */
+export function resultChanged(saved: Partial<ParaclinicalResult> | undefined, now: Pick<ParaclinicalResult, 'description' | 'conclusion' | 'recommendation' | 'images' | 'files'>) {
+  return (
+    now.description !== (saved?.description ?? '') ||
+    now.conclusion !== (saved?.conclusion ?? '') ||
+    now.recommendation !== (saved?.recommendation ?? '') ||
+    !sameFiles(saved?.images, now.images) ||
+    !sameFiles(saved?.files, now.files)
+  )
+}
+
+interface Ask {
+  title: string
+  description: string
+  confirmLabel: string
+  danger?: boolean
+  run: () => void
+}
 
 /** Trả kết quả chẩn đoán hình ảnh (ảnh 052–055) */
 export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: string; orderId: string; onClose: () => void }) {
@@ -36,21 +58,42 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
   const [folderOpen, setFolderOpen] = useState(false)
   const [printOpen, setPrintOpen] = useState(false)
   const [overlay, setOverlay] = useState(false)
-  useOverlayBehavior(!overlay, onClose)
+  const [ask, setAsk] = useState<Ask | null>(null)
+  const dirty = resultChanged(order?.result, { description, conclusion, recommendation, images, files })
+  // Đóng khi còn nội dung chưa lưu thì hỏi lại (Esc / nút X)
+  const requestClose = () =>
+    dirty ? setAsk({ title: 'Đóng mà không lưu kết quả?', description: 'Mô tả, kết luận và ảnh vừa nhập sẽ không được lưu.', confirmLabel: 'Đóng, không lưu', danger: true, run: onClose }) : onClose()
+  useOverlayBehavior(!overlay, requestClose)
 
   const templates = [...(resultTemplates ?? []), ...RESULT_TEMPLATES].filter((t) => !t.serviceId || t.serviceId === order?.serviceId)
 
+  // Hạn mức tệp chung của bản demo: ảnh / tệp các phiếu khác + bản đang soạn của phiếu này
+  const otherBytes = useMemo(() => storedFileBytes(visits, { visitId, orderId }), [visits, visitId, orderId])
+  const usedBytes = otherBytes + sumBytes(images) + sumBytes(files)
+
+  // Danh sách ảnh mới nhất (tải nhiều ảnh một lúc: mỗi ảnh phải thấy ảnh vừa thêm trước nó); kiểm tra ngoài setState
+  // để thông báo không bị gọi hai lần
+  const imagesRef = useRef(images)
+  useEffect(() => {
+    imagesRef.current = images
+  }, [images])
   const addImage = useCallback(
     (dataUrl: string) => {
-      setImages((list) => {
-        if (list.length >= MAX_IMAGES) {
-          toast({ title: `Tối đa ${MAX_IMAGES} ảnh cho một phiếu kết quả`, tone: 'warning' })
-          return list
-        }
-        return [...list, imageResult(dataUrl, `anh-${list.length + 1}.jpg`)]
-      })
+      const list = imagesRef.current
+      if (list.length >= MAX_IMAGES) {
+        toast({ title: `Tối đa ${MAX_IMAGES} ảnh cho một phiếu kết quả`, tone: 'warning' })
+        return
+      }
+      const img = imageResult(dataUrl, `anh-${list.length + 1}.jpg`)
+      const used = otherBytes + sumBytes(list) + sumBytes(files)
+      if (overBudget(used, img)) {
+        toast({ title: 'Không thêm được ảnh', description: overBudgetMessage(img, used), tone: 'warning' })
+        return
+      }
+      imagesRef.current = [...list, img]
+      setImages(imagesRef.current)
     },
-    [toast],
+    [toast, otherBytes, files],
   )
 
   const save = useCallback(
@@ -74,30 +117,37 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
   if (!visit || !order || !patient) return null
 
   const applyTemplate = (id: string) => {
-    setTemplateId(id)
     const t = templates.find((x) => x.id === id)
-    if (!t) return
-    setDescription(t.description)
-    setConclusion(t.conclusion)
-    setRecommendation(t.recommendation ?? '')
+    if (!t) return setTemplateId(id)
+    const apply = () => {
+      setTemplateId(id)
+      setDescription(t.description)
+      setConclusion(t.conclusion)
+      setRecommendation(t.recommendation ?? '')
+    }
+    // Đang có nội dung khác mẫu thì hỏi trước khi ghi đè
+    const typed = [description, conclusion, recommendation].some((h) => htmlToText(h))
+    const differs = description !== t.description || conclusion !== t.conclusion || recommendation !== (t.recommendation ?? '')
+    if (typed && differs) setAsk({ title: 'Thay nội dung bằng mẫu?', description: `Mô tả, kết luận và đề nghị đang nhập sẽ được thay bằng mẫu "${t.name}".`, confirmLabel: 'Dùng mẫu', run: apply })
+    else apply()
   }
 
   return (
     <Portal>
       <div className="fixed inset-0 z-50 flex animate-fade-in bg-overlay/45 p-3">
         <div role="dialog" aria-modal="true" aria-label={`Trả kết quả ${order.name}`} className="flex w-full animate-pop-in flex-col rounded-[18px] border border-line bg-surface shadow-pop">
-          <div className="flex items-center gap-3 border-b border-line px-5 py-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-5 py-3">
             <h2 className="flex-1 text-[15.5px] font-bold text-ink">{order.result ? 'Cập nhật kết quả' : 'Trả kết quả'}: {order.name}</h2>
-            <span className="text-[12.5px] text-ink-3">
+            <span className="text-[12.5px] text-ink-3 max-md:order-last max-md:basis-full">
               Người bệnh: <b className="text-ink uppercase">{patient.fullName}</b> · Tuổi: <b className="tabular-nums">{ageLabel(patient.dob, visit.date)}</b> · Giới tính: <b>{GENDER_LABEL[patient.gender]}</b>
             </span>
-            <button type="button" onClick={onClose} className="rounded-[8px] p-1 text-ink-3 hover:bg-subtle hover:text-ink" aria-label="Đóng">
+            <button type="button" onClick={requestClose} className="rounded-[8px] p-1 text-ink-3 hover:bg-subtle hover:text-ink" aria-label="Đóng">
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="flex min-h-0 flex-1 gap-3.5 p-4">
-            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+          <div className="flex min-h-0 flex-1 gap-3.5 p-4 max-md:flex-col max-md:overflow-y-auto">
+            <div className="flex min-w-0 flex-1 flex-col gap-2.5 max-md:min-h-[85dvh] max-md:flex-none">
               <div className="flex items-center gap-2.5">
                 <span className="shrink-0 text-[13px] font-semibold text-ink">Mẫu cận lâm sàng</span>
                 <select
@@ -119,7 +169,7 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
               <RichTextArea label="Đề nghị" value={recommendation} onChange={setRecommendation} placeholder="Nhập đề nghị..." className="flex-1" />
             </div>
 
-            <div className="flex w-[300px] shrink-0 flex-col gap-2 rounded-[14px] border border-line bg-canvas p-2.5">
+            <div className="flex w-[300px] shrink-0 flex-col gap-2 rounded-[14px] border border-line bg-canvas p-2.5 max-md:w-full">
               <CameraPanel onCapture={addImage} disabled={images.length >= MAX_IMAGES} />
               <div className="grid grid-cols-2 gap-1.5">
                 <UploadImagesButton
@@ -156,13 +206,17 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
                       </div>
                     ))}
                   </div>
-                  <button type="button" onClick={() => setImages([])} className="flex items-center justify-center gap-1 rounded-[10px] border border-accent-line bg-surface py-1.5 text-[12.5px] font-medium text-accent-ink hover:bg-accent-soft">
+                  <button
+                    type="button"
+                    onClick={() => setAsk({ title: 'Xoá tất cả ảnh?', description: `Xoá ${images.length} ảnh của phiếu này.`, confirmLabel: 'Xoá', danger: true, run: () => setImages([]) })}
+                    className="flex items-center justify-center gap-1 rounded-[10px] border border-accent-line bg-surface py-1.5 text-[12.5px] font-medium text-accent-ink hover:bg-accent-soft">
                     <Trash2 className="h-3.5 w-3.5" /> Xoá tất cả ảnh
                   </button>
                 </>
               )}
+              <p className="text-center text-[11.5px] text-ink-3 tabular-nums">{budgetLabel(usedBytes)}</p>
               {/* Hai nút xếp dọc: cột 300px không đủ chỗ cho chữ + nhãn phím khi đặt cạnh nhau */}
-              <div className="mt-auto flex flex-col gap-1.5 pt-1">
+              <div data-bottom-bar className="mt-auto flex flex-col gap-1.5 pt-1">
                 <Button size="sm" className="w-full" onClick={() => save(false)}>
                   Lưu kết quả
                 </Button>
@@ -175,7 +229,21 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
         </div>
       </div>
 
-      {folderOpen && <ResultFolderModal files={files} onChange={setFiles} onClose={() => setFolderOpen(false)} />}
+      <ConfirmDiscardModal
+        open={!!ask}
+        title={ask?.title}
+        description={ask?.description}
+        cancelLabel="Huỷ"
+        confirmLabel={ask?.confirmLabel}
+        danger={ask?.danger}
+        onCancel={() => setAsk(null)}
+        onConfirm={() => {
+          const run = ask?.run
+          setAsk(null)
+          run?.()
+        }}
+      />
+      {folderOpen && <ResultFolderModal files={files} baseBytes={otherBytes + sumBytes(images)} onChange={setFiles} onClose={() => setFolderOpen(false)} />}
       <PrintPreviewModal
         open={printOpen}
         title="Phiếu kết quả"
@@ -300,7 +368,8 @@ function UploadImagesButton({ onFiles }: { onFiles: (files: File[]) => void }) {
 }
 
 /** Thư mục kết quả: tệp PDF đính kèm phiếu (ảnh 055) */
-function ResultFolderModal({ files, onChange, onClose }: { files: ResultFile[]; onChange: (f: ResultFile[]) => void; onClose: () => void }) {
+/** baseBytes: dung lượng đã dùng ngoài thư mục này (phiếu khác + ảnh của phiếu này) */
+function ResultFolderModal({ files, baseBytes, onChange, onClose }: { files: ResultFile[]; baseBytes: number; onChange: (f: ResultFile[]) => void; onClose: () => void }) {
   const toast = useToast()
   const ref = useRef<HTMLInputElement>(null)
   return (
@@ -319,9 +388,16 @@ function ResultFolderModal({ files, onChange, onClose }: { files: ResultFile[]; 
             const picked = [...(e.target.files ?? [])].slice(0, 5 - files.length)
             e.target.value = ''
             const added: ResultFile[] = []
+            let used = baseBytes + sumBytes(files)
             for (const f of picked) {
               try {
-                added.push(await toResultFile(f))
+                const rf = await toResultFile(f)
+                if (overBudget(used, rf)) {
+                  toast({ title: 'Không thêm được tệp', description: overBudgetMessage(rf, used), tone: 'warning' })
+                  continue
+                }
+                used += rf.size
+                added.push(rf)
               } catch (err) {
                 toast({ title: (err as Error).message, tone: 'warning' })
               }
@@ -366,6 +442,7 @@ function ResultFolderModal({ files, onChange, onClose }: { files: ResultFile[]; 
           ))}
         </tbody>
       </table>
+      <p className="mt-3 text-xs text-ink-3 tabular-nums">{budgetLabel(baseBytes + sumBytes(files))}</p>
     </Modal>
   )
 }

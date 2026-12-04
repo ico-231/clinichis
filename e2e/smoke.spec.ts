@@ -54,3 +54,29 @@ test('màn hẹp (dưới 1024px) dùng menu dạng ngăn kéo', async ({ page }
   await expect(drawer).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+test('điện thoại (375px): Hồ sơ người bệnh và Bệnh án xếp dọc, không tràn ngang; khung vừa màn hình', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  const errors = trackErrors(page)
+  const noOverflow = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.goto('/')
+  // Khung ứng dụng cao đúng bằng phần nhìn thấy (h-dvh), không cao hơn
+  expect(await page.evaluate(() => document.querySelector('#main-content')!.parentElement!.getBoundingClientRect().height)).toBeLessThanOrEqual(812)
+
+  await page.getByRole('button', { name: 'Mở menu' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^Người bệnh/ }).click()
+  await page.locator('main tbody tr').first().click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Hồ sơ người bệnh' })).toBeVisible()
+  const aside = await page.locator('main aside').first().boundingBox()
+  const section = await page.locator('main section').first().boundingBox()
+  expect(aside!.width).toBeGreaterThan(300)
+  expect(section!.y).toBeGreaterThanOrEqual(aside!.y + aside!.height)
+  await noOverflow()
+
+  await page.getByRole('button', { name: 'Mở menu' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^Bệnh án điện tử/ }).click()
+  await page.locator('main tbody tr').first().getByRole('button', { name: /^Sửa bệnh án/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Chi tiết bệnh án điện tử' })).toBeVisible()
+  await noOverflow()
+  expect(errors).toEqual([])
+})

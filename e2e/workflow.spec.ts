@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 import { chipCount, openScreen, trackErrors } from './helpers'
 
+/** Bé dưới 16 tuổi bắt buộc có người thân (cùng luật ngăn Người bệnh) */
+async function fillRelative(page: Page, name = 'Lê Thị Mẹ') {
+  await page.locator('main section', { hasText: 'Thông tin người thân' }).getByRole('textbox', { name: /^Họ và tên/ }).fill(name)
+}
+
 /** Tiếp nhận một người bệnh mới, trả về họ tên đã in hoa như app lưu */
 async function registerNewPatient(page: Page, name: string, phone: string) {
   await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
@@ -8,8 +13,9 @@ async function registerNewPatient(page: Page, name: string, phone: string) {
   await main.getByRole('textbox', { name: 'Họ và tên*' }).fill(name)
   await main.getByRole('textbox', { name: 'Điện thoại*' }).fill(phone)
   await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
-  await main.getByRole('button', { name: 'Chọn tỉnh/thành phố' }).click()
-  await page.getByRole('button', { name: 'TP. Hồ Chí Minh' }).click()
+  await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+  await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+  await fillRelative(page)
   await main.getByRole('button', { name: 'Đăng ký khám' }).click()
   return name.toLocaleUpperCase('vi-VN')
 }
@@ -39,8 +45,115 @@ test.describe('Lễ tân', () => {
     await page.locator('main').getByRole('button', { name: 'Đăng ký khám' }).click()
     // Vẫn ở form tiếp nhận
     await expect(page.locator('main').getByText('Tiếp nhận người bệnh mới')).toBeVisible()
+    // Con trỏ tới ô lỗi đầu tiên (Họ và tên), không nằm lại ở nút cuối màn
+    await expect(page.locator('main').getByRole('textbox', { name: /^Họ và tên/ }).first()).toBeFocused()
+    // Điền tên rồi bấm lại: con trỏ tới ô lỗi tiếp theo (Điện thoại)
+    await page.locator('main').getByRole('textbox', { name: /^Họ và tên/ }).first().fill('Thử Lỗi')
+    await page.locator('main').getByRole('button', { name: 'Đăng ký khám' }).click()
+    await expect(page.locator('main').getByRole('textbox', { name: /^Điện thoại/ }).first()).toBeFocused()
+    // Đã gõ tên nên quay lại danh sách thì hỏi bỏ thay đổi
     await page.locator('main').getByRole('button', { name: 'Danh sách lễ tân' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Có' }).click()
     expect(await chipCount(page, 'Tất cả')).toBe(before)
+  })
+
+  test('CCCD, Mã BHYT sai và bé dưới 16 tuổi thiếu người thân: không đăng ký được (như ngăn Người bệnh)', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Đinh Thử Luật')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000333')
+    await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
+    await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+    await main.getByRole('textbox', { name: 'CCCD' }).fill('07920')
+    await main.getByRole('textbox', { name: 'Mã BHYT' }).fill('TE179')
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+    await expect(main.getByText('CCCD gồm 12 chữ số')).toBeVisible()
+    await expect(main.getByText('Mã BHYT gồm 15 ký tự (vd: TE1790123456789)')).toBeVisible()
+    await expect(main.getByText('Người bệnh dưới 16 tuổi cần thông tin người thân')).toBeVisible()
+    await expect(main.getByText('Tiếp nhận người bệnh mới')).toBeVisible()
+    // Sửa xong thì lỗi tự mất
+    await main.getByRole('textbox', { name: 'CCCD' }).fill('079201001234')
+    await main.getByRole('textbox', { name: 'Mã BHYT' }).fill('TE1790123456789')
+    await fillRelative(page)
+    await expect(main.getByText('CCCD gồm 12 chữ số')).toHaveCount(0)
+    await expect(main.getByText('Người bệnh dưới 16 tuổi cần thông tin người thân')).toHaveCount(0)
+  })
+})
+
+test.describe('Huỷ lượt — hoàn tiền theo dòng', () => {
+  test('thu công khám ở quầy → huỷ không hoàn → hoàn sau ở ngăn chi tiết lượt', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Lý Thử Hoàn')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000555')
+    await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
+    await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+    await fillRelative(page)
+    await main.getByRole('combobox', { name: /^Công khám:/ }).click()
+    await page.getByRole('option', { name: /Khám nhi tổng quát/ }).click()
+    await main.getByRole('button', { name: 'Thu tiền', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Thu tiền tiếp nhận' }).getByRole('button', { name: 'Xác nhận thu 150.000đ' }).click()
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+
+    const row = page.locator('main tbody tr', { hasText: 'LÝ THỬ HOÀN' })
+    await row.getByRole('button', { name: /^Mở lượt khám YMD/ }).click()
+    await page.getByRole('button', { name: 'Huỷ lượt', exact: true }).click()
+    const cancel = page.getByRole('dialog', { name: 'Huỷ lượt khám' })
+    await cancel.getByRole('button', { name: 'Đăng ký nhầm' }).click()
+    // Mặc định hoàn công khám (bé chưa khám); bỏ tích = giữ tiền
+    await expect(cancel.getByText('Số tiền hoàn')).toBeVisible()
+    await cancel.getByText('Khám nhi tổng quát').click()
+    await expect(cancel.getByText('Giữ lại 150.000đ', { exact: false })).toBeVisible()
+    await cancel.getByRole('button', { name: 'Xác nhận huỷ' }).click()
+    await expect(cancel).toHaveCount(0)
+
+    // Người nhà xin lại tiền: hoàn ở ngăn chi tiết lượt
+    await page.getByRole('button', { name: 'Hoàn tiền · 150.000đ' }).click()
+    const refund = page.getByRole('dialog', { name: 'Hoàn tiền' })
+    await refund.getByRole('button', { name: 'Hoàn 150.000đ' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã hoàn tiền' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Hoàn tiền · / })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(row).toContainText('Đã hoàn tiền')
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Lễ tân — lượt trùng', () => {
+  test('bệnh cũ đã có lượt chưa khám trong ngày: hỏi lại trước khi tạo lượt thứ hai', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    const upper = await registerNewPatient(page, 'Lê Thử Trùng', '0912000111')
+    await expect(page.getByRole('status').filter({ hasText: `Đã đăng ký khám: ${upper}` })).toBeVisible()
+    const rows = page.locator('main tbody tr', { hasText: upper })
+    await expect(rows).toHaveCount(1)
+
+    const pick = async () => {
+      await page.locator('main').getByRole('button', { name: 'Thêm bệnh cũ' }).click()
+      const box = page.getByRole('dialog', { name: 'Tìm người bệnh cũ' })
+      await box.getByRole('textbox').fill('0912000111')
+      await box.getByRole('button', { name: new RegExp(upper) }).click()
+    }
+    await pick()
+    const main = page.locator('main')
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+    const ask = page.getByRole('dialog', { name: 'Bé đã có lượt khám trong ngày' })
+    await expect(ask).toContainText('Đã đăng ký')
+    // Quay lại: không tạo gì, vẫn ở form
+    await ask.getByRole('button', { name: 'Quay lại' }).click()
+    await expect(ask).toHaveCount(0)
+    await expect(main.getByRole('button', { name: 'Đăng ký khám' })).toBeVisible()
+    // Vẫn tạo: lượt thứ hai
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+    await ask.getByRole('button', { name: 'Vẫn tạo lượt mới' }).click()
+    await expect(page.getByRole('status').filter({ hasText: `Đã đăng ký khám: ${upper}` }).last()).toBeVisible()
+    await expect(rows).toHaveCount(2)
+    expect(errors).toEqual([])
   })
 })
 
@@ -62,13 +175,30 @@ test.describe('Khám bệnh', () => {
     await main.getByRole('textbox', { name: 'Chiều cao (cm)' }).fill('95')
     await main.getByRole('textbox', { name: 'Cân nặng (kg)' }).fill('14')
 
-    await main.getByRole('textbox', { name: /Tìm hoặc thêm chẩn đoán/ }).fill('J02')
+    const dxSearch = main.getByRole('textbox', { name: /Tìm hoặc thêm chẩn đoán/ })
+    await dxSearch.fill('J02')
     await page.getByRole('option', { name: /J02\.9/ }).click()
     await expect(main.getByText('Viêm họng cấp, không đặc hiệu')).toBeVisible()
+    // Đã chọn mã thì đóng danh sách là xoá chữ tìm (không còn "J02" lơ lửng như chưa nhập xong)
+    await page.keyboard.press('Escape')
+    await expect(dxSearch).toHaveValue('')
 
     await main.getByRole('textbox', { name: 'Tìm theo tên thuốc, hoạt chất' }).fill('Para')
     await page.getByRole('option', { name: /Paracetamol 250mg/ }).click()
     await expect(main.getByRole('spinbutton', { name: 'Số lượng Paracetamol 250mg' })).toHaveValue('6')
+    // TT 26/2025: mỗi lần kê tối đa 30 ngày — chỉ nhắc, không chặn
+    const days = main.getByRole('spinbutton', { name: 'Số ngày dùng Paracetamol 250mg' })
+    await days.fill('35')
+    await expect(main.getByText('Quá 30 ngày / lần kê')).toBeVisible()
+    await days.fill('3')
+    await expect(main.getByText('Quá 30 ngày / lần kê')).toHaveCount(0)
+    // Đơn in: đường dùng + số lần / ngày, số lượng một chữ số có số 0 phía trước, hạn lĩnh thuốc 05 ngày
+    await main.getByRole('button', { name: 'In đơn thuốc' }).click()
+    const doc = page.locator('.print-area')
+    await expect(doc).toContainText('Uống, ngày 2 lần — Sáng: 1 Gói, Chiều: 1 Gói × 3 ngày')
+    await expect(doc).toContainText('06 Gói')
+    await expect(doc).toContainText('trong 05 ngày kể từ ngày kê đơn')
+    await page.getByRole('dialog', { name: 'Đơn thuốc' }).getByRole('button', { name: 'Đóng', exact: true }).last().click()
 
     await main.getByRole('button', { name: 'Hoàn thành' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Đã hoàn thành khám' })).toContainText('J02.9')
@@ -77,6 +207,35 @@ test.describe('Khám bệnh', () => {
     await main.getByRole('button', { name: 'Danh sách' }).click()
     await expect.poll(() => chipCount(page, 'Chờ khám')).toBe(waiting - 1)
     expect(await chipCount(page, 'Đã khám')).toBe(done + 1)
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Thông báo nổi', () => {
+  test('lưu ở màn khám rồi mở hộp Thu tiền: thông báo không đè lên nút ở chân hộp', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 })
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Phòng khám', 'Khám bệnh')
+    await page.locator('main').getByRole('button', { name: /^Chờ khám \(/ }).click()
+    await page.locator('main tbody tr').first().click()
+    const main = page.locator('main')
+    // Chọn công khám có phí để có nút Thu tiền
+    await main.getByRole('button', { name: /^Công khám:/ }).click()
+    await page.getByRole('option', { name: /Khám nhi tổng quát/ }).click()
+    await main.getByRole('textbox', { name: 'Chiều cao (cm)' }).fill('96')
+    await main.getByRole('button', { name: 'Lưu', exact: true }).click()
+    const toast = page.getByRole('status').filter({ hasText: 'Đã lưu thông tin khám' })
+    await expect(toast).toBeVisible()
+    await main.getByRole('button', { name: 'Thu tiền', exact: true }).click()
+    const footer = page.getByRole('dialog', { name: 'Thu tiền' }).locator('[data-bottom-bar]')
+    await expect(footer).toBeVisible()
+    // Đợi hộp thoại hết hiệu ứng mở rồi so vị trí
+    await page.waitForTimeout(400)
+    const a = (await toast.locator('> div').first().boundingBox())!
+    const b = (await footer.boundingBox())!
+    const overlap = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+    expect(overlap).toBe(false)
     expect(errors).toEqual([])
   })
 })
@@ -100,6 +259,249 @@ test.describe('Thu tiền', () => {
     // Đóng phiếu thu rồi xem lại dòng trong bảng
     await page.keyboard.press('Escape')
     await expect(page.locator('main tbody tr', { hasText: code })).toContainText('Đã thanh toán')
+    expect(errors).toEqual([])
+  })
+
+  test('ô giảm giá không vượt giá dòng / 100%: gõ thừa số 0 thì ô dừng ở đúng số thật được giảm', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    const row = page.locator('main tbody tr', { hasText: 'Chưa thanh toán' }).first()
+    const code = (await row.locator('td').nth(1).innerText()).trim()
+    await row.getByRole('button', { name: `Thu tiền lượt ${code}` }).click()
+    const dialog = page.getByRole('dialog', { name: 'Thu tiền' })
+    // Dòng dịch vụ đầu tiên, giữ cố định theo tên (tên ô giảm giá đổi khi chuyển VNĐ / %)
+    const firstLine = dialog.locator('tbody tr').filter({ has: page.getByRole('textbox', { name: /^Giảm giá .+ \(VNĐ\)$/ }) }).first()
+    const name = (await firstLine.locator('td').nth(1).innerText()).trim()
+    const line = dialog.locator('tbody tr').filter({ has: page.getByRole('cell', { name, exact: true }) })
+    const price = (await line.locator('td').nth(4).innerText()).trim()
+    const discount = line.getByRole('textbox', { name: /^Giảm giá / })
+    await discount.fill('999999999')
+    await expect(discount).toHaveValue(price)
+    await expect(line.locator('td').last()).toHaveText('0')
+    // Chuyển sang %: gõ 150 thì dừng ở 100
+    await line.getByRole('button', { name: /theo %$/ }).click()
+    await discount.fill('150')
+    await expect(discount).toHaveValue('100')
+    await expect(line.locator('td').last()).toHaveText('0')
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Cận lâm sàng', () => {
+  test('chỉ định xét nghiệm nhập ở quầy tới phòng Xét nghiệm ngay khi tiếp nhận', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Phan Xét Nghiệm')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000111')
+    await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
+    await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+    await fillRelative(page)
+
+    await main.getByRole('button', { name: 'Thêm chỉ định' }).first().click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: /^Xét nghiệm/ }).first().click()
+    await dialog.getByRole('button', { name: /^Thêm chỉ định / }).first().click()
+    await dialog.getByRole('button', { name: 'Tạo chỉ định' }).click()
+    await expect(dialog).toHaveCount(0)
+
+    await main.getByRole('button', { name: 'Khám bệnh' }).click()
+    await expect(page.getByRole('heading', { level: 2, name: 'Khám bệnh' })).toBeVisible()
+    // Màn khám chỉ có một h1: lượt đang khám
+    await expect(page.locator('main h1')).toHaveCount(1)
+    await openScreen(page, 'Cận lâm sàng', 'Xét nghiệm')
+    const row = page.locator('main tbody tr', { hasText: /PHAN XÉT NGHIỆM/i })
+    await expect(row).toHaveCount(1)
+    // Nút trên từng dòng đọc kèm mã phiếu / tên dịch vụ: trình đọc màn hình phân biệt được các dòng
+    await expect(row.getByRole('button', { name: /^Trạng thái thực hiện phiếu I\d+: Chờ thực hiện$/ })).toBeVisible()
+    await row.getByRole('button', { name: /^Mở chỉ định I\d+$/ }).click()
+    await expect(page.locator('main').getByRole('button', { name: /^Trả kết quả \S/ })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Báo cáo', () => {
+  test('chọn kỳ "Tuỳ chọn": bấm ngày trong lịch không làm đóng bảng chọn, Esc chỉ đóng lịch', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Quản lý', 'Báo cáo')
+    await page.locator('main').getByRole('button', { name: /30 ngày trước/ }).click()
+    const apply = page.getByRole('button', { name: 'Áp dụng' })
+    await expect(apply).toBeVisible()
+
+    // Mở lịch "Đến ngày" rồi Esc: chỉ lịch đóng
+    const dateButton = (label: string) => page.getByText(label, { exact: true }).locator('xpath=..').getByRole('button')
+    await dateButton('Đến ngày').click()
+    await expect(page.getByRole('button', { name: 'Trước', exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Trước', exact: true })).toHaveCount(0)
+    await expect(apply).toBeVisible()
+
+    // Chọn ngày 10 ở lịch "Từ ngày": bảng chọn vẫn mở, áp dụng được
+    await dateButton('Từ ngày').click()
+    await page.getByRole('button', { name: '10', exact: true }).click()
+    await expect(page.getByText(/Kỳ báo cáo: 10\//)).toBeVisible()
+    await apply.click()
+    await expect(page.locator('main').getByRole('button', { name: /^10\/\d{2}\/\d{4} – / })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Lịch hẹn', () => {
+  test('đặt lịch ngày mai ngay tại quầy → là lịch đặt trước (hiện trong Lịch hẹn)', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Võ Hẹn Mai')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000222')
+    await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
+    await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+    await fillRelative(page)
+    const t = new Date(Date.now() + 86_400_000)
+    const tomorrow = `${String(t.getDate()).padStart(2, '0')}/${String(t.getMonth() + 1).padStart(2, '0')}/${t.getFullYear()}`
+    const dateBox = main.getByRole('textbox', { name: 'Ngày khám*' })
+    await dateBox.fill(tomorrow)
+    await dateBox.press('Tab')
+    // "Khám bệnh" là vào khám ngay: chỉ cho hôm nay
+    await main.getByRole('button', { name: 'Khám bệnh', exact: true }).click()
+    await expect(main.getByText('Khám ngay chỉ dùng cho hôm nay; ngày khác bấm Đăng ký khám').first()).toBeVisible()
+    // Ngày đã qua: không nhận
+    const y = new Date(Date.now() - 86_400_000)
+    await dateBox.fill(`${String(y.getDate()).padStart(2, '0')}/${String(y.getMonth() + 1).padStart(2, '0')}/${y.getFullYear()}`)
+    await dateBox.press('Tab')
+    await main.getByRole('button', { name: 'Đăng ký khám', exact: true }).click()
+    await expect(main.getByText('Ngày khám không được trước hôm nay').first()).toBeVisible()
+    await dateBox.fill(tomorrow)
+    await dateBox.press('Tab')
+    await main.getByRole('button', { name: 'Đăng ký khám', exact: true }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'VÕ HẸN MAI' })).toBeVisible()
+    // Dữ liệu lưu gom nhịp ~400ms: chờ tới khi có trong localStorage
+    const saved = () =>
+      page.evaluate(() => {
+        const st = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+        const p = st.patients?.find((x: { fullName: string }) => /VÕ HẸN MAI/i.test(x.fullName))
+        const v = p && st.visits.find((x: { patientId: string }) => x.patientId === p.id)
+        return v ? `${v.category}/${v.status}` : null
+      })
+    await expect.poll(saved).toBe('booked/registered')
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Người bệnh', () => {
+  test('đóng ngăn Thêm người bệnh khi đã nhập thì hỏi lại, chọn "Không" giữ nguyên chữ', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Người bệnh')
+    await page.locator('main').getByRole('button', { name: 'Thêm', exact: true }).click()
+    const drawer = page.getByRole('dialog', { name: 'Thêm người bệnh' })
+    const name = drawer.getByRole('textbox', { name: /^Họ và tên/ })
+    await name.fill('Thử Đóng')
+    await page.keyboard.press('Escape')
+    const ask = page.getByRole('alertdialog', { name: 'Huỷ các thay đổi?' })
+    await expect(ask).toBeVisible()
+    await ask.getByRole('button', { name: 'Không' }).click()
+    await expect(name).toHaveValue('THỬ ĐÓNG')
+    await drawer.getByRole('button', { name: 'Đóng' }).click()
+    await ask.getByRole('button', { name: 'Có' }).click()
+    await expect(drawer).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+
+  test('bấm Lưu khi còn lỗi: con trỏ tới ô lỗi đầu tiên, ô được đánh dấu lỗi', async ({ page }) => {
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Người bệnh')
+    await page.locator('main').getByRole('button', { name: 'Thêm', exact: true }).click()
+    const drawer = page.getByRole('dialog', { name: 'Thêm người bệnh' })
+    const name = drawer.getByRole('textbox', { name: /^Họ và tên/ })
+    const phone = drawer.getByRole('textbox', { name: /^Điện thoại/ })
+    await drawer.getByRole('button', { name: 'Lưu', exact: true }).click()
+    await expect(name).toBeFocused()
+    await expect(name).toHaveAttribute('aria-invalid', 'true')
+    await name.fill('Thử Lỗi')
+    await drawer.getByRole('button', { name: 'Lưu', exact: true }).click()
+    await expect(phone).toBeFocused()
+    await expect(name).not.toHaveAttribute('aria-invalid', 'true')
+  })
+
+  test('ô Ngày sinh gõ thẳng được ngày, gõ sai thì trả lại ngày cũ', async ({ page }) => {
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Người bệnh')
+    await page.locator('main').getByRole('button', { name: 'Thêm', exact: true }).click()
+    const drawer = page.getByRole('dialog', { name: 'Thêm người bệnh' })
+    const dob = drawer.getByRole('textbox', { name: /^Ngày sinh/ })
+    await dob.fill('01022020')
+    await expect(dob).toHaveValue('01 / 02 / 2020')
+    await dob.fill('3102')
+    await dob.blur()
+    await expect(dob).toHaveValue('01 / 02 / 2020')
+    await expect(drawer.getByRole('button', { name: 'Mở lịch: Ngày sinh' })).toBeVisible()
+  })
+
+  test('sửa hồ sơ từ ngăn chi tiết lượt: mở đúng ngăn Chỉnh sửa người bệnh (đủ tỉnh / phường, người thân)', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.locator('main tbody tr').first().getByRole('button', { name: /^Mở lượt khám YMD/ }).click()
+    const detail = page.getByRole('dialog').first()
+    await detail.getByRole('tab', { name: 'Hành chính' }).click()
+    await detail.getByRole('button', { name: 'Sửa hồ sơ' }).click()
+    const edit = page.getByRole('dialog', { name: 'Chỉnh sửa thông tin người bệnh' })
+    await expect(edit).toBeVisible()
+    await expect(edit.getByText('Tỉnh/Thành phố')).toBeVisible()
+    // Chưa sửa gì: Esc đóng ngăn sửa, ngăn chi tiết lượt vẫn mở
+    await page.keyboard.press('Escape')
+    await expect(edit).toHaveCount(0)
+    await expect(detail.getByRole('button', { name: 'Sửa hồ sơ' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test('tìm không ra: báo rõ từ khoá và có nút xoá từ khoá', async ({ page }) => {
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Người bệnh')
+    const main = page.locator('main')
+    await expect(main.locator('tbody tr').first()).toBeVisible()
+    const rowsBefore = await main.locator('tbody tr').count()
+    await main.getByRole('textbox', { name: 'Tìm theo số điện thoại hoặc họ tên' }).fill('zzz không có')
+    await main.getByRole('button', { name: 'Tìm', exact: true }).click()
+    await expect(main.getByText('Không tìm thấy người bệnh')).toBeVisible()
+    await main.getByRole('button', { name: 'Xoá từ khoá' }).click()
+    await expect(main.locator('tbody tr')).toHaveCount(rowsBefore)
+    await expect(main.getByRole('textbox', { name: 'Tìm theo số điện thoại hoặc họ tên' })).toHaveValue('')
+  })
+})
+
+test.describe('Bệnh án điện tử', () => {
+  test('ô ngày trong bệnh án hiện dd / mm / yyyy như các màn khác, gõ được ngày điều trị', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Bệnh án điện tử')
+    await page.locator('main tbody tr').first().getByRole('button', { name: /^Sửa bệnh án/ }).click()
+    const main = page.locator('main')
+    await expect(main.getByRole('heading', { level: 1, name: 'Chi tiết bệnh án điện tử' })).toBeVisible()
+    // Không còn ô ngày gốc của trình duyệt (hiện theo ngôn ngữ máy, vd. 12/04/2026 cho ngày 04/12)
+    await expect(main.locator('input[type="date"], input[type="datetime-local"]')).toHaveCount(0)
+    const created = main.getByRole('textbox', { name: 'Ngày tạo', exact: true })
+    await expect(created).toHaveValue(/^\d{2} \/ \d{2} \/ \d{4}$/)
+    // Cột trái hẹp (1024px, điện thoại): ô Ngày tạo vẫn hiện đủ "dd / mm / yyyy", không bị cắt mất số năm
+    for (const width of [1280, 1024, 375]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expect.poll(() => created.evaluate((el: HTMLInputElement) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
+    // Nhãn gắn vào ô: trình đọc màn hình đọc đúng tên từng ô (trước đây chỉ là chữ đứng cạnh)
+    await expect(main.getByRole('combobox', { name: 'Loại bệnh án' })).toBeVisible()
+    await expect(main.getByRole('textbox', { name: 'Lý do vào viện', exact: true })).toBeVisible()
+    await expect(main.getByRole('textbox', { name: 'Chẩn đoán ban đầu', exact: true })).toBeVisible()
+    const to = main.getByRole('textbox', { name: 'Điều trị đến ngày', exact: true })
+    await to.fill('')
+    await to.pressSequentially('31122026')
+    await expect(to).toHaveValue('31 / 12 / 2026')
+    await main.getByRole('button', { name: 'Lưu bệnh án' }).click()
+    await expect(page.locator('#emr-preview')).toContainText('31/12/2026')
     expect(errors).toEqual([])
   })
 })

@@ -65,7 +65,8 @@ export function QueuePanel({ visit, onSelect, onBack, onOpenDetail, onCopyPrescr
         )}
       >
         <div className="flex h-[52px] shrink-0 items-center gap-2 border-b border-line px-3.5">
-          <h1 className="flex-1 text-[15px] font-bold text-ink">Khám bệnh</h1>
+          {/* Tiêu đề chính (h1) của màn là lượt đang khám; hàng chờ là khung phụ */}
+          <h2 className="flex-1 text-[15px] font-bold text-ink">Khám bệnh</h2>
           <button
             type="button"
             onClick={onAddPatient}
@@ -145,7 +146,9 @@ export function QueuePanel({ visit, onSelect, onBack, onOpenDetail, onCopyPrescr
                       {v.queueNumber}
                     </span>
                     <span className="border-l border-line px-2.5 py-1.5 leading-[18px]">
-                      <span className={cn('block truncate font-bold uppercase', active ? 'text-brand-ink' : 'text-ink')}>{p.fullName}</span>
+                      <span className={cn('block truncate font-bold uppercase', active ? 'text-brand-ink' : 'text-ink')} title={p.fullName}>
+                        {p.fullName}
+                      </span>
                       <span className="block text-ink-2">
                         {formatDateVN(p.dob)} · {ageLabel(p.dob)}
                       </span>

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Ban, Pencil, Phone, Printer, ShieldAlert, Stethoscope, Wallet } from 'lucide-react'
+import { Ban, Pencil, Phone, Printer, RotateCcw, ShieldAlert, Stethoscope, Wallet } from 'lucide-react'
 import { Drawer } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui/Tabs'
@@ -8,13 +8,16 @@ import { useToast } from '@/components/ui/Toast'
 import { PaymentStatusBadge, PatientTypeTag, VisitStatusBadge } from '@/components/clinic/StatusBadges'
 import { paidAmount, remainingAmount, useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { usePatientVisits } from '@/store/selectors'
+import { canCancelVisit } from '@/store/storeLogic'
+import { refundableLines } from '@/store/billing'
 import { CATEGORY_LABEL, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL, RELATION_LABEL, roomById, serviceById, SOURCE_LABEL } from '@/store/catalog'
-import { ageLabel, formatDateTimeVN, formatDateVN } from '@/lib/date'
+import { ageLabel, formatDateTimeVN, formatDateVN, localDateOf } from '@/lib/date'
 import { formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
-import { draftToPatientInput, PatientFields, patientToDraft, validatePatient, type Errors, type PatientDraft } from './forms'
+import { PatientFormDrawer } from '@/features/patients/PatientFormDrawer'
 import { NEXT_STEP, STEP_LABEL } from './visitFlow'
 import { CheckInTicket } from '@/components/clinic/CheckInTicket'
+import { RefundVisitModal } from './PaymentModals'
 import type { Visit } from '@/store/types'
 
 type Tab = 'visit' | 'patient' | 'payment' | 'history'
@@ -38,6 +41,7 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
   const toast = useToast()
   const [tab, setTab] = useState<Tab>('visit')
   const [ticketOpen, setTicketOpen] = useState(false)
+  const [refundOpen, setRefundOpen] = useState(false)
   const visit = visits.find((v) => v.id === visitId)
   const patient = visit ? patients.find((p) => p.id === visit.patientId) : undefined
   const history = usePatientVisits(patient?.id)
@@ -46,7 +50,9 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
   const step = NEXT_STEP[visit.status]
   const remaining = remainingAmount(visit)
   const canPay = visit.status !== 'cancelled' && remaining > 0
-  const canCancel = visit.status !== 'done' && visit.status !== 'cancelled'
+  const canCancel = canCancelVisit(visit)
+  // Lượt đã huỷ còn giữ tiền (huỷ không hoàn / hoàn một phần): hoàn tiếp được theo từng dòng
+  const canRefund = visit.status === 'cancelled' && refundableLines(visit).length > 0
 
   return (
     <Drawer
@@ -85,7 +91,7 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
               <PaymentStatusBadge status={visit.paymentStatus} />
             </div>
             <p className="mt-1 text-ink-3">
-              {formatDateVN(visit.date)} · {visit.time} · {roomById(visit.roomId)?.name}
+              {visit.time} {formatDateVN(visit.date)} · {roomById(visit.roomId)?.name}
             </p>
             <p className="text-ink-3">{doctorLabel(visit.doctorId)}</p>
             <VisitTimes visit={visit} />
@@ -100,7 +106,7 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
               size="sm"
               leftIcon={<step.icon className="h-3.5 w-3.5" />}
               onClick={() => {
-                setVisitStatus(visit.id, step.to)
+                if (!setVisitStatus(visit.id, step.to)) return toast({ title: 'Không đổi được trạng thái', description: 'Lượt khám vừa được cập nhật ở nơi khác. Kiểm tra lại trạng thái hiện tại.', tone: 'warning' })
                 toast({ title: `${patient.fullName} ${STEP_LABEL[visit.status]}`, description: `${visit.code} · STT ${visit.queueNumber}` })
               }}
             >
@@ -125,7 +131,13 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
               Huỷ lượt
             </Button>
           )}
+          {canRefund && (
+            <Button size="sm" variant="outline" leftIcon={<RotateCcw className="h-3.5 w-3.5" />} onClick={() => setRefundOpen(true)}>
+              Hoàn tiền · {formatMoney(paidAmount(visit))}
+            </Button>
+          )}
         </div>
+        <RefundVisitModal visitId={refundOpen ? visit.id : null} onClose={() => setRefundOpen(false)} />
 
         <Tabs
           className="mt-5"
@@ -301,60 +313,22 @@ function VisitTab({ visit }: { visit: Visit }) {
 
 function PatientTab({ patientId }: { patientId: string }) {
   const { patients } = useClinicState()
-  const { updatePatient } = useClinicActions()
-  const toast = useToast()
   const patient = patients.find((p) => p.id === patientId)!
+  // Sửa bằng đúng ngăn Chỉnh sửa người bệnh (đủ địa chỉ tỉnh / phường, người thân) để mọi màn dùng chung một dữ liệu
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState<PatientDraft>(() => patientToDraft(patient))
-  const [errors, setErrors] = useState<Errors>({})
-
-  if (editing) {
-    return (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          const errs = validatePatient(draft)
-          setErrors(errs)
-          if (Object.keys(errs).length) return
-          updatePatient(patient.id, draftToPatientInput(draft))
-          setEditing(false)
-          toast({ title: 'Đã cập nhật hồ sơ người bệnh', description: 'Thay đổi áp dụng cho mọi màn hình dùng chung dữ liệu.' })
-        }}
-        className="pt-2"
-      >
-        <PatientFields value={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} errors={errors} />
-        <div className="mt-4 flex justify-end gap-2">
-          <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
-            Huỷ
-          </Button>
-          <Button size="sm" type="submit">
-            Lưu hồ sơ
-          </Button>
-        </div>
-      </form>
-    )
-  }
 
   return (
     <div>
       <div className="mb-3 flex justify-end">
-        <Button
-          size="sm"
-          variant="outline"
-          leftIcon={<Pencil className="h-3.5 w-3.5" />}
-          onClick={() => {
-            setDraft(patientToDraft(patient))
-            setErrors({})
-            setEditing(true)
-          }}
-        >
+        <Button size="sm" variant="outline" leftIcon={<Pencil className="h-3.5 w-3.5" />} onClick={() => setEditing(true)}>
           Sửa hồ sơ
         </Button>
       </div>
+      {editing && <PatientFormDrawer patient={patient} onClose={() => setEditing(false)} />}
       <InfoGrid
         items={[
           { label: 'Mã người bệnh', value: patient.code },
-          { label: 'Ngày tạo hồ sơ', value: formatDateVN(patient.createdAt.slice(0, 10)) },
+          { label: 'Ngày tạo hồ sơ', value: formatDateVN(localDateOf(patient.createdAt)) },
           { label: 'Ngày sinh', value: `${formatDateVN(patient.dob)} (${ageLabel(patient.dob)})` },
           { label: 'Giới tính', value: GENDER_LABEL[patient.gender] },
           { label: 'Điện thoại', value: formatPhone(patient.phone) },
@@ -406,6 +380,7 @@ function PaymentTab({ visit }: { visit: Visit }) {
                 <td className="py-2">
                   <span className={p.kind === 'payment' ? 'text-brand-ink' : 'text-aux-ink'}>{p.kind === 'payment' ? 'Thu tiền' : 'Hoàn tiền'}</span>
                   {p.note && <span className="block text-[11px] text-ink-4">{p.note}</span>}
+                  {p.kind === 'refund' && !!p.lines?.length && <span className="block text-[11px] text-ink-4">{p.lines.map((l) => l.name).join(', ')}</span>}
                 </td>
                 <td className="py-2 text-ink-2">{PAYMENT_METHOD_LABEL[p.method]}</td>
                 <td className={cn('py-2 text-right font-medium tabular-nums', p.kind === 'refund' ? 'text-aux-ink' : 'text-ink')}>

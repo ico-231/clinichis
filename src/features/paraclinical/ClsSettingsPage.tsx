@@ -141,7 +141,7 @@ export function ClsSettingsPage() {
                       <tr key={s.id} className={cn('transition-colors hover:bg-brand-wash', s.paused && 'text-ink-5')}>
                         <td className="px-3 py-2.5 text-ink-3 tabular-nums">{(page - 1) * pageSize + i + 1}</td>
                         <td className="px-3 py-2.5 font-semibold text-ink">
-                          <span className={cn(s.paused && 'text-ink-5')}>{s.name}</span>
+                          <span className={cn(s.paused && 'text-ink-4')}>{s.name}</span>
                           {s.paused && <span className="ml-2 rounded-full bg-subtle px-2 py-0.5 text-[11px] font-medium text-ink-3">Tạm ngưng</span>}
                         </td>
                         <td className="px-3 py-2.5 text-ink-2">{s.classification}</td>
@@ -219,6 +219,7 @@ export function ClsSettingsPage() {
       )}
       <ConfirmDiscardModal
         open={!!del}
+        danger
         title="Bạn có chắc muốn xoá?"
         description={del ? `Xoá "${del.name}" khỏi danh mục. Các chỉ định đã tạo trước đó không bị ảnh hưởng.` : ''}
         cancelLabel="Huỷ"
@@ -366,9 +367,10 @@ function ServiceDrawer({ value, isNew, onClose, onSave }: { value: ParaclinicalS
       onClose={onClose}
       title={isNew ? 'Thêm cận lâm sàng' : 'Điều chỉnh cận lâm sàng'}
       width="w-[min(360px,100vw)]"
+      onSubmit={submit}
       footer={
         <div className="flex justify-end">
-          <Button onClick={submit}>
+          <Button type="submit">
             {isNew ? 'Lưu' : 'Lưu thay đổi'}
           </Button>
         </div>
@@ -403,20 +405,21 @@ function ServiceDrawer({ value, isNew, onClose, onSave }: { value: ParaclinicalS
             <option>Mặc định</option>
           </select>
         </ReqField>
-        <div>
+        {/* <label> bọc chữ + ô chọn: trình đọc màn hình đọc được tên ô */}
+        <label className="block">
           <span className="mb-1 block text-[12.5px] font-medium text-ink-2">Trả kết quả</span>
           <select value={s.returnsResult ? 'yes' : 'no'} onChange={(e) => set({ returnsResult: e.target.value === 'yes' })} className={input}>
             <option value="yes">Trả kết quả</option>
             <option value="no">Không trả kết quả</option>
           </select>
-        </div>
-        <div>
+        </label>
+        <label className="block">
           <span className="mb-1 block text-[12.5px] font-medium text-ink-2">Loại in</span>
           <select value={s.printLayout ?? 'portrait'} onChange={(e) => set({ printLayout: e.target.value as 'portrait' | 'landscape' })} className={input}>
             <option value="landscape">In ngang</option>
             <option value="portrait">In dọc</option>
           </select>
-        </div>
+        </label>
       </div>
     </Drawer>
   )

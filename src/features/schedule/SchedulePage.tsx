@@ -7,6 +7,7 @@ import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { toISODate, todayISO } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import { KIND_LABEL, LeaveModal, newSlotId, SlotChip, SlotEditModal, WEEKDAY_LABEL, WeeklySetupModal } from './scheduleModals'
+import { visitsInLeave } from '@/store/scheduleRules'
 import type { FixedSlot, FlexSlot, LeaveSlot, Schedules } from '@/store/types'
 
 type Tab = 'fixed' | 'leave' | 'flex'
@@ -36,7 +37,7 @@ export function PendingProfileBanner() {
 
 /** Lịch làm việc: cố định / nghỉ / linh hoạt (ảnh 075–086) */
 export function SchedulePage() {
-  const { schedules } = useClinicState()
+  const { schedules, visits, patients } = useClinicState()
   const { setSchedules } = useClinicActions()
   const toast = useToast()
   const sch = schedules ?? EMPTY
@@ -179,14 +180,19 @@ export function SchedulePage() {
                   return (
                     <div
                       key={c.iso}
-                      role="button"
-                      tabIndex={0}
+                      role={c.iso >= today ? 'button' : undefined}
+                      tabIndex={c.iso >= today ? 0 : undefined}
                       onClick={() => c.iso >= today && openAdd(c.iso)}
-                      onKeyDown={(e) => e.key === 'Enter' && c.iso >= today && openAdd(c.iso)}
+                      onKeyDown={(e) => {
+                        // Enter / Space trên lịch có sẵn (nút bên trong ô) chỉ mở lịch đó, không mở thêm hộp "Thêm"
+                        if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ') || c.iso < today) return
+                        e.preventDefault()
+                        openAdd(c.iso)
+                      }}
                       className={cn(
                         'thin-scroll min-h-[78px] overflow-y-auto border-r border-b border-line p-1.5 text-right text-[12px] transition-colors [&:nth-child(7n)]:border-r-0',
                         isToday && 'bg-accent-tint',
-                        !c.inMonth && !isToday && 'bg-canvas/70 text-ink-5',
+                        !c.inMonth && !isToday && 'bg-canvas/70 text-ink-4',
                         c.iso < today ? 'cursor-default bg-canvas/60' : 'cursor-pointer hover:bg-brand-wash',
                       )}
                       aria-label={`Ngày ${c.day}${c.iso >= today ? ' – bấm để thêm lịch' : ''}`}
@@ -195,7 +201,7 @@ export function SchedulePage() {
                         <span
                           className={cn(
                             'inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[12px] font-semibold tabular-nums',
-                            isToday ? 'bg-accent text-white' : c.inMonth ? 'text-ink-2' : 'text-ink-5',
+                            isToday ? 'bg-accent text-white' : c.inMonth ? 'text-ink-2' : 'text-ink-4',
                           )}
                         >
                           {c.day}
@@ -235,6 +241,7 @@ export function SchedulePage() {
       )}
       {editFixed && (
         <SlotEditModal
+          key={editFixed.id}
           title="Điều chỉnh lịch làm việc cố định"
           slot={editFixed}
           others={sch.fixed.filter((s) => s.weekday === editFixed.weekday && s.kind === editFixed.kind && s.enabled)}
@@ -251,6 +258,7 @@ export function SchedulePage() {
       )}
       {editFlex && (
         <SlotEditModal
+          key={editFlex.slot.id}
           title={editFlex.isNew ? 'Thêm lịch làm việc linh hoạt' : 'Điều chỉnh lịch làm việc linh hoạt'}
           slot={editFlex.slot}
           others={sch.flexible.filter((f) => f.date === editFlex.slot.date && f.enabled)}
@@ -265,8 +273,12 @@ export function SchedulePage() {
       )}
       {editLeave && (
         <LeaveModal
+          key={editLeave.leave.id}
           leave={editLeave.leave}
           onClose={() => setEditLeave(null)}
+          bookedIn={(l) =>
+            visitsInLeave(visits, l).map((v) => `${v.time} · ${patients.find((p) => p.id === v.patientId)?.fullName.toLocaleUpperCase('vi') ?? '—'} · ${v.code}`)
+          }
           onDelete={editLeave.isNew ? undefined : () => (save({ ...sch, leaves: sch.leaves.filter((l) => l.id !== editLeave.leave.id) }, 'Đã xoá lịch nghỉ'), setEditLeave(null))}
           onSave={(l) => {
             save({ ...sch, leaves: editLeave.isNew ? [...sch.leaves, l] : sch.leaves.map((x) => (x.id === l.id ? l : x)) }, editLeave.isNew ? 'Đã thêm lịch nghỉ' : 'Đã cập nhật lịch nghỉ')

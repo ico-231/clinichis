@@ -12,6 +12,8 @@ export interface SelectOption<T extends string = string> {
 
 interface SelectProps<T extends string> {
   label?: string
+  /** Tên cho trình đọc màn hình khi ô không có nhãn hiển thị */
+  ariaLabel?: string
   required?: boolean
   value: T
   options: SelectOption<T>[]
@@ -21,11 +23,14 @@ interface SelectProps<T extends string> {
   className?: string
   triggerClassName?: string
   disabled?: boolean
+  /** Chú thích nhỏ dưới ô (vd. lý do ô bị khoá) */
+  hint?: string
   menuMinWidth?: number
 }
 
 export function Select<T extends string>({
   label,
+  ariaLabel,
   required,
   value,
   options,
@@ -35,6 +40,7 @@ export function Select<T extends string>({
   className,
   triggerClassName,
   disabled,
+  hint,
   menuMinWidth,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false)
@@ -53,14 +59,14 @@ export function Select<T extends string>({
   }
 
   return (
-    <FieldShell label={label} required={required} error={error} className={className}>
+    <FieldShell label={label} required={required} error={error} hint={hint} className={className}>
       <button
         ref={anchorRef}
         type="button"
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={label ? `${label}: ${selected?.label ?? placeholder}` : undefined}
+        aria-label={label || ariaLabel ? `${label || ariaLabel}: ${selected?.label ?? placeholder}` : undefined}
         onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

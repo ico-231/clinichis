@@ -10,9 +10,9 @@ const CONTROL = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio])
  *
  * Dùng cho các khung trường kiểu "nhãn + children" — không cần sửa từng ô nhập bên trong.
  */
-export function useControlLabel<T extends HTMLElement = HTMLElement>(error?: string) {
+export function useControlLabel<T extends HTMLElement = HTMLElement>(error?: string, errorIdOverride?: string) {
   const labelId = useId()
-  const errorId = `${labelId}-err`
+  const errorId = errorIdOverride ?? `${labelId}-err`
   const ref = useRef<T>(null)
   useLayoutEffect(() => {
     const scope = ref.current?.parentElement

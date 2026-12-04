@@ -3,6 +3,35 @@ import type { ResultFile } from '@/store/types'
 /** Giới hạn tệp kết quả (lưu trong localStorage nên giữ nhỏ) */
 export const MAX_RESULT_FILES = 5
 export const MAX_FILE_BYTES = 2 * 1024 * 1024
+/**
+ * Hạn mức chung cho mọi ảnh / tệp kết quả CLS: bản demo lưu cả dữ liệu trong localStorage (~5 MB mỗi trang web), tệp
+ * lưu dạng base64 (to hơn ~1/3), phần còn lại để cho người bệnh, lượt khám… Vượt hạn mức thì chặn từ lúc thêm tệp.
+ */
+export const FILE_BUDGET_BYTES = 2.5 * 1024 * 1024
+
+type FileHolder = { images?: readonly Pick<ResultFile, 'size'>[]; files?: readonly Pick<ResultFile, 'size'>[] }
+type OrdersHolder = { id: string; paraclinicalOrders?: readonly { id: string; result?: FileHolder }[] }
+
+export const sumBytes = (list: readonly Pick<ResultFile, 'size'>[] = []) => list.reduce((s, f) => s + f.size, 0)
+
+/** Dung lượng ảnh / tệp kết quả đã lưu; bỏ qua phiếu đang sửa (phần đó tính theo bản đang soạn) */
+export function storedFileBytes(visits: readonly OrdersHolder[], except?: { visitId: string; orderId: string }): number {
+  let total = 0
+  for (const v of visits)
+    for (const o of v.paraclinicalOrders ?? []) {
+      if (except && v.id === except.visitId && o.id === except.orderId) continue
+      total += sumBytes(o.result?.images) + sumBytes(o.result?.files)
+    }
+  return total
+}
+
+/** Thêm tệp có vượt hạn mức không (used: đã dùng, kể cả bản đang soạn) */
+export const overBudget = (used: number, f: Pick<ResultFile, 'size'>) => used + f.size > FILE_BUDGET_BYTES
+
+export const overBudgetMessage = (f: Pick<ResultFile, 'name' | 'size'>, used: number) =>
+  `${f.name} (${formatBytes(f.size)}): vượt bộ nhớ tệp của bản demo — đã dùng ${formatBytes(used)} / ${formatBytes(FILE_BUDGET_BYTES)}. Xoá bớt ảnh / tệp kết quả cũ rồi thử lại.`
+
+export const budgetLabel = (used: number) => `Bộ nhớ tệp (bản demo): ${formatBytes(used)} / ${formatBytes(FILE_BUDGET_BYTES)}`
 
 const newId = () => `f_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 

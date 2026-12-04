@@ -28,6 +28,9 @@ export const ICD10: Diagnosis[] = [
   { code: 'J03.9', name: 'Viêm amidan cấp, không đặc hiệu' },
   { code: 'J05.0', name: 'Viêm thanh quản cấp tắc nghẽn [croup]' },
   { code: 'J06.9', name: 'Nhiễm trùng đường hô hấp trên cấp, không đặc hiệu' },
+  // Cúm: danh mục CLS có "Test nhanh cúm A/B" nên cần mã để ghi chẩn đoán có ICD (không phải gõ chữ tự do)
+  { code: 'J10.1', name: 'Cúm có biểu hiện hô hấp khác, đã định danh virus cúm theo mùa' },
+  { code: 'J11.1', name: 'Cúm có biểu hiện hô hấp khác, virus không được định danh' },
   { code: 'J18.9', name: 'Viêm phổi, không đặc hiệu' },
   { code: 'J20.9', name: 'Viêm phế quản cấp, không đặc hiệu' },
   { code: 'J21.9', name: 'Viêm tiểu phế quản cấp, không đặc hiệu' },

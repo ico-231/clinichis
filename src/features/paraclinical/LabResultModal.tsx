@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Eye, FileText, Image as ImageIcon, Plus, Trash2, UploadCloud } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -7,7 +7,7 @@ import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { currentUser } from '@/store/runtime'
 import { GENDER_LABEL } from '@/store/catalog'
 import { ageLabel, formatDateVN } from '@/lib/date'
-import { MAX_RESULT_FILES, formatBytes, toResultFile } from '@/lib/files'
+import { MAX_RESULT_FILES, budgetLabel, formatBytes, overBudget, overBudgetMessage, storedFileBytes, sumBytes, toResultFile } from '@/lib/files'
 import { cn } from '@/lib/cn'
 import type { ResultFile } from '@/store/types'
 
@@ -25,15 +25,25 @@ export function LabResultModal({ visitId, orderId, onClose }: { visitId: string;
   const [dragging, setDragging] = useState(false)
   const [touched, setTouched] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  // Hạn mức tệp chung của bản demo: tệp các phiếu khác + bản đang soạn của phiếu này
+  const otherBytes = useMemo(() => storedFileBytes(visits, { visitId, orderId }), [visits, visitId, orderId])
+  const usedBytes = otherBytes + sumBytes(files)
 
   const addFiles = async (list: File[]) => {
     const room = MAX_RESULT_FILES - files.length
     if (list.length > room) toast({ title: `Chỉ thêm được ${room} tệp nữa (tối đa ${MAX_RESULT_FILES})`, tone: 'warning' })
     setBusy(true)
     const added: ResultFile[] = []
+    let used = usedBytes
     for (const f of list.slice(0, room)) {
       try {
-        added.push(await toResultFile(f))
+        const rf = await toResultFile(f)
+        if (overBudget(used, rf)) {
+          toast({ title: 'Không thêm được tệp', description: overBudgetMessage(rf, used), tone: 'warning' })
+          continue
+        }
+        used += rf.size
+        added.push(rf)
       } catch (err) {
         toast({ title: (err as Error).message, tone: 'warning' })
       }
@@ -155,6 +165,7 @@ export function LabResultModal({ visitId, orderId, onClose }: { visitId: string;
             </ul>
           )}
           {busy && <p className="mt-2 text-xs text-ink-4">Đang xử lý tệp...</p>}
+          <p className="mt-2 text-xs text-ink-3 tabular-nums">{budgetLabel(usedBytes)}</p>
           <input
             ref={inputRef}
             type="file"

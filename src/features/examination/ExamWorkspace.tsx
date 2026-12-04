@@ -7,7 +7,7 @@ import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { remainingAmount, useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { GENDER_LABEL } from '@/store/catalog'
-import { paidLineKeys } from '@/store/billing'
+import { isVoidOrder, paidLineKeys } from '@/store/billing'
 import { ageLabel } from '@/lib/date'
 import { formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -23,7 +23,7 @@ import { DiagnosisSection } from './DiagnosisSection'
 import { PrescriptionSection } from './PrescriptionSection'
 import { QueuePanel } from './QueuePanel'
 import { OrderSheetDoc, PrescriptionDoc, PrintPreviewModal } from './PrintDocs'
-import { clsTotalOf, visitConsultationFee, draftFromVisit, draftToVisitPatch, serializeDraft, type ExamDraft } from './examDraft'
+import { clsTotalOf, visitConsultationFee, draftFromVisit, draftToVisitPatch, mergeOrderStatus, serializeDraft, type ExamDraft } from './examDraft'
 import type { ParaclinicalOrderItem, Visit } from '@/store/types'
 
 function withLiveResults(orders: ParaclinicalOrderItem[], live: ParaclinicalOrderItem[] = []) {
@@ -61,7 +61,8 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
 
   const [draft, setDraft] = useState<ExamDraft>(() => draftFromVisit(visit, patient.allergies))
   const [savedSnapshot, setSavedSnapshot] = useState(() => serializeDraft(draftFromVisit(visit, patient.allergies)))
-  const dirty = serializeDraft(draft) !== savedSnapshot
+  const draftSnapshot = useMemo(() => serializeDraft(draft), [draft])
+  const dirty = draftSnapshot !== savedSnapshot
   /** Lượt đã huỷ: chỉ xem, không lưu / hoàn thành / thu tiền */
   const readOnly = visit.status === 'cancelled'
   const update = useCallback((patch: Partial<ExamDraft>) => setDraft((d) => ({ ...d, ...patch })), [])
@@ -92,9 +93,15 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
   const th = 0 // Phạm vi chỉ kê đơn, không bán thuốc
   const tt = ck + cls + th
   const paidKeys = useMemo(() => paidLineKeys(visit), [visit])
+  // Công khám đã thu: không cho đổi dịch vụ (đổi giá sẽ sinh khoản chênh không thu / hoàn được)
+  const ckLockReason = (visit.consultationFee ?? 0) > 0 && paidKeys.has('consultation:ck') ? 'Đã thu tiền công khám nên không đổi được dịch vụ' : undefined
   const fullyPaid = remainingAmount({ payments: visit.payments, fee: tt }) === 0 && (tt > 0 || visit.paymentStatus === 'paid')
   // Lượt 0đ chưa có phiếu thu: không có gì để thu (trạng thái "Không thanh toán")
   const free = tt === 0 && !visit.payments.some((p) => p.kind === 'payment')
+
+  /** Chỉ định còn chờ kết quả (không tính chỉ định đã huỷ / NB không đến): nhắc khi hoàn thành để hẹn khám lại */
+  const pendingResults = liveDraft.orders.filter((o) => !isVoidOrder(o) && o.resultStatus !== 'has_result').length
+  const pendingNote = pendingResults ? `Còn ${pendingResults} chỉ định cận lâm sàng chờ kết quả: khi có kết quả, mở lại lượt khám để khám lại.` : ''
 
   /** Chỉ định không được xoá / sửa số lượng nữa: tiền đã thu hoặc phòng CLS đã làm */
   const lockedOrders = useMemo(() => {
@@ -158,10 +165,10 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
     persist(next, { status: 'done', finishedAt: now, startedAt: visit.startedAt ?? now, checkedInAt: visit.checkedInAt ?? now })
     toast({
       title: `Đã hoàn thành khám: ${patient.fullName}`,
-      description: draft.diagnoses.length ? `Chẩn đoán: ${draft.diagnoses.map((d) => d.code || d.name).join(', ')}` : 'Chưa nhập chẩn đoán',
+      description: [draft.diagnoses.length ? `Chẩn đoán: ${draft.diagnoses.map((d) => d.code || d.name).join(', ')}` : 'Chưa nhập chẩn đoán', pendingNote].filter(Boolean).join(' · '),
       tone: 'success',
     })
-  }, [draft, persist, toast, visit.startedAt, visit.checkedInAt, patient.fullName, scrollToSection, readOnly])
+  }, [draft, persist, toast, visit.startedAt, visit.checkedInAt, patient.fullName, scrollToSection, readOnly, pendingNote])
 
   const sendOrders = useCallback(() => {
     if (readOnly || !draft.orders.length) return
@@ -195,14 +202,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
   }
 
   const mergeOrders = (next: ParaclinicalOrderItem[]) => {
-    // giữ trạng thái gửi / kết quả của chỉ định đã có
-    const prev = new Map(draft.orders.map((o) => [`${o.providerId}:${o.serviceId}`, o]))
-    update({
-      orders: next.map((o) => {
-        const old = prev.get(`${o.providerId}:${o.serviceId}`)
-        return old ? { ...o, id: old.id, sentAt: old.sentAt, resultStatus: old.resultStatus, performStatus: old.performStatus, result: old.result } : o
-      }),
-    })
+    update({ orders: mergeOrderStatus(draft.orders, next) })
     setClsOpen(false)
   }
 
@@ -334,7 +334,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
           <div className="mx-auto max-w-[1400px] space-y-3">
             {/* Lượt đã huỷ: khoá mọi ô nhập / nút bên trong */}
             <fieldset disabled={readOnly} className="contents">
-              <InfoSection draft={draft} update={update} patient={patient} />
+              <InfoSection draft={draft} update={update} patient={patient} serviceLockReason={ckLockReason} />
               <ClinicalSections draft={draft} update={update} vitalErrors={vitalErrors} />
               <ParaclinicalSection
                 draft={liveDraft}
@@ -351,6 +351,9 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
                 draft={draft}
                 update={update}
                 sentAt={visit.exam?.prescriptionSentAt}
+                patientAllergies={patient.allergies}
+                patient={patient}
+                visitDate={draft.date}
                 onPrint={() => setPrintKind('prescription')}
                 onSend={() => setSendRxOpen(true)}
               />
@@ -429,7 +432,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
       <ConfirmDiscardModal
         open={confirmNoDx}
         title="Hoàn thành khi chưa có chẩn đoán?"
-        description="Lượt khám chưa có chẩn đoán. Bạn có thể quay lại nhập chẩn đoán (ICD-10) hoặc vẫn hoàn thành khám."
+        description={`Lượt khám chưa có chẩn đoán.${draft.prescription.length ? ' Đơn thuốc đã kê bắt buộc ghi chẩn đoán (TT 26/2025).' : ''} Bạn có thể quay lại nhập chẩn đoán (ICD-10) hoặc vẫn hoàn thành khám.${pendingNote ? ` ${pendingNote}` : ''}`}
         cancelLabel="Nhập chẩn đoán"
         confirmLabel="Vẫn hoàn thành"
         onCancel={() => {

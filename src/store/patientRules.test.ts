@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findDuplicatePatients } from './patientRules'
+import { findDuplicatePatients, patientRuleErrors } from './patientRules'
 import type { Patient } from './types'
 
 const p = (id: string, fullName: string, dob: string, phone: string) => ({ id, fullName, dob, phone }) as Patient
@@ -17,5 +17,29 @@ describe('findDuplicatePatients', () => {
   })
   it('bỏ qua chính hồ sơ đang sửa', () => {
     expect(findDuplicatePatients(list, { fullName: 'Nguyễn Minh An', dob: '2020-01-05', phone: '' }, 'a')).toEqual([])
+  })
+})
+
+describe('patientRuleErrors — luật chung form Tiếp nhận và ngăn Người bệnh', () => {
+  const T = '2026-12-04'
+  const base = { dob: '2000-01-01', relative: null }
+  it('bỏ trống CCCD / BHYT / email: không lỗi; người lớn không cần người thân', () => {
+    expect(patientRuleErrors({ ...base, cccd: '', insuranceNumber: '', email: '' }, T)).toEqual({})
+  })
+  it('CCCD 12 số, BHYT 2 chữ + 13 số, email có @ và tên miền', () => {
+    const e = patientRuleErrors({ ...base, cccd: '07920', insuranceNumber: 'TE179', email: 'me@x' }, T)
+    expect(Object.keys(e).sort()).toEqual(['cccd', 'email', 'insuranceNumber'])
+    expect(patientRuleErrors({ ...base, cccd: '079201001234', insuranceNumber: 'TE1790123456789', email: 'me@x.vn' }, T)).toEqual({})
+  })
+  it('dưới 16 tuổi không có người thân: lỗi relName; đủ 16 tuổi: không', () => {
+    expect(patientRuleErrors({ dob: '2015-06-01', relative: null }, T).relName).toMatch(/dưới 16 tuổi/)
+    expect(patientRuleErrors({ dob: '2010-12-04', relative: null }, T)).toEqual({})
+  })
+  it('có nhập người thân: cần họ tên, SĐT nếu có phải 10 số', () => {
+    expect(patientRuleErrors({ dob: '2015-06-01', relative: { name: '', phone: '0901' } }, T)).toEqual({
+      relName: 'Nhập họ tên người thân',
+      relPhone: 'Số điện thoại gồm 10 chữ số',
+    })
+    expect(patientRuleErrors({ dob: '2015-06-01', relative: { name: 'Lê Thị Mai', phone: '090 123 4567' } }, T)).toEqual({})
   })
 })

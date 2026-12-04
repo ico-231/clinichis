@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { DateRangePicker, presetRange, type DateRange } from '@/components/ui/DateRangePicker'
 import { DropdownMenu, MenuCheckItem, MenuItem, MenuLabel } from '@/components/ui/DropdownMenu'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { Drawer, Modal } from '@/components/ui/Modal'
 import { Pagination } from '@/components/ui/Pagination'
 import { Select } from '@/components/ui/Select'
@@ -24,7 +25,7 @@ import { ReceiptsTab } from '../visit/VisitInfoDrawer'
 import { ImagingResultEditor } from './ImagingResultEditor'
 import { LabResultModal } from './LabResultModal'
 import { ResultViewer } from './ResultViewer'
-import { PERFORM_STATUS, RESULT_FILTER_LABEL, performOf, resultStateOf, useOrderGroups, type OrderGroup, type ResultFilter } from './clsData'
+import { PERFORM_STATUS, RESULT_FILTER_LABEL, groupPayLabel, groupPerformTargets, performChoices, performOf, resultStateOf, useOrderGroups, type OrderGroup, type ResultFilter } from './clsData'
 import type { ParaclinicalOrderItem, PerformStatus } from '@/store/types'
 
 type OverviewCol = 'patient' | 'orderedAt' | 'performedAt' | 'payment' | 'total'
@@ -77,6 +78,8 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
   const [viewing, setViewing] = useState<{ visitId: string; orderId: string } | null>(null)
   const [receiptsFor, setReceiptsFor] = useState<OrderGroup | null>(null)
   const [printFor, setPrintFor] = useState<OrderGroup | null>(null)
+  /** Hỏi lại trước khi huỷ / báo NB không đến (chỉ định chưa thu sẽ thôi tính tiền) */
+  const [voidAsk, setVoidAsk] = useState<{ title: string; description: string; run: () => void } | null>(null)
 
   const filtered = useMemo(() => {
     const q = normalizeText(query)
@@ -85,7 +88,7 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
       if (providerId !== 'all' && g.providerId !== providerId) return false
       if (perform !== 'all' && !g.items.some((o) => performOf(o) === perform)) return false
       if (result !== 'all' && !g.items.some((o) => resultStateOf(o) === result)) return false
-      if (adv.payment !== 'all' && (adv.payment === 'paid') !== g.paid) return false
+      if (adv.payment !== 'all' && (adv.payment === 'paid' ? !g.paid : !g.charged || g.paid)) return false
       if (adv.orderedAt === 'external') return false // mọi chỉ định đều phát sinh tại phòng khám
       if (adv.performedAt !== 'all' && (adv.performedAt === 'internal') !== g.internal) return false
       if (q && !normalizeText(`${g.code} ${g.visit.code} ${g.patient.fullName} ${g.patient.phone}`).includes(q)) return false
@@ -101,13 +104,44 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
   const show = (c: OverviewCol) => overview.includes(c)
   const showD = (c: DetailCol) => detail.includes(c)
 
+  const isVoid = (to: PerformStatus) => to === 'cancelled' || to === 'no_show'
+  const askVoid = (to: PerformStatus, what: string, patientName: string, run: () => void) =>
+    setVoidAsk({
+      title: to === 'cancelled' ? 'Huỷ chỉ định?' : 'Báo người bệnh không đến?',
+      description: `${what} của ${patientName} sẽ chuyển sang "${PERFORM_STATUS[to].label}". Chỉ định chưa thu tiền sẽ không còn tính phí.`,
+      run,
+    })
+
   const setGroupPerform = (g: OrderGroup, to: PerformStatus) => {
-    g.items.filter((o) => performOf(o) !== 'cancelled').forEach((o) => updateOrder(g.visit.id, o.id, { performStatus: to }))
-    toast({ title: `${g.code} → ${PERFORM_STATUS[to].label}`, description: g.patient.fullName })
+    const targets = groupPerformTargets(g.items, to)
+    const kept = g.items.filter((o) => performOf(o) !== 'cancelled').length - targets.length
+    if (!targets.length) {
+      toast({ title: 'Không có chỉ định nào đổi được', description: 'Chỉ định đã có kết quả hoặc đã làm xong được giữ nguyên trạng thái', tone: 'warning' })
+      return
+    }
+    const run = () => {
+      targets.forEach((o) => updateOrder(g.visit.id, o.id, { performStatus: to }))
+      toast({
+        title: `${g.code} → ${PERFORM_STATUS[to].label}`,
+        description: `${g.patient.fullName}${kept > 0 ? ` · ${targets.length} chỉ định (giữ nguyên ${kept} chỉ định đã làm / đã có kết quả)` : ''}`,
+      })
+    }
+    if (isVoid(to)) askVoid(to, `${targets.length} chỉ định trong phiếu ${g.code}`, g.patient.fullName, run)
+    else run()
   }
   const setItemPerform = (g: OrderGroup, o: ParaclinicalOrderItem, to: PerformStatus) => {
-    updateOrder(g.visit.id, o.id, { performStatus: to })
-    toast({ title: `${o.name} → ${PERFORM_STATUS[to].label}` })
+    if (!performChoices(o).includes(to)) return
+    const run = () => {
+      updateOrder(g.visit.id, o.id, { performStatus: to })
+      toast({ title: `${o.name} → ${PERFORM_STATUS[to].label}` })
+    }
+    if (isVoid(to)) askVoid(to, `Chỉ định "${o.name}"`, g.patient.fullName, run)
+    else run()
+  }
+  /** Lựa chọn ở cấp phiếu: phiếu mà mọi chỉ định còn hiệu lực đều đã có kết quả thì chỉ còn "Hoàn thành" */
+  const groupChoices = (g: OrderGroup): PerformStatus[] => {
+    const active = g.items.filter((o) => performOf(o) !== 'cancelled')
+    return active.length && active.every((o) => o.resultStatus === 'has_result') ? ['done'] : (Object.keys(PERFORM_STATUS) as PerformStatus[])
   }
 
   const colCount = 3 + overview.length
@@ -184,7 +218,8 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
                   <th className="w-9" />
                   <th className="px-3 py-2.5 text-left font-semibold">Mã chỉ định</th>
                   <th className="px-3 py-2.5 text-left font-semibold">Trạng thái thực hiện</th>
-                  {show('patient') && <th className="px-3 py-2.5 text-left font-semibold">Người bệnh</th>}
+                  {/* min-w: màn hẹp (bảng cuộn ngang) tên người bệnh không bị bóp còn vài chữ một dòng */}
+                  {show('patient') && <th className="min-w-[180px] px-3 py-2.5 text-left font-semibold">Người bệnh</th>}
                   {show('orderedAt') && <th className="px-3 py-2.5 text-left font-semibold">Nơi chỉ định</th>}
                   {show('performedAt') && <th className="px-3 py-2.5 text-left font-semibold">Nơi thực hiện</th>}
                   {(show('total') || show('payment')) && <th className="px-3 py-2.5 text-right font-semibold">Tổng tiền</th>}
@@ -195,7 +230,22 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
                 {pageRows.length === 0 && (
                   <tr>
                     <td colSpan={colCount + 1}>
-                      <EmptyState />
+                      {query || providerId !== 'all' || perform !== 'all' || result !== 'all' || adv.payment !== 'all' || adv.orderedAt !== 'all' || adv.performedAt !== 'all' ? (
+                        <EmptyState
+                          description="Không có chỉ định phù hợp với bộ lọc hiện tại (trong khoảng ngày đã chọn)."
+                          action={
+                            <Button
+                              size="sm"
+                              variant="soft"
+                              onClick={() => (setQuery(''), setProviderId('all'), setPerform('all'), setResult('all'), setAdv({ payment: 'all', orderedAt: 'all', performedAt: 'all' }), setPage(1))}
+                            >
+                              Xoá bộ lọc
+                            </Button>
+                          }
+                        />
+                      ) : (
+                        <EmptyState description="Không có chỉ định trong khoảng ngày đã chọn." />
+                      )}
                     </td>
                   </tr>
                 )}
@@ -209,7 +259,7 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
                         </td>
                         <td className="px-3 py-2.5 font-semibold text-info-ink tabular-nums">{g.code}</td>
                         <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-                          <PerformMenu value={g.perform} onChange={(to) => setGroupPerform(g, to)} />
+                          <PerformMenu label={`phiếu ${g.code}`} value={g.perform} choices={groupChoices(g)} onChange={(to) => setGroupPerform(g, to)} />
                         </td>
                         {show('patient') && (
                           <td className="px-3 py-2.5">
@@ -234,15 +284,15 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
                         {(show('total') || show('payment')) && (
                           <td className="px-3 py-2.5 text-right">
                             {show('total') && <span className="block font-semibold text-ink tabular-nums">{formatNumber(g.total)}</span>}
-                            {show('payment') && <PayChip paid={g.paid} />}
+                            {show('payment') && <PayChip group={g} />}
                           </td>
                         )}
                         <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                           <span className="inline-flex gap-1.5">
-                            <IconBtn label="Xem phiếu thu" onClick={() => setReceiptsFor(g)}>
+                            <IconBtn label={`Xem phiếu thu ${g.code}`} onClick={() => setReceiptsFor(g)}>
                               <ReceiptText className="h-3.5 w-3.5" />
                             </IconBtn>
-                            <IconBtn label="In phiếu chỉ định" onClick={() => setPrintFor(g)}>
+                            <IconBtn label={`In phiếu chỉ định ${g.code}`} onClick={() => setPrintFor(g)}>
                               <Printer className="h-3.5 w-3.5" />
                             </IconBtn>
                           </span>
@@ -287,6 +337,19 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
           <OrderSheetDoc visit={printFor.visit} patient={printFor.patient} draft={{ ...draftFromVisit(printFor.visit), orders: printFor.items }} />
         )}
       </PrintPreviewModal>
+      <ConfirmDiscardModal
+        open={!!voidAsk}
+        danger
+        title={voidAsk?.title}
+        description={voidAsk?.description}
+        cancelLabel="Không"
+        confirmLabel="Xác nhận"
+        onCancel={() => setVoidAsk(null)}
+        onConfirm={() => {
+          voidAsk?.run()
+          setVoidAsk(null)
+        }}
+      />
     </div>
   )
 }
@@ -357,7 +420,7 @@ function GroupDetail({
                   {showD('amount') && <td className="py-2.5 text-right font-medium text-ink tabular-nums">{formatNumber(o.unitPrice * o.quantity)}</td>}
                   {showD('perform') && (
                     <td className="py-2.5 pl-4">
-                      <PerformMenu value={st} onChange={(to) => onPerform(o, to)} />
+                      <PerformMenu label={o.name} value={st} choices={performChoices(o)} onChange={(to) => onPerform(o, to)} />
                     </td>
                   )}
                   <td className="py-2.5">
@@ -369,11 +432,18 @@ function GroupDetail({
                   <td className="py-2.5 pr-3.5 text-right">
                     <span className="inline-flex gap-1.5">
                       {has && (
-                        <Button size="sm" variant="ghost" onClick={() => onView(o)}>
+                        <Button size="sm" variant="ghost" onClick={() => onView(o)} aria-label={`Xem kết quả ${o.name}`}>
                           Xem
                         </Button>
                       )}
-                      <Button size="sm" variant="outline" disabled={locked} leftIcon={has ? <Pencil className="h-3.5 w-3.5" /> : <Upload className="h-3.5 w-3.5" />} onClick={() => onEdit(o)}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={locked}
+                        leftIcon={has ? <Pencil className="h-3.5 w-3.5" /> : <Upload className="h-3.5 w-3.5" />}
+                        onClick={() => onEdit(o)}
+                        aria-label={`${has ? 'Cập nhật kết quả' : 'Trả kết quả'} ${o.name}`}
+                      >
                         {has ? 'Cập nhật kết quả' : 'Trả kết quả'}
                       </Button>
                     </span>
@@ -415,24 +485,38 @@ function GroupDetail({
   )
 }
 
-function PerformMenu({ value, onChange }: { value: PerformStatus; onChange: (to: PerformStatus) => void }) {
+/** `label`: tên dịch vụ / mã phiếu để trình đọc màn hình phân biệt các nút trạng thái giống nhau trên từng dòng */
+function PerformMenu({ label, value, choices, onChange }: { label: string; value: PerformStatus; choices: PerformStatus[]; onChange: (to: PerformStatus) => void }) {
   const tone = PERFORM_STATUS[value].tone
+  const chip = cn(
+    'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap',
+    tone === 'orange' && 'bg-accent-soft text-accent-strong',
+    tone === 'blue' && 'bg-info-tint text-info-ink',
+    tone === 'green' && 'bg-brand-soft text-brand-ink',
+    tone === 'gray' && 'bg-subtle text-ink-3',
+  )
+  // Đã có kết quả: trạng thái cố định "Hoàn thành", không mở menu
+  if (choices.length <= 1 && choices[0] === value) {
+    return (
+      <span className={chip} title="Đã có kết quả nên giữ trạng thái Hoàn thành">
+        <Check className="h-3 w-3" />
+        {PERFORM_STATUS[value].label}
+      </span>
+    )
+  }
   return (
     <DropdownMenu
       align="start"
       className="w-44"
-      renderTrigger={({ ref, toggle }) => (
+      renderTrigger={({ ref, toggle, open }) => (
         <button
           ref={ref}
           type="button"
           onClick={toggle}
-          className={cn(
-            'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap transition-opacity hover:opacity-90',
-            tone === 'orange' && 'bg-accent-soft text-accent-strong',
-            tone === 'blue' && 'bg-info-tint text-info-ink',
-            tone === 'green' && 'bg-brand-soft text-brand-ink',
-            tone === 'gray' && 'bg-subtle text-ink-3',
-          )}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={`Trạng thái thực hiện ${label}: ${PERFORM_STATUS[value].label}`}
+          className={cn(chip, 'transition-opacity hover:opacity-90')}
         >
           {value === 'done' ? <Check className="h-3 w-3" /> : <Hourglass className="h-3 w-3" />}
           {PERFORM_STATUS[value].label}
@@ -440,7 +524,7 @@ function PerformMenu({ value, onChange }: { value: PerformStatus; onChange: (to:
         </button>
       )}
     >
-      {(Object.keys(PERFORM_STATUS) as PerformStatus[]).map((k) => (
+      {choices.map((k) => (
         <MenuItem key={k} danger={k === 'cancelled'} onSelect={() => k !== value && onChange(k)} shortcut={k === value ? <Check className="h-3.5 w-3.5 text-brand-ink" /> : undefined}>
           {PERFORM_STATUS[k].label}
         </MenuItem>
@@ -449,8 +533,17 @@ function PerformMenu({ value, onChange }: { value: PerformStatus; onChange: (to:
   )
 }
 
-function PayChip({ paid }: { paid: boolean }) {
-  return <span className={cn('mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold', paid ? 'bg-brand-soft text-brand-ink' : 'bg-accent-soft text-accent-strong')}>{paid ? 'Đã thanh toán' : 'Chưa thanh toán'}</span>
+function PayChip({ group }: { group: OrderGroup }) {
+  return (
+    <span
+      className={cn(
+        'mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold',
+        !group.charged ? 'bg-subtle text-ink-3' : group.paid ? 'bg-brand-soft text-brand-ink' : 'bg-accent-soft text-accent-strong',
+      )}
+    >
+      {groupPayLabel(group)}
+    </span>
+  )
 }
 
 function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {

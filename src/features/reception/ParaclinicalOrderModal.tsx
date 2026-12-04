@@ -52,6 +52,15 @@ export function ParaclinicalOrderModal(props: ParaclinicalOrderModalProps) {
 
 const NO_LOCKS = new Map<string, string>()
 
+/**
+ * Áp combo lên chỉ định đã có cùng dịch vụ: lấy số lượng lớn hơn, trừ chỉ định đã khoá
+ * (đã thu tiền / phòng CLS đang hoặc đã làm) thì giữ nguyên để tiền thu khớp số lượng.
+ */
+export function comboQuantity(order: ParaclinicalOrderItem, comboQty: number, locked: Map<string, string>): ParaclinicalOrderItem {
+  if (locked.has(order.id)) return order
+  return { ...order, quantity: Math.max(order.quantity, comboQty) }
+}
+
 function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = NO_LOCKS }: ParaclinicalOrderModalProps) {
   const { defaultProviderId, paraclinicalCombos } = useClinicState()
   const { setDefaultProvider, saveParaclinicalCombo } = useClinicActions()
@@ -158,7 +167,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
         if (!svc) continue
         const existingIdx = next.findIndex((o) => o.serviceId === svc.id)
         if (existingIdx >= 0) {
-          next[existingIdx] = { ...next[existingIdx], quantity: Math.max(next[existingIdx].quantity, ci.quantity) }
+          next[existingIdx] = comboQuantity(next[existingIdx], ci.quantity, locked)
         } else {
           next.push({
             id: `ord_${svc.id}_${Math.random().toString(36).slice(2, 6)}`,
@@ -462,7 +471,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
                                 e.stopPropagation()
                                 toggleService(svc)
                               }}
-                              aria-label={selected ? 'Bỏ chọn' : 'Thêm chỉ định'}
+                              aria-label={`${selected ? 'Bỏ chọn' : 'Thêm chỉ định'} ${svc.name}`}
                               className={cn(
                                 'flex h-8 w-8 items-center justify-center rounded-full transition',
                                 selected
@@ -622,7 +631,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
                                         onClick={() => updateQuantity(item.id, -1)}
                                         disabled={item.quantity <= 1 || locked.has(item.id)}
                                         className="flex h-full w-6 items-center justify-center text-ink-4 hover:text-ink disabled:opacity-35"
-                                        aria-label="Giảm số lượng"
+                                        aria-label={`Giảm số lượng ${item.name}`}
                                       >
                                         <Minus className="h-3 w-3" />
                                       </button>
@@ -634,7 +643,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
                                         onClick={() => updateQuantity(item.id, 1)}
                                         disabled={locked.has(item.id)}
                                         className="flex h-full w-6 items-center justify-center text-ink-4 hover:text-ink disabled:opacity-35"
-                                        aria-label="Tăng số lượng"
+                                        aria-label={`Tăng số lượng ${item.name}`}
                                       >
                                         <Plus className="h-3 w-3" />
                                       </button>
@@ -648,7 +657,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
                                         type="button"
                                         onClick={() => removeOrder(item.id)}
                                         className="rounded p-1 text-danger-ink transition hover:bg-danger-soft hover:text-danger-ink"
-                                        aria-label="Xoá chỉ định"
+                                        aria-label={`Xoá chỉ định ${item.name}`}
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />
                                       </button>

@@ -1,4 +1,5 @@
 import { normalizeText } from '@/lib/format'
+import { ageInYears, todayISO } from '@/lib/date'
 import type { Patient } from './types'
 
 /**
@@ -13,4 +14,26 @@ export function findDuplicatePatients(patients: Patient[], input: { fullName: st
   return patients.filter(
     (p) => p.id !== excludeId && normalizeText(p.fullName).replace(/\s+/g, ' ').trim() === name && ((!!input.dob && p.dob === input.dob) || (!!phone && (p.phone === phone || p.relative?.phone?.replace(/\D/g, '') === phone))),
   )
+}
+
+/**
+ * Luật kiểm tra hồ sơ dùng chung cho ngăn Người bệnh và form Tiếp nhận (Q-1: hai nơi phải kiểm như nhau, nếu không hồ sơ tạo ở quầy
+ * sau này sửa ở ngăn Người bệnh không lưu được). `relative` = null khi không khai người thân.
+ * Bé dưới 16 tuổi bắt buộc có người thân (đơn thuốc bé dưới 72 tháng còn phải ghi họ tên bố / mẹ — TT 26/2025).
+ */
+export function patientRuleErrors(
+  f: { dob: string; cccd?: string; insuranceNumber?: string; email?: string; relative: { name: string; phone: string } | null },
+  today: string = todayISO(),
+): Record<string, string> {
+  const e: Record<string, string> = {}
+  if (f.cccd?.trim() && !/^\d{12}$/.test(f.cccd.trim())) e.cccd = 'CCCD gồm 12 chữ số'
+  if (f.insuranceNumber?.trim() && !/^[A-Za-z]{2}\d{13}$/.test(f.insuranceNumber.trim())) e.insuranceNumber = 'Mã BHYT gồm 15 ký tự (vd: TE1790123456789)'
+  if (f.email?.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim())) e.email = 'Email không hợp lệ'
+  if (f.relative) {
+    if (!f.relative.name.trim()) e.relName = 'Nhập họ tên người thân'
+    if (f.relative.phone.trim() && !/^0\d{9}$/.test(f.relative.phone.replace(/\D/g, ''))) e.relPhone = 'Số điện thoại gồm 10 chữ số'
+  } else if (f.dob && f.dob <= today && ageInYears(f.dob, today) < 16) {
+    e.relName = 'Người bệnh dưới 16 tuổi cần thông tin người thân'
+  }
+  return e
 }

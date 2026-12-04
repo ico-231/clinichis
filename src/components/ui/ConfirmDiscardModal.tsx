@@ -40,8 +40,10 @@ export function ConfirmDiscardModal({
           <h3 id={titleId} className="text-[15.5px] font-bold text-ink">{title}</h3>
           <p id={descId} className="mt-1.5 text-[13px] leading-relaxed text-ink-3">{description}</p>
           <div className="mt-5 flex items-center justify-end gap-2">
+            {/* Focus sẵn nút an toàn: Enter nhầm không xoá / không bỏ thay đổi */}
             <button
               type="button"
+              autoFocus
               onClick={onCancel}
               className="inline-flex h-9 items-center justify-center rounded-[10px] border border-line-strong bg-surface px-4 text-[13px] font-semibold text-ink transition hover:bg-subtle"
             >
@@ -49,7 +51,6 @@ export function ConfirmDiscardModal({
             </button>
             <button
               type="button"
-              autoFocus
               onClick={onConfirm}
               className={`inline-flex h-9 items-center justify-center rounded-[10px] px-5 text-[13px] font-semibold text-white shadow-xs transition ${danger ? 'bg-danger hover:bg-danger-hover' : 'bg-brand hover:bg-brand-strong'}`}
             >

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { CalendarDays, Check, ChevronDown, ChevronsUpDown, Search, X } from 'lucide-react'
 import { Popover } from '@/components/ui/Popover'
 import { cn } from '@/lib/cn'
 import { formatNumber, normalizeText } from '@/lib/format'
-import { parseISODate, toISODate, todayISO, WEEKDAYS_VN } from '@/lib/date'
+import { isoToTyped, parseISODate, readTypedDate, toISODate, todayISO, WEEKDAYS_VN } from '@/lib/date'
 import { useControlLabel } from '@/lib/useControlLabel'
 
 export function CardSectionHeader({
@@ -31,8 +31,9 @@ export function CardSectionHeader({
   )
 }
 
-export function FieldLabel({ label, required }: { label: string; required?: boolean }) {
-  const { ref, labelId } = useControlLabel<HTMLLabelElement>()
+/** Nhãn trên ô; có `error` + `errorId` thì ô nhập đi kèm được đánh dấu lỗi và trỏ tới dòng lỗi (trình đọc màn hình) */
+export function FieldLabel({ label, required, error, errorId }: { label: string; required?: boolean; error?: string; errorId?: string }) {
+  const { ref, labelId } = useControlLabel<HTMLLabelElement>(error, errorId)
   return (
     <label ref={ref} id={labelId} className="block text-[12.5px] font-semibold text-ink">
       {label}
@@ -63,9 +64,10 @@ export function UnderlineInput({
   className,
   ...props
 }: UnderlineInputProps) {
+  const errorId = useId()
   return (
     <div className={wrapperClassName}>
-      <FieldLabel label={label} required={required} />
+      <FieldLabel label={label} required={required} error={error} errorId={errorId} />
       <div className="relative mt-0.5 flex items-center">
         <input
           {...props}
@@ -79,7 +81,9 @@ export function UnderlineInput({
         {rightSlot && <div className="absolute right-2 flex items-center">{rightSlot}</div>}
       </div>
       {error ? (
-        <p className="mt-1 text-[11px] text-danger-ink">{error}</p>
+        <p id={errorId} className="mt-1 text-[11px] text-danger-ink">
+          {error}
+        </p>
       ) : helper ? (
         <p className="mt-1 text-[11px] text-ink-4">{helper}</p>
       ) : null}
@@ -170,6 +174,10 @@ export function UnderlineSelect<T extends string>({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const selected = options.find((o) => o.value === value)
+  const uid = useId()
+  const listId = `${uid}-list`
+  const errorId = `${uid}-err`
+  const optionId = (i: number) => `${uid}-opt-${i}`
 
   const filtered = useMemo(() => {
     if (!searchable || !query.trim()) return options
@@ -185,18 +193,52 @@ export function UnderlineSelect<T extends string>({
     triggerRef.current?.focus()
   }
 
+  const openList = () => {
+    setQuery('')
+    setActive(Math.max(0, options.findIndex((o) => o.value === value)))
+    setOpen(true)
+  }
+
+  const moveTo = (next: number) => {
+    const i = Math.max(0, Math.min(filtered.length - 1, next))
+    setActive(i)
+    listRef.current?.children[i]?.scrollIntoView({ block: 'nearest' })
+  }
+
   /** ↑/↓ chọn dòng, Enter xác nhận – gõ tìm rồi Enter là chọn ngay kết quả đầu */
   const onSearchKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
-      const next = Math.max(0, Math.min(filtered.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1)))
-      setActive(next)
-      listRef.current?.children[next]?.scrollIntoView({ block: 'nearest' })
+      moveTo(active + (e.key === 'ArrowDown' ? 1 : -1))
     } else if (e.key === 'Enter') {
       e.preventDefault()
       const opt = filtered[active]
       if (opt) pick(opt.value)
     }
+  }
+
+  /** Ô không có tìm kiếm: focus ở nút, ↓/↑ mở và chọn dòng, Enter / Space xác nhận, Tab đóng */
+  const onTriggerKey = (e: KeyboardEvent) => {
+    if (searchable) return
+    const k = e.key
+    if (!open) {
+      if (k === 'ArrowDown' || k === 'ArrowUp') {
+        e.preventDefault()
+        openList()
+      }
+      return
+    }
+    if (k === 'ArrowDown' || k === 'ArrowUp') {
+      e.preventDefault()
+      moveTo(active + (k === 'ArrowDown' ? 1 : -1))
+    } else if (k === 'Home' || k === 'End') {
+      e.preventDefault()
+      moveTo(k === 'Home' ? 0 : filtered.length - 1)
+    } else if (k === 'Enter' || k === ' ') {
+      e.preventDefault()
+      const opt = filtered[active]
+      if (opt) pick(opt.value)
+    } else if (k === 'Tab') setOpen(false)
   }
 
   return (
@@ -206,11 +248,16 @@ export function UnderlineSelect<T extends string>({
         ref={triggerRef}
         type="button"
         disabled={disabled}
-        onClick={() => {
-          setQuery('')
-          setActive(Math.max(0, options.findIndex((o) => o.value === value)))
-          setOpen((o) => !o)
-        }}
+        role="combobox"
+        aria-label={`${label}: ${selected ? selected.label : placeholder}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open && !searchable && filtered[active] ? optionId(active) : undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        onKeyDown={onTriggerKey}
+        onClick={() => (open ? setOpen(false) : openList())}
         className={cn(
           underlineBase,
           'mt-0.5 flex items-center justify-between gap-1 text-left',
@@ -223,7 +270,11 @@ export function UnderlineSelect<T extends string>({
         </span>
         <Icon className="h-3.5 w-3.5 shrink-0 text-ink-5" />
       </button>
-      {error && <p className="mt-1 text-[11px] text-danger-ink">{error}</p>}
+      {error && (
+        <p id={errorId} className="mt-1 text-[11px] text-danger-ink">
+          {error}
+        </p>
+      )}
 
       <Popover
         open={open}
@@ -245,6 +296,8 @@ export function UnderlineSelect<T extends string>({
               onKeyDown={onSearchKey}
               placeholder="Tìm nhanh..."
               aria-label="Tìm nhanh"
+              aria-controls={listId}
+              aria-activedescendant={filtered[active] ? optionId(active) : undefined}
               className="w-full bg-transparent text-[12.5px] text-ink outline-none placeholder:text-ink-4"
             />
             {query && (
@@ -254,18 +307,22 @@ export function UnderlineSelect<T extends string>({
             )}
           </div>
         )}
-        <div ref={listRef} className="thin-scroll max-h-60 overflow-y-auto">
+        <div ref={listRef} id={listId} role="listbox" aria-label={label} className="thin-scroll max-h-60 overflow-y-auto">
           {filtered.map((opt, i) => {
             const isSel = opt.value === value
             return (
               <button
                 key={opt.value}
+                id={optionId(i)}
                 type="button"
+                role="option"
+                aria-selected={isSel}
+                tabIndex={-1}
                 onClick={() => pick(opt.value)}
-                onMouseEnter={() => searchable && setActive(i)}
+                onMouseEnter={() => setActive(i)}
                 className={cn(
                   'flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-[13px] transition hover:bg-subtle',
-                  searchable && i === active && 'bg-subtle',
+                  i === active && 'bg-subtle',
                   isSel ? 'bg-brand-tint/60 font-medium text-brand-ink' : 'text-ink',
                 )}
               >
@@ -306,42 +363,21 @@ export function UnderlineDateField({
   className?: string
 }) {
   const [open, setOpen] = useState(false)
-  const [text, setText] = useState(() => isoToDisplay(value))
+  const errorId = useId()
+  const [text, setText] = useState(() => isoToTyped(value))
   const [cursor, setCursor] = useState(() => parseISODate(value || todayISO()))
   const [view, setView] = useState<'days' | 'months' | 'years'>('days')
   const wrapRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    setText(isoToDisplay(value))
+    setText(isoToTyped(value))
   }, [value])
 
   const handleInput = (raw: string) => {
-    const digits = raw.replace(/\D/g, '').slice(0, 8)
-    let formatted = digits
-    if (digits.length > 4) formatted = `${digits.slice(0, 2)} / ${digits.slice(2, 4)} / ${digits.slice(4)}`
-    else if (digits.length > 2) formatted = `${digits.slice(0, 2)} / ${digits.slice(2)}`
-    setText(formatted)
-    if (digits.length === 0) {
-      onChange('')
-      return
-    }
-    if (digits.length === 8) {
-      const dd = Number(digits.slice(0, 2))
-      const mm = Number(digits.slice(2, 4))
-      const yyyy = Number(digits.slice(4, 8))
-      const dt = new Date(yyyy, mm - 1, dd)
-      if (
-        yyyy >= 1900 &&
-        dt.getFullYear() === yyyy &&
-        dt.getMonth() === mm - 1 &&
-        dt.getDate() === dd
-      ) {
-        const iso = toISODate(dt)
-        if ((!min || iso >= min) && (!max || iso <= max)) {
-          onChange(iso)
-        }
-      }
-    }
+    const { text: typed, iso } = readTypedDate(raw, min, max)
+    setText(typed)
+    if (!typed) onChange('')
+    else if (iso) onChange(iso)
   }
 
   const today = todayISO()
@@ -359,7 +395,7 @@ export function UnderlineDateField({
 
   return (
     <div className={className}>
-      <FieldLabel label={label} required={required} />
+      <FieldLabel label={label} required={required} error={error} errorId={errorId} />
       <div
         ref={wrapRef}
         className={cn(
@@ -372,7 +408,7 @@ export function UnderlineDateField({
         <input
           value={text}
           onChange={(e) => handleInput(e.target.value)}
-          onBlur={() => setText(isoToDisplay(value))}
+          onBlur={() => setText(isoToTyped(value))}
           placeholder="dd / mm / yyyy"
           inputMode="numeric"
           className="w-full bg-transparent text-[13px] text-ink tabular-nums outline-none placeholder:text-ink-4"
@@ -390,7 +426,11 @@ export function UnderlineDateField({
           <CalendarDays className="h-3.5 w-3.5" />
         </button>
       </div>
-      {error && <p className="mt-1 text-[11px] text-danger-ink">{error}</p>}
+      {error && (
+        <p id={errorId} className="mt-1 text-[11px] text-danger-ink">
+          {error}
+        </p>
+      )}
 
       <Popover open={open} onClose={() => setOpen(false)} anchorRef={wrapRef} className="w-[252px] p-3">
         <div className="select-none">
@@ -513,12 +553,6 @@ export function UnderlineDateField({
       </Popover>
     </div>
   )
-}
-
-function isoToDisplay(iso: string) {
-  if (!iso) return ''
-  const [y, m, d] = iso.slice(0, 10).split('-')
-  return d && m && y ? `${d} / ${m} / ${y}` : ''
 }
 
 /** Ô chỉ số sinh hiệu gạch chân có đơn vị */

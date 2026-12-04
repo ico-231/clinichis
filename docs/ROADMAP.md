@@ -222,3 +222,49 @@ Giữ nguyên nghiệp vụ, trường và luồng của 1.0; chỉ thay lớp n
     Hai mã cùng chuỗi không gây lỗi trong app: mọi chỗ hiển thị đều ghi rõ "Mã phiếu" / "Mã khám", không có khoá React hay tra cứu nào dùng chung hai loại mã.
   - **Phát hiện, chờ người dùng quyết:** ảnh 042 có phần số thứ tự **8 chữ số** (độ dài tối thiểu 8 ở ảnh 159), app đang tạo 7 chữ số
     (`RUNTIME.seqDigits = codeMinLength − 1` trong `catalogSync.ts`).
+
+## Giai đoạn Q — Hoàn thiện tự chủ theo vòng (nhánh `auto/hoan-thien`, từ 03/12/2026)
+
+`[CC]` làm trong worktree riêng `clinic-auto/`, tách từ `ui/2026-11` @ `f9fa69b`; chỉ hoàn thiện tính năng sẵn có, không thêm màn / trường /
+trạng thái. Chi tiết từng mục, commit và việc chờ người dùng quyết: `docs/PM_BACKLOG.md`.
+
+- [x] Q1. `[CC]` (03–04/12) Vòng 1 — 43 mục:
+  - **Tiền / trạng thái / dữ liệu (P0):** khoá Công khám khi đã thu; chỉ định có kết quả không huỷ được; chỉ định nhập ở quầy tới phòng CLS;
+    chia doanh thu Công khám / CLS đúng khi có tạm thu; nhiều tab không ghi đè nhau; tab mở qua đêm không dời ngày lượt; chọn khoảng ngày tuỳ chọn.
+  - **Luồng (P1):** cảnh báo dị ứng theo hồ sơ; combo không tăng chỉ định đã thu; không sinh phiếu thu 0đ; chỉ định huỷ / NB không đến hiện rõ,
+    không tính tiền, chỉ định lại được; Dịch vụ chưa thu trừ tạm thu; đặt lịch ngày tới là lịch đặt trước; hoàn thành khi còn chờ kết quả có
+    nhắc; hỏi lại trước khi bỏ thay đổi / ghi đè / xoá hàng loạt; đổi ngày khám cấp lại STT; số lượng thuốc không làm tròn sai; ngày tạo hồ sơ
+    theo giờ máy; sửa hồ sơ từ ngăn lượt dùng đúng ngăn Người bệnh; bản in nhiều trang; store tự chặn chuyển trạng thái sai / thu trùng;
+    hoàn tiền mặc định theo cách khách trả.
+  - **Bàn phím / trình đọc màn hình:** focus trả về nút mở; hộp thoại luôn nhận focus và giữ Tab; Enter lưu ở hộp sửa; chuyển màn đưa focus
+    vào nội dung; ô chọn ở Tiếp nhận dùng phím được; ô lỗi đánh dấu, Lưu đưa tới ô lỗi đầu; ô ngày gõ thẳng được; nhãn từng dòng cụ thể;
+    `aria-sort`; một `h1` ở màn khám.
+  - **Giao diện:** thông báo nổi không che thanh nút cuối màn; tên dài rê chuột xem đủ; chữ mờ đủ tương phản; cột tiền căn phải; trạng thái
+    trống khi lọc có nút xoá lọc; tiền một kiểu "150.000đ"; điện thoại: Hồ sơ người bệnh, Bệnh án, kết quả CĐHA xếp dọc, khung `h-dvh`.
+  - **Hiệu năng / mã:** màn khám gõ không chậm khi có ảnh; doanh thu tính một lần; bỏ mã chết.
+  - Tổng 179 test Vitest + 29 test E2E. Đã chạy tay ca đủ luồng và đối chiếu Tổng quan / Doanh thu / Báo cáo CLS khớp nhau.
+- [x] Q2. `[CC]` (04/12) Vòng 2 — 5 mục, phần lớn thấy khi chạy tay ca đủ luồng: thông báo nổi không đè chân hộp Thu tiền / phiếu thu
+  (chỉ né thanh nút của lớp phủ trên cùng, đo lại khi hộp mở / đóng); form Tiếp nhận còn lỗi thì đưa con trỏ tới ô lỗi đầu; ô tìm chẩn đoán
+  xoá chữ đã dùng khi đóng danh sách; điện thoại: cột Người bệnh ở danh sách CLS không bị bóp; hộp Thêm chỉ định CLS đọc kèm tên dịch vụ.
+  Chạy tay ca thứ hai (hoàn thành trước, thu sau; giảm % theo dòng; chuyển khoản) — Tổng quan / Doanh thu / Báo cáo CLS khớp. 180 Vitest + 30 E2E.
+- [x] Q3. `[CC]` (04/12) Vòng 3 — 7 mục: Bệnh án dùng ô ngày "dd / mm / yyyy" chung (thay ô ngày của trình duyệt), ô Ngày tạo không bị cắt
+  ở màn hẹp / điện thoại, nhãn gắn vào từng ô, ô chẩn đoán có tên riêng; danh sách CLS: nút trả / xem kết quả, trạng thái từng dòng đọc kèm
+  tên dịch vụ; danh mục ICD thêm mã cúm J10.1 / J11.1; ô chọn còn thiếu tên ở Lịch làm việc / Thiết lập CLS; ô giảm giá ở Thu tiền dừng ở giá
+  dòng / tổng tiền / 100%. Thử huỷ lượt đã thu + hoàn tiền và chạy tay ca thứ ba (khách đặt lịch đã trả trước → xét nghiệm → thu lần hai →
+  bệnh án) — Tổng quan / Doanh thu / Hoá đơn / Báo cáo CLS khớp. 182 Vitest + 33 E2E.
+- [x] Q4. `[CC]` (04/12) Vòng 4 — 2 mục, rồi dừng (không còn P0/P1): Sổ khám bệnh ghi tên in hoa đồng đều như ảnh 151; Hồ sơ người bệnh:
+  ô tick Toa thuốc / CLS chỉ-để-xem không nhận Tab. Chạy tay ca thứ tư (lượt miễn phí + CLS có thu, tiền mặt có tiền thừa, chẩn đoán J11.1) —
+  các báo cáo khớp. 182 Vitest + 34 E2E. Tổng đợt: 57 mục, 0 bỏ; chờ người dùng quyết Q-1 … Q-3 (xem `docs/PM_BACKLOG.md`).
+- [x] Q5. `[CC]` (04/12) Vòng 5 — nghiệp vụ theo quy định Việt Nam cho phòng khám nhỏ / vừa (người dùng yêu cầu), 7 mục: đơn thuốc in đủ mục
+  TT 26/2025/TT-BYT từ dữ liệu sẵn có (số định danh / CCCD, số tháng tuổi và bố / mẹ / người giám hộ cho bé dưới 72 tháng, đường dùng + số lần /
+  ngày, "06 Gói", hạn lĩnh thuốc 05 ngày); nhắc khi kê đơn thiếu chẩn đoán / cân nặng / người thân, kê quá 30 ngày (chỉ nhắc); một quy tắc huỷ
+  lượt cho bảng / ngăn chi tiết / store, cảnh báo + mặc định không hoàn khi đã làm CLS; hỏi lại khi bé đã có lượt mở trong ngày; ngày khám không
+  được trước hôm nay, Khám bệnh chỉ cho hôm nay. Chạy tay ca thứ năm, báo cáo khớp. 194 Vitest + 35 E2E. Chờ quyết thêm Q-4 (hoàn tiền theo
+  dòng), Q-5 (liên thông đơn thuốc quốc gia).
+- [x] Q6. `[CC]` (04/12) Vòng 6 — 1 mục rồi dừng (không còn P0/P1): lịch nghỉ và lượt hẹn nhìn thấy nhau (form Tiếp nhận nhắc khi giờ khám
+  trùng lịch nghỉ; hộp Lịch nghỉ liệt kê lượt đã hẹn trong khung). 196 Vitest + 35 E2E.
+- [x] Q7. `[CC]` (04/12) Vòng 7 — làm theo quyết định của người dùng (Q-1 … Q-4 chọn a): form Tiếp nhận kiểm CCCD / Mã BHYT / email /
+  người thân như ngăn Người bệnh (bé dưới 16 tuổi bắt buộc người thân); báo cáo Dịch vụ chưa thu nhóm Ngày › Bác sĩ › Người bệnh như ảnh 142;
+  hạn mức chung 2,5 MB cho ảnh / tệp kết quả CLS (chặn từ lúc thêm, hiện đã dùng bao nhiêu); hoàn tiền theo từng dòng khi huỷ lượt (mặc định
+  dòng chưa làm) và hoàn được sau khi đã huỷ, Doanh thu / Hoá đơn / phiếu thu phân biệt hoàn hết / hoàn một phần. 208 Vitest + 37 E2E.
+  Q-5 (liên thông đơn thuốc quốc gia) để sau, khi làm chỉ mô phỏng.

@@ -10,7 +10,7 @@ import { Pagination } from '@/components/ui/Pagination'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { GENDER_LABEL } from '@/store/catalog'
-import { addDays, ageInYears, ageLabel, formatDateVN, todayISO } from '@/lib/date'
+import { addDays, ageInYears, ageLabel, formatDateVN, localDateOf, todayISO } from '@/lib/date'
 import { formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { PatientFormDrawer } from './PatientFormDrawer'
@@ -52,7 +52,7 @@ export function PatientsPage() {
     const q = normalizeText(query)
     const digits = q.replace(/\D/g, '')
     const list = patients.filter((p) => {
-      const created = p.createdAt.slice(0, 10)
+      const created = localDateOf(p.createdAt)
       const lv = lastVisit.get(p.id)?.slice(0, 10)
       const inRange = (d?: string) => !!d && d >= from && d <= to
       // Có từ khoá thì tìm trên toàn bộ người bệnh (người lâu không đến khám vẫn phải tìm ra)
@@ -87,10 +87,10 @@ export function PatientsPage() {
   const safePage = Math.min(Math.max(page, 1), Math.max(pageCount, 1))
   const pageRows = rows.slice((safePage - 1) * pageSize, safePage * pageSize)
   const header = (key: SortKey, label: string, cls = '') => (
-    <th className={cn('px-3 py-2.5 text-left font-semibold', cls)}>
+    <th className={cn('px-3 py-2.5 text-left font-semibold', cls)} aria-sort={sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
       <button type="button" onClick={() => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : 1 }))} className="flex items-center gap-1 hover:text-ink">
         {label}
-        {sort.key === key ? sort.dir === 1 ? <ArrowUp className="h-3 w-3 text-brand-ink" /> : <ArrowDown className="h-3 w-3 text-brand-ink" /> : <ChevronsUpDown className="h-3 w-3 opacity-40" />}
+        {sort.key === key ? sort.dir === 1 ? <ArrowUp className="h-3 w-3 text-brand-ink" aria-hidden /> : <ArrowDown className="h-3 w-3 text-brand-ink" aria-hidden /> : <ChevronsUpDown className="h-3 w-3 opacity-40" aria-hidden />}
       </button>
     </th>
   )
@@ -145,7 +145,20 @@ export function PatientsPage() {
                 {pageRows.length === 0 && (
                   <tr>
                     <td colSpan={9}>
-                      <EmptyState />
+                      {/* Có từ khoá: đã tìm trên toàn bộ hồ sơ; không có: chỉ xét người tạo mới / đến khám trong khoảng ngày */}
+                      {query ? (
+                        <EmptyState
+                          title="Không tìm thấy người bệnh"
+                          description={`Không có hồ sơ nào khớp “${query}” (tìm theo họ tên, mã NB hoặc số điện thoại).`}
+                          action={
+                            <Button size="sm" variant="soft" onClick={() => (setInput(''), setQuery(''), setPage(1))}>
+                              Xoá từ khoá
+                            </Button>
+                          }
+                        />
+                      ) : (
+                        <EmptyState description="Không có người bệnh tạo mới hoặc đến khám trong khoảng ngày đã chọn. Nhập tên / số điện thoại để tìm trên toàn bộ hồ sơ." />
+                      )}
                     </td>
                   </tr>
                 )}
@@ -155,7 +168,7 @@ export function PatientsPage() {
                       <DropdownMenu
                         align="start"
                         renderTrigger={({ ref, toggle }) => (
-                          <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label="Thao tác">
+                          <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: ${p.fullName}`} title="Thao tác">
                             <MoreHorizontal className="h-4 w-4" />
                           </button>
                         )}
@@ -181,7 +194,7 @@ export function PatientsPage() {
                     <td className="px-3 py-2.5 text-ink-2">{GENDER_LABEL[p.gender]}</td>
                     <td className="max-w-[260px] truncate px-3 py-2.5 text-ink-2" title={p.address}>{p.address}</td>
                     <td className="px-3 py-2.5 text-ink-2 tabular-nums">{lastVisit.get(p.id) ? formatDateVN(lastVisit.get(p.id)!.slice(0, 10)) : '--'}</td>
-                    <td className="px-3 py-2.5 text-ink-2 tabular-nums">{formatDateVN(p.createdAt.slice(0, 10))}</td>
+                    <td className="px-3 py-2.5 text-ink-2 tabular-nums">{formatDateVN(localDateOf(p.createdAt))}</td>
                   </tr>
                 ))}
               </tbody>
@@ -196,6 +209,7 @@ export function PatientsPage() {
       {formFor && <PatientFormDrawer patient={formFor === 'new' ? undefined : formFor} onClose={() => setFormFor(null)} />}
       <ConfirmDiscardModal
         open={!!deleting}
+        danger
         title="Bạn có chắc muốn xoá?"
         description={deleting ? `Xoá hồ sơ ${deleting.fullName}${visits.some((v) => v.patientId === deleting.id) ? ' cùng các lượt đăng ký chưa khám' : ''}. Không thể hoàn tác.` : ''}
         cancelLabel="Huỷ"

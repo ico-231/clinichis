@@ -1,7 +1,7 @@
 import { doctorLabel, PAYMENT_STATUS, VISIT_STATUS } from '@/store/catalog'
 import { remainingAmount } from '@/store/billing'
 import { ageLabel, formatTimeRange } from '@/lib/date'
-import { formatNumber } from '@/lib/format'
+import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import type { VisitRow } from '@/store/selectors'
 import type { VisitStatus } from '@/store/types'
@@ -77,6 +77,7 @@ export function ReceptionBoard({ rows, onOpen, onChangeStatus, onPay, onOpenExam
                             onOpen(visit.id)
                           }}
                           className="block w-full truncate rounded-sm text-left text-[14px] font-bold text-ink uppercase hover:underline"
+                          title={patient.fullName}
                         >
                           {patient.fullName}
                         </button>
@@ -85,11 +86,11 @@ export function ReceptionBoard({ rows, onOpen, onChangeStatus, onPay, onOpenExam
                         </p>
                         <div className="mt-2 flex items-center justify-between gap-2 text-[13px]">
                           {isUnpaid && visit.paymentStatus !== 'unpaid' ? (
-                            <b className="text-ink tabular-nums" title={`Tổng phí ${formatNumber(visit.fee)} đ`}>
-                              Còn {formatNumber(remainingAmount(visit))} đ
+                            <b className="text-ink tabular-nums" title={`Tổng phí ${formatMoney(visit.fee)}`}>
+                              Còn {formatMoney(remainingAmount(visit))}
                             </b>
                           ) : (
-                            <b className="text-ink tabular-nums">{formatNumber(visit.fee)} đ</b>
+                            <b className="text-ink tabular-nums">{formatMoney(visit.fee)}</b>
                           )}
                           {isUnpaid ? (
                             <button

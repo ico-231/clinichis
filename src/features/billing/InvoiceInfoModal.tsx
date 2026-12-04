@@ -55,12 +55,13 @@ export function InvoiceInfoModal({ initial, onClose, onSave }: { initial: Invoic
       onClose={onClose}
       size="sm"
       title="Thông tin phát hành hoá đơn điện tử"
+      onSubmit={save}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
             Huỷ bỏ
           </Button>
-          <Button onClick={save}>Lưu thông tin</Button>
+          <Button type="submit">Lưu thông tin</Button>
         </>
       }
     >

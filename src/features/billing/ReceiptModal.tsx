@@ -6,7 +6,7 @@ import { Portal } from '@/components/ui/Portal'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
-import { lineNet } from '@/store/billing'
+import { lineNet, receiptRefund } from '@/store/billing'
 import { CLINIC, GENDER_LABEL, PAYMENT_METHOD_LABEL } from '@/store/catalog'
 import { ageLabel, formatDateTimeVN } from '@/lib/date'
 import { formatNumber, formatPhone } from '@/lib/format'
@@ -42,7 +42,9 @@ export function ReceiptModal({ visitId, paymentId, onClose }: { visitId: string;
   if (!visit || !patient || !receipt) return null
   const lines = receiptLines(receipt)
   const gross = lines.reduce((s, l) => s + lineNet(l), 0)
-  const refunded = visit.paymentStatus === 'refunded'
+  // Hoàn theo dòng (Q-4): phiếu có thể hoàn hết hoặc chỉ một phần
+  const refund = receiptRefund(visit, receipt)
+  const refunded = refund.full
   const issued = receipt.invoice?.status === 'issued'
 
   const issue = () => {
@@ -130,7 +132,7 @@ export function ReceiptModal({ visitId, paymentId, onClose }: { visitId: string;
               <p className="mb-2.5 text-[14px] font-semibold text-ink">Thông tin thanh toán</p>
               <dl className="space-y-2.5">
                 <Info2 label="Mã phiếu" value={<b>{receipt.code ?? receipt.id.toUpperCase()}</b>} />
-                <Info2 label="Trạng thái" value={<Chip tone={refunded ? 'violet' : 'green'}>{refunded ? 'Đã hoàn tiền' : 'Hoàn thành'}</Chip>} />
+                <Info2 label="Trạng thái" value={<Chip tone={refund.amount > 0 ? 'violet' : 'green'}>{refunded ? 'Đã hoàn tiền' : refund.amount > 0 ? 'Hoàn một phần' : 'Hoàn thành'}</Chip>} />
                 <Info2 label="Trạng thái phát hành hoá đơn" value={<Chip tone={issued ? 'green' : 'gray'}>{issued ? 'Đã phát hành' : 'Chưa phát hành'}</Chip>} />
                 <Info2 label="Khách hàng" value={<span className="font-medium uppercase">{patient.fullName}</span>} />
                 <Info2 label="Ngày bán" value={fmtTime(receipt.at)} />
@@ -151,6 +153,7 @@ export function ReceiptModal({ visitId, paymentId, onClose }: { visitId: string;
                 />
                 {(receipt.prepaid ?? 0) > 0 && <Info2 label="Đã tạm thu trước" value={`-${formatNumber(receipt.prepaid ?? 0)}`} />}
                 <Info2 label={<b className="text-ink">Tổng tiền</b>} value={<b>{formatNumber(receipt.amount)}</b>} />
+                {refund.amount > 0 && <Info2 label="Đã hoàn tiền" value={<span className="text-aux-ink">-{formatNumber(refund.amount)}</span>} />}
                 {receipt.customerPaid !== undefined && receipt.customerPaid > receipt.amount && (
                   <Info2 label="Tiền thừa trả khách" value={formatNumber(receipt.customerPaid - receipt.amount)} />
                 )}

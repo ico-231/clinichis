@@ -1,13 +1,14 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Minus, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { useOverlayBehavior } from '@/components/ui/Modal'
 import { Portal } from '@/components/ui/Portal'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
-import { findDuplicatePatients } from '@/store/patientRules'
+import { findDuplicatePatients, patientRuleErrors } from '@/store/patientRules'
 import { BLOOD_TYPES, ETHNICITIES, NATIONALITIES, OCCUPATIONS, PROVINCES } from '@/store/administrativeCatalog'
 import { RELATION_LABEL, toOptions } from '@/store/catalog'
 import { addDays, ageInYears, formatDateVN, todayISO } from '@/lib/date'
@@ -71,19 +72,11 @@ function validate(f: Form) {
   const e: Record<string, string> = {}
   if (f.fullName.trim().split(/\s+/).filter(Boolean).length < 2) e.fullName = 'Nhập đầy đủ họ và tên'
   if (!/^0\d{9}$/.test(f.phone.replace(/\D/g, ''))) e.phone = 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0'
-  if (f.cccd && !/^\d{12}$/.test(f.cccd.trim())) e.cccd = 'CCCD gồm 12 chữ số'
-  if (f.insuranceNumber && !/^[A-Za-z]{2}\d{13}$/.test(f.insuranceNumber.trim())) e.insuranceNumber = 'Mã BHYT gồm 15 ký tự (vd: TE1790123456789)'
   if (!f.dob) e.dob = 'Chọn ngày sinh'
   else if (f.dob > todayISO()) e.dob = 'Ngày sinh không hợp lệ'
   if (!f.province) e.province = 'Chọn tỉnh/thành phố'
-  if (f.email && !/^\S+@\S+\.\S+$/.test(f.email.trim())) e.email = 'Email không hợp lệ'
-  if (f.hasRelative) {
-    if (!f.relName.trim()) e.relName = 'Nhập họ tên người thân'
-    if (f.relPhone && !/^0\d{9}$/.test(f.relPhone.replace(/\D/g, ''))) e.relPhone = 'Số điện thoại gồm 10 chữ số'
-  } else if (f.dob && ageInYears(f.dob) < 16) {
-    e.relName = 'Người bệnh dưới 16 tuổi cần thông tin người thân'
-  }
-  return e
+  // CCCD, BHYT, email, người thân: cùng luật với form Tiếp nhận
+  return { ...e, ...patientRuleErrors({ dob: f.dob, cccd: f.cccd, insuranceNumber: f.insuranceNumber, email: f.email, relative: f.hasRelative ? { name: f.relName, phone: f.relPhone } : null }) }
 }
 
 function toInput(f: Form): PatientInput {
@@ -116,12 +109,18 @@ function toInput(f: Form): PatientInput {
 
 /** Ngăn phải Thêm / Chỉnh sửa người bệnh (ảnh 106, 107, 116) */
 export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Patient; onClose: () => void; onSaved?: (p: Patient) => void }) {
-  useOverlayBehavior(true, onClose)
   const { addPatient, updatePatient } = useClinicActions()
   const { patients } = useClinicState()
   const [dupAck, setDupAck] = useState<string | null>(null)
   const toast = useToast()
-  const [f, setF] = useState<Form>(() => fromPatient(patient))
+  const [initial] = useState<Form>(() => fromPatient(patient))
+  const [f, setF] = useState<Form>(initial)
+  const [discardAsk, setDiscardAsk] = useState(false)
+  const asideRef = useRef<HTMLElement>(null)
+  const [errorTick, setErrorTick] = useState(0)
+  // Đóng (Esc, nút X, bấm ra ngoài) khi đã nhập / sửa thì hỏi lại để không mất thông tin
+  const requestClose = () => (JSON.stringify(f) !== JSON.stringify(initial) ? setDiscardAsk(true) : onClose())
+  useOverlayBehavior(true, requestClose)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitted, setSubmitted] = useState(false)
   const [ageUnit, setAgeUnit] = useState<'year' | 'month'>('year')
@@ -132,11 +131,20 @@ export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Pat
     if (submitted) setErrors(validate(f))
   }, [f, submitted])
 
+  // Bấm Lưu còn lỗi: đưa con trỏ tới ô lỗi đầu tiên (dòng lỗi có id "…-err" nằm ngay dưới ô)
+  useEffect(() => {
+    if (!errorTick) return
+    const msg = asideRef.current?.querySelector('[id$="-err"]')
+    const target = msg?.parentElement?.querySelector<HTMLElement>('input, select, textarea, button')
+    target?.focus({ preventScroll: true })
+    ;(target ?? msg)?.scrollIntoView({ block: 'center' })
+  }, [errorTick])
+
   const save = () => {
     setSubmitted(true)
     const e = validate(f)
     setErrors(e)
-    if (Object.keys(e).length) return
+    if (Object.keys(e).length) return setErrorTick((n) => n + 1)
     const input = toInput(f)
     // Cảnh báo trùng hồ sơ (cùng họ tên + ngày sinh / SĐT); bấm Lưu lần nữa với cùng thông tin là vẫn lưu
     const dup = findDuplicatePatients(patients, input, patient?.id)[0]
@@ -166,11 +174,11 @@ export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Pat
 
   return (
     <Portal>
-      <div className="fixed inset-0 z-50 animate-fade-in bg-overlay/45" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-        <aside role="dialog" aria-modal="true" aria-label={patient ? 'Chỉnh sửa thông tin người bệnh' : 'Thêm người bệnh'} className="absolute top-0 right-0 bottom-0 flex w-[min(420px,100vw)] animate-slide-in-right flex-col bg-surface shadow-pop">
+      <div className="fixed inset-0 z-50 animate-fade-in bg-overlay/45" onMouseDown={(e) => e.target === e.currentTarget && requestClose()}>
+        <aside ref={asideRef} role="dialog" aria-modal="true" aria-label={patient ? 'Chỉnh sửa thông tin người bệnh' : 'Thêm người bệnh'} className="absolute top-0 right-0 bottom-0 flex w-[min(420px,100vw)] animate-slide-in-right flex-col bg-surface shadow-pop">
           <div className="flex items-center justify-between border-b border-line-soft px-4 py-3">
             <h2 className="text-[15px] font-semibold text-ink">{patient ? 'Chỉnh sửa thông tin người bệnh' : 'Thêm người bệnh'}</h2>
-            <button type="button" onClick={onClose} className="rounded-md p-1 text-ink-4 hover:bg-subtle" aria-label="Đóng">
+            <button type="button" onClick={requestClose} className="rounded-md p-1 text-ink-4 hover:bg-subtle" aria-label="Đóng">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -247,13 +255,21 @@ export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Pat
               )}
             </div>
           </div>
-          <div className="flex justify-end border-t border-line-soft px-4 py-2.5">
+          <div data-bottom-bar className="flex justify-end border-t border-line-soft px-4 py-2.5">
             <Button onClick={save}>
               Lưu
             </Button>
           </div>
         </aside>
       </div>
+      <ConfirmDiscardModal
+        open={discardAsk}
+        onCancel={() => setDiscardAsk(false)}
+        onConfirm={() => {
+          setDiscardAsk(false)
+          onClose()
+        }}
+      />
     </Portal>
   )
 }
@@ -299,7 +315,6 @@ function Input({
         inputMode={inputMode}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        aria-label={label}
         className={cn('h-9 w-full rounded-md border px-3 text-[13px] outline-none placeholder:text-ink-4 focus:ring-2 focus:ring-brand/15', error ? 'border-danger' : 'border-line focus:border-brand')}
       />
     </Field>

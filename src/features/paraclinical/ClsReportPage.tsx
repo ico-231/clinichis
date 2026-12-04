@@ -10,10 +10,10 @@ import { Pagination } from '@/components/ui/Pagination'
 import { Select } from '@/components/ui/Select'
 import { isLinePaid } from '@/store/billing'
 import { formatDateVN } from '@/lib/date'
-import { formatNumber, normalizeText } from '@/lib/format'
+import { formatMoney, formatNumber, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useExport } from '../reports/useExport'
-import { PERFORM_STATUS, performOf, useOrderGroups, type OrderGroup } from './clsData'
+import { PERFORM_STATUS, groupPayLabel, performOf, useOrderGroups, type OrderGroup } from './clsData'
 import type { PerformStatus } from '@/store/types'
 
 type Scope = 'all' | 'internal' | 'incoming' | 'outgoing'
@@ -42,7 +42,7 @@ export function ClsReportPage() {
         if (adv.kind !== 'all' && g.items[0].category !== adv.kind) return false
         if (adv.performedAt !== 'all' && (adv.performedAt === 'internal') !== g.internal) return false
         if (perform !== 'all' && !g.items.some((o) => performOf(o) === perform)) return false
-        if (pay !== 'all' && (pay === 'paid') !== g.paid) return false
+        if (pay !== 'all' && (pay === 'paid' ? !g.paid : !g.charged || g.paid)) return false
         if (q && !normalizeText(`${g.code} ${g.patient.fullName} ${g.visit.code}`).includes(normalizeText(q))) return false
         return true
       }),
@@ -78,7 +78,7 @@ export function ClsReportPage() {
                 rangeLabel: rangeLabel(range),
                 filename: `doanh-thu-cls-${range.from}-${range.to}`,
                 header: ['Mã chỉ định', 'Người bệnh', 'Nơi thực hiện', 'Phân loại', 'Ngày chỉ định', 'Thanh toán', 'Tổng tiền dịch vụ', 'Giảm giá', 'Tổng tiền'],
-                rows: rows.map((g) => [g.code, g.patient.fullName, g.providerName, g.internal ? 'Nội bộ' : 'Gửi ra ngoài', formatDateVN(g.visit.date), g.paid ? 'Đã thanh toán' : 'Chưa thanh toán', g.total, discountOf(g), g.total - discountOf(g)]),
+                rows: rows.map((g) => [g.code, g.patient.fullName, g.providerName, g.internal ? 'Nội bộ' : 'Gửi ra ngoài', formatDateVN(g.visit.date), groupPayLabel(g), g.total, discountOf(g), g.total - discountOf(g)]),
               })
             }
           >
@@ -91,8 +91,8 @@ export function ClsReportPage() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Số phiếu chỉ định" value={formatNumber(stats.orders)} />
             <Stat label="Số người bệnh" value={formatNumber(stats.patients)} />
-            <Stat label="Doanh thu tại lab nội bộ" value={`${formatNumber(stats.internal)}đ`} accent="teal" />
-            <Stat label="Giá trị gửi lab vệ tinh" value={`${formatNumber(stats.outgoing)}đ`} accent="coral" />
+            <Stat label="Doanh thu tại lab nội bộ" value={formatMoney(stats.internal)} accent="teal" />
+            <Stat label="Giá trị gửi lab vệ tinh" value={formatMoney(stats.outgoing)} accent="coral" />
           </div>
 
           <div className="flex flex-wrap items-end gap-2">
@@ -162,8 +162,9 @@ export function ClsReportPage() {
               <table className="w-full min-w-[1100px] text-[13px]">
                 <thead className="border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
                   <tr>
-                    {['', 'Mã chỉ định', 'Người bệnh', 'Nơi chỉ định', 'Nơi thực hiện', 'Phân loại', 'Ngày chỉ định', 'Thanh toán', 'Tổng tiền dịch vụ', 'Giảm giá', 'Tổng tiền'].map((h) => (
-                      <th key={h} className="px-3 py-2.5 text-left font-semibold whitespace-nowrap">
+                    {['', 'Mã chỉ định', 'Người bệnh', 'Nơi chỉ định', 'Nơi thực hiện', 'Phân loại', 'Ngày chỉ định', 'Thanh toán', 'Tổng tiền dịch vụ', 'Giảm giá', 'Tổng tiền'].map((h, i) => (
+                      // 3 cột tiền cuối căn phải cho thẳng hàng với số
+                      <th key={h} className={cn('px-3 py-2.5 font-semibold whitespace-nowrap', i >= 8 ? 'text-right' : 'text-left')}>
                         {h}
                       </th>
                     ))}
@@ -193,7 +194,7 @@ export function ClsReportPage() {
                           </span>
                         </td>
                         <td className={cn(td, 'text-ink-2 tabular-nums')}>{formatDateVN(g.visit.date)}</td>
-                        <td className={cn(td, 'font-medium', g.paid ? 'text-brand-ink' : 'text-accent-ink')}>{g.paid ? 'Đã thanh toán' : 'Chưa thanh toán'}</td>
+                        <td className={cn(td, 'font-medium', !g.charged ? 'text-ink-3' : g.paid ? 'text-brand-ink' : 'text-accent-ink')}>{groupPayLabel(g)}</td>
                         <td className={cn(td, 'text-right text-ink-2 tabular-nums')}>{formatNumber(g.total)}</td>
                         <td className={cn(td, 'text-right text-ink-2 tabular-nums')}>{formatNumber(discountOf(g))}</td>
                         <td className={cn(td, 'text-right font-semibold text-ink tabular-nums')}>{formatNumber(g.total - discountOf(g))}</td>

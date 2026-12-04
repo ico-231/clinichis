@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Switch as SwitchControl } from '@/components/ui/Switch'
 import { TimeInput } from '@/components/ui/TimeInput'
+import { DatePicker } from '@/components/ui/DatePicker'
 import { ChevronDown, ChevronLeft, ChevronRight, Download, FileText, FlaskConical, Printer, Save } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { GENDER_LABEL } from '@/store/catalog'
-import { formatDateTimeVN, formatDateVN } from '@/lib/date'
+import { formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
 import { cn } from '@/lib/cn'
+import { useControlLabel } from '@/lib/useControlLabel'
 import { DiagnosisInput } from '../examination/DiagnosisSection'
 import { PrescriptionDoc, PrintPreviewModal } from '../examination/PrintDocs'
 import { draftFromVisit } from '../examination/examDraft'
@@ -116,9 +118,9 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
         </div>
       </header>
 
-      <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 py-3">
-        <div className="flex w-[min(540px,48%)] shrink-0 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
-          <dl className="grid grid-cols-3 gap-x-3 gap-y-2 border-b border-line bg-canvas/60 px-4 py-3 text-[12.5px]">
+      <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 py-3 max-md:flex-col max-md:overflow-y-auto">
+        <div className="flex w-[min(540px,48%)] shrink-0 flex-col overflow-hidden rounded-[16px] border border-line bg-surface max-md:h-[85dvh] max-md:w-full">
+          <dl className="grid grid-cols-3 gap-x-3 gap-y-2 border-b border-line bg-canvas/60 px-4 py-3 text-[12.5px] max-sm:grid-cols-2">
             <Info label="Họ và tên" value={<b className="uppercase">{patient.fullName}</b>} />
             <Info label="Giới tính" value={GENDER_LABEL[patient.gender]} />
             <Info label="Ngày sinh" value={<span className="tabular-nums">{formatDateVN(patient.dob)}</span>} />
@@ -175,9 +177,11 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <Row label="Chuyên khoa">
                   <input value={emr.specialty} onChange={(e) => set({ specialty: e.target.value })} placeholder="Nhập thông tin..." className={cn(box, 'h-9')} />
                 </Row>
-                <div className="grid grid-cols-3 gap-2">
+                {/* Dưới 1280px cột hẹp: ô ngày "dd / mm / yyyy" bị cắt nếu chia 3 => 2 cột (ngày rộng hơn giờ), Đối tượng xuống dòng */}
+                <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2 xl:grid-cols-3">
                   <Row label="Ngày tạo">
-                    <input type="date" value={emr.createdAt.slice(0, 10)} onChange={(e) => set({ createdAt: `${e.target.value}${emr.createdAt.slice(10)}` })} className={cn(box, 'h-9 tabular-nums')} />
+                    {/* Ô ngày dùng chung (dd / mm / yyyy): ô gốc của trình duyệt hiện theo ngôn ngữ máy (12/04 dễ đọc nhầm thành 12 tháng 4) */}
+                    <DatePicker ariaLabel="Ngày tạo" value={emr.createdAt.slice(0, 10)} onChange={(d) => d && set({ createdAt: `${d}${emr.createdAt.slice(10)}` })} />
                   </Row>
                   <Row label="Giờ tạo">
                     <TimeInput value={emr.createdAt.slice(11, 16)} onChange={(v) => set({ createdAt: `${emr.createdAt.slice(0, 11)}${v}` })} className={cn(box, 'h-9 tabular-nums')} />
@@ -198,7 +202,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                     <input value={patient.insuranceNumber ?? ''} readOnly placeholder="Chưa cập nhật (sửa ở hồ sơ người bệnh)" className={cn(box, 'h-9 bg-canvas text-ink-3')} />
                   </Row>
                   <Row label="Thời hạn BHYT">
-                    <input type="date" value={emr.insuranceExpiry} onChange={(e) => set({ insuranceExpiry: e.target.value })} className={cn(box, 'h-9 tabular-nums')} />
+                    <DatePicker ariaLabel="Thời hạn BHYT" value={emr.insuranceExpiry} onChange={(insuranceExpiry) => set({ insuranceExpiry })} />
                   </Row>
                   <Row label="Họ tên người nhà">
                     <input value={patient.relative?.fullName || patient.guardianName || ''} readOnly className={cn(box, 'h-9 bg-canvas text-ink-3')} />
@@ -210,7 +214,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <Heading>Đến khám bệnh lúc</Heading>
                 <p className="text-ink-2 tabular-nums">{formatDateTimeVN(emr.createdAt)}</p>
                 <Row label="Chẩn đoán của nơi giới thiệu">
-                  <DiagnosisInput compact value={emr.referralDiagnosis} onChange={(referralDiagnosis) => set({ referralDiagnosis })} placeholder="Tìm kiếm..." />
+                  <DiagnosisInput compact value={emr.referralDiagnosis} onChange={(referralDiagnosis) => set({ referralDiagnosis })} placeholder="Tìm kiếm..." ariaLabel="Chẩn đoán của nơi giới thiệu" />
                 </Row>
                 <Area label="Lý do vào viện" value={emr.admissionReason} onChange={(admissionReason) => set({ admissionReason })} />
                 <Heading>Chỉ số sinh hiệu</Heading>
@@ -226,19 +230,19 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <Area label="Các bộ phận" value={emr.organExam} onChange={(organExam) => set({ organExam })} />
                 <Area label="Tóm tắt kết quả cận lâm sàng" value={emr.clsSummary} onChange={(clsSummary) => set({ clsSummary })} />
                 <Row label="Chẩn đoán ban đầu">
-                  <DiagnosisInput compact value={emr.initialDiagnosis} onChange={(initialDiagnosis) => set({ initialDiagnosis })} placeholder="Tìm kiếm..." />
+                  <DiagnosisInput compact value={emr.initialDiagnosis} onChange={(initialDiagnosis) => set({ initialDiagnosis })} placeholder="Tìm kiếm..." ariaLabel="Chẩn đoán ban đầu" />
                 </Row>
                 <Area label="Đã xử lý (thuốc, chăm sóc)" value={emr.treatmentGiven} onChange={(treatmentGiven) => set({ treatmentGiven })} />
                 <Row label="Chẩn đoán khi ra viện">
-                  <DiagnosisInput compact value={emr.dischargeDiagnosis} onChange={(dischargeDiagnosis) => set({ dischargeDiagnosis })} placeholder="Tìm kiếm..." />
+                  <DiagnosisInput compact value={emr.dischargeDiagnosis} onChange={(dischargeDiagnosis) => set({ dischargeDiagnosis })} placeholder="Tìm kiếm..." ariaLabel="Chẩn đoán khi ra viện" />
                 </Row>
                 <Heading>Điều trị ngoại trú</Heading>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   <Row label="Từ ngày">
-                    <input type="datetime-local" value={emr.treatFrom} onChange={(e) => set({ treatFrom: e.target.value })} className={cn(box, 'h-9 tabular-nums')} />
+                    <DateTimeField label="Điều trị từ ngày" value={emr.treatFrom} onChange={(treatFrom) => set({ treatFrom })} />
                   </Row>
                   <Row label="Đến ngày">
-                    <input type="datetime-local" value={emr.treatTo} min={emr.treatFrom} onChange={(e) => set({ treatTo: e.target.value })} className={cn(box, 'h-9 tabular-nums')} />
+                    <DateTimeField label="Điều trị đến ngày" value={emr.treatTo} min={emr.treatFrom.slice(0, 10)} onChange={(treatTo) => set({ treatTo })} />
                   </Row>
                 </div>
               </>
@@ -299,10 +303,10 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <Heading>Chẩn đoán ra viện</Heading>
                 <div className="grid grid-cols-2 gap-2">
                   <Row label="Bệnh chính">
-                    <DiagnosisInput compact value={emr.summary.mainDisease} onChange={(mainDisease) => setSum({ mainDisease })} placeholder="Tìm kiếm..." />
+                    <DiagnosisInput compact value={emr.summary.mainDisease} onChange={(mainDisease) => setSum({ mainDisease })} placeholder="Tìm kiếm..." ariaLabel="Chẩn đoán ra viện – bệnh chính" />
                   </Row>
                   <Row label="Bệnh kèm theo">
-                    <DiagnosisInput compact value={emr.summary.comorbid} onChange={(comorbid) => setSum({ comorbid })} placeholder="Tìm kiếm..." />
+                    <DiagnosisInput compact value={emr.summary.comorbid} onChange={(comorbid) => setSum({ comorbid })} placeholder="Tìm kiếm..." ariaLabel="Chẩn đoán ra viện – bệnh kèm theo" />
                   </Row>
                 </div>
                 <Area label="Phương pháp điều trị" value={emr.summary.method} onChange={(method) => setSum({ method })} />
@@ -352,7 +356,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
           </div>
         </div>
 
-        <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-[16px] border border-line bg-subtle p-5">
+        <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-[16px] border border-line bg-subtle p-5 max-md:min-h-[70dvh] max-md:flex-none max-md:p-3">
           {!preview ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
               <p className="text-[14px] font-semibold text-ink">Chưa có bản xem trước</p>
@@ -375,19 +379,37 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
   )
 }
 
-function Info({ label, value }: { label: string; value: ReactNode }) {
+/** Ngày + giờ (giá trị `yyyy-mm-ddTHH:mm` như ô datetime-local cũ) bằng ô ngày và ô giờ dùng chung */
+function DateTimeField({ label, value, min, onChange }: { label: string; value: string; min?: string; onChange: (v: string) => void }) {
+  const date = value.slice(0, 10)
+  const time = value.slice(11, 16)
   return (
-    <div>
-      <dt className="text-ink-3">{label}</dt>
-      <dd className="text-ink">{value}</dd>
+    <div className="flex gap-1.5">
+      <DatePicker ariaLabel={label} value={date} min={min} className="min-w-0 flex-1" onChange={(d) => onChange(d ? `${d}T${time || '00:00'}` : '')} />
+      <div className="w-[92px] shrink-0">
+        <TimeInput aria-label={`Giờ – ${label.toLowerCase()}`} value={time} onChange={(t) => onChange(`${date || todayISO()}T${t}`)} className={cn(box, 'h-9 tabular-nums')} />
+      </div>
     </div>
   )
 }
 
+function Info({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-ink-3">{label}</dt>
+      <dd className="break-words text-ink">{value}</dd>
+    </div>
+  )
+}
+
+/** Nhãn + ô nhập: ô đầu tiên trong khối được gắn nhãn cho trình đọc màn hình (trừ ô đã tự có aria-label) */
 function Row({ label, children }: { label: string; children: ReactNode }) {
+  const { ref, labelId } = useControlLabel<HTMLSpanElement>()
   return (
     <div>
-      <span className="mb-1 block text-[12.5px] font-medium text-ink-2">{label}</span>
+      <span ref={ref} id={labelId} className="mb-1 block text-[12.5px] font-medium text-ink-2">
+        {label}
+      </span>
       {children}
     </div>
   )

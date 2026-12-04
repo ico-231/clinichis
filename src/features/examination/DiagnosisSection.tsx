@@ -25,11 +25,14 @@ export function DiagnosisInput({
   value,
   onChange,
   placeholder = "Tìm hoặc thêm chẩn đoán (mã ICD-10 / tên bệnh)",
+  ariaLabel,
   compact,
 }: {
   value: Diagnosis[];
   onChange: (v: Diagnosis[]) => void;
   placeholder?: string;
+  /** Tên đọc cho trình đọc màn hình khi có nhiều ô chẩn đoán cùng chữ gợi ý (mặc định: chữ gợi ý) */
+  ariaLabel?: string;
   /** Bố cục dọc gọn (dùng trong form bệnh án) */
   compact?: boolean;
 }) {
@@ -37,7 +40,14 @@ export function DiagnosisInput({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const anchorRef = useRef<HTMLDivElement>(null);
+  /** Đã chọn mã từ kết quả của chữ đang tìm: đóng danh sách thì xoá chữ (chữ chưa dùng thì giữ để thêm tự do) */
+  const usedQuery = useRef(false);
   const selected = value;
+  const close = () => {
+    setOpen(false);
+    if (usedQuery.current) setQuery("");
+    usedQuery.current = false;
+  };
 
   const results = useMemo(() => {
     const q = normalizeText(query);
@@ -46,6 +56,7 @@ export function DiagnosisInput({
   }, [query]);
 
   const toggle = (d: Diagnosis) => {
+    usedQuery.current = true;
     onChange(
       selected.some((x) => sameDx(x, d)) ? selected.filter((x) => !sameDx(x, d)) : [...selected, d],
     );
@@ -68,10 +79,11 @@ export function DiagnosisInput({
       <div ref={anchorRef} className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-4" />
         <input
-          aria-label={placeholder}
+          aria-label={ariaLabel ?? placeholder}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
+            usedQuery.current = false;
             setActive(0);
             setOpen(true);
           }}
@@ -88,9 +100,10 @@ export function DiagnosisInput({
               if (results[active]) {
                 toggle(results[active]);
                 setQuery("");
+                usedQuery.current = false;
               } else addFreeText();
             } else if (e.key === "Tab") {
-              setOpen(false);
+              close();
             }
           }}
           placeholder={placeholder}
@@ -98,7 +111,7 @@ export function DiagnosisInput({
         />
         <Popover
           open={open}
-          onClose={() => setOpen(false)}
+          onClose={close}
           anchorRef={anchorRef}
           matchWidth
           className="py-1"

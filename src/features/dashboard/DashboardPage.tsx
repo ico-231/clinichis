@@ -7,7 +7,7 @@ import { useToast } from '@/components/ui/Toast'
 import { SERIES, StackedBarLine } from '@/components/charts/Charts'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { addDays, formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
-import { formatNumber } from '@/lib/format'
+import { formatMoney, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { dailyAttendance, inRange, isAttended, netOf, revenueEntries } from '../reports/reportData'
 import type { RouteKey } from '@/store/types'
@@ -192,7 +192,7 @@ export function DashboardPage() {
                 <div>
                   <p className="text-[14px] font-semibold text-ink-3">Tổng doanh thu</p>
                   <p className="mt-0.5 text-[30px] leading-tight font-bold tracking-[-0.025em] text-ink tabular-nums">
-                    {formatNumber(data.total)} đ
+                    {formatMoney(data.total)}
                   </p>
                 </div>
                 <span className="rounded-full border border-line bg-subtle px-3 py-1 text-[13px] text-ink-2">
@@ -206,7 +206,7 @@ export function DashboardPage() {
                     <span>Phòng khám</span>
                     <span className="tabular-nums">{clinicPct}%</span>
                   </div>
-                  <p className="my-0.5 text-[21px] font-bold text-ink tabular-nums">{formatNumber(data.clinic)} đ</p>
+                  <p className="my-0.5 text-[21px] font-bold text-ink tabular-nums">{formatMoney(data.clinic)}</p>
                   <p className="text-[13px] text-ink-2">
                     Đặt lịch trước: <b className="tabular-nums">{formatNumber(data.booked)}</b>
                   </p>
@@ -217,7 +217,7 @@ export function DashboardPage() {
                     <span>Doanh thu dịch vụ</span>
                     <span className="tabular-nums">{servPct}%</span>
                   </div>
-                  <p className="my-0.5 text-[21px] font-bold text-ink tabular-nums">{formatNumber(data.services)} đ</p>
+                  <p className="my-0.5 text-[21px] font-bold text-ink tabular-nums">{formatMoney(data.services)}</p>
                   <div className="flex flex-wrap gap-3 text-[13px] text-ink-2">
                     <span>
                       Đơn thuốc: <b className="tabular-nums">{formatNumber(data.prescriptions)}</b>

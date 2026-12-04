@@ -1,5 +1,5 @@
 import { Play, UserCheck, type LucideIcon } from 'lucide-react'
-import type { VisitStatus } from '@/store/types'
+import type { Visit, VisitStatus } from '@/store/types'
 
 /** Bước tiếp theo trong luồng: Đã đăng ký → Chờ khám → Đang khám → Đã khám */
 export const NEXT_STEP: Partial<Record<VisitStatus, { to: VisitStatus; label: string; short: string; icon: LucideIcon }>> = {
@@ -14,6 +14,14 @@ export const STEP_LABEL: Record<VisitStatus, string> = {
   in_progress: 'đã hoàn tất khám',
   done: '',
   cancelled: '',
+}
+
+/**
+ * Lượt còn mở (Đã đăng ký / Chờ khám / Đang khám) của người bệnh trong ngày khám. Tiếp nhận thêm lượt nữa là STT thứ hai
+ * và công khám tính hai lần, nên form Tiếp nhận hỏi lại trước khi tạo.
+ */
+export function findOpenVisit<T extends Pick<Visit, 'patientId' | 'date' | 'status'>>(visits: readonly T[], patientId: string, date: string): T | undefined {
+  return visits.find((v) => v.patientId === patientId && v.date === date && (v.status === 'registered' || v.status === 'waiting' || v.status === 'in_progress'))
 }
 
 /** Các bước được phép chuyển từ mỗi trạng thái (dropdown trên dòng – ảnh 019) */

@@ -8,6 +8,15 @@ export function daysBetweenISO(from: string, to: string) {
   return Math.round((parseISODate(to).getTime() - parseISODate(from).getTime()) / 86_400_000)
 }
 
+/**
+ * Lưu state và ghi "ngày của bộ dữ liệu" = hôm nay. Dữ liệu vừa lưu đã khớp hôm nay nên lần mở sau không dời nữa
+ * (để tab mở qua đêm rồi tiếp nhận vài bé: tải lại không làm các lượt đó nhảy sang ngày mai).
+ */
+export function saveWithDemoDay(storage: Pick<Storage, 'getItem' | 'setItem'>, key: string, json: string, today: string) {
+  storage.setItem(key, json)
+  if (storage.getItem(DEMO_DAY_KEY) !== today) storage.setItem(DEMO_DAY_KEY, today)
+}
+
 const ISO_DATE = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g
 /** Mã khám / mã phiếu dạng <TIỀN TỐ><yyyymmdd><số thứ tự>, ví dụ "YMD202611260000001" */
 const DATED_CODE = /"([A-Z]{2,6})(20\d{2})(\d{2})(\d{2})(\d{3,9})"/g
