@@ -17,6 +17,7 @@
 ## Chờ tôi quyết
 
 > **04/12 người dùng chốt:** Q-1 (a), Q-2 (a), Q-3 (a), Q-4 (a), Q-5 (a) — làm ở vòng 7 (Q-5 để sau, khi làm thì chỉ mô phỏng).
+> **Đã làm ở vòng 7:** Q-1 → 7-01, Q-3 → 7-02, Q-2 → 7-03, Q-4 → 7-04. Còn Q-5 (để sau, chỉ mô phỏng).
 
 - **Q-1. Quy tắc hồ sơ lệch giữa 2 form** (từ 1-31 ngăn chi tiết lượt dùng chung ngăn Người bệnh). Ngăn Người bệnh bắt buộc người thân cho bé dưới 16 tuổi + kiểm
   định dạng CCCD/BHYT; form Tiếp nhận không kiểm. Hồ sơ tạo ở quầy sau này sửa không lưu được nếu chưa thêm người thân.
@@ -469,3 +470,17 @@ Nguồn: mục "Chờ tôi quyết", người dùng chốt 04/12: Q-1 (a), Q-2 (
     Doanh thu 04/12 10 phiếu 2.510.000 − 35.000 − 300.000 = 2.175.000 → ngăn chi tiết "Hoàn tiền · 90.000đ" → hoàn → "Đã hoàn tiền",
     Hoá đơn gạch, Doanh thu về 2.085.000. Console 0 lỗi.
   - Chưa làm: API máy chủ (`server/visits.ts`, chưa nối vào giao diện) vẫn huỷ kiểu hoàn toàn bộ / không hoàn.
+
+### Báo cáo vòng 7 (04/12)
+
+- **Kết quả:** 4 mục theo quyết định của người dùng (Q-1 … Q-4), 4 commit trên `auto/hoan-thien`: `36c3f8c`, `38420f2`, `f5b87df`, `4cc7f6a`.
+  Không đổi `STATE_VERSION` (phiếu hoàn thêm `lines` — trường đã có sẵn trên `PaymentRecord`), không thêm thư viện, không thêm màn.
+- **Kiểm:** 208 Vitest (+12) + 37 E2E (+2), `tsc` sạch, console 0 lỗi; thử tay từng mục ở cổng 8445 (khung 1366 × 768).
+- **Ca thủ công vòng 7 (tiền):** bé mới MAI THỬ HOÀN + Công thức máu, thu đủ 240.000 chuyển khoản lúc tiếp nhận → Tiếp nhận → XN trả kết
+  quả → Huỷ lượt hoàn công khám 150.000 → hoàn nốt 90.000 ở ngăn chi tiết. Đối chiếu: Doanh thu 04/12 lúc hoàn một phần 2.510.000 − 35.000
+  − 300.000 = 2.175.000; sau khi hoàn hết 2.085.000 (= số chốt vòng 6); Tổng quan hôm nay 2.085.000 = 1.230.000 phòng khám + 855.000 dịch vụ
+  (y như vòng 6 ⇒ hoàn theo dòng trừ đúng từng phần về 0); Hoá đơn "Hoàn một phần · 150.000" → "Đã hoàn tiền" (gạch).
+- **Dữ liệu demo cổng 8445:** thêm lượt MAI THỬ HOÀN (đã huỷ, đã hoàn hết). Lượt Đỗ Minh Khang (đã huỷ, còn giữ 240.000 từ vòng 5) giờ
+  có nút "Hoàn tiền · 240.000đ".
+- **Còn lại:** Q-5 (liên thông đơn thuốc quốc gia — để sau, khi làm chỉ mô phỏng). API máy chủ `server/visits.ts` (chưa nối vào giao diện)
+  vẫn huỷ kiểu hoàn toàn bộ / không hoàn.

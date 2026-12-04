@@ -254,3 +254,8 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   dòng), Q-5 (liên thông đơn thuốc quốc gia).
 - [x] Q6. `[CC]` (04/12) Vòng 6 — 1 mục rồi dừng (không còn P0/P1): lịch nghỉ và lượt hẹn nhìn thấy nhau (form Tiếp nhận nhắc khi giờ khám
   trùng lịch nghỉ; hộp Lịch nghỉ liệt kê lượt đã hẹn trong khung). 196 Vitest + 35 E2E.
+- [x] Q7. `[CC]` (04/12) Vòng 7 — làm theo quyết định của người dùng (Q-1 … Q-4 chọn a): form Tiếp nhận kiểm CCCD / Mã BHYT / email /
+  người thân như ngăn Người bệnh (bé dưới 16 tuổi bắt buộc người thân); báo cáo Dịch vụ chưa thu nhóm Ngày › Bác sĩ › Người bệnh như ảnh 142;
+  hạn mức chung 2,5 MB cho ảnh / tệp kết quả CLS (chặn từ lúc thêm, hiện đã dùng bao nhiêu); hoàn tiền theo từng dòng khi huỷ lượt (mặc định
+  dòng chưa làm) và hoàn được sau khi đã huỷ, Doanh thu / Hoá đơn / phiếu thu phân biệt hoàn hết / hoàn một phần. 208 Vitest + 37 E2E.
+  Q-5 (liên thông đơn thuốc quốc gia) để sau, khi làm chỉ mô phỏng.
