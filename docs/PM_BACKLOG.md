@@ -343,6 +343,10 @@ TT 13 (cần hạ tầng máy chủ, lộ trình tới cuối 2026); không làm
   Huỷ lượt, bác sĩ kết thúc bằng Hoàn thành (được cả khi chưa có chẩn đoán). Hộp Huỷ lượt: lượt đã thu và đã làm CLS thì hiện "Đã làm …
   (số tiền). Tích hoàn tiền là hoàn cả phần này." và mặc định **không** tích hoàn. +2 test. Thử tay: ngăn chi tiết Đinh Khả Hân (Đang khám)
   không còn Huỷ lượt; Hồ Thiên Ân (Đã đăng ký) vẫn còn.
+  _Sửa thêm (tự rà sau 5-05):_ Hoàn thành bắt buộc chiều cao + cân nặng, nên bé bỏ về trước khi được đo thì lượt Đang khám bị kẹt (không
+  huỷ, không hoàn thành được nếu không nhập số giả). Nới quy tắc: lượt Đang khám **chưa có** chẩn đoán / đơn thuốc / CLS đã làm thì vẫn huỷ
+  được ở ngăn chi tiết (menu trên dòng giữ như ảnh 019); đã có một trong ba thứ đó thì không. +test. Thử tay: Đinh Khả Hân (Đang khám, chưa
+  chẩn đoán, CLS chờ làm) có lại nút Huỷ lượt.
 - [x] **5-04. Tiếp nhận không cảnh báo khi bé đã có lượt đang mở trong ngày.** Bấm Đăng ký / Khám bệnh cho bệnh cũ đang Chờ khám ⇒ lượt thứ
   hai, STT mới, công khám tính hai lần. Đã có hỏi trùng **hồ sơ** nhưng chưa hỏi trùng **lượt**. `reception/ReceptionIntakeView.tsx`. Lợi: LT, TN.
   _Đã sửa:_ bệnh cũ đã có lượt Đã đăng ký / Chờ khám / Đang khám **cùng ngày khám** thì hộp "Bé đã có lượt khám trong ngày" nêu mã, STT,

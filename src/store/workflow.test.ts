@@ -373,14 +373,21 @@ describe('Chốt chặn trong store (màn cũ / tab khác gửi thao tác sai)',
     expect(visitOf(other.id).payments.filter((p) => p.kind === 'refund')).toHaveLength(1)
   })
 
-  it('không huỷ được lượt đang khám (đúng menu trên dòng, ảnh 019): bác sĩ kết thúc bằng Hoàn thành', () => {
+  it('lượt đang khám đã có chẩn đoán / đơn thuốc / CLS đã làm thì không huỷ được: bác sĩ kết thúc bằng Hoàn thành', () => {
     const { visit } = actions.registerNewPatient(patientInput(), visitInput({ payNow: true }))
     expect(canCancelVisit(visitOf(visit.id))).toBe(true)
     actions.setVisitStatus(visit.id, 'in_progress')
+    actions.saveExam(visit.id, { exam: { ...visitOf(visit.id).exam!, diagnoses: [{ code: 'J02.9', name: 'Viêm họng cấp' }] } })
     expect(canCancelVisit(visitOf(visit.id))).toBe(false)
     expect(actions.cancelVisit(visit.id, 'x', true)).toBe(false)
     expect(visitOf(visit.id).status).toBe('in_progress')
     expect(visitOf(visit.id).payments.some((p) => p.kind === 'refund')).toBe(false)
+    // Đang khám nhưng chưa ghi gì (bé bỏ về trước khi đo, khám): vẫn huỷ được — Hoàn thành bắt buộc chiều cao, cân nặng
+    const left = actions.registerNewPatient(patientInput({ fullName: 'Bé C', phone: '0900000003' }), visitInput()).visit
+    actions.setVisitStatus(left.id, 'in_progress')
+    expect(actions.cancelVisit(left.id, 'Người nhà báo bận', false)).toBe(true)
+    // CLS đã làm cũng tính là đã có hồ sơ
+    expect(canCancelVisit({ status: 'in_progress', paraclinicalOrders: [order('x', 1, { performStatus: 'done' })] })).toBe(false)
     // Đã đăng ký (chưa tiếp nhận) vẫn huỷ được
     const booked = actions.registerNewPatient(patientInput({ fullName: 'Bé B', phone: '0900000002' }), visitInput({ checkInNow: false })).visit
     expect(actions.cancelVisit(booked.id, 'Đổi ngày', false)).toBe(true)

@@ -168,11 +168,19 @@ export const STATUS_FLOW: Record<VisitStatus, VisitStatus[]> = {
   cancelled: [],
 }
 
+/** Bác sĩ đã ghi nội dung có hệ quả: chẩn đoán, đơn thuốc, hoặc CLS đã làm / có kết quả */
+export const hasClinicalRecord = (v: Pick<Visit, 'exam' | 'paraclinicalOrders'>) =>
+  !!v.exam?.diagnoses?.length ||
+  !!v.exam?.prescription?.length ||
+  (v.paraclinicalOrders ?? []).some((o) => o.performStatus === 'done' || o.resultStatus === 'has_result')
+
 /**
- * Huỷ được khi lượt chưa vào khám (Đã đăng ký / Chờ khám) — đúng menu trên dòng (ảnh 017–019).
- * Đang khám: bác sĩ đã ghi bệnh án, chỉ định ⇒ kết thúc bằng Hoàn thành (được hoàn thành cả khi chưa có chẩn đoán).
+ * Huỷ được khi lượt chưa vào khám (Đã đăng ký / Chờ khám) — menu trên dòng (ảnh 017–019).
+ * Đang khám: đã có chẩn đoán / đơn thuốc / CLS đã làm ⇒ không huỷ, bác sĩ kết thúc bằng Hoàn thành; chưa ghi gì (bé bỏ về trước
+ * khi được đo, khám — Hoàn thành lại bắt buộc chiều cao, cân nặng) thì vẫn huỷ được ở ngăn chi tiết.
  */
-export const canCancelVisit = (v: Pick<Visit, 'status'>) => v.status === 'registered' || v.status === 'waiting'
+export const canCancelVisit = (v: Pick<Visit, 'status' | 'exam' | 'paraclinicalOrders'>) =>
+  v.status === 'registered' || v.status === 'waiting' || (v.status === 'in_progress' && !hasClinicalRecord(v))
 
 /** Lỗi tên đơn mẫu (rỗng / trùng đơn mẫu khác, không phân biệt hoa thường); hợp lệ ⇒ null */
 export function templateNameError(list: Pick<PrescriptionTemplate, 'id' | 'name'>[], name: string, exceptId?: string): string | null {
@@ -504,7 +512,7 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     /** Không truyền hình thức hoàn ⇒ hoàn theo cách khách đã trả ở phiếu thu gần nhất */
     cancelVisit: (id: string, reason: string, refund: boolean, refundMethod?: PaymentMethod): boolean => {
       const visit = getState().visits.find((v) => v.id === id)
-      // Lượt đang khám / đã khám xong (bệnh án, chứng từ phải giữ) hoặc đã huỷ thì không huỷ được
+      // Lượt đã khám xong / đang khám đã có chẩn đoán, đơn thuốc, CLS đã làm (bệnh án, chứng từ phải giữ) hoặc đã huỷ thì không huỷ được
       if (!visit || !canCancelVisit(visit)) return false
       const paid = paidAmount(visit)
       const method = refundMethod ?? defaultRefundMethod(visit)
