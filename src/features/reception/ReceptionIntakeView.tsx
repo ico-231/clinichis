@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
-import { findDuplicatePatients } from '@/store/patientRules'
+import { findDuplicatePatients, patientRuleErrors } from '@/store/patientRules'
 import { leaveAt } from '@/store/scheduleRules'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
@@ -33,7 +33,7 @@ import {
   PROVINCES,
 } from '@/store/administrativeCatalog'
 import { DOCTORS, PAYMENT_METHOD_LABEL, RELATION_LABEL, SERVICES, serviceById, toOptions, VISIT_STATUS } from '@/store/catalog'
-import { addMinutesToTime, formatDateVN, nowTime, pad, todayISO } from '@/lib/date'
+import { addMinutesToTime, ageInYears, formatDateVN, nowTime, pad, todayISO } from '@/lib/date'
 import { formatMoney, formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { CostSummary } from '@/components/clinic/CostSummary'
@@ -332,9 +332,12 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
     return list.map((w) => ({ value: w, label: w }))
   }, [pForm.province])
 
+  // Dưới 16 tuổi bắt buộc có người thân (cùng luật ngăn Người bệnh)
+  const relRequired = !!pForm.dob && pForm.dob <= todayISO() && ageInYears(pForm.dob) < 16
+
   // Nút vừa bấm (Đăng ký / Khám bệnh): kiểm tra lại khi sửa form phải theo đúng nút đó
   const [submitTarget, setSubmitTarget] = useState<VisitStatus>('registered')
-  const validateAll = useCallback((pf: PatientFormState, vf: VisitFormState, target: VisitStatus = 'registered') => {
+  const validateAll = useCallback((pf: PatientFormState, vf: VisitFormState, rf: RelativeFormState, target: VisitStatus = 'registered') => {
     const e: Record<string, string> = {}
     if (pf.fullName.trim().split(/\s+/).filter(Boolean).length < 2) {
       e.fullName = 'Nhập đầy đủ họ và tên'
@@ -351,6 +354,18 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
     if (!pf.province) {
       e.province = 'Chọn tỉnh/thành phố'
     }
+    // CCCD, Mã BHYT, Email, người thân: cùng luật với ngăn Người bệnh (patientRuleErrors)
+    const hasRel = !!(rf.fullName.trim() || rf.phone.trim())
+    Object.assign(
+      e,
+      patientRuleErrors({
+        dob: pf.dob,
+        cccd: pf.cccd,
+        insuranceNumber: pf.insuranceNumber,
+        email: pf.email,
+        relative: hasRel ? { name: rf.fullName, phone: rf.phone } : null,
+      }),
+    )
     if (!vf.date) {
       e.visitDate = 'Chọn ngày khám'
     } else if (vf.date < todayISO()) {
@@ -368,14 +383,14 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
 
   useEffect(() => {
     if (!submitted) return
-    setErrors(validateAll(pForm, vForm, submitTarget))
-  }, [submitted, pForm, vForm, validateAll, submitTarget])
+    setErrors(validateAll(pForm, vForm, rForm, submitTarget))
+  }, [submitted, pForm, vForm, rForm, validateAll, submitTarget])
 
   const handleSubmit = useCallback(
     (targetStatus: VisitStatus, opts?: { print?: boolean; allowDuplicate?: boolean; allowOpenVisit?: boolean }) => {
       setSubmitted(true)
       setSubmitTarget(targetStatus)
-      const errs = validateAll(pForm, vForm, targetStatus)
+      const errs = validateAll(pForm, vForm, rForm, targetStatus)
       setErrors(errs)
       if (Object.keys(errs).length > 0) {
         setErrorTick((n) => n + 1)
@@ -605,6 +620,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 placeholder="Số CCCD"
                 inputMode="numeric"
                 value={pForm.cccd}
+                error={errors.cccd}
                 onChange={(e) => setPForm((f) => ({ ...f, cccd: e.target.value.replace(/\D/g, '').slice(0, 12) }))}
               />
 
@@ -638,6 +654,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 type="email"
                 placeholder="Email"
                 value={pForm.email}
+                error={errors.email}
                 onChange={(e) => setPForm((f) => ({ ...f, email: e.target.value }))}
               />
 
@@ -656,6 +673,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 label="Mã BHYT"
                 placeholder="Mã BHYT"
                 value={pForm.insuranceNumber}
+                error={errors.insuranceNumber}
                 onChange={(e) =>
                   setPForm((f) => ({ ...f, insuranceNumber: e.target.value.toUpperCase().slice(0, 15) }))
                 }
@@ -730,9 +748,11 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
               <div ref={relativeNameWrapRef} className="sm:col-span-2">
                 <UnderlineInput
                   label="Họ và tên"
+                  required={relRequired}
                   placeholder="HỌ VÀ TÊN"
                   helper="Nhập tên hoặc số điện thoại để tìm kiếm."
                   value={rForm.fullName}
+                  error={errors.relName}
                   onFocus={() => setRelativeLookupOpen(true)}
                   onChange={(e) => {
                     setRForm((f) => ({ ...f, fullName: e.target.value.toLocaleUpperCase('vi') }))
@@ -793,6 +813,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 inputMode="tel"
                 placeholder="Số điện thoại liên hệ"
                 value={rForm.phone}
+                error={errors.relPhone}
                 onChange={(e) =>
                   setRForm((f) => ({ ...f, phone: e.target.value.replace(/[^\d\s]/g, '').slice(0, 13) }))
                 }

@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 import { chipCount, openScreen, trackErrors } from './helpers'
 
+/** Bé dưới 16 tuổi bắt buộc có người thân (cùng luật ngăn Người bệnh) */
+async function fillRelative(page: Page, name = 'Lê Thị Mẹ') {
+  await page.locator('main section', { hasText: 'Thông tin người thân' }).getByRole('textbox', { name: /^Họ và tên/ }).fill(name)
+}
+
 /** Tiếp nhận một người bệnh mới, trả về họ tên đã in hoa như app lưu */
 async function registerNewPatient(page: Page, name: string, phone: string) {
   await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
@@ -10,6 +15,7 @@ async function registerNewPatient(page: Page, name: string, phone: string) {
   await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
   await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
   await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+  await fillRelative(page)
   await main.getByRole('button', { name: 'Đăng ký khám' }).click()
   return name.toLocaleUpperCase('vi-VN')
 }
@@ -49,6 +55,30 @@ test.describe('Lễ tân', () => {
     await page.locator('main').getByRole('button', { name: 'Danh sách lễ tân' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Có' }).click()
     expect(await chipCount(page, 'Tất cả')).toBe(before)
+  })
+
+  test('CCCD, Mã BHYT sai và bé dưới 16 tuổi thiếu người thân: không đăng ký được (như ngăn Người bệnh)', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Đinh Thử Luật')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000333')
+    await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
+    await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+    await main.getByRole('textbox', { name: 'CCCD' }).fill('07920')
+    await main.getByRole('textbox', { name: 'Mã BHYT' }).fill('TE179')
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+    await expect(main.getByText('CCCD gồm 12 chữ số')).toBeVisible()
+    await expect(main.getByText('Mã BHYT gồm 15 ký tự (vd: TE1790123456789)')).toBeVisible()
+    await expect(main.getByText('Người bệnh dưới 16 tuổi cần thông tin người thân')).toBeVisible()
+    await expect(main.getByText('Tiếp nhận người bệnh mới')).toBeVisible()
+    // Sửa xong thì lỗi tự mất
+    await main.getByRole('textbox', { name: 'CCCD' }).fill('079201001234')
+    await main.getByRole('textbox', { name: 'Mã BHYT' }).fill('TE1790123456789')
+    await fillRelative(page)
+    await expect(main.getByText('CCCD gồm 12 chữ số')).toHaveCount(0)
+    await expect(main.getByText('Người bệnh dưới 16 tuổi cần thông tin người thân')).toHaveCount(0)
   })
 })
 
@@ -226,6 +256,7 @@ test.describe('Cận lâm sàng', () => {
     await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
     await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
     await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+    await fillRelative(page)
 
     await main.getByRole('button', { name: 'Thêm chỉ định' }).first().click()
     const dialog = page.getByRole('dialog')
@@ -287,6 +318,7 @@ test.describe('Lịch hẹn', () => {
     await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
     await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
     await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+    await fillRelative(page)
     const t = new Date(Date.now() + 86_400_000)
     const tomorrow = `${String(t.getDate()).padStart(2, '0')}/${String(t.getMonth() + 1).padStart(2, '0')}/${t.getFullYear()}`
     const dateBox = main.getByRole('textbox', { name: 'Ngày khám*' })

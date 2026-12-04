@@ -8,7 +8,7 @@ import { Portal } from '@/components/ui/Portal'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
-import { findDuplicatePatients } from '@/store/patientRules'
+import { findDuplicatePatients, patientRuleErrors } from '@/store/patientRules'
 import { BLOOD_TYPES, ETHNICITIES, NATIONALITIES, OCCUPATIONS, PROVINCES } from '@/store/administrativeCatalog'
 import { RELATION_LABEL, toOptions } from '@/store/catalog'
 import { addDays, ageInYears, formatDateVN, todayISO } from '@/lib/date'
@@ -72,19 +72,11 @@ function validate(f: Form) {
   const e: Record<string, string> = {}
   if (f.fullName.trim().split(/\s+/).filter(Boolean).length < 2) e.fullName = 'Nhập đầy đủ họ và tên'
   if (!/^0\d{9}$/.test(f.phone.replace(/\D/g, ''))) e.phone = 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0'
-  if (f.cccd && !/^\d{12}$/.test(f.cccd.trim())) e.cccd = 'CCCD gồm 12 chữ số'
-  if (f.insuranceNumber && !/^[A-Za-z]{2}\d{13}$/.test(f.insuranceNumber.trim())) e.insuranceNumber = 'Mã BHYT gồm 15 ký tự (vd: TE1790123456789)'
   if (!f.dob) e.dob = 'Chọn ngày sinh'
   else if (f.dob > todayISO()) e.dob = 'Ngày sinh không hợp lệ'
   if (!f.province) e.province = 'Chọn tỉnh/thành phố'
-  if (f.email && !/^\S+@\S+\.\S+$/.test(f.email.trim())) e.email = 'Email không hợp lệ'
-  if (f.hasRelative) {
-    if (!f.relName.trim()) e.relName = 'Nhập họ tên người thân'
-    if (f.relPhone && !/^0\d{9}$/.test(f.relPhone.replace(/\D/g, ''))) e.relPhone = 'Số điện thoại gồm 10 chữ số'
-  } else if (f.dob && ageInYears(f.dob) < 16) {
-    e.relName = 'Người bệnh dưới 16 tuổi cần thông tin người thân'
-  }
-  return e
+  // CCCD, BHYT, email, người thân: cùng luật với form Tiếp nhận
+  return { ...e, ...patientRuleErrors({ dob: f.dob, cccd: f.cccd, insuranceNumber: f.insuranceNumber, email: f.email, relative: f.hasRelative ? { name: f.relName, phone: f.relPhone } : null }) }
 }
 
 function toInput(f: Form): PatientInput {

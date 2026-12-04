@@ -421,3 +421,15 @@ khoảng tham chiếu xét nghiệm. Không thấy P0 / P1.
 ### Báo cáo vòng 6 (04/12) — dừng
 
 - **Kết quả:** 1 mục P2 (gồm 2 phía của cùng một việc), không có P0 / P1 ⇒ đủ điều kiện dừng. 196 Vitest + 35 E2E, `tsc` sạch, console 0 lỗi.
+
+## Vòng 7 (04/12) — làm theo quyết định của người dùng (Q-1 … Q-4)
+
+Nguồn: mục "Chờ tôi quyết", người dùng chốt 04/12: Q-1 (a), Q-2 (a), Q-3 (a), Q-4 (a); Q-5 để sau (khi làm chỉ mô phỏng).
+
+### P1
+- [x] **7-01 (Q-1). Form Tiếp nhận kiểm hồ sơ như ngăn Người bệnh.** Trước đây quầy tạo được bé dưới 16 tuổi không có người thân, CCCD /
+  Mã BHYT / email sai định dạng; sau này mở ngăn Người bệnh sửa thì không lưu được. `store/patientRules.ts`, `patients/PatientFormDrawer.tsx`,
+  `reception/ReceptionIntakeView.tsx`. Lợi: LT. _Đã sửa:_ hàm chung `patientRuleErrors` (CCCD 12 số, Mã BHYT 2 chữ + 13 số, email,
+  người thân: có nhập thì cần họ tên, SĐT 10 số; dưới 16 tuổi bắt buộc) — ngăn Người bệnh và form Tiếp nhận cùng gọi; lỗi hiện dưới đúng ô,
+  ô "Họ và tên" người thân có dấu * khi bé dưới 16 tuổi; thứ tự lỗi theo thứ tự ô (thông báo nổi nói đúng ô con trỏ tới). Người lớn không
+  bắt người thân (giữ hướng "nhi là chính, không chặn người lớn"). +4 Vitest, +1 E2E; 3 ca E2E cũ tạo bé không người thân → thêm người thân.
