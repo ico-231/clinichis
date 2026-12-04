@@ -34,7 +34,7 @@ describe('paymentService', () => {
   it('thu một dòng có giảm giá → partial; giá lấy từ máy chủ, bỏ qua giá client gửi', async () => {
     const { svc, visit } = await setup()
     const r = await svc.checkout(visit.id, { items: [{ kind: 'consultation', refId: 'ck', discount: 20000, unitPrice: 1 }], method: 'cash', customerPaid: 200000 })
-    expect(r.receipt).toMatchObject({ amount: 130000, code: 'YMD202611240000001', cashier: 'Thu ngân B', customerPaid: 200000 })
+    expect(r.receipt).toMatchObject({ amount: 130000, code: 'YMD2026112400000001', cashier: 'Thu ngân B', customerPaid: 200000 })
     expect(r.receipt.lines?.[0]).toMatchObject({ unitPrice: 150000, discount: 20000 })
     expect(r.change).toBe(70000)
     expect(r.billing).toMatchObject({ paid: 130000, discount: 20000, remaining: 120000, paymentStatus: 'partial' })
@@ -42,7 +42,7 @@ describe('paymentService', () => {
 
     // Thu nốt CLS, giảm giá tổng → paid, mã phiếu tăng
     const r2 = await svc.checkout(visit.id, { items: [{ kind: 'paraclinical', refId: 'o1' }], discount: 20000, method: 'transfer' })
-    expect(r2.receipt).toMatchObject({ amount: 100000, code: 'YMD202611240000002' })
+    expect(r2.receipt).toMatchObject({ amount: 100000, code: 'YMD2026112400000002' })
     expect(r2.billing).toMatchObject({ remaining: 0, paymentStatus: 'paid' })
   })
 

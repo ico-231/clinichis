@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { allergyTextFor, computeBmi, computeQuantity, doseSummary, mergeOrderStatus, serializeDraft, type ExamDraft } from './examDraft'
 import { allergyConflict, drugById } from '@/store/drugCatalog'
-import { RUNTIME, runtimeCode } from '@/store/runtime'
+import { RUNTIME, runtimeCode, seqDigitsFor } from '@/store/runtime'
 import { emrCodeOf } from '../emr/emrData'
 import type { ParaclinicalOrderItem, PrescriptionItem, Visit } from '@/store/types'
 
@@ -74,11 +74,19 @@ describe('tính toán khi khám', () => {
 
 describe('mã khám / mã bệnh án', () => {
   it('mã khám theo tiền tố và độ dài cấu hình', () => {
-    expect(runtimeCode('2026-11-17', 12)).toBe('YMD202611170000012')
+    expect(runtimeCode('2026-11-17', 12)).toBe('YMD2026111700000012')
     const saved = { ...RUNTIME }
     Object.assign(RUNTIME, { codePrefix: 'PKN', seqDigits: 4 })
     expect(runtimeCode('2026-11-17', 12)).toBe('PKN202611170012')
     Object.assign(RUNTIME, saved)
+  })
+
+  it('phần số thứ tự dài đúng "Độ dài tối thiểu" (ảnh 042: độ dài 8 → YMD20261113 + 00000003)', () => {
+    expect(seqDigitsFor(8)).toBe(8)
+    expect(seqDigitsFor(undefined)).toBe(8)
+    expect(seqDigitsFor(4)).toBe(4)
+    expect(seqDigitsFor(20)).toBe(11)
+    expect(seqDigitsFor(2)).toBe(4)
   })
 
   it('mã bệnh án yy.mm.dd.STT', () => {

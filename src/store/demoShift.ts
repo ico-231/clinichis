@@ -18,8 +18,8 @@ export function saveWithDemoDay(storage: Pick<Storage, 'getItem' | 'setItem'>, k
 }
 
 const ISO_DATE = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g
-/** Mã khám / mã phiếu dạng <TIỀN TỐ><yyyymmdd><số thứ tự>, ví dụ "YMD202611260000001" */
-const DATED_CODE = /"([A-Z]{2,6})(20\d{2})(\d{2})(\d{2})(\d{3,9})"/g
+/** Mã khám / mã phiếu dạng <TIỀN TỐ><yyyymmdd><số thứ tự>, ví dụ "YMD2026112600000001" */
+const DATED_CODE = /"([A-Z]{2,6})(20\d{2})(\d{2})(\d{2})(\d{3,11})"/g
 
 const validDate = (y: string, m: string, d: string) => {
   const mm = Number(m)

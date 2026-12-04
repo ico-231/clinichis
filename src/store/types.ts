@@ -494,7 +494,7 @@ export interface PaymentRecord {
 /** Một lượt khám (encounter) */
 export interface Visit {
   id: string
-  /** Mã khám bệnh, ví dụ YMD202611130000001 */
+  /** Mã khám bệnh, ví dụ YMD2026111300000001 */
   code: string
   patientId: string
   /** Số thứ tự trong ngày */

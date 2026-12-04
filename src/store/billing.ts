@@ -252,7 +252,7 @@ export function unpaidLines(visit: Visit) {
   return billableLines(visit).filter((l) => !paid.has(lineKey(l)))
 }
 
-/** Mã phiếu thu theo ngày: YMD + yyyymmdd + số thứ tự 7 chữ số */
+/** Mã phiếu thu theo ngày: YMD + yyyymmdd + số thứ tự (số chữ số = độ dài tối thiểu, mặc định 8) */
 export function nextReceiptCode(visits: Visit[], dateIso: string) {
   const prefix = `${RUNTIME.codePrefix}${dateIso.replace(/-/g, '')}`
   const max = visits

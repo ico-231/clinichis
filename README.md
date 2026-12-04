@@ -123,7 +123,7 @@ báo cáo trong app thì tính thật.
 - Đơn thuốc in đủ mục theo Thông tư 26/2025/TT-BYT: số định danh hoặc CCCD; số tháng tuổi và họ tên bố, mẹ hoặc người
   giám hộ cho bé dưới 72 tháng; đường dùng và số lần dùng trong ngày; số lượng viết "06 Gói"; hạn lĩnh thuốc 05 ngày.
 - Kê đơn thiếu chẩn đoán, bé dưới 72 tháng thiếu cân nặng hay thiếu người thân, hoặc kê quá 30 ngày thì app nhắc.
-  Thuốc trùng với dị ứng ghi trong hồ sơ thì app cảnh báo.
+  Thuốc trùng với dị ứng ghi trong hồ sơ, hoặc Domperidon cho bé dưới 12 tuổi / dưới 35 kg, thì app cảnh báo.
 - Liên thông Hệ thống đơn thuốc quốc gia (mô phỏng) cấp mã đơn 14 ký tự và in mã lên đơn. Sửa đơn sau khi đã liên
   thông thì app báo và đổi nút thành "Liên thông lại".
 
@@ -137,7 +137,7 @@ báo cáo trong app thì tính thật.
 
 ## Chất lượng
 
-- Kiểm thử: 236 test Vitest (174 cho app, 62 cho API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
+- Kiểm thử: 241 test Vitest (179 cho app, 62 cho API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
   khám → chỉ định CLS → thu tiền → huỷ, hoàn tiền), và test cho từng API: kiểm dữ liệu, chuyển trạng thái, thu tiền,
   phân trang Supabase, giờ VN. Thêm 40 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
   tiếp nhận (kiểm CCCD, mã BHYT, người thân, lượt trùng trong ngày, địa chỉ cũ), khám → chẩn đoán ICD → kê thuốc → hoàn thành, thu tiền

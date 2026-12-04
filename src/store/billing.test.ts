@@ -90,8 +90,8 @@ describe('billing', () => {
 
   it('mã phiếu thu tăng theo ngày', () => {
     const v = visit({ payments: [pay({ code: 'YMD202611170000004' }), pay({ code: 'YMD202611160000009' })] })
-    expect(nextReceiptCode([v], '2026-11-17')).toBe('YMD202611170000005')
-    expect(nextReceiptCode([v], '2026-11-18')).toBe('YMD202611180000001')
+    expect(nextReceiptCode([v], '2026-11-17')).toBe('YMD2026111700000005')
+    expect(nextReceiptCode([v], '2026-11-18')).toBe('YMD2026111800000001')
   })
 
   it('chỉ định huỷ / NB không đến: không tính tiền nếu chưa thu, vẫn giữ nếu đã thu', () => {

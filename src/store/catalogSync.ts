@@ -1,5 +1,5 @@
 import { CLINIC, ROOMS, SERVICES } from './catalog'
-import { RUNTIME } from './runtime'
+import { RUNTIME, seqDigitsFor } from './runtime'
 import { PARACLINICAL_SERVICES } from './paraclinicalCatalog'
 import type { ClinicProfile, ParaclinicalServiceItem, Service, SystemSettings } from './types'
 
@@ -43,7 +43,7 @@ function syncRooms(rooms?: SystemSettings['org']['rooms']) {
 export function syncRuntime(system?: SystemSettings, profile?: ClinicProfile) {
   RUNTIME.userName = system ? `${system.account.lastName} ${system.account.firstName}`.trim() : 'Nguyễn Đắc Nghĩa'
   RUNTIME.codePrefix = system?.general.codePrefix.trim().toUpperCase() || 'YMD'
-  RUNTIME.seqDigits = Math.min(10, Math.max(3, (system?.general.codeMinLength ?? 8) - 1))
+  RUNTIME.seqDigits = seqDigitsFor(system?.general.codeMinLength)
   CLINIC.name = profile?.clinicName || BASE_CLINIC.name
   CLINIC.address = profile ? [profile.address, profile.ward, profile.province].filter(Boolean).join(', ') : BASE_CLINIC.address
   CLINIC.hotline = profile?.phone || BASE_CLINIC.hotline

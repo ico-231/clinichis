@@ -22,6 +22,7 @@ import { cn } from '@/lib/cn'
 import { ImagePick, defaultProfile } from '../clinic-info/ClinicInfoPage'
 import { SIGN_LABEL } from '../emr/emrData'
 import { defaultSystem } from '@/store/systemDefaults'
+import { seqDigitsFor } from '@/store/runtime'
 import { localDate } from '../reports/reportData'
 import type { OrgItem, Service, SignStatus, StaffMember, SystemSettings } from '@/store/types'
 import { useControlLabel } from '@/lib/useControlLabel'
@@ -289,7 +290,7 @@ export function GeneralSection() {
   const toast = useToast()
   const [g, setG] = useState(sys.general)
   const [rxPw, setRxPw] = useState('')
-  const exampleCode = `${g.codePrefix || 'YMD'}${todayISO().replace(/-/g, '')}${String(1).padStart(Math.max(3, g.codeMinLength - 1), '0')}`
+  const exampleCode = `${g.codePrefix || 'YMD'}${todayISO().replace(/-/g, '')}${String(1).padStart(seqDigitsFor(g.codeMinLength), '0')}`
   const save = () => {
     if (!/^[a-z0-9_]{3,20}$/.test(g.accountPrefix)) return toast({ title: 'Mã tài khoản gồm 3–20 ký tự a-z, 0-9, _', tone: 'warning' })
     if (!/^[A-Za-z]{1,5}$/.test(g.codePrefix)) return toast({ title: 'Tiền tố gồm 1–5 chữ cái', tone: 'warning' })

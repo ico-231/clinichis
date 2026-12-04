@@ -1,6 +1,9 @@
 import { PARACLINICAL_PROVIDERS } from './paraclinicalCatalog.js'
-import type { FixedSlot, ParaclinicalOrderItem, ParaclinicalServiceItem, PaymentRecord, ReceiptLine, ResultFile, Schedules, StaffMember, Visit } from './types.js'
+import type { FixedSlot, Gender, ParaclinicalOrderItem, ParaclinicalServiceItem, PaymentRecord, ReceiptLine, ResultFile, Schedules, StaffMember, Visit } from './types.js'
 import { SERVICES } from './catalog.js'
+import { ageInMonths } from '../lib/date.js'
+
+type SeedPatient = { fullName: string; dob: string; gender: Gender }
 
 /** Danh mục CLS của lab nội bộ (ảnh 123) – dữ liệu mẫu */
 export const INTERNAL_CLS_SEED: ParaclinicalServiceItem[] = [
@@ -13,13 +16,35 @@ export const INTERNAL_CLS_SEED: ParaclinicalServiceItem[] = [
   { id: 'cls_i7', providerId: 'lab_internal', name: 'Đo điện tim', groupLabel: 'THĂM DÒ CHỨC NĂNG (lượt)', category: 'imaging', price: 40_000, unit: 'Lượt', classification: 'Thăm dò chức năng', room: 'Mặc định', returnsResult: false, printLayout: 'landscape' },
 ]
 
+/**
+ * Khoảng tham chiếu công thức máu theo tuổi (và giới với HGB từ 12 tuổi) — trẻ em khác người lớn rõ rệt.
+ * Theo bảng tham chiếu nhi của phòng xét nghiệm OHSU (CBC with Differential); mỗi phòng xét nghiệm có khoảng riêng,
+ * đây chỉ là dữ liệu mẫu. Đơn vị: WBC, PLT G/L (= K/mm³); HGB g/L (= g/dL × 10).
+ */
+export function cbcRanges(ageMonths: number, gender: Gender): { wbc: string; neu: string; hgb: string; plt: string } {
+  const male = gender === 'male'
+  if (ageMonths < 1) return { wbc: '5,5 – 19,9', neu: '14 – 58', hgb: '100 – 180', plt: '250 – 450' }
+  if (ageMonths < 6) return { wbc: '7,4 – 16,3', neu: '14 – 54', hgb: '95 – 140', plt: '250 – 600' }
+  if (ageMonths < 24) return { wbc: '6,3 – 14,8', neu: '21 – 67', hgb: '105 – 135', plt: '250 – 600' }
+  if (ageMonths < 72) return { wbc: '5,0 – 13,2', neu: '30 – 74', hgb: '115 – 135', plt: '200 – 450' }
+  if (ageMonths < 144) return { wbc: '4,8 – 11,8', neu: '36 – 77', hgb: '115 – 155', plt: '200 – 450' }
+  if (ageMonths < 216) return { wbc: '4,9 – 15,5', neu: '41 – 76', hgb: male ? '130 – 160' : '120 – 160', plt: '150 – 400' }
+  return { wbc: '3,5 – 10,8', neu: '50 – 70', hgb: male ? '135 – 175' : '120 – 160', plt: '150 – 400' }
+}
+
+/** Bảng chỉ số của kết quả mẫu; công thức máu ghi khoảng tham chiếu theo tuổi, giới của bé */
+function labRows(svcId: string, patient: SeedPatient | undefined, date: string): [string, string, string][] | undefined {
+  if (svcId !== 'cls_i1') return LAB_RESULTS[svcId]
+  const r = cbcRanges(patient?.dob ? ageInMonths(patient.dob, date) : 216, patient?.gender ?? 'male')
+  return [
+    ['WBC', '9,2', `${r.wbc} G/L`],
+    ['NEU %', '52', `${r.neu} %`],
+    ['HGB', '132', `${r.hgb} g/L`],
+    ['PLT', '286', `${r.plt} G/L`],
+  ]
+}
+
 const LAB_RESULTS: Record<string, [string, string, string][]> = {
-  cls_i1: [
-    ['WBC', '9,2', '4,0 – 10,0 G/L'],
-    ['NEU %', '62', '40 – 74 %'],
-    ['HGB', '121', '110 – 150 g/L'],
-    ['PLT', '286', '150 – 400 G/L'],
-  ],
   cls_i2: [['CRP', '12,4', '< 5 mg/L']],
   cls_i3: [
     ['Bạch cầu', 'Âm tính', 'Âm tính'],
@@ -96,7 +121,7 @@ const order = (svc: ParaclinicalServiceItem, idx: string): ParaclinicalOrderItem
  * - Chỉ định CLS (có kết quả với lượt đã khám, đang chờ với lượt đang khám hôm nay)
  * - Phiếu thu có mã, người thu, dòng thu
  */
-export function enrichVisits(visits: Visit[], patientName: (id: string) => string, today: string): Visit[] {
+export function enrichVisits(visits: Visit[], patientOf: (id: string) => SeedPatient | undefined, today: string): Visit[] {
   const receiptSeq = new Map<string, number>()
   return visits.map((v, i) => {
     const rand = mulberry32(i * 104729 + 7)
@@ -109,8 +134,10 @@ export function enrichVisits(visits: Visit[], patientName: (id: string) => strin
         const sentAt = isoAt(v.date, v.time, 12)
         if (v.status !== 'done') return { ...o, sentAt, resultStatus: 'waiting' as const, performStatus: 'pending' as const }
         const at = isoAt(v.date, v.time, 40)
-        const files: ResultFile[] = LAB_RESULTS[svc.id]
-          ? [{ id: `f_${o.id}`, name: `ket-qua-${svc.id}.svg`, type: 'image/svg+xml', size: 2000, dataUrl: labSheet(svc.name, LAB_RESULTS[svc.id], patientName(v.patientId)), at }]
+        const patient = patientOf(v.patientId)
+        const rows = labRows(svc.id, patient, v.date)
+        const files: ResultFile[] = rows
+          ? [{ id: `f_${o.id}`, name: `ket-qua-${svc.id}.svg`, type: 'image/svg+xml', size: 2000, dataUrl: labSheet(svc.name, rows, patient?.fullName ?? ''), at }]
           : []
         const img = IMAGING_RESULTS[svc.id]
         return {
@@ -138,7 +165,7 @@ export function enrichVisits(visits: Visit[], patientName: (id: string) => strin
       const full = p.amount >= ck
       const allLines = next.status === 'done' && full ? [...lines, ...(next.paraclinicalOrders ?? []).map((o) => ({ kind: 'paraclinical' as const, refId: o.id, name: o.name, unit: 'Lượt', quantity: 1, unitPrice: o.unitPrice, discount: 0 }))] : full ? lines : undefined
       const amount = allLines ? allLines.reduce((s, l) => s + l.unitPrice * l.quantity, 0) : p.amount
-      return { ...p, amount, code: `YMD${day}${String(n).padStart(7, '0')}`, cashier: 'Nguyễn Đắc Nghĩa', lines: allLines }
+      return { ...p, amount, code: `YMD${day}${String(n).padStart(8, '0')}`, cashier: 'Nguyễn Đắc Nghĩa', lines: allLines }
     })
     // Hoàn tiền phải khớp số đã thu
     const paid = payments.filter((p) => p.kind === 'payment').reduce((s, p) => s + p.amount, 0)

@@ -61,6 +61,9 @@ export const ICD10: Diagnosis[] = [
   { code: 'T78.4', name: 'Dị ứng, không đặc hiệu' },
   { code: 'Z00.1', name: 'Khám sức khỏe định kỳ trẻ em' },
   { code: 'Z23.8', name: 'Cần tiêm chủng phòng một bệnh nhiễm khuẩn đơn độc khác' },
+  // Lượt tiêm theo lịch thường dùng vắc xin phối hợp (5 trong 1, 6 trong 1, MMR…) ⇒ nhóm Z27. Tên theo danh mục kèm TT 06/2026/TT-BYT
+  { code: 'Z27.1', name: 'Nhu cầu tiêm chủng phòng bạch hầu - uốn ván - ho gà phối hợp [DTP]' },
+  { code: 'Z27.8', name: 'Nhu cầu tiêm chủng phòng các bệnh nhiễm trùng kết hợp khác' },
   { code: 'Z71.3', name: 'Tư vấn và theo dõi chế độ ăn' },
 ]
 

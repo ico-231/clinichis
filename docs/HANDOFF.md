@@ -146,6 +146,7 @@ Transcript phiên trước nằm trên máy này:
   Địa chỉ cũ / mới sau 01/7/2025 (ROADMAP Q11, người dùng yêu cầu 04/12, mức demo): địa chỉ mới là chính, nhập theo địa chỉ cũ thì tự
   đính kèm địa chỉ mới; danh mục ở `src/store/addressData.ts` (sinh từ bộ vietnamadminunits), logic ở `src/store/addressCatalog.ts`.
   Nhận bệnh cũ chỉ ghi vào hồ sơ mục lễ tân đã sửa, không đổi họ tên sang IN HOA (ROADMAP Q12, 04/12).
+  Mã khám / phiếu thu 8 chữ số như ảnh 042; công thức máu mẫu theo tuổi; mã Z27.8 cho tiêm chủng; cảnh báo Domperidon dưới 12 tuổi / 35 kg (ROADMAP Q13, 04/12).
 - **24–25/11 `[CC]`:** Giai đoạn O (`O1–O6f`) — backend Supabase + Vercel, API `/api/*`, `/api/health`, cron reset demo hằng đêm & giữ Supabase hoạt động, CI GitHub Actions, dữ liệu mẫu 60 ngày tới (chi tiết ở `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`).
 - **25/11 `[AG]`:** Thiết kế & áp dụng giao diện **6C** toàn ứng dụng qua 6 batch cho đủ **14/14 màn** (`TopNav`, `DashboardPage` bento, `ReceptionBoard` 4 cột + `ReceptionPage`, `ExamWorkspace`/`ExamListPage`, `Kê đơn`, `Appointments`/`Schedule`, `EMR`/`Patients` gỡ `PanelLeft` thừa, toàn bộ 4 màn `Cận lâm sàng` + modal kết quả, `Reports`/`System`/`ClinicInfo`). Kiểm định sau lần sửa cuối: `tsc` 0 lỗi, `126/126` vitest pass, `vite build` pass (`3.34s`), Playwright `1440×900` quét 14/14 màn trên `http://localhost:8444` đạt `0` lỗi JS & `overflowX=0px`.
 

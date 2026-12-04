@@ -82,6 +82,26 @@ export function allergyConflict(drug: { name: string; activeIngredient?: string 
   return Object.entries(ALLERGY_GROUPS).some(([group, members]) => note.includes(group) && members.some((m) => ingredients.includes(m)))
 }
 
+/**
+ * Hoạt chất có giới hạn tuổi / cân nặng ở trẻ em. Domperidon: chỉ dùng cho người từ 12 tuổi và nặng từ 35 kg
+ * (EMA 2014, MHRA 2019: ở trẻ nhỏ không hiệu quả hơn giả dược, có nguy cơ trên tim; điểm tin cảnh giác dược trong nước nhắc lại).
+ */
+const PEDIATRIC_LIMITS: { ingredient: string; minYears: number; minKg: number }[] = [{ ingredient: 'domperidon', minYears: 12, minKg: 35 }]
+
+/**
+ * Lời nhắc khi kê thuốc có giới hạn cho trẻ (null = không vướng). Cân nặng chưa nhập thì chỉ xét tuổi.
+ * Chỉ cảnh báo bác sĩ, không chặn kê.
+ */
+export function pediatricLimit(drug: { name: string; activeIngredient?: string }, ageYears: number, weightKg?: number): string | null {
+  const text = fold(`${drug.activeIngredient ?? ''} ${drug.name}`)
+  const rule = PEDIATRIC_LIMITS.find((r) => text.includes(r.ingredient))
+  if (!rule) return null
+  const underAge = ageYears < rule.minYears
+  const underWeight = weightKg !== undefined && weightKg > 0 && weightKg < rule.minKg
+  if (!underAge && !underWeight) return null
+  return `Không dùng cho trẻ dưới ${rule.minYears} tuổi hoặc dưới ${rule.minKg} kg`
+}
+
 const item = (
   drugId: string,
   days: number,

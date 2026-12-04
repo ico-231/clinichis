@@ -8,9 +8,9 @@ import { Popover } from '@/components/ui/Popover'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { templateNameError } from '@/store/storeLogic'
-import { DOSE_UNITS, DRUGS, allergyConflict, defaultDoseUnit, isContainerUnit } from '@/store/drugCatalog'
+import { DOSE_UNITS, DRUGS, allergyConflict, defaultDoseUnit, isContainerUnit, pediatricLimit } from '@/store/drugCatalog'
 import { normalizeText } from '@/lib/format'
-import { formatDateTimeVN } from '@/lib/date'
+import { ageInYears, formatDateTimeVN } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import { Section, boxInput, type DraftUpdate } from './ExamSections'
 import { RX_MAX_DAYS, allergyTextFor, computeQuantity, rxMissing, type ExamDraft } from './examDraft'
@@ -64,6 +64,10 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, p
   const setItems = (next: PrescriptionItem[]) => update({ prescription: next })
   const allergyNote = allergyTextFor(draft, patientAllergies)
   const missing = items.length ? rxMissing(patient, visitDate, draft) : []
+  // Thuốc giới hạn tuổi / cân nặng ở trẻ (vd. Domperidon dưới 12 tuổi / 35 kg)
+  const ageYears = patient.dob ? ageInYears(patient.dob, visitDate) : 99
+  const weightKg = Number(draft.vitals.weightKg?.replace(',', '.')) || undefined
+  const limitOf = (d: { name: string; activeIngredient?: string }) => pediatricLimit(d, ageYears, weightKg)
   const patchItem = (id: string, patch: Partial<PrescriptionItem>) =>
     setItems(
       items.map((it) => {
@@ -82,6 +86,8 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, p
     }
     setItems([...items, itemFromDrug(d)])
     if (allergyConflict(d, allergyNote)) toast({ title: `Cảnh báo dị ứng: ${d.name}`, description: `Người bệnh có ghi chú dị ứng "${allergyNote}". Kiểm tra lại trước khi kê.`, tone: 'warning' })
+    const limit = limitOf(d)
+    if (limit) toast({ title: `Lưu ý khi kê ${d.name}`, description: `${limit}. Kiểm tra lại tuổi, cân nặng của bé.`, tone: 'warning' })
   }
 
   const applyTemplate = (tpl: PrescriptionTemplate) => {
@@ -89,8 +95,11 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, p
     const added = tpl.items.filter((it) => !existing.has(it.drugId)).map((it) => ({ ...it, id: newId() }))
     update({ prescription: [...items, ...added], advice: draft.advice || tpl.advice })
     const risky = added.filter((it) => allergyConflict(it, allergyNote))
+    const limited = added.filter((it) => limitOf(it))
     if (risky.length)
       toast({ title: 'Cảnh báo dị ứng trong đơn mẫu', description: `${risky.map((it) => it.name).join(', ')} trùng ghi chú dị ứng "${allergyNote}". Kiểm tra lại trước khi kê.`, tone: 'warning' })
+    else if (limited.length)
+      toast({ title: 'Lưu ý tuổi / cân nặng trong đơn mẫu', description: limited.map((it) => `${it.name}: ${limitOf(it)}`).join('; '), tone: 'warning' })
     else toast({ title: `Đã áp dụng đơn mẫu "${tpl.name}"`, description: `${added.length} thuốc được thêm vào đơn`, tone: 'success' })
   }
 
@@ -174,6 +183,7 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, p
             <tbody>
               {items.map((it) => {
                 const allergic = allergyConflict(it, allergyNote)
+                const limit = limitOf(it)
                 return (
                 <tr key={it.id} className={cn('border-t border-line-soft align-top', allergic && 'bg-danger-soft')}>
                   <td className="px-1 pt-2.5 text-center">
@@ -187,6 +197,11 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, p
                     {allergic && (
                       <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-danger-ink">
                         <AlertTriangle className="h-3 w-3 shrink-0" /> Trùng ghi chú dị ứng
+                      </p>
+                    )}
+                    {limit && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-warn-strong">
+                        <AlertTriangle className="h-3 w-3 shrink-0" /> {limit}
                       </p>
                     )}
                     {it.days > RX_MAX_DAYS && (

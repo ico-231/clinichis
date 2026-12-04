@@ -294,3 +294,15 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   hồ sơ nên họ tên bị đổi sang IN HOA, địa chỉ / người thân bị ghép lại dù không ai sửa. Nay so với giá trị lúc nạp hồ sơ, chỉ ghi mục đã
   sửa (địa chỉ, người thân ghi theo nhóm cho khớp nhau); thông báo sau khi đăng ký ghi "Đã cập nhật hồ sơ: …" khi có sửa
   (`features/reception/intakePatch.ts`). Không thêm ô / màn, không đổi `STATE_VERSION`. 236 Vitest + 40 E2E.
+- [x] Q13. `[CC]` (04/12) Mã 8 chữ số + góp ý chuyên môn nhi (HANDOFF mục 9.2, 9.6, người dùng bảo làm):
+  - Mã khám / mã phiếu thu: phần số thứ tự dài đúng "Độ dài tối thiểu" ở Cài đặt chung (mặc định 8, như ảnh 042
+    `YMD20261113` + `00000003`); trước đây lấy độ dài − 1 = 7. Dữ liệu mẫu, ví dụ ở Cài đặt chung, API dùng chung một cách tính
+    (`seqDigitsFor`). Dữ liệu cũ trong trình duyệt giữ mã 7 chữ số (bộ đếm đọc theo giá trị số nên vẫn tăng đúng); bấm "Khôi phục dữ liệu
+    mẫu" để đồng nhất.
+  - Kết quả công thức máu mẫu ghi khoảng tham chiếu theo tuổi (và giới với HGB từ 12 tuổi), theo bảng nhi của phòng xét nghiệm OHSU;
+    trước đây dùng khoảng người lớn (WBC 4–10, HGB 110–150).
+  - Lượt tư vấn tiêm chủng mẫu dùng Z27.8 (tiêm vắc xin phối hợp) thay Z23.8 (một bệnh nhiễm khuẩn đơn độc); thêm Z27.1, Z27.8 vào danh mục
+    ICD, tên theo danh mục kèm TT 06/2026/TT-BYT (tra qua trang thứ cấp, chưa đối chiếu văn bản gốc).
+  - Kê Domperidon cho bé dưới 12 tuổi hoặc dưới 35 kg: cảnh báo trên dòng thuốc + thông báo (EMA 2014, MHRA 2019); chỉ nhắc, không chặn.
+    Chưa tìm được công văn riêng của Cục Quản lý Dược.
+  Không đổi `STATE_VERSION`, không thêm ô / màn. 241 Vitest + 40 E2E.

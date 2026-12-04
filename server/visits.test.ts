@@ -24,11 +24,11 @@ describe('visitService', () => {
     const svc = visitService(createMemoryRepos({ patients: [existing] }), { clock })
     const a = await svc.register({ patientId: 'p_old', visit: visitInput() })
     const b = await svc.register({ patientId: 'p_old', visit: visitInput({ time: '09:30' }) })
-    expect(a.visit).toMatchObject({ queueNumber: 1, code: 'YMD202611240000001', status: 'registered', paymentStatus: 'unpaid', patientType: 'returning', reason: 'Sốt 2 ngày', endTime: '09:30' })
+    expect(a.visit).toMatchObject({ queueNumber: 1, code: 'YMD2026112400000001', status: 'registered', paymentStatus: 'unpaid', patientType: 'returning', reason: 'Sốt 2 ngày', endTime: '09:30' })
     expect(b.visit.queueNumber).toBe(2)
     // Ngày khác bắt đầu lại từ 1
     const c = await svc.register({ patientId: 'p_old', visit: visitInput({ date: '2026-11-25' }) })
-    expect(c.visit.code).toBe('YMD202611250000001')
+    expect(c.visit.code).toBe('YMD2026112500000001')
   })
 
   it('bệnh mới + tiếp nhận ngay + thu đủ: tạo hồ sơ, Chờ khám, phiếu thu có mã và các dòng', async () => {
@@ -36,7 +36,7 @@ describe('visitService', () => {
     const { patient, visit } = await svc.register({ patient: newPatient, visit: visitInput({ checkInNow: true, payNow: true, payMethod: 'transfer' }) })
     expect(patient.code).toBe('BN000001')
     expect(visit).toMatchObject({ status: 'waiting', paymentStatus: 'paid', patientType: 'new', checkedInAt: clock().toISOString() })
-    expect(visit.payments[0]).toMatchObject({ amount: 150000, method: 'transfer', code: 'YMD202611240000001', cashier: 'Lễ tân A' })
+    expect(visit.payments[0]).toMatchObject({ amount: 150000, method: 'transfer', code: 'YMD2026112400000001', cashier: 'Lễ tân A' })
     expect(visit.payments[0].lines?.[0]).toMatchObject({ refId: 'ck', name: 'Khám nhi tổng quát', unitPrice: 150000 })
   })
 

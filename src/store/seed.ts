@@ -226,7 +226,7 @@ function isoAt(date: string, time: string, plusMinutes = 0) {
 }
 
 export function formatVisitCode(date: string, seq: number) {
-  return `YMD${date.replace(/-/g, '')}${String(seq).padStart(7, '0')}`
+  return `YMD${date.replace(/-/g, '')}${String(seq).padStart(8, '0')}`
 }
 
 /** Bệnh án mẫu cho lượt đã khám (dùng bộ sinh số riêng để không đổi dữ liệu lượt khám) */
@@ -235,7 +235,7 @@ function makeSeedExam(seq: number, serviceId: string, date: string, allergies = 
   const icd = (code: string) => ICD10.find((d) => d.code === code)!
   const tpl = (id: string) => INITIAL_PRESCRIPTION_TEMPLATES.find((t) => t.id === id)!
   let plan: { codes: string[]; tplId?: string; history: string }
-  if (serviceId === 's7') plan = { codes: ['Z23.8'], history: 'Đến tiêm chủng theo lịch, không sốt, ăn bú tốt.' }
+  if (serviceId === 's7') plan = { codes: ['Z27.8'], history: 'Đến tiêm chủng theo lịch, không sốt, ăn bú tốt.' }
   else if (serviceId === 's5') plan = { codes: [pick(rand, ['E44.0', 'Z71.3', 'D50.9'])], history: 'Biếng ăn, chậm tăng cân 2 tháng gần đây.' }
   else if (serviceId === 's4') plan = pick(rand, [
     { codes: ['J20.9'], tplId: 'tpl_cough', history: 'Ho đờm 4 ngày, sốt nhẹ, không khó thở.' },
@@ -498,11 +498,11 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
     }
   }
 
-  const nameOf = new Map(patients.map((p) => [p.id, p.fullName]))
+  const patientById = new Map(patients.map((p) => [p.id, p]))
   return {
     version: STATE_VERSION,
     patients,
-    visits: enrichVisits(visits, (id) => nameOf.get(id) ?? '', today),
+    visits: enrichVisits(visits, (id) => patientById.get(id), today),
     clsServices: INTERNAL_CLS_SEED,
     schedules: seedSchedules(),
     system: defaultSystem(),
