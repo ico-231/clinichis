@@ -11,8 +11,12 @@
 > **Người bệnh (người dùng chốt 04/12):** nhi là chính, **không chặn người lớn** — không thêm luật chặn tuổi, không chuyển sang đa khoa
 > (không thêm dịch vụ / thuốc / ICD cho người lớn). Quy tắc riêng cho trẻ giữ nguyên: người thân với bé dưới 16 tuổi, các mục đơn thuốc
 > cho bé dưới 72 tháng (TT 26/2025).
+> **Dự án portfolio / CV (người dùng nói 04/12):** kết nối ra ngoài (liên thông Bộ Y tế, hoá đơn điện tử, SMS / Zalo, ký số) chỉ cần mô phỏng
+> ở mức hiển thị, kể cả khi có máy chủ; nghiệp vụ bên trong app (tiền, trạng thái, báo cáo) vẫn phải chạy đúng.
 
 ## Chờ tôi quyết
+
+> **04/12 người dùng chốt:** Q-1 (a), Q-2 (a), Q-3 (a), Q-4 (a), Q-5 (a) — làm ở vòng 7 (Q-5 để sau, khi làm thì chỉ mô phỏng).
 
 - **Q-1. Quy tắc hồ sơ lệch giữa 2 form** (từ 1-31 ngăn chi tiết lượt dùng chung ngăn Người bệnh). Ngăn Người bệnh bắt buộc người thân cho bé dưới 16 tuổi + kiểm
   định dạng CCCD/BHYT; form Tiếp nhận không kiểm. Hồ sơ tạo ở quầy sau này sửa không lưu được nếu chưa thêm người thân.
