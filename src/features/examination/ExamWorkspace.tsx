@@ -8,7 +8,8 @@ import { useToast } from '@/components/ui/Toast'
 import { remainingAmount, useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { GENDER_LABEL } from '@/store/catalog'
 import { isVoidOrder, paidLineKeys } from '@/store/billing'
-import { ageLabel } from '@/lib/date'
+import { ageInYears, ageLabel } from '@/lib/date'
+import { allergyConflict, pediatricLimit } from '@/store/drugCatalog'
 import { formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { CostSummary } from '@/components/clinic/CostSummary'
@@ -23,7 +24,7 @@ import { DiagnosisSection } from './DiagnosisSection'
 import { PrescriptionSection } from './PrescriptionSection'
 import { QueuePanel } from './QueuePanel'
 import { OrderSheetDoc, PrescriptionDoc, PrintPreviewModal } from './PrintDocs'
-import { clsTotalOf, visitConsultationFee, draftFromVisit, draftToVisitPatch, mergeOrderStatus, serializeDraft, type ExamDraft } from './examDraft'
+import { allergyTextFor, clsTotalOf, visitConsultationFee, draftFromVisit, draftToVisitPatch, mergeOrderStatus, serializeDraft, type ExamDraft } from './examDraft'
 import type { ParaclinicalOrderItem, Visit } from '@/store/types'
 
 function withLiveResults(orders: ParaclinicalOrderItem[], live: ParaclinicalOrderItem[] = []) {
@@ -207,11 +208,28 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
   }
 
   const copyPrescription = (from: Visit) => {
+    // Lượt đã huỷ chỉ xem: không sửa đơn
+    if (readOnly) return toast({ title: 'Lượt khám đã huỷ, không kê đơn được', tone: 'warning' })
     const rx = from.exam?.prescription ?? []
     const have = new Set(draft.prescription.map((i) => i.drugId))
     const add = rx.filter((i) => !have.has(i.drugId)).map((i) => ({ ...i, id: `rx_${Date.now().toString(36)}_${i.drugId}` }))
+    if (rx.length && !add.length) {
+      toast({ title: 'Các thuốc của lượt này đã có sẵn trong đơn', tone: 'info' })
+      return scrollToSection('sec-prescription')
+    }
     update({ prescription: [...draft.prescription, ...add], advice: draft.advice || from.exam?.advice || '' })
-    toast({ title: `Đã sao chép ${add.length} thuốc từ lượt ${from.time} ${from.date.split('-').reverse().join('/')}`, tone: 'success' })
+    // Sao chép đơn cũ cũng cảnh báo như khi thêm thuốc / áp đơn mẫu: dị ứng mới ghi, tuổi / cân nặng hiện tại
+    const allergyNote = allergyTextFor(draft, patient.allergies)
+    const risky = add.filter((it) => allergyConflict(it, allergyNote))
+    const weightKg = Number(draft.vitals.weightKg?.replace(',', '.')) || undefined
+    const ageYears = patient.dob ? ageInYears(patient.dob, visit.date) : 99
+    const limited = add.filter((it) => pediatricLimit(it, ageYears, weightKg))
+    const from_ = `từ lượt ${from.time} ${from.date.split('-').reverse().join('/')}`
+    if (risky.length)
+      toast({ title: 'Cảnh báo dị ứng trong đơn sao chép', description: `${risky.map((it) => it.name).join(', ')} trùng ghi chú dị ứng "${allergyNote}". Kiểm tra lại trước khi kê.`, tone: 'warning' })
+    else if (limited.length)
+      toast({ title: 'Lưu ý tuổi / cân nặng trong đơn sao chép', description: limited.map((it) => `${it.name}: ${pediatricLimit(it, ageYears, weightKg)}`).join('; '), tone: 'warning' })
+    else toast({ title: `Đã sao chép ${add.length} thuốc ${from_}`, tone: 'success' })
     scrollToSection('sec-prescription')
   }
 

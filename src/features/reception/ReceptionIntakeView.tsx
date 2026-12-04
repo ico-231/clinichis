@@ -986,18 +986,21 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 label="Mạch"
                 unit="lần/phút"
                 value={vitals.pulse ?? ''}
+                integer
                 onChange={(pulse) => updateVitals({ pulse })}
               />
               <VitalUnderlineInput
                 label="Nhịp thở"
                 unit="lần/phút"
                 value={vitals.respiratoryRate ?? ''}
+                integer
                 onChange={(respiratoryRate) => updateVitals({ respiratoryRate })}
               />
               <VitalUnderlineInput
                 label="SpO2"
                 unit="%"
                 value={vitals.spo2 ?? ''}
+                integer
                 onChange={(spo2) => updateVitals({ spo2 })}
               />
               <VitalUnderlineInput label="BMI" unit="kg/m²" value={formatDecimal(vitals.bmi)} readOnly />

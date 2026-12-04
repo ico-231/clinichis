@@ -8,6 +8,27 @@ export function formatNumber(value: number) {
   return currency.format(value)
 }
 
+/**
+ * Làm sạch ô số đo khi gõ: chỉ chữ số, tối đa một dấu thập phân (giữ dấu gõ đầu tiên), tối đa `maxDigits` chữ số.
+ * `decimal: false` (mạch, nhịp thở, SpO2, huyết áp) ⇒ chỉ số nguyên. Trước đây "95,5." hay "36.5.2" lọt qua ⇒ BMI không tính được.
+ */
+export function cleanMeasure(raw: string, { decimal = true, maxDigits = 5 } = {}) {
+  let out = ''
+  let digits = 0
+  let sep = false
+  for (const ch of raw) {
+    if (ch >= '0' && ch <= '9') {
+      if (digits >= maxDigits) continue
+      out += ch
+      digits++
+    } else if (decimal && (ch === '.' || ch === ',') && !sep && out) {
+      out += ch
+      sep = true
+    }
+  }
+  return out
+}
+
 /** Số đo nhập dạng chuỗi ("16.1") in theo kiểu Việt Nam: dấu phẩy thập phân ("16,1") */
 export const formatDecimal = (value?: string) => (value ?? '').replace('.', ',')
 

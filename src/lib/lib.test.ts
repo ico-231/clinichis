@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toCsv } from './csv'
 import { addDays, addMinutesToTime, ageInYears, ageLabel, formatDateVN, isoToTyped, isUnder72Months, localDateOf, readTypedDate } from './date'
-import { formatDecimal, formatMoney, formatPhone, initials, normalizeText } from './format'
+import { cleanMeasure, formatDecimal, formatMoney, formatPhone, initials, normalizeText } from './format'
 import { FILE_BUDGET_BYTES, formatBytes, overBudget, storedFileBytes } from './files'
 
 const BOM = '﻿'
@@ -79,6 +79,19 @@ describe('định dạng', () => {
     expect(formatDecimal((6.888).toFixed(2))).toBe('6,89')
     expect(formatBytes(2.5 * 1024 * 1024)).toBe('2,5 MB')
     expect(formatBytes(300)).toBe('1 KB')
+  })
+})
+
+describe('cleanMeasure — ô sinh hiệu', () => {
+  it('một dấu thập phân, bỏ chữ, giới hạn số chữ số', () => {
+    expect(cleanMeasure('9a5,5.')).toBe('95,5')
+    expect(cleanMeasure('36.5.2')).toBe('36.52')
+    expect(cleanMeasure(',5')).toBe('5')
+    expect(cleanMeasure('1234567')).toBe('12345')
+  })
+  it('số nguyên cho mạch / SpO2 / huyết áp', () => {
+    expect(cleanMeasure('98,5', { decimal: false, maxDigits: 3 })).toBe('985')
+    expect(cleanMeasure('1200', { decimal: false, maxDigits: 3 })).toBe('120')
   })
 })
 

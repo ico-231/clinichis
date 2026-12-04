@@ -346,3 +346,11 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Đơn mẫu viết cho trẻ 10–15 kg kê nguyên cho bé 12 tuổi (Paracetamol 150 mg). Nay hàm lượng paracetamol / số gói amoxicillin theo tuổi.
   - Người đã mở bản demo trước đây bấm "Khôi phục dữ liệu mẫu" (menu tài khoản) để thấy dữ liệu mới. Test: Vitest 262, E2E 42 (test liên
     thông đơn thuốc đổi sang bé có toa trong dữ liệu mới).
+- [x] R3. `[CC]` (05/12) Góc rà: **bác sĩ — màn khám** (sinh hiệu, kê đơn, sao chép toa cũ). Lỗi tìm thấy và đã sửa:
+  - Ô sinh hiệu (màn khám và form tiếp nhận) nhận "95,5." / "36.5.2" (nhiều dấu thập phân) ⇒ BMI không tính được mà không báo; mạch, nhịp thở,
+    SpO2 nhận cả dấu thập phân. Nay chỉ một dấu thập phân, tối đa 5 chữ số; mạch / nhịp thở / SpO2 / huyết áp chỉ số nguyên, tối đa 3 chữ số
+    (`cleanMeasure` trong `lib/format.ts`).
+  - "Sao chép toa" ở lịch sử bệnh không cảnh báo dị ứng / giới hạn tuổi – cân nặng như khi thêm thuốc hay áp đơn mẫu; sao chép lại toa đã có
+    báo "Đã sao chép 0 thuốc"; lượt đã huỷ (chỉ xem) vẫn chép được vào đơn. Nay cảnh báo giống hai đường kia, báo "đã có sẵn trong đơn",
+    lượt đã huỷ không chép.
+  - Test: Vitest 264 (`cleanMeasure`), E2E 42.

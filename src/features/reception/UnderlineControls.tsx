@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type InputHTMLAttributes, 
 import { CalendarDays, Check, ChevronDown, ChevronsUpDown, Search, X } from 'lucide-react'
 import { Popover } from '@/components/ui/Popover'
 import { cn } from '@/lib/cn'
-import { formatNumber, normalizeText } from '@/lib/format'
+import { cleanMeasure, formatNumber, normalizeText } from '@/lib/format'
 import { isoToTyped, parseISODate, readTypedDate, toISODate, todayISO, WEEKDAYS_VN } from '@/lib/date'
 import { useControlLabel } from '@/lib/useControlLabel'
 
@@ -562,12 +562,15 @@ export function VitalUnderlineInput({
   value,
   onChange,
   readOnly,
+  integer,
 }: {
   label: string
   unit: string
   value: string
   onChange?: (val: string) => void
   readOnly?: boolean
+  /** Mạch, nhịp thở, SpO2: chỉ số nguyên */
+  integer?: boolean
 }) {
   return (
     <div>
@@ -576,9 +579,9 @@ export function VitalUnderlineInput({
         <input
           value={value}
           readOnly={readOnly}
-          inputMode="decimal"
+          inputMode={integer ? 'numeric' : 'decimal'}
           placeholder={unit}
-          onChange={(e) => onChange?.(e.target.value.replace(/[^\d.,]/g, ''))}
+          onChange={(e) => onChange?.(integer ? cleanMeasure(e.target.value, { decimal: false, maxDigits: 3 }) : cleanMeasure(e.target.value))}
           className={cn(
             'w-full bg-transparent text-[13px] text-ink tabular-nums outline-none placeholder:text-ink-4',
             readOnly && 'text-ink-2',

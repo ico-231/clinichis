@@ -7,7 +7,7 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { Select } from '@/components/ui/Select'
 import { GENDER_LABEL, SERVICES } from '@/store/catalog'
 import { addDays, formatDateTimeVN, formatDateVN, parseISODate } from '@/lib/date'
-import { formatDecimal, formatMoney, formatPhone } from '@/lib/format'
+import { cleanMeasure, formatDecimal, formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { PatientFormDrawer } from '../patients/PatientFormDrawer'
 import { computeBmi, type ExamDraft } from './examDraft'
@@ -202,6 +202,7 @@ const VITALS: { key: keyof ExamDraft['vitals']; label: string; unit: string; req
   { key: 'weightKg', label: 'Cân nặng', unit: 'kg', required: true },
   { key: 'temperatureC', label: 'Nhiệt độ', unit: '°C' },
 ]
+const DECIMAL_VITALS = new Set<keyof ExamDraft['vitals']>(['heightCm', 'weightKg', 'temperatureC'])
 const VITALS_2: { key: keyof ExamDraft['vitals']; label: string; unit: string }[] = [
   { key: 'pulse', label: 'Mạch', unit: 'lần/phút' },
   { key: 'respiratoryRate', label: 'Nhịp thở', unit: 'lần/phút' },
@@ -210,7 +211,8 @@ const VITALS_2: { key: keyof ExamDraft['vitals']; label: string; unit: string }[
 
 export function ClinicalSections({ draft, update, vitalErrors }: { draft: ExamDraft; update: DraftUpdate; vitalErrors: Set<string> }) {
   const setVital = (key: keyof ExamDraft['vitals'], raw: string) => {
-    const value = raw.replace(/[^\d.,]/g, '')
+    // Chiều cao, cân nặng, nhiệt độ có phần thập phân; mạch, nhịp thở, SpO2, huyết áp là số nguyên (tối đa 3 chữ số)
+    const value = DECIMAL_VITALS.has(key) ? cleanMeasure(raw) : cleanMeasure(raw, { decimal: false, maxDigits: 3 })
     const vitals = { ...draft.vitals, [key]: value }
     if (key === 'heightCm' || key === 'weightKg') vitals.bmi = computeBmi(vitals.heightCm, vitals.weightKg)
     update({ vitals })
