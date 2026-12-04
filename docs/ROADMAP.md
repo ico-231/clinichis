@@ -336,3 +336,13 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Số thập phân trên giao diện còn dấu chấm (bản in đã sửa ở Q14): sinh hiệu ở ngăn chi tiết lượt / thông tin lượt / bệnh án, BMI tự tính,
     "Số lần khám trung bình" ở Báo cáo tổng quan, dung lượng tệp ("2,5 MB"). Nay dấu phẩy (`formatDecimal`). Ô nhập vẫn nhận cả hai dấu.
   - Thêm test: Vitest định dạng số (258), E2E vai trò Lễ tân không có nút sang màn ngoài vai trò (42).
+- [x] R2. `[CC]` (05/12) Góc rà: **dữ liệu mẫu / số liệu báo cáo** (người xem portfolio mở hồ sơ, báo cáo là thấy). Lỗi tìm thấy và đã sửa:
+  - 41 bé chia nhau ~650 lượt ⇒ một bé khám 41 lần trong 70 ngày, "Số lần khám trung bình 6,89 lần / người bệnh / 30 ngày". Nay phần lịch sử
+    60 ngày có thêm 180 bé khách cũ (tên ghép cố định, không trùng), mỗi lượt lịch sử cách mọi lượt khác của bé ≥ 21 ngày ⇒ nhiều nhất 7 lượt /
+    70 ngày, trung bình 1,26 lần / người bệnh. 10 ngày gần đây và dữ liệu máy chủ (Supabase) không đổi.
+  - Chẩn đoán mẫu bốc ngẫu nhiên, không theo lý do khám ("Tái khám viêm phổi" → Cảm thường J00). Nay chẩn đoán + bệnh sử theo lý do khám
+    (viêm phổi J18.9, viêm tai H66.9, khò khè dưới 2 tuổi → viêm tiểu phế quản, từ 2 tuổi → hen…); lý do khám hợp tuổi ("tư vấn ăn dặm" chỉ bé
+    4–12 tháng, "6 trong 1" chỉ bé dưới 2 tuổi).
+  - Đơn mẫu viết cho trẻ 10–15 kg kê nguyên cho bé 12 tuổi (Paracetamol 150 mg). Nay hàm lượng paracetamol / số gói amoxicillin theo tuổi.
+  - Người đã mở bản demo trước đây bấm "Khôi phục dữ liệu mẫu" (menu tài khoản) để thấy dữ liệu mới. Test: Vitest 262, E2E 42 (test liên
+    thông đơn thuốc đổi sang bé có toa trong dữ liệu mới).

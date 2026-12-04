@@ -2,7 +2,7 @@ import { SERVICES } from './catalog.js'
 import { convertOld } from './addressCatalog.js'
 import { doctorsForService } from './doctorAssign.js'
 import { INITIAL_COMBOS } from './paraclinicalCatalog.js'
-import { INITIAL_PRESCRIPTION_TEMPLATES, allergyConflict, drugById } from './drugCatalog.js'
+import { INITIAL_PRESCRIPTION_TEMPLATES, allergyConflict, drugById, item as rxItem } from './drugCatalog.js'
 import { ICD10 } from './icd10.js'
 import { enrichVisits, INTERNAL_CLS_SEED, seedSchedules } from './seedExtras.js'
 import { defaultSystem } from './systemDefaults.js'
@@ -16,6 +16,7 @@ import type {
   PaymentMethod,
   PaymentRecord,
   PaymentStatus,
+  PrescriptionTemplate,
   ReceptionColumnKey,
   ReceptionViewState,
   Visit,
@@ -123,6 +124,23 @@ const CHILDREN: { name: string; gender: 'male' | 'female' }[] = [
   { name: 'Đinh Khả Hân', gender: 'female' },
 ]
 
+/**
+ * Bé khám trong 2 tháng lịch sử (khách cũ, không có lượt gần đây): ghép họ / tên đệm / tên theo bộ sinh số cố định.
+ * Có nhóm này để mỗi bé chỉ khám vài lần trong 2 tháng như phòng khám thật (trước đây 41 bé chia nhau ~650 lượt).
+ */
+const HISTORY_PATIENTS = 180
+const FAMILY_NAMES = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý', 'Trương', 'Đinh', 'Lâm', 'Mai', 'Cao', 'Tạ', 'Lưu', 'Hà']
+const MIDDLE_NAMES = {
+  male: ['Minh', 'Gia', 'Quốc', 'Đức', 'Hoàng', 'Anh', 'Bảo', 'Nhật', 'Tuấn', 'Thành', 'Hữu', 'Khánh'],
+  female: ['Ngọc', 'Bảo', 'Gia', 'Khánh', 'Minh', 'Thanh', 'Thảo', 'Phương', 'Mỹ', 'Hoài', 'Diệu', 'Tuệ'],
+}
+const GIVEN_NAMES = {
+  male: ['An', 'Bách', 'Duy', 'Dũng', 'Hiếu', 'Hưng', 'Khải', 'Khôi', 'Kiên', 'Long', 'Luân', 'Nam', 'Nghĩa', 'Phong', 'Quang', 'Sơn', 'Tài', 'Thịnh', 'Tín', 'Toàn', 'Trung', 'Tùng', 'Vinh', 'Việt'],
+  female: ['An', 'Anh', 'Châu', 'Chi', 'Dung', 'Giang', 'Hà', 'Hạnh', 'Hương', 'Khuê', 'Lam', 'Linh', 'Mai', 'My', 'Nga', 'Ngân', 'Nhi', 'Như', 'Quyên', 'Quỳnh', 'Thư', 'Trang', 'Uyên', 'Yến'],
+}
+/** Hai lượt lịch sử của cùng một bé cách nhau ít nhất bấy nhiêu ngày */
+const HISTORY_MIN_GAP_DAYS = 21
+
 const MOTHER_NAMES = [
   'Nguyễn Thị Thu Hà', 'Trần Thị Mỹ Linh', 'Lê Thị Ngọc Trâm', 'Phạm Thị Hồng Nhung', 'Võ Thị Kim Oanh',
   'Huỳnh Thị Thanh Thảo', 'Đỗ Thị Lan Anh', 'Bùi Thị Phương', 'Đặng Thị Bích Ngọc', 'Hồ Thị Minh Tâm',
@@ -191,6 +209,17 @@ function fitNote(note: string, patient: { dob: string; allergies?: string }, dat
   return note
 }
 
+/** Lý do khám phải hợp tuổi (đổi sau khi bốc ngẫu nhiên ⇒ chuỗi số ngẫu nhiên giữ nguyên) */
+function fitReason(reason: string, dob: string, date: string) {
+  const days = daysBetween(dob, date)
+  if (reason === 'Tư vấn ăn dặm 6 tháng' && (days < 120 || days > 365)) return 'Khám dinh dưỡng định kỳ'
+  // 6 trong 1: mũi cơ bản 2–4 tháng, nhắc lại 16–18 tháng
+  if (reason === 'Tư vấn tiêm 6 trong 1' && days > 2 * 365) return 'Tư vấn tiêm cúm mùa'
+  if (reason === 'Tư vấn tiêm sởi - quai bị - rubella' && days < 270) return 'Tư vấn tiêm phế cầu'
+  if (reason === 'Thừa cân, tư vấn chế độ ăn' && days < 2 * 365) return 'Khám dinh dưỡng định kỳ'
+  return reason
+}
+
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000)
 
 const NOTES = [
@@ -228,12 +257,66 @@ export function formatVisitCode(date: string, seq: number) {
 }
 
 /** Bệnh án mẫu cho lượt đã khám (dùng bộ sinh số riêng để không đổi dữ liệu lượt khám) */
-function makeSeedExam(seq: number, serviceId: string, date: string, allergies = ''): ExamRecord {
+type SeedPlan = { codes: string[]; tplId?: string; history: string }
+const FEVER: SeedPlan = { codes: ['J00'], tplId: 'tpl_fever', history: 'Sốt 1–2 ngày, sổ mũi, ho ít.' }
+const PHARYNGITIS: SeedPlan = { codes: ['J02.9'], tplId: 'tpl_pharyngitis', history: 'Sốt, đau họng, nuốt vướng 2 ngày.' }
+const DIARRHEA: SeedPlan = { codes: ['A09'], tplId: 'tpl_diarrhea', history: 'Đi ngoài phân lỏng 4–5 lần/ngày, không máu.' }
+const HFMD: SeedPlan = { codes: ['B08.4'], tplId: 'tpl_fever', history: 'Sốt, nổi bóng nước ở lòng bàn tay, bàn chân, loét miệng.' }
+const BRONCHITIS: SeedPlan = { codes: ['J20.9'], tplId: 'tpl_cough', history: 'Ho đờm 4 ngày, sốt nhẹ, không khó thở.' }
+const BRONCHIOLITIS: SeedPlan = { codes: ['J21.9'], tplId: 'tpl_cough', history: 'Ho, khò khè 3 ngày, bú kém hơn.' }
+const ASTHMA: SeedPlan = { codes: ['J45.9'], history: 'Khò khè tái phát khi thay đổi thời tiết.' }
+/**
+ * Chẩn đoán mẫu theo lý do khám (trước đây bốc ngẫu nhiên ⇒ "Tái khám viêm phổi" ra "Cảm thường").
+ * Danh sách hàm theo tuổi (ngày): viêm tiểu phế quản chỉ dưới 2 tuổi.
+ */
+const PLANS_BY_REASON: Record<string, (days: number) => SeedPlan[]> = {
+  'Sốt cao 2 ngày, quấy khóc': () => [FEVER, PHARYNGITIS, HFMD],
+  'Tiêu chảy 3 lần/ngày': () => [DIARRHEA],
+  'Nôn ói sau ăn': () => [{ codes: ['A08.4'], history: 'Nôn 3–4 lần sau ăn từ tối qua, đi ngoài phân hơi lỏng, không sốt.' }],
+  'Phát ban đỏ toàn thân': () => [
+    { codes: ['L50.9'], history: 'Nổi mẩn đỏ từng mảng toàn thân, ngứa, xuất hiện sau ăn.' },
+    { codes: ['B09'], tplId: 'tpl_fever', history: 'Sốt 2 ngày, hết sốt thì nổi ban đỏ toàn thân, không ngứa.' },
+  ],
+  'Đau bụng quanh rốn': () => [
+    { codes: ['K59.0'], history: 'Đau bụng quanh rốn từng cơn, 3 ngày chưa đi ngoài.' },
+    { codes: ['R10.4'], history: 'Đau bụng quanh rốn từng cơn, ăn uống, đi ngoài bình thường.' },
+  ],
+  'Sổ mũi, nghẹt mũi về đêm': () => [{ codes: ['J00'], tplId: 'tpl_cough', history: 'Sổ mũi, nghẹt mũi về đêm 3 ngày, không sốt.' }],
+  'Đau tai trái, sốt nhẹ': () => [{ codes: ['H66.9'], history: 'Đau tai trái 2 ngày, sốt nhẹ 38°C, quấy khóc về đêm.' }],
+  'Sốt kéo dài 5 ngày chưa rõ nguyên nhân': () => [
+    { codes: ['B34.9'], tplId: 'tpl_fever', history: 'Sốt 5 ngày, không ho, không tiêu chảy, chưa rõ ổ nhiễm.' },
+    { codes: ['R50.9'], tplId: 'tpl_fever', history: 'Sốt 5 ngày từng cơn, ăn kém, chưa rõ nguyên nhân.' },
+  ],
+  'Co giật do sốt (tiền sử)': () => [{ codes: ['R56.0', 'J00'], tplId: 'tpl_fever', history: 'Tiền sử co giật khi sốt cao; lần này sốt 38,8°C, chưa co giật.' }],
+  'Nổi hạch cổ, sốt về chiều': () => [{ codes: ['B34.9'], tplId: 'tpl_fever', history: 'Nổi hạch cổ hai bên, sốt nhẹ về chiều 3 ngày.' }],
+  'Tái khám viêm phổi': () => [{ codes: ['J18.9'], history: 'Tái khám sau 7 ngày điều trị viêm phổi: hết sốt, còn ho ít, ăn uống tốt hơn.' }],
+  'Tái khám viêm tai giữa': () => [{ codes: ['H66.9'], history: 'Tái khám viêm tai giữa: hết đau tai, không sốt.' }],
+  'Tái khám sau điều trị tiêu chảy': () => [{ codes: ['A09'], history: 'Tái khám sau tiêu chảy: đi ngoài 1–2 lần/ngày, phân đã thành khuôn.' }],
+  'Tái khám hen phế quản': () => [{ codes: ['J45.9'], history: 'Tái khám hen phế quản: ít khò khè, ngủ được, không lên cơn.' }],
+  'Ho khan kéo dài 1 tuần': () => [{ codes: ['J20.9'], tplId: 'tpl_cough', history: 'Ho khan 7 ngày, không sốt, không khó thở.' }],
+  'Khò khè, thở nhanh': (days) => (days < 2 * 365 ? [BRONCHIOLITIS] : [ASTHMA]),
+  'Ho đờm, sốt nhẹ': () => [BRONCHITIS],
+  'Viêm họng, ho về đêm': () => [PHARYNGITIS],
+  'Biếng ăn, chậm tăng cân': () => [
+    { codes: ['E44.0'], history: 'Biếng ăn, chậm tăng cân 2 tháng gần đây.' },
+    { codes: ['D50.9'], history: 'Biếng ăn, da xanh, chậm tăng cân 2 tháng gần đây.' },
+  ],
+  'Khám dinh dưỡng định kỳ': () => [{ codes: ['Z71.3'], history: 'Khám dinh dưỡng định kỳ, ăn uống bình thường.' }],
+  'Tư vấn ăn dặm 6 tháng': () => [{ codes: ['Z71.3'], history: 'Bé sắp tròn 6 tháng, mẹ cần tư vấn ăn dặm.' }],
+  'Thừa cân, tư vấn chế độ ăn': () => [{ codes: ['E66.9', 'Z71.3'], history: 'Tăng cân nhanh 6 tháng nay, ăn nhiều đồ ngọt, ít vận động.' }],
+  'Sốt cao về đêm': () => [FEVER, PHARYNGITIS],
+  'Nôn nhiều, mệt lả': () => [{ codes: ['A08.4'], tplId: 'tpl_diarrhea', history: 'Nôn nhiều lần từ chiều, đi ngoài phân lỏng, mệt.' }],
+  'Ho nhiều, khó ngủ': () => [BRONCHITIS],
+}
+
+function makeSeedExam(seq: number, serviceId: string, date: string, allergies = '', reason = '', dob = ''): ExamRecord {
   const rand = mulberry32(seq * 7919 + 17)
   const icd = (code: string) => ICD10.find((d) => d.code === code)!
   const tpl = (id: string) => INITIAL_PRESCRIPTION_TEMPLATES.find((t) => t.id === id)!
-  let plan: { codes: string[]; tplId?: string; history: string }
+  let plan: SeedPlan
+  const byReason = PLANS_BY_REASON[reason]?.(dob ? daysBetween(dob, date) : 0)
   if (serviceId === 's7') plan = { codes: ['Z27.8'], history: 'Đến tiêm chủng theo lịch, không sốt, ăn bú tốt.' }
+  else if (byReason) plan = pick(rand, byReason)
   else if (serviceId === 's5') plan = { codes: [pick(rand, ['E44.0', 'Z71.3', 'D50.9'])], history: 'Biếng ăn, chậm tăng cân 2 tháng gần đây.' }
   else if (serviceId === 's4') plan = pick(rand, [
     { codes: ['J20.9'], tplId: 'tpl_cough', history: 'Ho đờm 4 ngày, sốt nhẹ, không khó thở.' },
@@ -248,9 +331,19 @@ function makeSeedExam(seq: number, serviceId: string, date: string, allergies = 
     { codes: ['L20.9'], history: 'Ngứa, nổi mẩn đỏ vùng má và khuỷu tay tái đi tái lại.' },
   ])
   const t = plan.tplId ? tpl(plan.tplId) : undefined
+  // Đơn mẫu viết cho trẻ 10–15 kg: đổi hàm lượng / số gói theo tuổi (paracetamol ~10–15 mg/kg/lần, amoxicillin ~50 mg/kg/ngày)
+  const ageDays = dob ? daysBetween(dob, date) : 2 * 365
+  const paraId = ageDays < 365 ? 'dr01' : ageDays < 3 * 365 ? 'dr02' : ageDays < 9 * 365 ? 'dr03' : 'dr04'
+  const amoxPerDose = ageDays < 4 * 365 ? 1 : ageDays < 8 * 365 ? 2 : 3
+  const byAge = (it: PrescriptionTemplate['items'][number]) => {
+    const dose: [number, number, number, number] = [it.morning, it.noon, it.afternoon, it.evening]
+    if (it.drugId === 'dr02' && paraId !== 'dr02') return rxItem(paraId, it.days, dose, it.usage)
+    if (it.drugId === 'dr06' && amoxPerDose > 1) return rxItem('dr06', it.days, dose.map((n) => n * amoxPerDose) as typeof dose, it.usage)
+    return it
+  }
   // Không kê thuốc bé đã dị ứng: dị ứng Amoxicillin (nhóm penicillin) đổi sang Azithromycin, thuốc khác thì bỏ
   const azi = drugById('dr09')!
-  const prescription = (t?.items ?? []).flatMap((it) => {
+  const prescription = (t?.items ?? []).map(byAge).flatMap((it) => {
     if (!allergyConflict(it, allergies)) return [it]
     if (/amoxicillin/i.test(it.activeIngredient ?? '') && !allergyConflict(azi, allergies))
       return [{ ...it, drugId: azi.id, name: azi.name, activeIngredient: azi.activeIngredient, strength: azi.strength, days: 3, doseUnit: 'ml', morning: 2.5, noon: 0, afternoon: 0, evening: 0, quantity: 8, quantityUnit: 'ml', usage: 'Uống 1 lần/ngày, xa bữa ăn, đủ 3 ngày' }]
@@ -315,6 +408,57 @@ export interface SeedOptions {
   seqOffset?: number
   /** Số ngày lịch sử trước 7 ngày gần đây (mặc định HISTORY_DAYS khi gọi không có visitSeed, 0 khi máy chủ sinh từng ngày) */
   historyDays?: number
+}
+
+const normalizeName = (s: string) => s.normalize('NFC').toLowerCase()
+
+/** Nhóm bé chỉ có lượt trong 2 tháng lịch sử (bộ sinh số riêng ⇒ không đổi 41 hồ sơ cũ); tên không trùng hồ sơ đã có */
+function historyPatients(today: string, taken: Set<string>): Patient[] {
+  const r = mulberry32(20261205)
+  const list: Patient[] = []
+  for (let i = 0; list.length < HISTORY_PATIENTS && i < HISTORY_PATIENTS * 20; i++) {
+    const gender: 'male' | 'female' = r() < 0.5 ? 'male' : 'female'
+    const fullName = `${pick(r, FAMILY_NAMES)} ${pick(r, MIDDLE_NAMES[gender])} ${pick(r, GIVEN_NAMES[gender])}`
+    if (taken.has(normalizeName(fullName))) continue
+    taken.add(normalizeName(fullName))
+    const n = list.length
+    // 4 tháng → 14 tuổi; hồ sơ tạo từ 75 ngày trước trở về trước (trước ngày lịch sử đầu tiên), sau ngày sinh
+    const ageDays = Math.floor(120 + r() * 365 * 14)
+    const createdAgo = 75 + Math.floor(r() * Math.max(1, Math.min(700, ageDays - 90)))
+    const relation: GuardianRelation = r() < 0.62 ? 'mother' : r() < 0.8 ? 'father' : 'grandparent'
+    const guardianName = relation === 'mother' ? pick(r, MOTHER_NAMES) : relation === 'father' ? pick(r, FATHER_NAMES) : pick(r, GRAND_NAMES)
+    const addr = seedAddress(pick(r, ADDRESSES))
+    list.push({
+      id: `ph${n + 1}`,
+      code: `BN${String(1241 + n).padStart(6, '0')}`,
+      fullName,
+      dob: addDays(today, -ageDays),
+      gender,
+      phone: makePhone(r),
+      address: addr.address,
+      ethnicity: 'Kinh',
+      nationality: 'Việt Nam',
+      occupation: ageDays < 365 * 6 ? 'Trẻ em (còn nhỏ)' : 'Học sinh',
+      province: addr.province,
+      ward: addr.ward,
+      streetAddress: addr.streetAddress,
+      oldAddress: addr.oldAddress,
+      relative: {
+        fullName: guardianName,
+        phone: makePhone(r),
+        dob: addDays(today, -Math.floor(365 * (26 + r() * 14))),
+        gender: relation === 'mother' ? 'female' : 'male',
+        relation,
+        address: addr.address,
+      },
+      guardianName,
+      guardianRelation: relation,
+      insuranceNumber: r() < 0.45 ? `TE179${String(Math.floor(r() * 1e10)).padStart(10, '0')}` : '',
+      allergies: pick(r, ALLERGIES),
+      createdAt: isoAt(addDays(today, -createdAgo), '08:00'),
+    })
+  }
+  return list
 }
 
 /** Lịch sử mẫu: thêm ~2 tháng trước 7 ngày gần đây để báo cáo theo tháng có số liệu */
@@ -463,6 +607,8 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
         payments.push({ id: `pay${visitSeq}b`, kind: 'refund', amount: fee, method, at: isoAt(date, time, 20), note: 'Hoàn tiền do huỷ lịch' })
       }
 
+      // bốc lý do đúng chỗ cũ trong chuỗi số ngẫu nhiên (trước đây nằm trong object lượt khám), rồi chỉnh cho hợp tuổi
+      const reason = fitReason(pick(rand, REASONS_BY_SERVICE[serviceId] ?? REASONS_BY_SERVICE.s1), patient.dob, date)
       const patientType = history || seenPatients.has(patient.id) ? 'returning' : 'new'
       if (!history) seenPatients.add(patient.id)
 
@@ -488,9 +634,9 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
         visitKind: 'Lịch khám',
         category,
         source,
-        reason: pick(rand, REASONS_BY_SERVICE[serviceId] ?? REASONS_BY_SERVICE.s1),
+        reason,
         note: fitNote(patient.allergies && rand() < 0.5 ? `Dị ứng ${patient.allergies}` : pick(rand, NOTES), patient, date),
-        exam: status === 'done' ? makeSeedExam(visitSeq, serviceId, date, patient.allergies) : undefined,
+        exam: status === 'done' ? makeSeedExam(visitSeq, serviceId, date, patient.allergies, reason, patient.dob) : undefined,
         vitals: status === 'done' || status === 'in_progress' ? seedVitals(visitSeq, patient.dob, date) : undefined,
         cancelReason: status === 'cancelled' ? pick(rand, ['Người nhà báo bận', 'Bé đã hết sốt', 'Đổi sang ngày khác', 'Không liên lạc được']) : undefined,
         createdAt: isoAt(category === 'booked' ? addDays(date, -1) : date, time, -10),
@@ -505,13 +651,21 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
   for (let offset = -7; offset <= 2; offset++) genDay(offset, patients)
 
   /* ---------- Lịch sử cũ hơn (báo cáo, biểu đồ theo tháng có số liệu) ----------
-     Bộ sinh số riêng, nối sau ⇒ 10 ngày gần đây giữ nguyên như trước. Chỉ chọn bé đã có hồ sơ trước ngày khám đó. */
+     Bộ sinh số riêng, nối sau ⇒ 10 ngày gần đây giữ nguyên như trước. Chỉ chọn bé đã có hồ sơ trước ngày khám đó,
+     và chưa khám trong vòng HISTORY_MIN_GAP_DAYS ngày (tính cả lượt gần đây) ⇒ mỗi bé vài lượt / 2 tháng. */
   const historyDays = opts.historyDays ?? (opts.visitSeed === undefined ? HISTORY_DAYS : 0)
   if (historyDays > 0) {
+    patients.push(...historyPatients(today, new Set(patients.map((p) => normalizeName(p.fullName)))))
+    const seenOn = new Map<string, string[]>()
+    const remember = (v: Visit) => seenOn.set(v.patientId, [...(seenOn.get(v.patientId) ?? []), v.date])
+    visits.forEach(remember)
     rand = mulberry32(20261204)
     for (let offset = -7 - historyDays; offset <= -8; offset++) {
       const date = addDays(today, offset)
-      genDay(offset, patients.filter((p) => p.createdAt.slice(0, 10) <= date), true)
+      const free = (p: Patient) => (seenOn.get(p.id) ?? []).every((d) => Math.abs(Date.parse(d) - Date.parse(date)) / 86_400_000 >= HISTORY_MIN_GAP_DAYS)
+      const before = visits.length
+      genDay(offset, patients.filter((p) => p.createdAt.slice(0, 10) <= date && free(p)), true)
+      visits.slice(before).forEach(remember)
     }
   }
 

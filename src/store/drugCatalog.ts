@@ -102,7 +102,8 @@ export function pediatricLimit(drug: { name: string; activeIngredient?: string }
   return `Không dùng cho trẻ dưới ${rule.minYears} tuổi hoặc dưới ${rule.minKg} kg`
 }
 
-const item = (
+/** Dòng đơn theo liều sáng / trưa / chiều / tối (dùng cho đơn mẫu và dữ liệu mẫu) */
+export const item = (
   drugId: string,
   days: number,
   dose: [number, number, number, number],

@@ -153,7 +153,8 @@ Transcript phiên trước nằm trên máy này:
 - **05/12 `[CC]` (phiên con, giai đoạn R):** người dùng giao "chạy nhiều vòng hoàn thiện độc lập… tự quyết rồi báo cáo", được commit + push sau mỗi vòng.
   Quyết định thay người dùng (ghi để duyệt lại): R1 — nút dẫn sang màn không thuộc vai trò thì **ẩn** (Khám bệnh / Mở màn khám với Lễ tân, Thu ngân;
   mục Tổng quan dẫn tới Hệ thống, CLS…), trang "không thuộc vai trò" chỉ còn cho trường hợp lạ (đổi vai trò ở tab khác); số thập phân trên giao diện
-  dùng dấu phẩy như bản in. Chi tiết từng vòng: ROADMAP giai đoạn R.
+  dùng dấu phẩy như bản in. R2 — dữ liệu mẫu thêm 180 bé khách cũ cho phần lịch sử (mỗi bé vài lượt / 2 tháng), chẩn đoán / đơn mẫu theo lý do khám
+  và tuổi. Chi tiết từng vòng: ROADMAP giai đoạn R.
 - **24–25/11 `[CC]`:** Giai đoạn O (`O1–O6f`) — backend Supabase + Vercel, API `/api/*`, `/api/health`, cron reset demo hằng đêm & giữ Supabase hoạt động, CI GitHub Actions, dữ liệu mẫu 60 ngày tới (chi tiết ở `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`).
 - **25/11 `[AG]`:** Thiết kế & áp dụng giao diện **6C** toàn ứng dụng qua 6 batch cho đủ **14/14 màn** (`TopNav`, `DashboardPage` bento, `ReceptionBoard` 4 cột + `ReceptionPage`, `ExamWorkspace`/`ExamListPage`, `Kê đơn`, `Appointments`/`Schedule`, `EMR`/`Patients` gỡ `PanelLeft` thừa, toàn bộ 4 màn `Cận lâm sàng` + modal kết quả, `Reports`/`System`/`ClinicInfo`). Kiểm định sau lần sửa cuối: `tsc` 0 lỗi, `126/126` vitest pass, `vite build` pass (`3.34s`), Playwright `1440×900` quét 14/14 màn trên `http://localhost:8444` đạt `0` lỗi JS & `overflowX=0px`.
 
@@ -164,7 +165,7 @@ Transcript phiên trước nằm trên máy này:
   chưa có lịch sử 60 ngày; muốn nạp lại thì đặt `ALLOW_SEED=yes` rồi gọi `/api/admin/seed` (xem `docs/DEPLOY.md`).
 - Form tiếp nhận không có ô chọn bác sĩ/phòng (đúng ảnh 011–012, mô hình phòng khám một bác sĩ chính):
   lượt mới luôn gán bác sĩ đầu danh mục. Nếu muốn nhiều bác sĩ thì cần ảnh / hỏi người dùng.
-- Test: 258 Vitest + 42 test Playwright (`pnpm e2e`, cổng 4174), chạy cả trong CI. Luồng mới thì thêm test vào `e2e/`.
+- Test: 262 Vitest + 42 test Playwright (`pnpm e2e`, cổng 4174), chạy cả trong CI. Luồng mới thì thêm test vào `e2e/`.
 - Danh sách việc đang chờ người dùng quyết: `HANDOFF.md` ở thư mục gốc `portfolio 1/`, mục 9.
 - Nếu người dùng gửi thêm ảnh cho các trang chờ: phân loại vào `docs/reference/screenshots/<NN-module>/`,
   cập nhật INDEX, thêm giai đoạn mới vào ROADMAP rồi làm.
