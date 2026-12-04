@@ -4,7 +4,7 @@ Mỗi task nhỏ, có ảnh tham chiếu (số trong `docs/reference/screenshots
 Quy ước: làm xong task nào thì typecheck + thử trên trình duyệt rồi mới đánh dấu `[x]`.
 Phạm vi loại trừ: Nhà thuốc (bán lẻ / bán theo toa / hoá đơn thuốc / liên thông nhà thuốc đối tác), Tin tức, Học CME.
 Cập nhật 21/11/2026: Cuộc gọi, Tin nhắn, Thông tin phòng khám, Phát triển thương hiệu đã **bỏ khỏi menu** (xem K7).
-Quyết định của người dùng (17/11/2026): làm một mạch tới xong hẳn. Các mục **chưa có ảnh giữ trang chờ**: Cuộc gọi, Tin nhắn, Phát triển thương hiệu, Đối soát thanh toán, Báo cáo khám mới, cài đặt Hoá đơn điện tử, tab Phân loại/Combo trong CLS › Thiết lập, và mục **"Kê đơn"** trên Sidebar (mục thêm ngoài ảnh – giữ trang chờ, không làm). Nguyên tắc: **không có trong ảnh thì không làm**; riêng J4–J6, I2 là việc kỹ thuật (dữ liệu mẫu, migration, test, tài liệu) để các màn trong ảnh chạy ổn định.
+Quyết định của người dùng (17/11/2026): làm một mạch tới xong hẳn. Các mục **chưa có ảnh giữ trang chờ**: Cuộc gọi, Tin nhắn, Phát triển thương hiệu, Đối soát thanh toán, Báo cáo khám mới, cài đặt Hoá đơn điện tử, tab Phân loại/Combo trong CLS › Thiết lập, và mục **"Kê đơn"** trên Sidebar (mục thêm ngoài ảnh – giữ trang chờ, không làm; **26/11 đã bỏ khỏi menu**, xem P9). Nguyên tắc: **không có trong ảnh thì không làm**; riêng J4–J6, I2 là việc kỹ thuật (dữ liệu mẫu, migration, test, tài liệu) để các màn trong ảnh chạy ổn định.
 
 ## Giai đoạn A — Thanh toán & phiếu thu (dùng chung Lễ tân / Khám bệnh)
 
@@ -210,6 +210,15 @@ Giữ nguyên nghiệp vụ, trường và luồng của 1.0; chỉ thay lớp n
     (đơn mẫu mới "Ho, sổ mũi do virus"); đơn mẫu viêm họng do liên cầu 10 ngày; dữ liệu lưu hỏng được sao lưu trước khi nạp mẫu.
   - **Câu chữ:** bỏ chữ nội bộ "chưa có ảnh tham chiếu…" trên giao diện; lịch nghỉ không còn hứa "tự huỷ lịch đã đặt"; Xóa→Xoá, SINH HÓA→SINH HOÁ.
   - Tổng 139 test Vitest + 12 test E2E; bộ dò impeccable 0 phát hiện.
-  - **Chưa làm (cần người dùng quyết):** gán bác sĩ theo dịch vụ hay rút còn 1 bác sĩ; mã phiếu thu trùng dạng mã khám (đối chiếu ảnh 042);
+  - **Chưa làm (cần người dùng quyết):** gán bác sĩ theo dịch vụ hay rút còn 1 bác sĩ; ~~mã phiếu thu trùng dạng mã khám (đối chiếu ảnh 042)~~ (P12: giữ nguyên);
     danh mục địa giới cũ/mới lẫn lộn; quy tắc huỷ lượt "Đang khám" và hoàn tiền theo dòng CLS; cảnh báo bé đã có lượt mở trong ngày,
     giới hạn ngày khám ở form tiếp nhận; ô Dị ứng ở form tiếp nhận; không ghi đè hồ sơ (tên IN HOA) khi nhận bệnh cũ; khoảng tham chiếu XN theo tuổi.
+- [x] P12. `[CC]` (03/12) Rà tài liệu theo code/git và chốt mã phiếu thu:
+  - **Tài liệu:** bỏ luật cũ "không push / chưa có remote" (`AGENTS.md`, `CLAUDE.md`, `docs/HANDOFF.md`, `docs/DEPLOY.md`), ghi đã có 12 test E2E,
+    `BACKEND.md` ghi API đã chạy thật và bỏ chữ "giao diện 2.0", đầu file này ghi Kê đơn đã bỏ, `BANG_VIEC.md` ghi đúng đầu nhánh `f9fa69b`.
+    Bỏ dòng import rỗng còn sót trong `ExamWorkspace.tsx`.
+  - **Mã phiếu thu:** đối chiếu ảnh 042 (mã khám `YMD…00000003`, phiếu thu `YMD…00000002`) và 159 ("tiền tố mặc định dùng cho tất cả các loại
+    lịch, đơn hàng, hoá đơn"): phần mềm gốc dùng cùng tiền tố, cùng dạng cho cả hai, mỗi loại đếm riêng ⇒ **giữ nguyên**, không đổi dạng mã.
+    Hai mã cùng chuỗi không gây lỗi trong app: mọi chỗ hiển thị đều ghi rõ "Mã phiếu" / "Mã khám", không có khoá React hay tra cứu nào dùng chung hai loại mã.
+  - **Phát hiện, chờ người dùng quyết:** ảnh 042 có phần số thứ tự **8 chữ số** (độ dài tối thiểu 8 ở ảnh 159), app đang tạo 7 chữ số
+    (`RUNTIME.seqDigits = codeMinLength − 1` trong `catalogSync.ts`).

@@ -13,10 +13,11 @@
   `vercel.json → crons` gọi `GET /api/health` lúc 01:00 UTC (≈ 8h sáng VN) mỗi ngày: một lượt đọc nhẹ, không cần mã, không trả dữ liệu.
   Mở `https://clinichis-ico18.vercel.app/api/health` để xem nhanh API còn sống không.
 - **CI (25/11):** `.github/workflows/ci.yml` chạy kiểm tra kiểu, test, build mỗi lần push (Node 22, pnpm 10.34.3, giờ VN).
+  Từ 26/11 thêm bước test trình duyệt (`pnpm e2e`, Playwright trên Chrome có sẵn của máy GitHub).
 - **Dữ liệu 60 ngày tới (25/11):** Supabase có 7 ngày trước → 60 ngày tới. Ngày tới nào cũng tạo như một ngày đang làm việc
   (18 lượt: đã khám, đang khám, chờ, hẹn, huỷ) để hôm nào mở ra cũng có dữ liệu; mỗi ngày một bộ khác nhau (`buildDemoData` trong
   `server/seed.ts`). Đánh đổi đã chốt: xem trước ngày tới sẽ thấy ca "đã khám", báo cáo tính cả doanh thu ngày chưa tới.
-  Hết 60 ngày thì nạp lại: `ALLOW_SEED=yes` → triển khai lại → `POST /api/admin/seed` (giờ là **xoá hết rồi nạp lại**) → `ALLOW_SEED=no`.
+  Lần nạp 25/11 phủ từ 18/11/2026 tới **24/01/2027**. Hết 60 ngày (mà cron mỗi đêm chưa chạy) thì nạp lại: `ALLOW_SEED=yes` → triển khai lại → `POST /api/admin/seed` (giờ là **xoá hết rồi nạp lại**) → `ALLOW_SEED=no`.
 - **Tự làm mới mỗi đêm (25/11, chưa bật — người dùng chưa đặt `CRON_SECRET`):** `vercel.json → crons` gọi `GET /api/admin/reset-demo` lúc 17:00 UTC (≈ 0h–1h sáng giờ VN,
   gói Hobby chạy lệch trong vòng một giờ). API gọi hàm SQL `reset_demo_data` (migration 0003: xoá lượt khám, người bệnh, bộ đếm,
   danh mục, cài đặt; giữ `logs`) rồi nạp lại dữ liệu demo **theo giờ VN** (7 ngày trước → 60 ngày tới);
@@ -58,7 +59,7 @@ Không bật `ALLOW_SEED` hoặc chưa đặt `CLINIC_API_KEY` thì API này tr�
 
 ## 3. Vercel (web + API)
 
-1. Đưa repo `clinic/` lên GitHub (hiện chưa có remote — người dùng quyết định khi nào push).
+1. Đưa repo `clinic/` lên GitHub (đã làm 24/11: `ico-231/clinichis`; push nhánh `ui/2026-11` là tự triển khai production).
 2. Vào <https://vercel.com> → **Add New → Project** → chọn repo. **Root Directory**: thư mục chứa `vercel.json` (`clinic` nếu repo là cả `portfolio 1`).
    Framework tự nhận Vite; lệnh build `npm run build`, thư mục `dist` (đã ghi trong `vercel.json`).
 3. **Settings → Environment Variables** (mẫu ở `env.example`):

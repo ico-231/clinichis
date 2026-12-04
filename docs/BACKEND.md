@@ -1,7 +1,9 @@
 # Backend ClinicHIS — kế hoạch và cách chạy
 
-Bắt đầu 24/11/2026 (`[CC]`). Người dùng chốt: **Supabase** (Postgres), **chưa làm đăng nhập**, **app 1.0 giữ nguyên localStorage**
-cho tới khi giao diện 2.0 (Antigravity đang thiết kế) xong mới nối vào API. Đích triển khai: **Vercel**.
+Bắt đầu 24/11/2026 (`[CC]`). Người dùng chốt: **Supabase** (Postgres), **chưa làm đăng nhập**, **app 1.0 giữ nguyên localStorage**.
+Đích triển khai: **Vercel** (chạy thật từ 24/11, xem [DEPLOY.md](DEPLOY.md)).
+Cập nhật 03/12: kế hoạch giao diện 2.0 đã bỏ (23/11); giao diện 6C áp thẳng vào app 1.0. Nối app vào API là việc **chờ người dùng quyết**
+(`HANDOFF.md` ở thư mục gốc, mục 9).
 
 ## Kiến trúc
 
@@ -35,7 +37,7 @@ clinic/
 | `CLINIC_API_KEY` / `VITE_CLINIC_API_KEY` | Mã truy cập dùng chung cho bản demo (header `x-clinic-key`); để trống = API mở |
 | `CLINIC_RATE_LIMIT` | Số lần gọi tối đa mỗi phút / IP (mặc định 120) |
 
-Hướng dẫn từng bước: [DEPLOY.md](DEPLOY.md). Lớp gọi API cho giao diện 2.0: `src/api/client.ts` (`createApiClient()`).
+Hướng dẫn từng bước: [DEPLOY.md](DEPLOY.md). Lớp gọi API cho frontend (app 1.0 chưa dùng): `src/api/client.ts` (`createApiClient()`).
 
 Chưa có đăng nhập; API khoá tạm bằng mã truy cập chung + giới hạn số lần gọi, chỉ dùng cho bản demo. Trước khi có dữ liệu thật phải làm đăng nhập + RLS.
 
@@ -43,11 +45,11 @@ Chưa có đăng nhập; API khoá tạm bằng mã truy cập chung + giới h�
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
-| B1 | Kế hoạch, migration bảng, lớp `server/`, API người bệnh (`/api/patients`), test | xong 24/11 (chưa chạy trên Supabase thật) |
-| B2 | Lượt khám: đăng ký (cấp STT/mã), đổi trạng thái theo luồng 1.0, huỷ | xong 24/11 (chưa chạy trên Supabase thật) |
-| B3 | Thu tiền: phiếu thu theo dòng, giảm giá, hoá đơn điện tử (dùng `billing.ts`); hoàn tiền đi theo huỷ lượt như 1.0 | xong 24/11 (chưa chạy trên Supabase thật) |
-| B4 | Khám bệnh: sinh hiệu, chẩn đoán, đơn thuốc, hoàn thành; chỉ định & kết quả CLS | xong 24/11 (chưa chạy trên Supabase thật) |
-| B5 | Danh mục & cài đặt (dịch vụ, CLS, mẫu đơn, lịch làm việc, thông tin phòng khám), báo cáo | xong 24/11 (chưa chạy trên Supabase thật) |
+| B1 | Kế hoạch, migration bảng, lớp `server/`, API người bệnh (`/api/patients`), test | xong 24/11, chạy thật trên Supabase từ 24/11 (B6) |
+| B2 | Lượt khám: đăng ký (cấp STT/mã), đổi trạng thái theo luồng 1.0, huỷ | xong 24/11, chạy thật trên Supabase từ 24/11 (B6) |
+| B3 | Thu tiền: phiếu thu theo dòng, giảm giá, hoá đơn điện tử (dùng `billing.ts`); hoàn tiền đi theo huỷ lượt như 1.0 | xong 24/11, chạy thật trên Supabase từ 24/11 (B6) |
+| B4 | Khám bệnh: sinh hiệu, chẩn đoán, đơn thuốc, hoàn thành; chỉ định & kết quả CLS | xong 24/11, chạy thật trên Supabase từ 24/11 (B6) |
+| B5 | Danh mục & cài đặt (dịch vụ, CLS, mẫu đơn, lịch làm việc, thông tin phòng khám), báo cáo | xong 24/11, chạy thật trên Supabase từ 24/11 (B6) |
 | B6 | Tạo project Supabase, chạy migration, nạp dữ liệu mẫu, cấu hình Vercel (`vercel.json`, biến môi trường) | xong 24/11 — xem [DEPLOY.md](DEPLOY.md) mục Trạng thái |
 | B7 | Đăng nhập + phân quyền + RLS (người dùng: để sau) | để sau |
 
@@ -95,7 +97,7 @@ lượt đã huỷ. Trạng thái thanh toán tính bằng `derivePaymentStatus`
 `visit` có các trường như `VisitInput` của 1.0: `date`, `time`, `endTime?`, `serviceId`, `doctorId`, `roomId`, `fee`, `consultationFee?`,
 `paraclinicalOrders?`, `category`, `source`, `reason`, `note`, `symptoms?`, `vitals?`, `checkInNow`, `payNow`, `paidAmountNow?`, `payMethod`, `initialStatus?`.
 STT, mã khám và mã phiếu thu lấy từ bộ đếm `counters` trong Postgres (hàm `bump_counter`), hai quầy cùng bấm không bị trùng.
-Lượt chuyển sang "Đã khám" hiện chưa kiểm tra phần khám của bác sĩ (sinh hiệu, chẩn đoán) — làm ở B4.
+`/status` chuyển sang "Đã khám" không kiểm phần khám của bác sĩ; muốn kiểm chiều cao, cân nặng, chẩn đoán thì dùng `/finish` (B4).
 
 Lỗi trả về dạng `{ "error": { "code": "...", "message": "...", "fields"?: {...} } }`.
 
@@ -104,5 +106,5 @@ Lỗi trả về dạng `{ "error": { "code": "...", "message": "...", "fields"?
 - `npx vitest run` chạy cả `server/**/*.test.ts`: nghiệp vụ người bệnh trên kho bộ nhớ, handler API với `Request` thật,
   và lớp Supabase với `fetch` giả lập (đúng URL, header, đổi tên cột).
 - `npx tsc -b --noEmit` kiểm cả `server/` và `api/`.
-- Chưa thử trên Supabase/Vercel thật (B6 cần người dùng tạo project và cho khoá).
+- Đã chạy thật trên Supabase + Vercel từ 24/11 (B6); `/api/health` để kiểm nhanh bản thật.
 
