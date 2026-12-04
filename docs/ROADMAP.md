@@ -246,3 +246,9 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
 - [x] Q4. `[CC]` (04/12) Vòng 4 — 2 mục, rồi dừng (không còn P0/P1): Sổ khám bệnh ghi tên in hoa đồng đều như ảnh 151; Hồ sơ người bệnh:
   ô tick Toa thuốc / CLS chỉ-để-xem không nhận Tab. Chạy tay ca thứ tư (lượt miễn phí + CLS có thu, tiền mặt có tiền thừa, chẩn đoán J11.1) —
   các báo cáo khớp. 182 Vitest + 34 E2E. Tổng đợt: 57 mục, 0 bỏ; chờ người dùng quyết Q-1 … Q-3 (xem `docs/PM_BACKLOG.md`).
+- [x] Q5. `[CC]` (04/12) Vòng 5 — nghiệp vụ theo quy định Việt Nam cho phòng khám nhỏ / vừa (người dùng yêu cầu), 7 mục: đơn thuốc in đủ mục
+  TT 26/2025/TT-BYT từ dữ liệu sẵn có (số định danh / CCCD, số tháng tuổi và bố / mẹ / người giám hộ cho bé dưới 72 tháng, đường dùng + số lần /
+  ngày, "06 Gói", hạn lĩnh thuốc 05 ngày); nhắc khi kê đơn thiếu chẩn đoán / cân nặng / người thân, kê quá 30 ngày (chỉ nhắc); một quy tắc huỷ
+  lượt cho bảng / ngăn chi tiết / store, cảnh báo + mặc định không hoàn khi đã làm CLS; hỏi lại khi bé đã có lượt mở trong ngày; ngày khám không
+  được trước hôm nay, Khám bệnh chỉ cho hôm nay. Chạy tay ca thứ năm, báo cáo khớp. 194 Vitest + 35 E2E. Chờ quyết thêm Q-4 (hoàn tiền theo
+  dòng), Q-5 (liên thông đơn thuốc quốc gia).

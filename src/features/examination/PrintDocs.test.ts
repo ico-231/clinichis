@@ -23,8 +23,8 @@ const item = (p: Partial<PrescriptionItem>): PrescriptionItem => ({
   ...p,
 })
 
-const para = item({})
-const eyeDrop = item({ drugId: 'dr26', name: 'Tobramycin 0,3%', activeIngredient: 'Tobramycin', doseUnit: 'Giọt', noon: 1, evening: 1, days: 7, quantity: 1, quantityUnit: 'Lọ' })
+const para = item({ usage: 'Uống sau ăn' })
+const eyeDrop = item({ drugId: 'dr26', name: 'Tobramycin 0,3%', activeIngredient: 'Tobramycin', doseUnit: 'Giọt', noon: 1, evening: 1, days: 7, quantity: 1, quantityUnit: 'Lọ', usage: 'Nhỏ mắt' })
 
 const visit = { id: 'v1', code: 'YMD202612040000001', date: '2026-12-04', doctorId: 'd1' } as Visit
 const draft = (prescription: PrescriptionItem[], weightKg = '13') =>
@@ -67,6 +67,9 @@ describe('Đơn thuốc in theo TT 26/2025/TT-BYT', () => {
     expect(t).toContain('01 Lọ')
     expect(t).toContain('Nhỏ mắt, ngày 4 lần')
     expect(t).toContain('trong 05 ngày kể từ ngày kê đơn')
+    // ghi chú chỉ lặp lại đường dùng thì bỏ; ghi chú có thêm thông tin (thời điểm dùng) thì giữ
+    expect(t).not.toContain('Ghi chú: Nhỏ mắt')
+    expect(t).toContain('Ghi chú: Uống sau ăn')
   })
 
   it('trẻ dưới 72 tháng thiếu người thân: vẫn in dòng, để trống "—" cho bác sĩ thấy', () => {

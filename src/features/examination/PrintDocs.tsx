@@ -6,7 +6,7 @@ import { CLINIC, doctorLabel, GENDER_LABEL, RELATION_LABEL } from '@/store/catal
 import { formatDiagnosis } from '@/store/icd10'
 import { ageLabel, formatDateVN, isUnder72Months } from '@/lib/date'
 import { formatPhone } from '@/lib/format'
-import { rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
+import { rxNote, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
 import type { Patient, Visit } from '@/store/types'
 
 /** Xem trước bản in. Nút "In" gọi hộp thoại in của trình duyệt (chỉ in vùng .print-area). */
@@ -124,10 +124,10 @@ export function PrescriptionDoc({ visit, patient, draft }: { visit: Visit; patie
                 <b>{it.name}</b> <span className="text-[12px]">({it.activeIngredient})</span>
                 <br />
                 {rxUsageLine(it)}
-                {it.usage && (
+                {rxNote(it) && (
                   <>
                     <br />
-                    <i>Ghi chú: {it.usage}</i>
+                    <i>Ghi chú: {rxNote(it)}</i>
                   </>
                 )}
               </td>

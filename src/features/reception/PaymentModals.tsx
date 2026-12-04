@@ -109,7 +109,7 @@ function CancelForm({ visitId, onClose }: { visitId: string; onClose: () => void
             <p role="note" className="flex items-start gap-1.5 text-[12.5px] text-warn-strong">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
-                Đã làm {performed.map((o) => o.name).join(', ')} ({formatMoney(performedTotal)}). Tích hoàn tiền là hoàn cả phần này.
+                Đã làm: {performed.map((o) => o.name).join(', ')} — {formatMoney(performedTotal)}. Tích hoàn tiền là hoàn cả phần này.
               </span>
             </p>
           )}

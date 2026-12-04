@@ -364,3 +364,28 @@ TT 13 (cần hạ tầng máy chủ, lộ trình tới cuối 2026); không làm
   _Đã sửa:_ dòng nhắc ở phần Đơn thuốc đổi thành "Đơn thuốc còn thiếu: …" gom cả chẩn đoán (mọi tuổi) và hai mục của bé dưới 72 tháng;
   hộp hỏi khi Hoàn thành thêm câu "Đơn thuốc đã kê bắt buộc ghi chẩn đoán". Chỉ nhắc. +1 test. Thử tay: Đinh Khả Hân (chưa chẩn đoán) thêm
   Cetirizin → hiện nhắc; bấm Hoàn thành → hộp hỏi có câu mới; xoá thuốc → Lưu mờ lại (không còn thay đổi).
+- [x] **5-07. Hai chỗ chữ thấy khi chạy tay ca vòng 5.** (a) Đơn in thuốc nhỏ mắt có "Ghi chú: Nhỏ mắt" lặp lại đường dùng vừa in ở dòng
+  cách dùng (cách dùng mặc định của thuốc không uống là tên đường dùng). (b) Hộp Huỷ lượt: "Đã làm Công thức máu (tổng phân tích tế bào máu)
+  (90.000đ)" hai ngoặc liền nhau. _Đã sửa:_ (a) ghi chú trùng đường dùng thì không in, ghi chú có thêm thông tin ("Uống sau ăn") vẫn in;
+  (b) "Đã làm: … — 90.000đ.". +2 kiểm tra trong test bản in.
+
+### Báo cáo vòng 5 (04/12)
+
+- **Kết quả:** 7/7 mục xong (P1: 5-01 … 5-04; P2: 5-05 … 5-07), thêm 1 lần sửa nối 5-03. Commit: `727d446`, `8bed160`, `f6b4f01`, `fcd3318`,
+  `edb8357`, `330bb7b`, `967e8a8` và commit của 5-07. Mỗi commit qua `tsc` + Vitest (182 → 194) + E2E (34 → 35, thêm bước ở 2 test cũ) + thử
+  trên trình duyệt cổng 8445 ở 1366px. Không đổi `STATE_VERSION`, không thêm thư viện, không thêm màn / trường / trạng thái.
+- **Chạy tay ca thứ năm (đường mới của vòng này):**
+  - Ca A — bé mới **Phạm Gia Hưng** (sinh 10/06/2024, 29 tháng, không khai người thân) → Khám bệnh ngay → cân 12,4 / cao 88 → H10.9 →
+    Tobramycin nhỏ mắt + Paracetamol 150mg: phần Đơn thuốc nhắc thiếu họ tên bố / mẹ; bản in ghi "29 tháng", "Họ tên bố / mẹ / người giám hộ: —",
+    "Nhỏ mắt, ngày 2 lần — Sáng: 2 Giọt, Chiều: 2 Giọt × 3 ngày … 01 Lọ", "06 Gói", dòng 05 ngày → thu 150.000 tiền mặt → Hoàn thành.
+  - Ca B — bé mới **Đỗ Minh Khang** + Công thức máu 90.000, thu trước 240.000 chuyển khoản, Đăng ký khám → Tiếp nhận → phòng Xét nghiệm trả
+    kết quả (1 tệp) → người nhà báo bận, huỷ ở Lễ tân: hộp huỷ nêu "Đã làm: Công thức máu … — 90.000đ", ô hoàn tiền để trống sẵn → huỷ không hoàn
+    (lượt Đã huỷ, vẫn Đã thanh toán, chỉ định giữ Hoàn thành).
+  - Hồ Thiên Ân (Đã đăng ký 08:10) → Thêm bệnh cũ → Đăng ký khám: hộp "Bé đã có lượt khám trong ngày" → Quay lại, không tạo lượt.
+- **Đối chiếu báo cáo (hôm nay, sau ca):** Tổng quan 2.085.000đ = Phòng khám 1.230.000 + Dịch vụ 855.000 (tăng đúng 300.000 công khám +
+  90.000 xét nghiệm); Doanh thu 04/12: 9 phiếu, gốc 2.270.000 − giảm 35.000 − hoàn 150.000 = thuần 2.085.000đ; Báo cáo khám bệnh 5 lượt
+  1.545.000đ (thêm 150.000 của ca A; lượt huỷ không vào); Chẩn đoán ICD có H10.9 × 1; Hoá đơn có 2 phiếu mới (240.000 chuyển khoản, 150.000
+  tiền mặt) — khớp. Console 0 lỗi.
+- **Ghi chú nghiệp vụ:** chỉ định nhập ở quầy với lượt "Đã đăng ký" chỉ tới phòng Xét nghiệm sau khi bấm Tiếp nhận (bé chưa tới thì lab chưa
+  thấy) — đúng luồng, không phải lỗi. Ca B cho thấy rõ nhu cầu Q-4 (giữ tiền xét nghiệm, hoàn công khám).
+- **Chưa kiểm:** in ra giấy / PDF thật; đối chiếu nguyên văn TT 13/2025 (mốc 31/12/2026 lấy từ trang tóm tắt).

@@ -198,6 +198,13 @@ export function rxMissing(patient: Pick<Patient, 'dob' | 'relative' | 'guardianN
   return out
 }
 
+/** Ghi chú trên đơn in: bỏ khi chỉ lặp lại đường dùng đã in ở dòng cách dùng (thuốc nhỏ mắt mặc định ghi "Nhỏ mắt") */
+export function rxNote(item: Pick<PrescriptionItem, 'drugId' | 'usage'>) {
+  const usage = item.usage.trim()
+  const route = drugById(item.drugId)?.route ?? ''
+  return usage.toLocaleLowerCase('vi') === route.toLocaleLowerCase('vi') ? '' : usage
+}
+
 /** Số lượng trên đơn in: một chữ số thì viết thêm số 0 phía trước ("06 Gói" — TT 26/2025/TT-BYT Điều 6) */
 export const rxQuantity = (n: number) => (Number.isInteger(n) && n >= 1 && n < 10 ? `0${n}` : formatDose(n))
 
