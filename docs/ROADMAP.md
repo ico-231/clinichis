@@ -252,3 +252,5 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   lượt cho bảng / ngăn chi tiết / store, cảnh báo + mặc định không hoàn khi đã làm CLS; hỏi lại khi bé đã có lượt mở trong ngày; ngày khám không
   được trước hôm nay, Khám bệnh chỉ cho hôm nay. Chạy tay ca thứ năm, báo cáo khớp. 194 Vitest + 35 E2E. Chờ quyết thêm Q-4 (hoàn tiền theo
   dòng), Q-5 (liên thông đơn thuốc quốc gia).
+- [x] Q6. `[CC]` (04/12) Vòng 6 — 1 mục rồi dừng (không còn P0/P1): lịch nghỉ và lượt hẹn nhìn thấy nhau (form Tiếp nhận nhắc khi giờ khám
+  trùng lịch nghỉ; hộp Lịch nghỉ liệt kê lượt đã hẹn trong khung). 196 Vitest + 35 E2E.

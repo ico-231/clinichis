@@ -18,6 +18,7 @@ import {
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { findDuplicatePatients } from '@/store/patientRules'
+import { leaveAt } from '@/store/scheduleRules'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Field'
@@ -182,7 +183,7 @@ function buildInitialRelativeState(existing: Patient | undefined): RelativeFormS
 }
 
 export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntakeViewProps) {
-  const { patients, visits } = useClinicState()
+  const { patients, visits, schedules } = useClinicState()
   const { registerNewPatient, registerVisit, setNavigationGuard, forceNavigate } = useClinicActions()
   const toast = useToast()
 
@@ -323,6 +324,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
   const grandTotal = medicationTotal + clsTotal + ckTotal
   /** Đã xác nhận thu nhưng tổng chi phí đổi sau đó (thêm/bớt CLS, đổi công khám) */
   const prepayMismatch = prepay.paid && prepay.amount !== grandTotal
+  const onLeave = leaveAt(schedules, vForm.date, vForm.time)
 
   const wardOptions = useMemo(() => {
     const prov = PROVINCES.find((p) => p.name === pForm.province)
@@ -864,6 +866,16 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 }))}
                 onChange={(serviceId) => setVForm((f) => ({ ...f, serviceId }))}
               />
+
+              {onLeave && (
+                // Lịch nghỉ không chặn tiếp nhận (khám ngoài giờ vẫn có), chỉ nhắc lễ tân trước khi hẹn
+                <p role="note" className="flex items-start gap-1.5 rounded-md border border-warn-line bg-warn-tint px-2.5 py-1.5 text-[12.5px] text-warn-strong sm:col-span-12">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    Giờ khám trùng lịch nghỉ {onLeave.start}–{onLeave.end} ngày {formatDateVN(onLeave.date)} (Lịch làm việc). Kiểm tra lại với bác sĩ trước khi hẹn.
+                  </span>
+                </p>
+              )}
 
               <UnderlineInput
                 wrapperClassName="sm:col-span-12"

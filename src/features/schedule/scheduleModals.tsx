@@ -373,8 +373,22 @@ export function SlotEditModal({
 /* Lịch nghỉ (ảnh 082, 084)                                            */
 /* ------------------------------------------------------------------ */
 
-export function LeaveModal({ leave, onClose, onSave, onDelete }: { leave: LeaveSlot; onClose: () => void; onSave: (l: LeaveSlot) => void; onDelete?: () => void }) {
+export function LeaveModal({
+  leave,
+  onClose,
+  onSave,
+  onDelete,
+  bookedIn,
+}: {
+  leave: LeaveSlot
+  onClose: () => void
+  onSave: (l: LeaveSlot) => void
+  onDelete?: () => void
+  /** Lượt đã hẹn nằm trong khung đang nhập ("08:30 · TÊN") — để lễ tân biết cần báo lại ai */
+  bookedIn?: (l: LeaveSlot) => string[]
+}) {
   const [l, setL] = useState(leave)
+  const booked = bookedIn && !validateSlot(l) ? bookedIn(l) : []
   const [error, setError] = useState<string | null>(null)
   const save = () => {
     const e = validateSlot(l)
@@ -411,6 +425,19 @@ export function LeaveModal({ leave, onClose, onSave, onDelete }: { leave: LeaveS
           Khung giờ nghỉ được đánh dấu trên lịch làm việc. Các lịch hẹn đã đặt trước trong khung giờ này không tự huỷ: hãy kiểm tra và báo lại người bệnh.
         </span>
       </p>
+      {booked.length > 0 && (
+        <div role="note" className="mb-3 rounded-[12px] border border-warn-line bg-warn-tint px-3 py-2 text-[12px] text-warn-strong">
+          <p className="flex items-center gap-1.5 font-semibold">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+            Đã có {booked.length} lượt hẹn trong khung này
+          </p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 tabular-nums">
+            {booked.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="space-y-3">
         <DatePicker label="Ngày nghỉ" required value={l.date} onChange={(date) => setL((x) => ({ ...x, date }))} />
         <div className="grid grid-cols-2 gap-2">

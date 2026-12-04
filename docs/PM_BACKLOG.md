@@ -26,7 +26,8 @@
   phòng khám nhỏ: đã thu công khám + xét nghiệm, bé làm xét nghiệm rồi bỏ về không gặp bác sĩ ⇒ đúng ra hoàn công khám, giữ tiền xét nghiệm.
   Cần chính sách hoàn tiền của phòng khám, và đụng 3 chỗ: hộp Huỷ lượt (chọn dòng hoàn), báo cáo Doanh thu theo loại dịch vụ (đang chia tiền
   hoàn theo tỉ lệ), danh sách Hoá đơn (đang gạch cả phiếu khi có hoàn). Đã làm trong phạm vi (5-03): cảnh báo + mặc định không tích hoàn khi
-  có CLS đã làm. Đề xuất: (a) hoàn theo dòng — mặc định chọn các dòng chưa thực hiện; (b) giữ như nay. File: `reception/PaymentModals.tsx`,
+  có CLS đã làm. Hiện cũng **không có cách hoàn sau khi đã huỷ** (huỷ không hoàn rồi người nhà xin lại tiền công khám). Đề xuất: (a) hoàn theo
+  dòng — mặc định chọn các dòng chưa thực hiện, kèm nút hoàn tiền trên lượt đã huỷ còn tiền; (b) giữ như nay. File: `reception/PaymentModals.tsx`,
   `store/storeLogic.ts` (`cancelVisit`), `reports/reportData.ts`, `reports/ReportsPage.tsx`. Lợi: TN, QL.
 - **Q-5. Liên thông đơn thuốc quốc gia.** TT 26/2025/TT-BYT (Điều 13 k3b) bắt cơ sở khám chữa bệnh ngoài bệnh viện — gồm phòng khám tư —
   kê đơn điện tử và gửi lên Hệ thống đơn thuốc quốc gia từ 01/01/2026. Ảnh 029 có nút "Liên thông toa thuốc"; app chỉ mô phỏng "Gửi đơn
@@ -389,3 +390,27 @@ TT 13 (cần hạ tầng máy chủ, lộ trình tới cuối 2026); không làm
 - **Ghi chú nghiệp vụ:** chỉ định nhập ở quầy với lượt "Đã đăng ký" chỉ tới phòng Xét nghiệm sau khi bấm Tiếp nhận (bé chưa tới thì lab chưa
   thấy) — đúng luồng, không phải lỗi. Ca B cho thấy rõ nhu cầu Q-4 (giữ tiền xét nghiệm, hoàn công khám).
 - **Chưa kiểm:** in ra giấy / PDF thật; đối chiếu nguyên văn TT 13/2025 (mốc 31/12/2026 lấy từ trang tóm tắt).
+
+## Vòng 6 (04/12) — rà nghiệp vụ còn lại
+
+Nguồn: rà các luồng chưa đi qua ở vòng 5 — Lịch làm việc (lịch nghỉ) với lượt hẹn ở quầy, ngày tái khám, hoàn tiền sau khi huỷ,
+khoảng tham chiếu xét nghiệm. Không thấy P0 / P1.
+
+### P2
+- [x] **6-01. Lịch nghỉ và lượt hẹn không nhìn thấy nhau.** Hẹn ở quầy vào giờ bác sĩ đã khai nghỉ (Lịch làm việc › Lịch nghỉ, ảnh 082–084)
+  không có nhắc nào; thêm lịch nghỉ thì hộp dặn "hãy kiểm tra và báo lại người bệnh" nhưng không cho biết lượt nào. Phòng khám nhỏ thường
+  một bác sĩ chính, hẹn trùng giờ nghỉ là bé tới không có ai khám. `reception/ReceptionIntakeView.tsx`, `schedule/scheduleModals.tsx`,
+  `schedule/SchedulePage.tsx`. Lợi: LT, BS. _Đã sửa:_ hàm chung `store/scheduleRules.ts` (`leaveAt`, `visitsInLeave`); form Tiếp nhận nhắc vàng
+  "Giờ khám trùng lịch nghỉ 08:00–09:00 ngày …" (không chặn — khám ngoài giờ vẫn có); hộp Thêm / Điều chỉnh lịch nghỉ liệt kê "Đã có N lượt hẹn
+  trong khung này" (giờ · tên · mã, chỉ lượt Đã đăng ký / Chờ khám). +2 test. Thử tay: thêm nghỉ 04/12 08:00–09:00 → hộp liệt kê Hồ Thiên Ân
+  08:10 (lượt đã khám / đã huỷ cùng giờ không tính) → lưu → Thêm bệnh mới (giờ 08:09) hiện nhắc → xoá khung nghỉ tạm, dữ liệu như cũ.
+
+### Đã rà, không làm
+- **Ngày tái khám** chỉ ghi trên lượt khám / đơn in, không thành lượt hẹn ở Lịch hẹn: làm thì là tính năng mới (không có ảnh tham chiếu) —
+  không ghi vào backlog.
+- **Hoàn tiền sau khi đã huỷ lượt** (huỷ không hoàn rồi người nhà xin hoàn) chưa có đường: gộp vào Q-4.
+- **Khoảng tham chiếu xét nghiệm theo tuổi:** kết quả CLS trong app là tệp + mô tả / kết luận (như ảnh), không có chỉ số để so — không áp dụng.
+
+### Báo cáo vòng 6 (04/12) — dừng
+
+- **Kết quả:** 1 mục P2 (gồm 2 phía của cùng một việc), không có P0 / P1 ⇒ đủ điều kiện dừng. 196 Vitest + 35 E2E, `tsc` sạch, console 0 lỗi.

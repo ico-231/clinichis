@@ -7,6 +7,7 @@ import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { toISODate, todayISO } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import { KIND_LABEL, LeaveModal, newSlotId, SlotChip, SlotEditModal, WEEKDAY_LABEL, WeeklySetupModal } from './scheduleModals'
+import { visitsInLeave } from '@/store/scheduleRules'
 import type { FixedSlot, FlexSlot, LeaveSlot, Schedules } from '@/store/types'
 
 type Tab = 'fixed' | 'leave' | 'flex'
@@ -36,7 +37,7 @@ export function PendingProfileBanner() {
 
 /** Lịch làm việc: cố định / nghỉ / linh hoạt (ảnh 075–086) */
 export function SchedulePage() {
-  const { schedules } = useClinicState()
+  const { schedules, visits, patients } = useClinicState()
   const { setSchedules } = useClinicActions()
   const toast = useToast()
   const sch = schedules ?? EMPTY
@@ -275,6 +276,9 @@ export function SchedulePage() {
           key={editLeave.leave.id}
           leave={editLeave.leave}
           onClose={() => setEditLeave(null)}
+          bookedIn={(l) =>
+            visitsInLeave(visits, l).map((v) => `${v.time} · ${patients.find((p) => p.id === v.patientId)?.fullName.toLocaleUpperCase('vi') ?? '—'} · ${v.code}`)
+          }
           onDelete={editLeave.isNew ? undefined : () => (save({ ...sch, leaves: sch.leaves.filter((l) => l.id !== editLeave.leave.id) }, 'Đã xoá lịch nghỉ'), setEditLeave(null))}
           onSave={(l) => {
             save({ ...sch, leaves: editLeave.isNew ? [...sch.leaves, l] : sch.leaves.map((x) => (x.id === l.id ? l : x)) }, editLeave.isNew ? 'Đã thêm lịch nghỉ' : 'Đã cập nhật lịch nghỉ')
