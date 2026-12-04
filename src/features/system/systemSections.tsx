@@ -15,6 +15,7 @@ import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { DOCTORS, roomById, SERVICES } from '@/store/catalog'
 import { PARACLINICAL_PROVIDERS } from '@/store/paraclinicalCatalog'
 import { PROVINCES } from '@/store/administrativeCatalog'
+import { newWardsOf } from '@/store/addressCatalog'
 import { formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
 import { formatNumber, initials, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -79,7 +80,7 @@ export function ClinicSection() {
   const base = clinicProfile ?? defaultProfile()
   const [f, setF] = useState({ logo: base.logo, clinicName: base.clinicName, phone: base.phone, email: base.email, province: base.province, ward: base.ward, address: base.address })
   const [touched, setTouched] = useState(false)
-  const wards = PROVINCES.find((p) => p.name === f.province)?.wards ?? []
+  const wards = newWardsOf(f.province, f.ward)
   const err = {
     clinicName: !f.clinicName.trim() ? 'Nhập tên đơn vị' : '',
     phone: !/^0\d{9,10}$|^1[89]00\d{4,6}$/.test(f.phone.replace(/\s/g, '')) ? 'Số điện thoại không hợp lệ' : '',

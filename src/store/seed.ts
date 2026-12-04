@@ -1,4 +1,5 @@
 import { SERVICES } from './catalog.js'
+import { convertOld, formatOldAddress } from './addressCatalog.js'
 import { doctorsForService } from './doctorAssign.js'
 import { INITIAL_COMBOS } from './paraclinicalCatalog.js'
 import { INITIAL_PRESCRIPTION_TEMPLATES, allergyConflict, drugById } from './drugCatalog.js'
@@ -7,6 +8,7 @@ import { enrichVisits, INTERNAL_CLS_SEED, seedSchedules } from './seedExtras.js'
 import { defaultSystem } from './systemDefaults.js'
 import { addDays, addMinutesToTime, pad, todayISO } from '../lib/date.js'
 import type {
+  OldAddress,
   ClinicState,
   ExamRecord,
   GuardianRelation,
@@ -130,23 +132,44 @@ const FATHER_NAMES = [
 ]
 const GRAND_NAMES = ['Nguyễn Thị Lựu', 'Trần Văn Sáu', 'Lê Thị Hai']
 
-const ADDRESSES = [
-  '12 Nguyễn Trãi, P. Bến Thành, Q. 1, TP.HCM',
-  '88/5 Lê Văn Sỹ, P. 14, Q. 3, TP.HCM',
-  '27 Đường số 8, Khu phố 2, TP.HCM',
-  '19 Trần Hưng Đạo, P. 6, Q. 5, TP.HCM',
-  '402 Nguyễn Thị Minh Khai, P. 5, Q. 3, TP.HCM',
-  '57 Lý Thường Kiệt, P. 7, Q. 10, TP.HCM',
-  '130/12 Âu Cơ, P. 9, Q. Tân Bình, TP.HCM',
-  '76 Phan Văn Trị, P. 10, Q. Gò Vấp, TP.HCM',
-  '21 Đường số 7, P. Bình Trị Đông B, Q. Bình Tân, TP.HCM',
-  'Chung cư Sunrise City, Q. 7, TP.HCM',
-  '15 Võ Văn Ngân, TP. Thủ Đức, TP.HCM',
-  '302 Kinh Dương Vương, P. An Lạc, Q. Bình Tân, TP.HCM',
-  '9 Hùng Vương, TP. Biên Hòa, Đồng Nai',
-  '44 Đại lộ Bình Dương, TP. Thủ Dầu Một, Bình Dương',
-  '118 Nguyễn Văn Linh, Q. 7, TP.HCM',
+/**
+ * Địa chỉ mẫu: phần lớn ghi theo đơn vị hành chính cũ (như CCCD cấp trước 01/7/2025) để demo đổi sang địa chỉ mới.
+ * Phường 14, Quận 10 bị chia cho hai phường mới (Diên Hồng, Hòa Hưng): ca chọn phường.
+ */
+const HCM = 'TP. Hồ Chí Minh'
+const ADDRESSES: { street: string; old?: OldAddress; ward?: string }[] = [
+  { street: '12 Nguyễn Trãi', old: { province: HCM, district: 'Quận 1', ward: 'Phường Bến Thành' } },
+  { street: '88/5 Lê Văn Sỹ', old: { province: HCM, district: 'Quận 3', ward: 'Phường 14' } },
+  { street: '27 Đường số 8, Khu phố 2', ward: 'Phường Bình Trị Đông' },
+  { street: '19 Trần Hưng Đạo', old: { province: HCM, district: 'Quận 5', ward: 'Phường 11' } },
+  { street: '402 Nguyễn Thị Minh Khai', old: { province: HCM, district: 'Quận 3', ward: 'Phường 5' } },
+  { street: '57 Lý Thường Kiệt', old: { province: HCM, district: 'Quận 10', ward: 'Phường 14' } },
+  { street: '130/12 Âu Cơ', old: { province: HCM, district: 'Quận Tân Bình', ward: 'Phường 9' } },
+  { street: '76 Phan Văn Trị', old: { province: HCM, district: 'Quận Gò Vấp', ward: 'Phường 10' } },
+  { street: '21 Đường số 7', old: { province: HCM, district: 'Quận Bình Tân', ward: 'Phường Bình Trị Đông B' } },
+  { street: 'Chung cư Sunrise City', old: { province: HCM, district: 'Quận 7', ward: 'Phường Tân Hưng' } },
+  { street: '15 Võ Văn Ngân', old: { province: HCM, district: 'TP. Thủ Đức', ward: 'Phường Linh Chiểu' } },
+  { street: '302 Kinh Dương Vương', old: { province: HCM, district: 'Quận Bình Tân', ward: 'Phường An Lạc' } },
+  { street: '9 Hùng Vương', old: { province: 'Tỉnh Đồng Nai', district: 'TP. Biên Hòa', ward: 'Phường Trảng Dài' } },
+  { street: '44 Đại lộ Bình Dương', old: { province: 'Tỉnh Bình Dương', district: 'TP. Thủ Dầu Một', ward: 'Phường Phú Cường' } },
+  { street: '118 Nguyễn Văn Linh', old: { province: HCM, district: 'Quận 7', ward: 'Phường Tân Phong' } },
 ]
+
+/** Địa chỉ mẫu → tỉnh / phường mới (phường bị chia: lấy gợi ý chính), địa chỉ cũ giữ kèm */
+function seedAddress(a: (typeof ADDRESSES)[number]) {
+  const c = a.old ? convertOld(a.old) : null
+  const province = c?.province ?? HCM
+  const ward = c ? (c.wards[0] ?? '') : (a.ward ?? '')
+  return {
+    address: [a.street, ward, province].filter(Boolean).join(', '),
+    province,
+    ward,
+    streetAddress: a.street,
+    oldAddress: a.old,
+    /** Người nhà thường ghi theo giấy tờ cũ */
+    text: a.old ? [a.street, formatOldAddress(a.old)].join(', ') : [a.street, ward, province].join(', '),
+  }
+}
 
 const PHONE_PREFIXES = ['090', '091', '093', '097', '098', '086', '035', '038', '070', '079', '081', '089']
 
@@ -306,14 +329,8 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
     const guardianName =
       relation === 'mother' ? pick(rand, MOTHER_NAMES) : relation === 'father' ? pick(rand, FATHER_NAMES) : pick(rand, GRAND_NAMES)
     const preExisting = i % 2 === 0
-    const rawAddress = pick(rand, ADDRESSES)
+    const addr = seedAddress(pick(rand, ADDRESSES))
     const guardianPhone = makePhone(rand)
-    const province = rawAddress.includes('Đồng Nai')
-      ? 'Tỉnh Đồng Nai'
-      : rawAddress.includes('Bình Dương')
-        ? 'Tỉnh Bình Dương'
-        : 'TP. Hồ Chí Minh'
-    const streetAddress = rawAddress.split(',')[0]?.trim() ?? ''
     return {
       id: `p${i + 1}`,
       code: `BN${String(1201 + i).padStart(6, '0')}`,
@@ -321,20 +338,21 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
       dob: addDays(today, -ageDays),
       gender: child.gender,
       phone: makePhone(rand),
-      address: rawAddress,
+      address: addr.address,
       ethnicity: 'Kinh',
       nationality: 'Việt Nam',
       occupation: ageDays < 365 * 6 ? 'Trẻ em (còn nhỏ)' : 'Học sinh',
-      province,
-      ward: province === 'TP. Hồ Chí Minh' ? 'Phường 11, Quận 5' : '',
-      streetAddress,
+      province: addr.province,
+      ward: addr.ward,
+      streetAddress: addr.streetAddress,
+      oldAddress: addr.oldAddress,
       relative: {
         fullName: guardianName,
         phone: guardianPhone,
         dob: addDays(today, -Math.floor(365 * (26 + rand() * 14))),
         gender: relation === 'mother' ? 'female' : 'male',
         relation,
-        address: rawAddress,
+        address: addr.text,
       },
       guardianName,
       guardianRelation: relation,

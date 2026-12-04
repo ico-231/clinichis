@@ -46,7 +46,8 @@ export function buildDemoData(futureDays = FUTURE_DAYS) {
  */
 export async function seedSupabase(url: string, serviceKey: string, fetchImpl: typeof fetch = fetch, futureDays = FUTURE_DAYS) {
   const state = buildDemoData(futureDays)
-  const patients = state.patients.map((p) => rowIn(p as unknown as Record<string, unknown>))
+  // Bảng patients không có cột địa chỉ cũ (chỉ app 1.0 dùng): bỏ trường này trước khi ghi
+  const patients = state.patients.map(({ oldAddress: _old, ...p }) => rowIn(p as unknown as Record<string, unknown>))
   const visits = state.visits.map((v) => rowIn(v as unknown as Record<string, unknown>))
   const base = url.replace(/\/$/, '')
   async function upsert(table: string, rows: Record<string, unknown>[]) {

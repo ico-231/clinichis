@@ -112,6 +112,9 @@ báo cáo trong app thì tính thật.
 - Lượt mới tự vào bác sĩ hợp công khám: khám hô hấp, dinh dưỡng, tư vấn tiêm chủng có bác sĩ riêng, công khám khác chia
   cho các bác sĩ Nhi tổng quát. Trong nhóm đó, ai đang có ít lượt chưa khám xong nhất trong ngày thì nhận.
 - Chỉ định cận lâm sàng nhập ở quầy tới ngay phòng xét nghiệm, chẩn đoán hình ảnh.
+- Địa chỉ theo đơn vị hành chính sau 01/7/2025 (34 tỉnh/thành, bỏ cấp huyện). Người nhà chỉ nhớ địa chỉ cũ thì gạt sang
+  "Địa chỉ cũ": app tự gắn phường/xã mới, phường cũ bị chia thì cho chọn, hồ sơ lưu cả hai. Bản demo chỉ có danh mục
+  phường/xã của vài tỉnh.
 
 ### Khám và kê đơn
 
@@ -134,10 +137,10 @@ báo cáo trong app thì tính thật.
 
 ## Chất lượng
 
-- Kiểm thử: 223 test Vitest (161 cho app, 62 cho API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
+- Kiểm thử: 231 test Vitest (169 cho app, 62 cho API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
   khám → chỉ định CLS → thu tiền → huỷ, hoàn tiền), và test cho từng API: kiểm dữ liệu, chuyển trạng thái, thu tiền,
-  phân trang Supabase, giờ VN. Thêm 38 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
-  tiếp nhận (kiểm CCCD, mã BHYT, người thân, lượt trùng trong ngày), khám → chẩn đoán ICD → kê thuốc → hoàn thành, thu tiền
+  phân trang Supabase, giờ VN. Thêm 39 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
+  tiếp nhận (kiểm CCCD, mã BHYT, người thân, lượt trùng trong ngày, địa chỉ cũ), khám → chẩn đoán ICD → kê thuốc → hoàn thành, thu tiền
   và giảm giá, huỷ lượt rồi hoàn tiền sau, chỉ định xét nghiệm từ quầy, liên thông đơn thuốc, đơn mẫu, in bệnh án, dùng
   menu và hộp thoại bằng bàn phím.
 - Tự kiểm tra trên GitHub: mỗi lần push, CI chạy kiểm tra kiểu, test, build và test trình duyệt ([.github/workflows/ci.yml](.github/workflows/ci.yml)).

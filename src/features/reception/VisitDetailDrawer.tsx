@@ -19,6 +19,7 @@ import { NEXT_STEP, STEP_LABEL } from './visitFlow'
 import { CheckInTicket } from '@/components/clinic/CheckInTicket'
 import { RefundVisitModal } from './PaymentModals'
 import type { Visit } from '@/store/types'
+import { AddressText } from '@/features/patients/AddressPicker'
 
 type Tab = 'visit' | 'patient' | 'payment' | 'history'
 
@@ -338,7 +339,7 @@ function PatientTab({ patientId }: { patientId: string }) {
           { label: 'Dân tộc / Quốc tịch', value: [patient.ethnicity, patient.nationality].filter(Boolean).join(' · ') },
           { label: 'Người giám hộ', value: patient.guardianName ? `${patient.guardianName} (${RELATION_LABEL[patient.guardianRelation ?? 'other']})` : '' },
           { label: 'Tiền sử dị ứng', value: patient.allergies || 'Không ghi nhận' },
-          { label: 'Địa chỉ', value: patient.address, full: true },
+          { label: 'Địa chỉ', value: <AddressText patient={patient} />, full: true },
         ]}
       />
     </div>

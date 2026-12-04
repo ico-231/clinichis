@@ -30,8 +30,9 @@ import {
   ETHNICITIES,
   NATIONALITIES,
   OCCUPATIONS,
-  PROVINCES,
 } from '@/store/administrativeCatalog'
+import { addressFromStored, addressToStored, EMPTY_ADDRESS, type AddressValue } from '@/store/addressCatalog'
+import { AddressCells, AddressModeToggle, AddressSuggestion } from '@/features/patients/AddressPicker'
 import { doctorLabel, PAYMENT_METHOD_LABEL, RELATION_LABEL, roomById, SERVICES, serviceById, toOptions, VISIT_STATUS } from '@/store/catalog'
 import { pickDoctor } from '@/store/doctorAssign'
 import { addMinutesToTime, ageInYears, formatDateVN, nowTime, pad, todayISO } from '@/lib/date'
@@ -90,8 +91,7 @@ interface PatientFormState {
   occupation: string
   ethnicity: string
   nationality: string
-  province: string
-  ward: string
+  addr: AddressValue
   streetAddress: string
 }
 
@@ -133,8 +133,7 @@ function buildInitialPatientState(init: IntakeInit, existing: Patient | undefine
       occupation: existing.occupation ?? '',
       ethnicity: existing.ethnicity || 'Kinh',
       nationality: existing.nationality || 'Việt Nam',
-      province: existing.province ?? '',
-      ward: existing.ward ?? '',
+      addr: addressFromStored(existing),
       streetAddress: existing.streetAddress ?? existing.address ?? '',
     }
   }
@@ -153,8 +152,7 @@ function buildInitialPatientState(init: IntakeInit, existing: Patient | undefine
     occupation: '',
     ethnicity: 'Kinh',
     nationality: 'Việt Nam',
-    province: '',
-    ward: '',
+    addr: EMPTY_ADDRESS,
     streetAddress: '',
   }
 }
@@ -327,11 +325,6 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
   const prepayMismatch = prepay.paid && prepay.amount !== grandTotal
   const onLeave = leaveAt(schedules, vForm.date, vForm.time)
 
-  const wardOptions = useMemo(() => {
-    const prov = PROVINCES.find((p) => p.name === pForm.province)
-    const list = prov ? prov.wards : []
-    return list.map((w) => ({ value: w, label: w }))
-  }, [pForm.province])
 
   // Dưới 16 tuổi bắt buộc có người thân (cùng luật ngăn Người bệnh)
   const relRequired = !!pForm.dob && pForm.dob <= todayISO() && ageInYears(pForm.dob) < 16
@@ -352,7 +345,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
     } else if (pf.dob > todayISO()) {
       e.dob = 'Ngày sinh không hợp lệ'
     }
-    if (!pf.province) {
+    if (!pf.addr.province) {
       e.province = 'Chọn tỉnh/thành phố'
     }
     // CCCD, Mã BHYT, Email, người thân: cùng luật với ngăn Người bệnh (patientRuleErrors)
@@ -421,7 +414,8 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         }
       }
 
-      const composedAddress = [pForm.streetAddress.trim(), pForm.ward, pForm.province]
+      const where = addressToStored(pForm.addr)
+      const composedAddress = [pForm.streetAddress.trim(), where.ward, where.province]
         .filter(Boolean)
         .join(', ')
 
@@ -439,8 +433,9 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         occupation: pForm.occupation,
         ethnicity: pForm.ethnicity || 'Kinh',
         nationality: pForm.nationality || 'Việt Nam',
-        province: pForm.province,
-        ward: pForm.ward,
+        province: where.province,
+        ward: where.ward,
+        oldAddress: where.oldAddress,
         streetAddress: pForm.streetAddress.trim(),
         relative: hasRelative
           ? {
@@ -710,37 +705,27 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 onChange={(nationality) => setPForm((f) => ({ ...f, nationality }))}
               />
 
-              {/* Dòng 4 */}
-              <UnderlineSelect
-                className="sm:col-span-3"
-                label="Tỉnh/Thành phố"
-                required
-                searchable
-                placeholder="Chọn tỉnh/thành phố"
-                value={pForm.province}
-                error={errors.province}
-                options={PROVINCES.map((p) => ({ value: p.name, label: p.name }))}
-                onChange={(province) => setPForm((f) => ({ ...f, province, ward: '' }))}
-              />
-
-              <UnderlineSelect
-                className="sm:col-span-3"
-                label="Phường/Xã"
-                searchable
-                placeholder="Chọn phường/xã"
-                disabled={!pForm.province}
-                value={pForm.ward}
-                options={wardOptions}
-                onChange={(ward) => setPForm((f) => ({ ...f, ward }))}
+              {/* Dòng 4: địa chỉ mới (tỉnh > phường/xã) hoặc địa chỉ cũ (tỉnh > quận/huyện > phường/xã) */}
+              <div className="flex flex-wrap items-center gap-2 sm:col-span-12">
+                <span className="text-[12px] font-medium text-ink-3">Nhập địa chỉ theo</span>
+                <AddressModeToggle value={pForm.addr} onChange={(addr) => setPForm((f) => ({ ...f, addr }))} />
+              </div>
+              <AddressCells
+                variant="underline"
+                cellClassName="sm:col-span-3"
+                value={pForm.addr}
+                provinceError={errors.province}
+                onChange={(addr) => setPForm((f) => ({ ...f, addr }))}
               />
 
               <UnderlineInput
-                wrapperClassName="sm:col-span-6"
+                wrapperClassName={pForm.addr.mode === 'old' ? 'sm:col-span-3' : 'sm:col-span-6'}
                 label="Địa chỉ"
                 placeholder="Số nhà, tên đường...."
                 value={pForm.streetAddress}
                 onChange={(e) => setPForm((f) => ({ ...f, streetAddress: e.target.value }))}
               />
+              <AddressSuggestion variant="underline" className="sm:col-span-12" value={pForm.addr} onChange={(addr) => setPForm((f) => ({ ...f, addr }))} />
             </div>
           </section>
 
@@ -766,7 +751,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                       type="button"
                       title="Sao chép địa chỉ & SĐT của người bệnh"
                       onClick={() => {
-                        const addr = [pForm.streetAddress, pForm.ward, pForm.province].filter(Boolean).join(', ')
+                        const addr = [pForm.streetAddress, pForm.addr.ward, pForm.addr.province].filter(Boolean).join(', ')
                         setRForm((f) => ({
                           ...f,
                           phone: f.phone || pForm.phone,

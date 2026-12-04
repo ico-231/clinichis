@@ -6,6 +6,7 @@ import { useClinicState } from '@/store/ClinicStore'
 import { formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import type { Patient } from '@/store/types'
+import { formatOldAddress } from '@/store/addressCatalog'
 
 interface ExistingPatientSpotlightModalProps {
   open: boolean
@@ -48,7 +49,7 @@ function SpotlightBody({
     const ranked: { p: (typeof patients)[number]; rank: number }[] = []
     for (const p of patients) {
       const name = normalizeText(p.fullName)
-      const place = normalizeText(`${p.address} ${p.province ?? ''} ${p.ward ?? ''}`)
+      const place = normalizeText(`${p.address} ${p.province ?? ''} ${p.ward ?? ''} ${formatOldAddress(p.oldAddress)}`)
       let rank = -1
       if (q && name.split(/\s+/).some((w) => w.startsWith(q))) rank = 0
       else if (q && name.includes(q)) rank = 1

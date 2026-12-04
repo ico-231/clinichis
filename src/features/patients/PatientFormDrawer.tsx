@@ -9,7 +9,9 @@ import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { findDuplicatePatients, patientRuleErrors } from '@/store/patientRules'
-import { BLOOD_TYPES, ETHNICITIES, NATIONALITIES, OCCUPATIONS, PROVINCES } from '@/store/administrativeCatalog'
+import { BLOOD_TYPES, ETHNICITIES, NATIONALITIES, OCCUPATIONS } from '@/store/administrativeCatalog'
+import { addressFromStored, addressToStored, type AddressValue } from '@/store/addressCatalog'
+import { AddressCells, AddressModeToggle, AddressSuggestion } from './AddressPicker'
 import { RELATION_LABEL, toOptions } from '@/store/catalog'
 import { addDays, ageInYears, formatDateVN, todayISO } from '@/lib/date'
 import { cn } from '@/lib/cn'
@@ -24,8 +26,7 @@ interface Form {
   dob: string
   gender: Gender
   nationality: string
-  province: string
-  ward: string
+  addr: AddressValue
   streetAddress: string
   email: string
   bloodType: string
@@ -49,8 +50,7 @@ const fromPatient = (p?: Patient): Form => ({
   dob: p?.dob ?? '',
   gender: p?.gender ?? 'male',
   nationality: p?.nationality ?? 'Việt Nam',
-  province: p?.province ?? '',
-  ward: p?.ward ?? '',
+  addr: addressFromStored(p ?? {}),
   streetAddress: p?.streetAddress ?? (p && !p.province ? p.address : ''),
   email: p?.email ?? '',
   bloodType: p?.bloodType ?? '',
@@ -74,13 +74,14 @@ function validate(f: Form) {
   if (!/^0\d{9}$/.test(f.phone.replace(/\D/g, ''))) e.phone = 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0'
   if (!f.dob) e.dob = 'Chọn ngày sinh'
   else if (f.dob > todayISO()) e.dob = 'Ngày sinh không hợp lệ'
-  if (!f.province) e.province = 'Chọn tỉnh/thành phố'
+  if (!f.addr.province) e.province = 'Chọn tỉnh/thành phố'
   // CCCD, BHYT, email, người thân: cùng luật với form Tiếp nhận
   return { ...e, ...patientRuleErrors({ dob: f.dob, cccd: f.cccd, insuranceNumber: f.insuranceNumber, email: f.email, relative: f.hasRelative ? { name: f.relName, phone: f.relPhone } : null }) }
 }
 
 function toInput(f: Form): PatientInput {
-  const address = [f.streetAddress.trim(), f.ward, f.province].filter(Boolean).join(', ')
+  const where = addressToStored(f.addr)
+  const address = [f.streetAddress.trim(), where.ward, where.province].filter(Boolean).join(', ')
   const rel = f.hasRelative
     ? { fullName: upperName(f.relName).trim(), phone: f.relPhone.replace(/\D/g, ''), dob: f.relDob, gender: f.relGender, relation: f.relRelation, address: f.relAddress.trim() }
     : undefined
@@ -93,8 +94,9 @@ function toInput(f: Form): PatientInput {
     cccd: f.cccd.trim(),
     insuranceNumber: f.insuranceNumber.trim().toUpperCase(),
     nationality: f.nationality,
-    province: f.province,
-    ward: f.ward,
+    province: where.province,
+    ward: where.ward,
+    oldAddress: where.oldAddress,
     streetAddress: f.streetAddress.trim(),
     email: f.email.trim(),
     bloodType: f.bloodType,
@@ -125,7 +127,6 @@ export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Pat
   const [submitted, setSubmitted] = useState(false)
   const [ageUnit, setAgeUnit] = useState<'year' | 'month'>('year')
   const set = (p: Partial<Form>) => setF((cur) => ({ ...cur, ...p }))
-  const wards = PROVINCES.find((p) => p.name === f.province)?.wards ?? []
 
   useEffect(() => {
     if (submitted) setErrors(validate(f))
@@ -223,8 +224,12 @@ export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Pat
               </div>
             </Field>
             <Select label="Quốc gia" value={f.nationality} options={NATIONALITIES.map((n) => ({ value: n, label: n }))} onChange={(nationality) => set({ nationality })} />
-            <Select label="Tỉnh/Thành phố" required value={f.province} placeholder="Chọn tỉnh/thành phố" options={PROVINCES.map((p) => ({ value: p.name, label: p.name }))} onChange={(province) => set({ province, ward: '' })} error={errors.province} />
-            <Select label="Phường/Xã" value={f.ward} placeholder="Chọn phường/xã" options={wards.map((w) => ({ value: w, label: w }))} onChange={(ward) => set({ ward })} disabled={!wards.length} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[12.5px] font-medium text-ink-2">Nhập địa chỉ theo</span>
+              <AddressModeToggle value={f.addr} onChange={(addr) => set({ addr })} />
+            </div>
+            <AddressCells variant="boxed" value={f.addr} onChange={(addr) => set({ addr })} provinceError={errors.province} />
+            <AddressSuggestion variant="boxed" value={f.addr} onChange={(addr) => set({ addr })} />
             <Input label="Địa chỉ" value={f.streetAddress} onChange={(streetAddress) => set({ streetAddress })} placeholder="Số nhà, tên đường...." />
             <Input label="Email" value={f.email} onChange={(email) => set({ email })} placeholder="Email" error={errors.email} />
             <Select label="Nhóm máu" value={f.bloodType} placeholder="Chọn nhóm máu" options={BLOOD_TYPES.map((b) => ({ value: b, label: b }))} onChange={(bloodType) => set({ bloodType })} />

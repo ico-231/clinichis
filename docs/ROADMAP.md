@@ -281,3 +281,12 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
 - [x] Q10. `[CC]` (04/12) README cho portfolio: số test mới (223 Vitest, 38 E2E), thêm mục "Nghiệp vụ" (tiếp nhận, kê đơn theo
   TT 26/2025/TT-BYT, liên thông đơn thuốc mô phỏng, huỷ lượt / hoàn tiền theo dòng, chia đều bác sĩ), bỏ ảnh giao diện tối (chỉ
   hoàn thiện giao diện sáng; tệp `docs/images/le-tan-toi.webp` vẫn để trong repo), sửa văn theo giọng người viết.
+- [x] Q11. `[CC]` (04/12) Địa chỉ cũ / mới sau sắp xếp đơn vị hành chính 01/7/2025 (người dùng yêu cầu, mức demo; tham khảo cách
+  Giao Hàng Nhanh, Bưu điện, FPT Shop làm): danh mục tỉnh/thành còn 34 (địa chỉ mới 2 cấp: tỉnh > phường/xã). Form Tiếp nhận và ngăn
+  Người bệnh có công tắc "Địa chỉ mới" / "Địa chỉ cũ (trước 01/7/2025)"; nhập theo địa chỉ cũ (63 tỉnh > quận/huyện > phường/xã) thì app
+  tự đính kèm địa chỉ mới, phường cũ bị chia thì cho chọn (đứng đầu là gợi ý chính), lưu cả hai (`patient.oldAddress`, trường tuỳ chọn,
+  không đổi `STATE_VERSION`). Hồ sơ cũ lưu theo tên cũ ("Phường 11, Quận 5", "Tỉnh Bình Dương") vẫn mở được và được gợi ý đổi.
+  Hồ sơ / ngăn chi tiết lượt hiện thêm dòng "Địa chỉ cũ"; tìm bệnh cũ tìm được theo địa chỉ cũ. Dữ liệu: bảng nối của bộ
+  vietnamadminunits (dựa trên danh mục Tổng cục Thống kê, NQ 202/2025/QH15); bản demo chỉ có phường/xã mới của 5 tỉnh và ~150 phường
+  cũ (`store/addressData.ts`). API máy chủ chưa lưu địa chỉ cũ (bảng `patients` không có cột; `server/seed.ts` bỏ trường này).
+  231 Vitest + 39 E2E.

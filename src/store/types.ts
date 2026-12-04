@@ -28,6 +28,13 @@ export interface PatientRelative {
   address: string
 }
 
+/** Địa chỉ theo đơn vị hành chính trước 01/7/2025 (3 cấp) */
+export interface OldAddress {
+  province: string
+  district: string
+  ward: string
+}
+
 export interface Patient {
   id: string
   /** Mã người bệnh, ví dụ BN000123 */
@@ -44,9 +51,12 @@ export interface Patient {
   occupation?: string
   ethnicity?: string
   nationality?: string
+  /** Tỉnh/thành và phường/xã theo đơn vị hành chính từ 01/7/2025 */
   province?: string
   ward?: string
   streetAddress?: string
+  /** Địa chỉ trước 01/7/2025 (giữ kèm khi người nhập dùng địa chỉ cũ, vd. theo CCCD) */
+  oldAddress?: OldAddress
   relative?: PatientRelative
   guardianName?: string
   guardianRelation?: GuardianRelation

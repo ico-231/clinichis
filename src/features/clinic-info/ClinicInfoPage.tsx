@@ -6,6 +6,7 @@ import { RichTextArea, RichView } from '@/components/ui/RichText'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { PROVINCES } from '@/store/administrativeCatalog'
+import { newWardsOf } from '@/store/addressCatalog'
 import { CLINIC, DOCTORS } from '@/store/catalog'
 import { compressImage } from '@/lib/files'
 import { formatNumber, initials } from '@/lib/format'
@@ -53,7 +54,7 @@ export function ClinicInfoPage() {
   const toast = useToast()
   const [p, setP] = useState<ClinicProfile>(() => clinicProfile ?? defaultProfile())
   const set = (patch: Partial<ClinicProfile>) => setP((x) => ({ ...x, ...patch }))
-  const wards = PROVINCES.find((x) => x.name === p.province)?.wards ?? []
+  const wards = newWardsOf(p.province, p.ward)
   const years = Math.max(0, new Date().getFullYear() - Number(p.practiceSince || new Date().getFullYear()))
 
   const publish = () => {

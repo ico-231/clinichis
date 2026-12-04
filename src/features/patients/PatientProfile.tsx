@@ -16,6 +16,7 @@ import { VisitInfoDrawer } from '../visit/VisitInfoDrawer'
 import { PatientFormDrawer } from './PatientFormDrawer'
 import type { Patient } from '@/store/types'
 import { patientDeleteBlock } from '@/store/billing'
+import { AddressText } from './AddressPicker'
 
 /** Hồ sơ người bệnh (ảnh 108, 114–117) */
 export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: () => void }) {
@@ -40,7 +41,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
     ['Ngày sinh', <span className="tabular-nums">{formatDateVN(patient.dob)}</span>],
     ['Giới tính', <span className={patient.gender === 'male' ? 'font-medium text-info-ink' : 'font-medium text-accent-ink'}>{patient.gender === 'male' ? '♂' : '♀'} {GENDER_LABEL[patient.gender]}</span>],
     ['Nhóm máu', patient.bloodType || <Muted />],
-    ['Địa chỉ', patient.address || <Muted />],
+    ['Địa chỉ', <AddressText patient={patient} />],
     ['Dân tộc', patient.ethnicity || <Muted />],
     ['Nghề nghiệp', patient.occupation || <Muted />],
     ['Email', patient.email || <Muted />],

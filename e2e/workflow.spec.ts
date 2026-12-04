@@ -462,6 +462,41 @@ test.describe('Người bệnh', () => {
     expect(errors).toEqual([])
   })
 
+  test('tiếp nhận theo địa chỉ cũ (trước 01/7/2025): tự đính kèm địa chỉ mới, phường bị chia thì chọn', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Phạm Địa Chỉ Cũ')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0911222444')
+    await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
+    await main.getByRole('radio', { name: 'Địa chỉ cũ (trước 01/7/2025)' }).click()
+    await main.getByRole('combobox', { name: 'Tỉnh/Thành phố (cũ): Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+    await main.getByRole('combobox', { name: 'Quận/Huyện: Chọn quận/huyện' }).click()
+    await page.getByRole('option', { name: 'Quận 10', exact: true }).click()
+    await main.getByRole('combobox', { name: 'Phường/Xã (cũ): Chọn phường/xã' }).click()
+    await page.getByRole('option', { name: 'Phường 14', exact: true }).click()
+    // Phường 14 (Quận 10) nay thuộc 2 phường: gợi ý chính chọn sẵn, người nhập đổi được
+    const hint = main.getByRole('status').filter({ hasText: 'Địa chỉ mới' })
+    await expect(hint).toContainText('Phường Diên Hồng, TP. Hồ Chí Minh')
+    await hint.getByRole('radio', { name: 'Phường Hòa Hưng' }).click()
+    await expect(hint).toContainText('Phường Hòa Hưng, TP. Hồ Chí Minh')
+    await main.getByRole('textbox', { name: 'Địa chỉ', exact: true }).first().fill('12 Tô Hiến Thành')
+    await fillRelative(page)
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+    const upper = 'PHẠM ĐỊA CHỈ CŨ'
+    await expect(page.getByRole('status').filter({ hasText: `Đã đăng ký khám: ${upper}` })).toBeVisible()
+
+    // Hồ sơ: địa chỉ mới là chính, kèm địa chỉ cũ
+    await page.locator('main tbody tr', { hasText: upper }).getByRole('button', { name: /^Mở lượt khám YMD/ }).click()
+    const detail = page.getByRole('dialog').first()
+    await detail.getByRole('tab', { name: 'Hành chính' }).click()
+    await expect(detail.getByText('12 Tô Hiến Thành, Phường Hòa Hưng, TP. Hồ Chí Minh')).toBeVisible()
+    await expect(detail.getByText('Địa chỉ cũ: Phường 14, Quận 10, TP. Hồ Chí Minh')).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
   test('tìm không ra: báo rõ từ khoá và có nút xoá từ khoá', async ({ page }) => {
     await page.goto('/')
     await openScreen(page, 'Hồ sơ', 'Người bệnh')
