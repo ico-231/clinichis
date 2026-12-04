@@ -52,6 +52,39 @@ test.describe('Lễ tân', () => {
   })
 })
 
+test.describe('Lễ tân — lượt trùng', () => {
+  test('bệnh cũ đã có lượt chưa khám trong ngày: hỏi lại trước khi tạo lượt thứ hai', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    const upper = await registerNewPatient(page, 'Lê Thử Trùng', '0912000111')
+    await expect(page.getByRole('status').filter({ hasText: `Đã đăng ký khám: ${upper}` })).toBeVisible()
+    const rows = page.locator('main tbody tr', { hasText: upper })
+    await expect(rows).toHaveCount(1)
+
+    const pick = async () => {
+      await page.locator('main').getByRole('button', { name: 'Thêm bệnh cũ' }).click()
+      const box = page.getByRole('dialog', { name: 'Tìm người bệnh cũ' })
+      await box.getByRole('textbox').fill('0912000111')
+      await box.getByRole('button', { name: new RegExp(upper) }).click()
+    }
+    await pick()
+    const main = page.locator('main')
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+    const ask = page.getByRole('dialog', { name: 'Bé đã có lượt khám trong ngày' })
+    await expect(ask).toContainText('Đã đăng ký')
+    // Quay lại: không tạo gì, vẫn ở form
+    await ask.getByRole('button', { name: 'Quay lại' }).click()
+    await expect(ask).toHaveCount(0)
+    await expect(main.getByRole('button', { name: 'Đăng ký khám' })).toBeVisible()
+    // Vẫn tạo: lượt thứ hai
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+    await ask.getByRole('button', { name: 'Vẫn tạo lượt mới' }).click()
+    await expect(page.getByRole('status').filter({ hasText: `Đã đăng ký khám: ${upper}` }).last()).toBeVisible()
+    await expect(rows).toHaveCount(2)
+    expect(errors).toEqual([])
+  })
+})
+
 test.describe('Khám bệnh', () => {
   test('khám người bệnh đang chờ: sinh hiệu, chẩn đoán ICD, kê thuốc, hoàn thành', async ({ page }) => {
     const errors = trackErrors(page)

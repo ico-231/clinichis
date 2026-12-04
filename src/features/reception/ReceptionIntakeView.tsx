@@ -31,13 +31,14 @@ import {
   OCCUPATIONS,
   PROVINCES,
 } from '@/store/administrativeCatalog'
-import { DOCTORS, PAYMENT_METHOD_LABEL, RELATION_LABEL, SERVICES, serviceById, toOptions } from '@/store/catalog'
+import { DOCTORS, PAYMENT_METHOD_LABEL, RELATION_LABEL, SERVICES, serviceById, toOptions, VISIT_STATUS } from '@/store/catalog'
 import { addMinutesToTime, formatDateVN, nowTime, pad, todayISO } from '@/lib/date'
 import { formatMoney, formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { CostSummary } from '@/components/clinic/CostSummary'
 import { TimeInput } from '@/components/ui/TimeInput'
 import { ParaclinicalOrderModal } from './ParaclinicalOrderModal'
+import { findOpenVisit } from './visitFlow'
 import {
   CardSectionHeader,
   FieldLabel,
@@ -181,7 +182,7 @@ function buildInitialRelativeState(existing: Patient | undefined): RelativeFormS
 }
 
 export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntakeViewProps) {
-  const { patients } = useClinicState()
+  const { patients, visits } = useClinicState()
   const { registerNewPatient, registerVisit, setNavigationGuard, forceNavigate } = useClinicActions()
   const toast = useToast()
 
@@ -230,6 +231,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
     target?.scrollIntoView({ block: 'center' })
   }, [errorTick])
   const [dupPrompt, setDupPrompt] = useState<{ patient: Patient; status: VisitStatus; opts?: { print?: boolean } } | null>(null)
+  const [openVisitPrompt, setOpenVisitPrompt] = useState<{ visit: Visit; status: VisitStatus; opts?: { print?: boolean } } | null>(null)
 
   // Xác nhận huỷ thay đổi (khi bấm quay lại hoặc chuyển menu bên trái)
   const [discardTarget, setDiscardTarget] = useState<'back' | RouteKey | null>(null)
@@ -360,7 +362,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
   }, [submitted, pForm, vForm, validateAll])
 
   const handleSubmit = useCallback(
-    (targetStatus: VisitStatus, opts?: { print?: boolean; allowDuplicate?: boolean }) => {
+    (targetStatus: VisitStatus, opts?: { print?: boolean; allowDuplicate?: boolean; allowOpenVisit?: boolean }) => {
       setSubmitted(true)
       const errs = validateAll(pForm, vForm)
       setErrors(errs)
@@ -379,6 +381,15 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         const dup = findDuplicatePatients(patients, { fullName: pForm.fullName, dob: pForm.dob, phone: pForm.phone })[0]
         if (dup) {
           setDupPrompt({ patient: dup, status: targetStatus, opts })
+          return
+        }
+      }
+
+      // Bệnh cũ đã có lượt chưa khám xong trong ngày khám => hỏi trước khi tạo lượt thứ hai (STT mới, công khám tính hai lần)
+      if (pForm.existingPatientId && !opts?.allowOpenVisit) {
+        const open = findOpenVisit(visits, pForm.existingPatientId, vForm.date)
+        if (open) {
+          setOpenVisitPrompt({ visit: open, status: targetStatus, opts })
           return
         }
       }
@@ -477,6 +488,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
       toast,
       onSaved,
       patients,
+      visits,
     ],
   )
 
@@ -1270,6 +1282,45 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
               </p>
             </div>
             <p className="text-ink-3">Dùng hồ sơ cũ để lịch sử khám, dị ứng và bệnh án của bé nằm liền một mạch. Kiểm tra lại thông tin rồi bấm lưu lần nữa.</p>
+          </div>
+        )}
+      </Modal>
+
+      {/* Bệnh cũ đã có lượt chưa khám xong trong ngày */}
+      <Modal
+        open={openVisitPrompt !== null}
+        onClose={() => setOpenVisitPrompt(null)}
+        size="sm"
+        title="Bé đã có lượt khám trong ngày"
+        description="Lượt này chưa khám xong. Tạo thêm lượt sẽ cấp STT mới và tính công khám thêm một lần."
+        footer={
+          <>
+            <Button
+              variant="outline"
+              onClick={() => {
+                const d = openVisitPrompt
+                setOpenVisitPrompt(null)
+                if (d) handleSubmit(d.status, { ...d.opts, allowOpenVisit: true })
+              }}
+            >
+              Vẫn tạo lượt mới
+            </Button>
+            <Button autoFocus onClick={() => setOpenVisitPrompt(null)}>
+              Quay lại
+            </Button>
+          </>
+        }
+      >
+        {openVisitPrompt && (
+          <div className="space-y-2 text-[13px]">
+            <div className="rounded-lg border border-line p-3">
+              <p className="font-semibold text-ink uppercase">{pForm.fullName}</p>
+              <p className="mt-0.5 text-ink-3 tabular-nums">
+                {openVisitPrompt.visit.code} · STT {openVisitPrompt.visit.queueNumber} · {formatDateVN(openVisitPrompt.visit.date)} {openVisitPrompt.visit.time} ·{' '}
+                {VISIT_STATUS[openVisitPrompt.visit.status].label}
+              </p>
+            </div>
+            <p className="text-ink-3">Chỉ cần thu tiền, thêm chỉ định hay đổi giờ thì làm trên lượt đang có ở danh sách Lễ tân.</p>
           </div>
         )}
       </Modal>

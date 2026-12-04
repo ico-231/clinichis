@@ -343,8 +343,11 @@ TT 13 (cần hạ tầng máy chủ, lộ trình tới cuối 2026); không làm
   Huỷ lượt, bác sĩ kết thúc bằng Hoàn thành (được cả khi chưa có chẩn đoán). Hộp Huỷ lượt: lượt đã thu và đã làm CLS thì hiện "Đã làm …
   (số tiền). Tích hoàn tiền là hoàn cả phần này." và mặc định **không** tích hoàn. +2 test. Thử tay: ngăn chi tiết Đinh Khả Hân (Đang khám)
   không còn Huỷ lượt; Hồ Thiên Ân (Đã đăng ký) vẫn còn.
-- [ ] **5-04. Tiếp nhận không cảnh báo khi bé đã có lượt đang mở trong ngày.** Bấm Đăng ký / Khám bệnh cho bệnh cũ đang Chờ khám ⇒ lượt thứ
+- [x] **5-04. Tiếp nhận không cảnh báo khi bé đã có lượt đang mở trong ngày.** Bấm Đăng ký / Khám bệnh cho bệnh cũ đang Chờ khám ⇒ lượt thứ
   hai, STT mới, công khám tính hai lần. Đã có hỏi trùng **hồ sơ** nhưng chưa hỏi trùng **lượt**. `reception/ReceptionIntakeView.tsx`. Lợi: LT, TN.
+  _Đã sửa:_ bệnh cũ đã có lượt Đã đăng ký / Chờ khám / Đang khám **cùng ngày khám** thì hộp "Bé đã có lượt khám trong ngày" nêu mã, STT,
+  giờ, trạng thái lượt đang mở; "Quay lại" (mặc định) hoặc "Vẫn tạo lượt mới" (ca hiếm: khám lần hai trong ngày). Lượt đã khám / đã huỷ, ngày
+  khác không hỏi. +2 test, +1 E2E. Thử tay: Hồ Thiên Ân (Đã đăng ký 08:10) → Thêm bệnh cũ → Đăng ký khám → hộp hỏi, Quay lại không tạo lượt.
 
 ### P2
 - [ ] **5-05. Ngày khám ở form Tiếp nhận nhận ngày đã qua; "Khám bệnh" với ngày khác hôm nay tạo lượt Đang khám ở ngày đó** (không hiện ở
