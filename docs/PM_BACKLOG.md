@@ -6,6 +6,8 @@
 > Trạng thái: `[ ]` chưa làm · `[x]` xong (kèm commit) · `[-]` bỏ (kèm lý do).
 > Mục ở "Chờ tôi quyết": người dùng đánh `[duyệt]` thì lần chạy sau làm luôn.
 > Vai: LT = lễ tân, BS = bác sĩ, CLS = kỹ thuật viên CLS, TN = thu ngân, QL = quản lý.
+> **Phạm vi (người dùng chốt 04/12):** chỉ màn máy tính 1280–2560px, giao diện sáng — không cần quan tâm điện thoại và giao diện tối
+> (phần đã làm cho hai thứ này giữ nguyên, không đầu tư thêm).
 
 ## Chờ tôi quyết
 
