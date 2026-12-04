@@ -5,7 +5,7 @@ import { Modal } from '@/components/ui/Modal'
 import { CLINIC, doctorLabel, GENDER_LABEL, RELATION_LABEL } from '@/store/catalog'
 import { formatDiagnosis } from '@/store/icd10'
 import { ageLabel, formatDateVN, isUnder72Months } from '@/lib/date'
-import { formatPhone } from '@/lib/format'
+import { formatDecimal, formatPhone } from '@/lib/format'
 import { rxLinkState } from '@/store/rxLink'
 import { rxNote, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
 import type { Patient, Visit } from '@/store/types'
@@ -75,9 +75,9 @@ function PatientBlock({ patient, draft, date, rx }: { patient: Patient; draft: E
       <p className="col-span-2">
         Ngày sinh: {formatDateVN(patient.dob)} ({ageLabel(patient.dob, date, child ? 72 : 24)})
       </p>
-      <p>Cân nặng: {v.weightKg ? `${v.weightKg} kg` : '—'}</p>
+      <p>Cân nặng: {v.weightKg ? `${formatDecimal(v.weightKg)} kg` : '—'}</p>
       <p className="col-span-2">Điện thoại: {formatPhone(patient.phone)}</p>
-      <p>Nhiệt độ: {v.temperatureC ? `${v.temperatureC} °C` : '—'}</p>
+      <p>Nhiệt độ: {v.temperatureC ? `${formatDecimal(v.temperatureC)} °C` : '—'}</p>
       {rx && patient.cccd && <p className="col-span-3">Số định danh / CCCD: {patient.cccd}</p>}
       <p className="col-span-3">Địa chỉ: {patient.address || '—'}</p>
       {child ? (

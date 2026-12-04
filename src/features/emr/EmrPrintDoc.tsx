@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { CLINIC, doctorLabel, RELATION_LABEL } from '@/store/catalog'
 import { formatDiagnosis } from '@/store/icd10'
 import { ageLabel, formatDateTimeVN, formatDateVN } from '@/lib/date'
-import { formatPhone } from '@/lib/format'
+import { formatDecimal, formatPhone } from '@/lib/format'
 import { emrCodeOf, SUBJECT_LABEL } from './emrData'
 import type { EmrRecord, Patient, Visit } from '@/store/types'
 
@@ -73,12 +73,12 @@ export function EmrPrintDoc({ visit, patient, emr }: { visit: Visit; patient: Pa
         <p>1. Toàn thân: {dotted(emr.generalExam)}</p>
         <div className="border border-black px-2 py-1 text-[12px]">
           <p>Mạch: {v.pulse || '....'} lần/ph</p>
-          <p>Nhiệt độ: {v.temperatureC || '....'} °C</p>
+          <p>Nhiệt độ: {formatDecimal(v.temperatureC) || '....'} °C</p>
           <p>
             Huyết áp: {v.bpSystolic || '...'}/{v.bpDiastolic || '...'} mmHg
           </p>
           <p>Nhịp thở: {v.respiratoryRate || '....'} lần/ph</p>
-          <p>Cân nặng: {v.weightKg || '....'} kg</p>
+          <p>Cân nặng: {formatDecimal(v.weightKg) || '....'} kg</p>
         </div>
       </div>
       <p>2. Các bộ phận: {dotted(emr.organExam)}</p>

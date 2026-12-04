@@ -1,5 +1,5 @@
 import { SERVICES } from './catalog.js'
-import { convertOld, formatOldAddress } from './addressCatalog.js'
+import { convertOld } from './addressCatalog.js'
 import { doctorsForService } from './doctorAssign.js'
 import { INITIAL_COMBOS } from './paraclinicalCatalog.js'
 import { INITIAL_PRESCRIPTION_TEMPLATES, allergyConflict, drugById } from './drugCatalog.js'
@@ -166,8 +166,6 @@ function seedAddress(a: (typeof ADDRESSES)[number]) {
     ward,
     streetAddress: a.street,
     oldAddress: a.old,
-    /** Người nhà thường ghi theo giấy tờ cũ */
-    text: a.old ? [a.street, formatOldAddress(a.old)].join(', ') : [a.street, ward, province].join(', '),
   }
 }
 
@@ -315,7 +313,12 @@ export interface SeedOptions {
   today?: string
   visitSeed?: number
   seqOffset?: number
+  /** Số ngày lịch sử trước 7 ngày gần đây (mặc định HISTORY_DAYS khi gọi không có visitSeed, 0 khi máy chủ sinh từng ngày) */
+  historyDays?: number
 }
+
+/** Lịch sử mẫu: thêm ~2 tháng trước 7 ngày gần đây để báo cáo theo tháng có số liệu */
+export const HISTORY_DAYS = 60
 
 export function createSeedState(opts: SeedOptions = {}): ClinicState {
   let rand = mulberry32(20261113)
@@ -352,7 +355,7 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
         dob: addDays(today, -Math.floor(365 * (26 + rand() * 14))),
         gender: relation === 'mother' ? 'female' : 'male',
         relation,
-        address: addr.text,
+        address: addr.address,
       },
       guardianName,
       guardianRelation: relation,
@@ -386,7 +389,8 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
   let visitSeq = 1 + (opts.seqOffset ?? 0)
   if (opts.visitSeed !== undefined) rand = mulberry32(opts.visitSeed)
 
-  for (let offset = -7; offset <= 2; offset++) {
+  /** Sinh lượt khám của một ngày. `pool`: người bệnh được chọn; `history`: ngày cũ (mọi lượt là bệnh cũ) */
+  const genDay = (offset: number, pool: Patient[], history = false) => {
     const date = addDays(today, offset)
     const count = offset === 0 ? 18 : offset > 0 ? 5 + Math.floor(rand() * 3) : 7 + Math.floor(rand() * 5)
 
@@ -400,9 +404,9 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
     }
 
     const used = new Set<string>()
-    for (let i = 0; i < count; i++) {
-      let patient = pick(rand, patients)
-      while (used.has(patient.id)) patient = pick(rand, patients)
+    for (let i = 0; i < Math.min(count, pool.length); i++) {
+      let patient = pick(rand, pool)
+      while (used.has(patient.id)) patient = pick(rand, pool)
       used.add(patient.id)
 
       const time = times[i]
@@ -459,8 +463,8 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
         payments.push({ id: `pay${visitSeq}b`, kind: 'refund', amount: fee, method, at: isoAt(date, time, 20), note: 'Hoàn tiền do huỷ lịch' })
       }
 
-      const patientType = seenPatients.has(patient.id) ? 'returning' : 'new'
-      seenPatients.add(patient.id)
+      const patientType = history || seenPatients.has(patient.id) ? 'returning' : 'new'
+      if (!history) seenPatients.add(patient.id)
 
       visits.push({
         id: `v${visitSeq}`,
@@ -495,6 +499,19 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
         finishedAt: status === 'done' ? isoAt(date, time, 25) : undefined,
       })
       visitSeq++
+    }
+  }
+
+  for (let offset = -7; offset <= 2; offset++) genDay(offset, patients)
+
+  /* ---------- Lịch sử cũ hơn (báo cáo, biểu đồ theo tháng có số liệu) ----------
+     Bộ sinh số riêng, nối sau ⇒ 10 ngày gần đây giữ nguyên như trước. Chỉ chọn bé đã có hồ sơ trước ngày khám đó. */
+  const historyDays = opts.historyDays ?? (opts.visitSeed === undefined ? HISTORY_DAYS : 0)
+  if (historyDays > 0) {
+    rand = mulberry32(20261204)
+    for (let offset = -7 - historyDays; offset <= -8; offset++) {
+      const date = addDays(today, offset)
+      genDay(offset, patients.filter((p) => p.createdAt.slice(0, 10) <= date), true)
     }
   }
 

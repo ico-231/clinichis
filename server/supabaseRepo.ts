@@ -72,6 +72,15 @@ export function createSupabaseRepos(url: string, serviceKey: string, fetchImpl: 
     }
   }
 
+  /** Ghi đè theo id, mỗi lần 200 dòng. Khai báo đủ cột (?columns=) và lấy mặc định cho cột thiếu, vì PostgREST đòi mọi dòng cùng bộ khoá */
+  async function upsertRows(table: string, rows: Record<string, unknown>[]) {
+    for (let i = 0; i < rows.length; i += 200) {
+      const chunk = rows.slice(i, i + 200)
+      const columns = [...new Set(chunk.flatMap((r) => Object.keys(r)))].join(',')
+      await call(`/${table}?on_conflict=id&columns=${columns}`, { method: 'POST', body: JSON.stringify(chunk), prefer: 'resolution=merge-duplicates,missing=default' })
+    }
+  }
+
   return {
     patients: {
       async list({ q, limit, offset }) {
@@ -120,6 +129,9 @@ export function createSupabaseRepos(url: string, serviceKey: string, fetchImpl: 
         const rows = (await res.json()) as unknown[]
         return rows.length > 0
       },
+      async upsert(items) {
+        await upsertRows('patients', items.map((p) => rowIn(p as unknown as Record<string, unknown>)))
+      },
     },
     visits: {
       async list({ dateFrom, dateTo, status, paymentStatus, patientId }) {
@@ -150,6 +162,13 @@ export function createSupabaseRepos(url: string, serviceKey: string, fetchImpl: 
         const res = await call(`/visits?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(rowIn(rest as Record<string, unknown>)), prefer: 'return=representation' })
         const rows = (await res.json()) as Record<string, unknown>[]
         return rows[0] ? rowOut<Visit>(rows[0]) : null
+      },
+      async page(offset, limit) {
+        const params = new URLSearchParams({ select: '*', order: 'date.asc,id.asc', limit: String(limit), offset: String(offset) })
+        return ((await (await call(`/visits?${params}`)).json()) as Record<string, unknown>[]).map((r) => rowOut<Visit>(r))
+      },
+      async upsert(items) {
+        await upsertRows('visits', items.map((v) => rowIn(v as unknown as Record<string, unknown>)))
       },
     },
     counters: {

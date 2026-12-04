@@ -21,11 +21,14 @@ theo Thông tư 26/2025/TT-BYT (xem [Nghiệp vụ](#nghiệp-vụ)).
 ## Có gì trong dự án
 
 - Ứng dụng web (bản 1.0): 13 mục trên menu, khoảng 24 màn. Chạy hoàn toàn trên trình duyệt, dữ liệu lưu ở
-  `localStorage`. Lần đầu mở, mỗi trình duyệt tự tạo dữ liệu mẫu theo đúng ngày hôm đó.
+  `localStorage`. Lần đầu mở, mỗi trình duyệt tự tạo dữ liệu mẫu theo đúng ngày hôm đó (67 ngày trước tới 2 ngày sau).
+  Có chế độ **dữ liệu dùng chung**: nhập mã truy cập ở menu tài khoản thì app đọc / ghi dữ liệu trên Supabase qua API.
+- Đăng nhập bản demo bằng cách chọn vai trò (Quản trị viên, Lễ tân, Bác sĩ, Thu ngân, Kỹ thuật viên CLS), không mật khẩu;
+  mỗi vai trò thấy các màn của mình. Chỉ giới hạn màn hình, không phải bảo mật.
 - API (backend): 18 đường dẫn REST cho người bệnh, lượt khám, khám bệnh, cận lâm sàng, thu tiền, danh mục,
   cài đặt và báo cáo. Chạy trên Vercel Functions, dữ liệu nằm ở Supabase (Postgres). Mọi quy tắc nghiệp vụ được
   kiểm ở máy chủ: không nhảy cóc trạng thái, không xoá hồ sơ đã khám, số thứ tự và số phiếu không trùng khi
-  nhiều quầy thao tác cùng lúc. App 1.0 **chưa** gọi API; API để dành cho giao diện 2.0.
+  nhiều quầy thao tác cùng lúc. App 1.0 gọi API ở chế độ dữ liệu dùng chung (`/api/sync`).
 - Dữ liệu demo trên máy chủ: có sẵn từ 7 ngày trước tới 60 ngày sau. Ngày nào cũng như một ngày đang làm việc
   (18 lượt khám, đủ các trạng thái).
 
@@ -41,7 +44,7 @@ flowchart LR
   end
   DB[("Supabase Postgres<br/>bảng + hàm SQL, RLS bật")]
   B -->|tải trang| S
-  B -. "giao diện 2.0 (sắp tới)" .-> R
+  B -. "dữ liệu dùng chung (nhập mã)" .-> R
   R -->|REST, khoá service| DB
   C --> R
 ```
@@ -137,12 +140,12 @@ báo cáo trong app thì tính thật.
 
 ## Chất lượng
 
-- Kiểm thử: 241 test Vitest (179 cho app, 62 cho API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
+- Kiểm thử: 257 test Vitest (190 cho app, 67 cho API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
   khám → chỉ định CLS → thu tiền → huỷ, hoàn tiền), và test cho từng API: kiểm dữ liệu, chuyển trạng thái, thu tiền,
-  phân trang Supabase, giờ VN. Thêm 40 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
+  phân trang Supabase, giờ VN, đồng bộ dữ liệu chung. Thêm 41 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
   tiếp nhận (kiểm CCCD, mã BHYT, người thân, lượt trùng trong ngày, địa chỉ cũ), khám → chẩn đoán ICD → kê thuốc → hoàn thành, thu tiền
   và giảm giá, huỷ lượt rồi hoàn tiền sau, chỉ định xét nghiệm từ quầy, liên thông đơn thuốc, đơn mẫu, in bệnh án, dùng
-  menu và hộp thoại bằng bàn phím.
+  menu và hộp thoại bằng bàn phím, đổi vai trò.
 - Tự kiểm tra trên GitHub: mỗi lần push, CI chạy kiểm tra kiểu, test, build và test trình duyệt ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - An toàn dữ liệu: không xoá được hồ sơ đã có bệnh án hoặc phiếu thu; chỉ định đã thu tiền hay đã làm thì không xoá được;
   bệnh án đã ký bị khoá; cảnh báo trùng hồ sơ khi tạo người bệnh mới; lỗi ở một màn không làm trắng cả ứng dụng.

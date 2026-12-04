@@ -65,7 +65,7 @@ function Ticket({ visitId, onClose }: { visitId: string; onClose: () => void }) 
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="print-area thin-scroll max-h-[70vh] overflow-y-auto border border-line px-2.5 py-2 text-[10.5px] leading-[15px] text-black">
+          <div className="print-area thin-scroll max-h-[70vh] overflow-y-auto border border-line print:border-0 px-2.5 py-2 text-[10.5px] leading-[15px] text-black">
             <p className="text-center font-doc text-[13px] font-bold uppercase">{CLINIC.name}</p>
             <p className="mb-1.5 text-center text-[9px]">{CLINIC.address}</p>
             <Barcode value={visit.code} />

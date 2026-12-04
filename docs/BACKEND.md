@@ -2,8 +2,8 @@
 
 Bắt đầu 24/11/2026 (`[CC]`). Người dùng chốt: **Supabase** (Postgres), **chưa làm đăng nhập**, **app 1.0 giữ nguyên localStorage**.
 Đích triển khai: **Vercel** (chạy thật từ 24/11, xem [DEPLOY.md](DEPLOY.md)).
-Cập nhật 03/12: kế hoạch giao diện 2.0 đã bỏ (23/11); giao diện 6C áp thẳng vào app 1.0. Nối app vào API là việc **chờ người dùng quyết**
-(`HANDOFF.md` ở thư mục gốc, mục 9).
+Cập nhật 03/12: kế hoạch giao diện 2.0 đã bỏ (23/11); giao diện 6C áp thẳng vào app 1.0.
+Cập nhật 05/12: app 1.0 có thêm chế độ **dữ liệu dùng chung** gọi API (người dùng chốt "Hai chế độ"), xem mục cuối "Dữ liệu dùng chung".
 
 ## Kiến trúc
 
@@ -34,7 +34,7 @@ clinic/
 | `SUPABASE_URL` | `https://<project>.supabase.co` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Khoá service role — **chỉ dùng phía máy chủ**, không bao giờ đưa xuống trình duyệt |
 | `CLINIC_DATA` | `memory` để chạy bằng kho trong bộ nhớ (thử nhanh, không cần Supabase) |
-| `CLINIC_API_KEY` / `VITE_CLINIC_API_KEY` | Mã truy cập dùng chung cho bản demo (header `x-clinic-key`); để trống = API mở |
+| `CLINIC_API_KEY` / `VITE_CLINIC_API_KEY` | Mã truy cập dùng chung cho bản demo (header `x-clinic-key`); để trống = API mở (riêng `POST /api/sync` bị tắt). App 1.0 **không** đọc `VITE_CLINIC_API_KEY` (người dùng tự nhập mã), chỉ `src/api/client.ts` (chưa dùng) đọc |
 | `CLINIC_RATE_LIMIT` | Số lần gọi tối đa mỗi phút / IP (mặc định 120) |
 
 Hướng dẫn từng bước: [DEPLOY.md](DEPLOY.md). Lớp gọi API cho frontend (app 1.0 chưa dùng): `src/api/client.ts` (`createApiClient()`).
@@ -100,6 +100,25 @@ STT, mã khám và mã phiếu thu lấy từ bộ đếm `counters` trong Postg
 `/status` chuyển sang "Đã khám" không kiểm phần khám của bác sĩ; muốn kiểm chiều cao, cân nặng, chẩn đoán thì dùng `/finish` (B4).
 
 Lỗi trả về dạng `{ "error": { "code": "...", "message": "...", "fields"?: {...} } }`.
+
+## Dữ liệu dùng chung (app 1.0, từ 05/12)
+
+Mặc định app 1.0 vẫn lưu riêng trong trình duyệt. Menu tài khoản → **Dữ liệu dùng chung** → nhập mã truy cập (giá trị `CLINIC_API_KEY`)
+⇒ app thử mã (`GET /api/settings/system`), lưu mã vào khoá `clinic-his:data-source` của trình duyệt, tải lại trang:
+
+| Phương thức | Đường dẫn | Việc |
+|---|---|---|
+| GET | `/api/sync` | Người bệnh (tất cả) + danh mục sửa được + cài đặt + trang lượt khám đầu (300 lượt, ngày tăng dần), `nextOffset` |
+| GET | `/api/sync?offset=N` | Trang lượt khám tiếp theo (`nextOffset: null` là hết) |
+| POST | `/api/sync` | `{ patients?, visits?, removedPatientIds? }` — ghi đè nguyên bản ghi theo id (≤ 500 bản ghi / lần, chỉ nhận trường có cột); **404 khi máy chủ chưa đặt `CLINIC_API_KEY`** |
+
+- App chạy nghiệp vụ trên trình duyệt như chế độ riêng (cùng reducer), gom thao tác 0,6 giây rồi đẩy bản ghi đổi tham chiếu
+  (`src/store/serverSync.ts` `diffForServer`); danh mục / cài đặt đẩy qua `PUT /api/catalog/:kind`, `PUT /api/settings/:key`.
+- Bản ghi sau thắng (không khoá). Trùng STT trong ngày giữa hai máy ⇒ 409, nhãn "Chưa lưu được" + thông báo; "Tải lại dữ liệu chung" để lấy bản mới.
+- Không đụng `clinic-his:state`: "Về dữ liệu trên máy này" là quay lại đúng dữ liệu riêng cũ. "Khôi phục dữ liệu mẫu" ở chế độ này = tải lại từ máy chủ.
+- Bảng `patients` cần cột `old_address` (migration `0004_old_address.sql`, đã chạy trên Supabase 05/12) để lưu địa chỉ cũ.
+- Chạy thử không cần Supabase: `npm run dev` có API giả lập (plugin `clinicDevApi` trong `vite.config.ts`, chỉ lúc dev, kho bộ nhớ nạp
+  dữ liệu mẫu + 14 ngày tới, mã `demo-local` hoặc `CLINIC_API_KEY` nếu đặt). Tắt dev server là mất.
 
 ## Kiểm tra
 

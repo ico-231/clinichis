@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Plus, RotateCcw, UserRound, X } from 'lucide-react'
-import { NAV_SECTIONS } from '@/navigation'
+import { ChevronDown, Database, HardDrive, LayoutDashboard, LogOut, Menu, Plus, RefreshCw, RotateCcw, UserRound, UsersRound, X } from 'lucide-react'
+import { NAV_SECTIONS, type NavSection } from '@/navigation'
+import { canAccess, homeRoute, roleLabel, setRole, useRole } from '@/store/roles'
+import { RoleSwitchModal } from './RolePicker'
+import { ServerDataModal, SyncStatus } from './ServerData'
+import { switchDataSource } from '@/store/dataSource'
+import { useDataSync } from '@/store/syncContext'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { CLINIC } from '@/store/catalog'
 import { initials } from '@/lib/format'
@@ -37,6 +42,15 @@ export function TopNav() {
   const compact = useMediaQuery(COMPACT_QUERY)
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [switchOpen, setSwitchOpen] = useState(false)
+  const [serverOpen, setServerOpen] = useState(false)
+  const sync = useDataSync()
+  const role = useRole() ?? 'admin'
+  // Menu chỉ còn các màn của vai trò đang dùng; nhóm không còn mục nào thì ẩn
+  const sections = useMemo<NavSection[]>(
+    () => NAV_SECTIONS.map((s) => ({ ...s, items: s.items.filter((i) => canAccess(role, i.key)) })).filter((s) => s.items.length > 0),
+    [role],
+  )
 
   useEffect(() => {
     if (!compact) setMenuOpen(false)
@@ -87,7 +101,7 @@ export function TopNav() {
           {/* Menu ngang: 6 nhóm, đủ 14 mục */}
           {!compact ? (
             <nav aria-label="Menu chính" className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
-              {NAV_SECTIONS.map((section, si) => {
+              {sections.map((section, si) => {
                 if (!section.title) {
                   const item = section.items[0]
                   if (!item) return null
@@ -144,6 +158,8 @@ export function TopNav() {
             <div className="flex-1" />
           )}
 
+          <SyncStatus />
+
           {/* Tài khoản */}
           <div className="shrink-0 border-l border-line pl-2 lg:pl-3">
             <DropdownMenu
@@ -167,14 +183,14 @@ export function TopNav() {
                   )}
                   <span className="hidden leading-[1.25] whitespace-nowrap xl:block">
                     <span className="block text-[13px] font-bold text-ink">{userName}</span>
-                    <span className="block text-[12px] text-ink-3">Quản trị viên</span>
+                    <span className="block text-[12px] text-ink-3">{roleLabel(role)}</span>
                   </span>
                 </button>
               )}
             >
               <div className="border-b border-line px-3 pt-1.5 pb-2 xl:hidden">
                 <p className="truncate text-[13px] font-bold text-ink">{userName}</p>
-                <p className="text-[12px] text-ink-3">Quản trị viên</p>
+                <p className="text-[12px] text-ink-3">{roleLabel(role)}</p>
               </div>
               <MenuItem
                 icon={<UserRound className="h-4 w-4" />}
@@ -185,14 +201,33 @@ export function TopNav() {
               >
                 Hồ sơ cá nhân
               </MenuItem>
-              <MenuItem icon={<RotateCcw className="h-4 w-4" />} onSelect={() => setConfirmReset(true)}>
-                Khôi phục dữ liệu mẫu
+              <MenuItem icon={<UsersRound className="h-4 w-4" />} onSelect={() => setSwitchOpen(true)}>
+                Đổi vai trò
               </MenuItem>
+              {sync.mode === 'server' ? (
+                <>
+                  <MenuItem icon={<RefreshCw className="h-4 w-4" />} onSelect={sync.reload}>
+                    Tải lại dữ liệu chung
+                  </MenuItem>
+                  <MenuItem icon={<HardDrive className="h-4 w-4" />} onSelect={() => switchDataSource(null)}>
+                    Về dữ liệu trên máy này
+                  </MenuItem>
+                </>
+              ) : (
+                <>
+                  <MenuItem icon={<Database className="h-4 w-4" />} onSelect={() => setServerOpen(true)}>
+                    Dữ liệu dùng chung
+                  </MenuItem>
+                  <MenuItem icon={<RotateCcw className="h-4 w-4" />} onSelect={() => setConfirmReset(true)}>
+                    Khôi phục dữ liệu mẫu
+                  </MenuItem>
+                </>
+              )}
               <MenuSeparator />
               <MenuItem
                 icon={<LogOut className="h-4 w-4" />}
                 danger
-                onSelect={() => toast({ title: 'Bản demo không có đăng nhập', description: 'Dữ liệu chỉ lưu trên trình duyệt này, không gửi đi đâu.', tone: 'info' })}
+                onSelect={() => setRole(null)}
               >
                 Đăng xuất
               </MenuItem>
@@ -201,7 +236,21 @@ export function TopNav() {
         </div>
       </header>
 
-      {compact && menuOpen && <NavDrawer activeRoute={ui.activeRoute} counters={counters} onGo={go} onClose={() => setMenuOpen(false)} />}
+      {compact && menuOpen && <NavDrawer sections={sections} activeRoute={ui.activeRoute} counters={counters} onGo={go} onClose={() => setMenuOpen(false)} />}
+
+      <ServerDataModal open={serverOpen} onClose={() => setServerOpen(false)} />
+
+      <RoleSwitchModal
+        open={switchOpen}
+        current={role}
+        onClose={() => setSwitchOpen(false)}
+        onPick={(r) => {
+          setSwitchOpen(false)
+          setRole(r)
+          if (!canAccess(r, ui.activeRoute)) go(homeRoute(r))
+          toast({ title: `Đã chuyển sang vai trò ${roleLabel(r)}`, tone: 'info' })
+        }}
+      />
 
       <ConfirmDiscardModal
         open={confirmReset}
@@ -223,11 +272,13 @@ export function TopNav() {
 
 /** Ngăn kéo menu cho màn hẹp: đủ 14 mục theo nhóm, có số đếm */
 function NavDrawer({
+  sections,
   activeRoute,
   counters,
   onGo,
   onClose,
 }: {
+  sections: NavSection[]
   activeRoute: RouteKey
   counters: Partial<Record<RouteKey, number>>
   onGo: (key: RouteKey) => void
@@ -282,7 +333,7 @@ function NavDrawer({
           </button>
         </div>
         <nav aria-label="Menu chính" className="thin-scroll flex-1 overflow-y-auto px-3 py-3">
-          {NAV_SECTIONS.map((section, si) => (
+          {sections.map((section, si) => (
             <div key={si} className={cn(si > 0 && 'mt-3')}>
               {section.title && <p className="mb-1 px-2.5 text-[11.5px] font-semibold tracking-[0.04em] text-ink-4 uppercase">{section.title}</p>}
               <ul className="space-y-0.5">

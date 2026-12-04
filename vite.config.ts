@@ -26,6 +26,7 @@ react(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
       figmaLinkedPackageSourcemaps(),
+      clinicDevApi(),
     ],
     resolve: {
       alias: {
@@ -447,6 +448,57 @@ function figmaLinkedPackageSourcemaps(): Plugin {
       })
       delete map.sourceRoot
       return { code: code.replace(sourceMappingUrl, ''), map }
+    },
+  }
+}
+
+/**
+ * [CC] API giả lập khi chạy `npm run dev` (chỉ dev, không vào bản build): /api/* chạy đúng server/router.ts với kho
+ * trong bộ nhớ (CLINIC_DATA=memory), nạp sẵn dữ liệu demo. Dùng để thử chế độ "Dữ liệu dùng chung" mà không cần Supabase.
+ * Mã truy cập: biến CLINIC_API_KEY nếu có, không thì "demo-local". Tắt dev server là mất dữ liệu.
+ */
+function clinicDevApi(): Plugin {
+  return {
+    name: 'clinic-dev-api',
+    apply: 'serve',
+    configureServer(server) {
+      process.env.CLINIC_DATA = 'memory'
+      process.env.CLINIC_API_KEY ||= 'demo-local'
+      let repos: unknown = null
+      let seededHttp: unknown = null
+      server.middlewares.use('/api', async (req, res) => {
+        try {
+          const http = await server.ssrLoadModule('/server/http.ts')
+          // Lần đầu (hoặc sau khi sửa file server/ làm module nạp lại): gắn lại cùng một kho dữ liệu
+          if (seededHttp !== http) {
+            if (!repos) {
+              const [mem, seed] = await Promise.all([server.ssrLoadModule('/server/memoryRepo.ts'), server.ssrLoadModule('/server/seed.ts')])
+              repos = mem.createMemoryRepos(seed.buildDemoData(14))
+            }
+            http.setReposForTest(repos)
+            seededHttp = http
+          }
+          const { route } = await server.ssrLoadModule('/server/router.ts')
+          const chunks: Buffer[] = []
+          for await (const c of req) chunks.push(c as Buffer)
+          const headers = new Headers()
+          for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v)
+          const method = req.method ?? 'GET'
+          const request = new Request(`http://localhost${req.originalUrl ?? req.url}`, {
+            method,
+            headers,
+            body: method === 'GET' || method === 'HEAD' ? undefined : Buffer.concat(chunks),
+          })
+          const response: Response = await route(request)
+          res.statusCode = response.status
+          response.headers.forEach((v, k) => res.setHeader(k, v))
+          res.end(Buffer.from(await response.arrayBuffer()))
+        } catch (err) {
+          res.statusCode = 500
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.end(JSON.stringify({ error: { code: 'server_error', message: String(err) } }))
+        }
+      })
     },
   }
 }

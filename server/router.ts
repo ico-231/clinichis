@@ -8,6 +8,7 @@ import * as patientOne from './routes/patients/[id].js'
 import * as patients from './routes/patients/index.js'
 import * as reportSummary from './routes/reports/summary.js'
 import * as settingKey from './routes/settings/[key].js'
+import * as sync from './routes/sync.js'
 import * as visitOne from './routes/visits/[id].js'
 import * as visitCancel from './routes/visits/[id]/cancel.js'
 import * as visitExam from './routes/visits/[id]/exam.js'
@@ -48,6 +49,7 @@ const ROUTES: [string, RouteModule][] = [
   ['catalog/:kind', catalogKind],
   ['settings/:key', settingKey],
   ['reports/summary', reportSummary],
+  ['sync', sync],
   ['admin/seed', adminSeed],
   ['admin/reset-demo', adminResetDemo],
   ['health', health],

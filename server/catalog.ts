@@ -52,7 +52,8 @@ const SETTINGS: Record<string, { defaults: () => unknown; check: (v: unknown) =>
   default_provider_id: { defaults: () => SAMPLE_PROVIDER_ID, check: (v) => (typeof v === 'string' && PARACLINICAL_PROVIDERS.some((p) => p.id === v) ? null : 'Không có nơi thực hiện này') },
 }
 
-export const CATALOG_KINDS = [...Object.keys(EDITABLE), ...Object.keys(READONLY)]
+export const EDITABLE_KINDS = Object.keys(EDITABLE)
+export const CATALOG_KINDS = [...EDITABLE_KINDS, ...Object.keys(READONLY)]
 export const SETTING_KEYS = Object.keys(SETTINGS)
 
 /** Dịch vụ CLS chỉ định được: danh mục đơn vị bên ngoài (cố định) + lab nội bộ (sửa được); dịch vụ tạm ngưng vẫn trả về để giữ lượt cũ */

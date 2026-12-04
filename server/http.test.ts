@@ -148,15 +148,16 @@ describe('đặt lại bản demo mỗi đêm (Vercel Cron)', () => {
 })
 
 describe('buildDemoData — dữ liệu 60 ngày tới trên Supabase', () => {
-  it('7 ngày trước → 60 ngày tới, ngày nào cũng như ngày làm việc, các ngày khác nhau, id không trùng, app 1.0 không đổi', async () => {
+  it('lịch sử + 7 ngày trước → 60 ngày tới, ngày nào cũng như ngày làm việc, các ngày khác nhau, id không trùng, app 1.0 không đổi', async () => {
     const { buildDemoData } = await import('./seed')
-    const { createSeedState } = await import('../src/store/seed')
+    const { createSeedState, HISTORY_DAYS } = await import('../src/store/seed')
     const { addDays } = await import('../src/lib/date')
     const d = buildDemoData(60)
     const days = [...new Set(d.visits.map((v) => v.date))].sort()
-    expect(days[0]).toBe(addDays(d.today, -7))
+    // có cả lịch sử mẫu (~2 tháng trước 7 ngày gần đây) như app
+    expect(days[0]).toBe(addDays(d.today, -7 - HISTORY_DAYS))
     expect(days.at(-1)).toBe(addDays(d.today, 60))
-    expect(days).toHaveLength(68) // không thiếu ngày nào
+    expect(days).toHaveLength(68 + HISTORY_DAYS) // không thiếu ngày nào
     expect(new Set(d.visits.map((v) => v.id)).size).toBe(d.visits.length)
     const pays = d.visits.flatMap((v) => v.payments.map((p) => p.id))
     expect(new Set(pays).size).toBe(pays.length)

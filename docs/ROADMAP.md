@@ -306,3 +306,21 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Kê Domperidon cho bé dưới 12 tuổi hoặc dưới 35 kg: cảnh báo trên dòng thuốc + thông báo (EMA 2014, MHRA 2019); chỉ nhắc, không chặn.
     Chưa tìm được công văn riêng của Cục Quản lý Dược.
   Không đổi `STATE_VERSION`, không thêm ô / màn. 241 Vitest + 40 E2E.
+- [x] Q14. `[CC]` (04–05/12) In thử 5 mẫu A4 ra PDF (phiếu tiếp nhận, đơn thuốc, phiếu thu, bệnh án 2 trang, phiếu chỉ định): không tràn / cắt
+  chữ. Sửa 3 lỗi in: cân nặng / nhiệt độ in dấu chấm thập phân (nay dấu phẩy, `formatDecimal`); địa chỉ người nhà trong dữ liệu mẫu ghi tên cũ
+  (nay theo địa chỉ mới); phiếu tiếp nhận in còn viền xám. Đồng thời dời `main` ở máy tới `46dd330` (không push, người dùng chọn).
+- [x] Q15. `[CC]` (04/12) Dữ liệu mẫu thêm 60 ngày lịch sử trước 7 ngày gần nhất (`HISTORY_DAYS`, chỉ bệnh cũ tái khám, mỗi người khám sau
+  ngày tạo hồ sơ): ~647 lượt, ~1,5 MB; 10 ngày gần đây giữ y như cũ (test `store/seed.test.ts`). Báo cáo 30 / 90 ngày có số liệu.
+- [x] Q16. `[CC]` (04/12) Đăng nhập chọn vai trò, không mật khẩu (người dùng chốt, ngoài ảnh tham chiếu): 5 vai trò (Quản trị viên, Lễ tân,
+  Bác sĩ, Thu ngân, Kỹ thuật viên CLS), mỗi vai trò thấy các màn của mình trên menu; mở màn khác qua nút chuyển màn thì báo "không thuộc vai
+  trò" + nút về màn của vai trò. Mặc định Quản trị viên (mở là dùng được); "Đăng xuất" → màn chọn vai trò; "Đổi vai trò" ở menu tài khoản.
+  Chỉ giới hạn màn hình, không phải bảo mật. `store/roles.ts` (khoá localStorage `clinic-his:role`, không đổi `STATE_VERSION`), `e2e/roles.spec.ts`.
+- [x] Q17. `[CC]` (05/12) Hai chế độ dữ liệu (người dùng chốt "Hai chế độ"): mặc định vẫn dữ liệu riêng trên trình duyệt; menu tài khoản →
+  "Dữ liệu dùng chung" → nhập mã truy cập (giá trị `CLINIC_API_KEY` trên Vercel; app không đọc `VITE_CLINIC_API_KEY` để mã không bị đóng gói
+  vào giao diện) → tải lại trang với dữ liệu trên Supabase. App tải hết về (`GET /api/sync`, lượt khám theo trang 300), chạy nghiệp vụ như
+  cũ, gom thao tác 0,6 giây rồi đẩy bản ghi đã đổi (`POST /api/sync` ghi đè theo id, chỉ mở khi máy chủ có mã; danh mục / cài đặt qua
+  `PUT /api/catalog|settings`). Nhãn "Dữ liệu chung · Đã lưu / Đang lưu / Chưa lưu được" cạnh tài khoản; đóng tab khi chưa lưu thì trình
+  duyệt hỏi; "Khôi phục dữ liệu mẫu" đổi thành "Tải lại dữ liệu chung"; "Về dữ liệu trên máy này" quay lại, dữ liệu riêng không bị đụng.
+  Bản ghi sau thắng (không khoá theo bản ghi). `npm run dev` có API giả lập trong bộ nhớ (mã `demo-local`, plugin trong `vite.config.ts`).
+  Migration `0004_old_address.sql` thêm cột `patients.old_address` để lưu địa chỉ cũ (Q11), đã chạy trên Supabase 05/12. Files: `server/{sync,routes/sync}.ts`,
+  `src/store/{dataSource,serverSync,syncContext}.ts`, `components/layout/ServerData.tsx`. 257 Vitest + 41 E2E.

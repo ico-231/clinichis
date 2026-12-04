@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { createSeedState, defaultReceptionView } from './seed'
 import { ActionsContext, StateContext } from './storeContext'
 import { migrateState } from './migrations'
@@ -10,12 +10,17 @@ import { isNavRoute } from '@/navigation'
 import { adoptSavedState, createActions, reducer, type Action } from './storeLogic'
 import { DEMO_DAY_KEY, daysBetweenISO, saveWithDemoDay, shiftDemoDates } from './demoShift'
 import type { ClinicState } from './types'
+import { readDataSource } from './dataSource'
+import { diffForServer, loadServerState, pushChanges } from './serverSync'
+import { SyncContext, type DataSync } from './syncContext'
 
 export type { ClinicActions } from './storeLogic'
 export { paidAmount, remainingAmount } from './billing'
 
 const STORAGE_KEY = 'clinic-his:state'
 const SAVE_DELAY_MS = 400
+/** Dữ liệu chung: gom thao tác trong khoảng này rồi mới gửi lên máy chủ */
+const SERVER_PUSH_DELAY_MS = 600
 
 /** Ghi "ngày của bộ dữ liệu mẫu" (nạp mẫu mới / khôi phục / sau khi dời ngày) */
 function markDemoDay(day = todayISO()) {
@@ -104,14 +109,91 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
     stateRef.current = state
   }
   const [hydrated, setHydrated] = useState(false)
+  /** Chế độ dữ liệu dùng chung (đọc một lần; đổi chế độ thì tải lại trang) */
+  const [source] = useState(readDataSource)
+  const [sync, setSync] = useState<Pick<DataSync, 'status' | 'error'>>({ status: source ? 'loading' : 'ready' })
 
-  // Hydrate trên client (an toàn khi chuyển sang Next.js SSR)
+  // Hydrate trên client (an toàn khi chuyển sang Next.js SSR). Chế độ dữ liệu chung không đọc localStorage.
   useEffect(() => {
+    if (source) return
     const persisted = loadPersisted()
     if (persisted) dispatch({ type: 'HYDRATE', state: persisted })
     else markDemoDay()
     setHydrated(true)
-  }, [])
+  }, [source])
+
+  /* ---------- Chế độ dữ liệu dùng chung: tải từ máy chủ, ghi phần đã đổi lên (không đụng localStorage) ---------- */
+  /** Bản đã khớp với máy chủ: so với state hiện tại để biết phải ghi gì */
+  const synced = useRef<ClinicState | null>(null)
+  const loadSeq = useRef(0)
+  const pushing = useRef(false)
+  const loadServer = useCallback(async () => {
+    if (!source) return
+    const seq = ++loadSeq.current
+    synced.current = null
+    setSync({ status: 'loading' })
+    try {
+      const next = await loadServerState(source.key, stateRef.current)
+      if (seq !== loadSeq.current) return
+      synced.current = next
+      stateRef.current = next
+      dispatch({ type: 'HYDRATE', state: next })
+      setSync({ status: 'ready' })
+    } catch (err) {
+      if (seq === loadSeq.current) setSync({ status: 'load-error', error: err instanceof Error ? err.message : String(err) })
+    }
+  }, [source])
+  useEffect(() => {
+    void loadServer()
+  }, [loadServer])
+
+  const pushNow = useCallback(async () => {
+    const base = synced.current
+    if (!source || !base || pushing.current) return
+    const target = stateRef.current
+    const diff = diffForServer(base, target)
+    if (diff.empty) return
+    pushing.current = true
+    setSync({ status: 'saving' })
+    let ok = false
+    try {
+      await pushChanges(source.key, diff)
+      // Bấm "Tải lại dữ liệu chung" trong lúc đang ghi ⇒ bản vừa tải về mới là mốc, không ghi đè mốc
+      if (synced.current === base) synced.current = target
+      ok = true
+      setSync({ status: 'ready' })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      setSync({ status: 'error', error: message })
+      window.dispatchEvent(new CustomEvent('clinic:sync-error', { detail: message }))
+    } finally {
+      pushing.current = false
+    }
+    // Có thao tác mới trong lúc đang ghi ⇒ ghi tiếp
+    if (ok && stateRef.current !== target) void pushNow()
+  }, [source])
+  useEffect(() => {
+    if (!source || !synced.current) return
+    const timer = window.setTimeout(() => void pushNow(), SERVER_PUSH_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [state, source, pushNow])
+  // Đóng tab khi còn thay đổi chưa ghi lên máy chủ ⇒ trình duyệt hỏi lại
+  useEffect(() => {
+    if (!source) return
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (pushing.current || (synced.current && !diffForServer(synced.current, stateRef.current).empty)) e.preventDefault()
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [source])
+  const loadRef = useRef(loadServer)
+  useEffect(() => {
+    loadRef.current = loadServer
+  }, [loadServer])
+  const syncValue = useMemo<DataSync>(
+    () => ({ mode: source ? 'server' : 'local', ...sync, reload: () => void loadServer(), retry: () => void pushNow() }),
+    [source, sync, loadServer, pushNow],
+  )
 
   // Lưu localStorage có gom nhịp: gõ ô tìm kiếm / nhập liệu liên tục không phải serialize cả state
   // (có thể vài MB nếu có ảnh kết quả) sau mỗi phím. Đóng tab / chuyển nền thì ghi ngay.
@@ -179,6 +261,8 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
 
   const actions = useMemo(() => {
     const syncDispatch: React.Dispatch<Action> = (action) => {
+      // Dữ liệu chung: "Khôi phục dữ liệu mẫu" = tải lại từ máy chủ (không ghi đè dữ liệu chung bằng dữ liệu mẫu)
+      if (action.type === 'RESET_DEMO' && readDataSource()) return void loadRef.current()
       if (action.type === 'RESET_DEMO') markDemoDay()
       stateRef.current = reducer(stateRef.current, action)
       dispatch(action)
@@ -188,7 +272,9 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
 
   return (
     <StateContext.Provider value={state}>
-      <ActionsContext.Provider value={actions}>{children}</ActionsContext.Provider>
+      <ActionsContext.Provider value={actions}>
+        <SyncContext.Provider value={syncValue}>{children}</SyncContext.Provider>
+      </ActionsContext.Provider>
     </StateContext.Provider>
   )
 }

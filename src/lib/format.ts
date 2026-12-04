@@ -8,6 +8,9 @@ export function formatNumber(value: number) {
   return currency.format(value)
 }
 
+/** Số đo nhập dạng chuỗi ("16.1") in theo kiểu Việt Nam: dấu phẩy thập phân ("16,1") */
+export const formatDecimal = (value?: string) => (value ?? '').replace('.', ',')
+
 export function formatPhone(phone: string) {
   const digits = phone.replace(/\D/g, '')
   if (digits.length === 10) return `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}`

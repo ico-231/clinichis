@@ -1,4 +1,5 @@
 import type { Patient, Visit } from '../src/store/types.js'
+import { ApiError } from './errors.js'
 import type { NewPatient, Repos } from './repo.js'
 import { matchesPatient } from './search.js'
 
@@ -54,6 +55,9 @@ export function createMemoryRepos(seed: { patients?: Patient[]; visits?: Visit[]
         for (const [vid, v] of visits) if (v.patientId === id) visits.delete(vid)
         return true
       },
+      async upsert(items) {
+        for (const p of items) patients.set(p.id, structuredClone(p))
+      },
     },
     visits: {
       async list({ dateFrom, dateTo, status, paymentStatus, patientId }) {
@@ -82,6 +86,20 @@ export function createMemoryRepos(seed: { patients?: Patient[]; visits?: Visit[]
         const next = { ...v, ...structuredClone(patch), id: v.id, code: v.code }
         visits.set(id, next)
         return structuredClone(next)
+      },
+      async page(offset, limit) {
+        return [...visits.values()]
+          .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+          .slice(offset, offset + limit)
+          .map((v) => structuredClone(v))
+      },
+      async upsert(items) {
+        for (const v of items) {
+          // Giống unique (date, queue_number) và unique (code) của bảng visits
+          const clash = [...visits.values()].find((o) => o.id !== v.id && (o.code === v.code || (o.date === v.date && o.queueNumber === v.queueNumber)))
+          if (clash) throw new ApiError('conflict', 'Dữ liệu bị trùng, vui lòng thử lại')
+          visits.set(v.id, structuredClone(v))
+        }
       },
     },
     counters: {

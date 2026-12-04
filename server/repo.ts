@@ -18,6 +18,8 @@ export interface PatientRepo {
   create(input: NewPatient): Promise<Patient>
   update(id: string, patch: Partial<NewPatient>): Promise<Patient | null>
   remove(id: string): Promise<boolean>
+  /** Ghi đè nguyên bản ghi theo id (đồng bộ từ app 1.0 ở chế độ dữ liệu chung) */
+  upsert(items: Patient[]): Promise<void>
 }
 
 export interface VisitQuery {
@@ -34,6 +36,9 @@ export interface VisitRepo {
   get(id: string): Promise<Visit | null>
   insert(visit: Visit): Promise<Visit>
   update(id: string, patch: Partial<Visit>): Promise<Visit | null>
+  /** Một trang lượt khám theo ngày tăng dần (tải toàn bộ dữ liệu chung về app) */
+  page(offset: number, limit: number): Promise<Visit[]>
+  upsert(items: Visit[]): Promise<void>
 }
 
 export interface CounterRepo {

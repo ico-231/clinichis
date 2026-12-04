@@ -147,16 +147,20 @@ Transcript phiên trước nằm trên máy này:
   đính kèm địa chỉ mới; danh mục ở `src/store/addressData.ts` (sinh từ bộ vietnamadminunits), logic ở `src/store/addressCatalog.ts`.
   Nhận bệnh cũ chỉ ghi vào hồ sơ mục lễ tân đã sửa, không đổi họ tên sang IN HOA (ROADMAP Q12, 04/12).
   Mã khám / phiếu thu 8 chữ số như ảnh 042; công thức máu mẫu theo tuổi; mã Z27.8 cho tiêm chủng; cảnh báo Domperidon dưới 12 tuổi / 35 kg (ROADMAP Q13, 04/12).
+- **04–05/12 `[CC]`** (người dùng bảo "all đi"): in thử PDF + sửa 3 lỗi in (Q14); dữ liệu mẫu thêm 60 ngày lịch sử (Q15); đăng nhập chọn vai trò,
+  không mật khẩu, phân quyền theo màn (Q16, người dùng chốt dù ngoài ảnh tham chiếu); hai chế độ dữ liệu: riêng trên trình duyệt (mặc định) /
+  dùng chung trên Supabase khi nhập mã truy cập (Q17, `docs/BACKEND.md` mục "Dữ liệu dùng chung"). `main` ở máy đã dời tới `46dd330` (không push).
 - **24–25/11 `[CC]`:** Giai đoạn O (`O1–O6f`) — backend Supabase + Vercel, API `/api/*`, `/api/health`, cron reset demo hằng đêm & giữ Supabase hoạt động, CI GitHub Actions, dữ liệu mẫu 60 ngày tới (chi tiết ở `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`).
 - **25/11 `[AG]`:** Thiết kế & áp dụng giao diện **6C** toàn ứng dụng qua 6 batch cho đủ **14/14 màn** (`TopNav`, `DashboardPage` bento, `ReceptionBoard` 4 cột + `ReceptionPage`, `ExamWorkspace`/`ExamListPage`, `Kê đơn`, `Appointments`/`Schedule`, `EMR`/`Patients` gỡ `PanelLeft` thừa, toàn bộ 4 màn `Cận lâm sàng` + modal kết quả, `Reports`/`System`/`ClinicInfo`). Kiểm định sau lần sửa cuối: `tsc` 0 lỗi, `126/126` vitest pass, `vite build` pass (`3.34s`), Playwright `1440×900` quét 14/14 màn trên `http://localhost:8444` đạt `0` lỗi JS & `overflowX=0px`.
 
 ## 7. Việc có thể làm tiếp (chưa ai yêu cầu — hỏi người dùng trước)
 
 - Ảnh chụp app trong README (`docs/images/*.webp`, 2880×1800, có bản giao diện tối) chụp lại 26/11 theo giao diện 6C; đổi giao diện lớn thì chụp lại.
-- Dữ liệu mẫu của app (localStorage) chỉ có 7 ngày trước tới 2 ngày sau: báo cáo "30 ngày" để trống ba tuần đầu (đúng dữ liệu, không phải lỗi).
+- Dữ liệu mẫu của app (localStorage) có 67 ngày trước tới 2 ngày sau (Q15). Dữ liệu trên Supabase nạp 25/11 (18/11/2026 → 24/01/2027),
+  chưa có lịch sử 60 ngày; muốn nạp lại thì đặt `ALLOW_SEED=yes` rồi gọi `/api/admin/seed` (xem `docs/DEPLOY.md`).
 - Form tiếp nhận không có ô chọn bác sĩ/phòng (đúng ảnh 011–012, mô hình phòng khám một bác sĩ chính):
   lượt mới luôn gán bác sĩ đầu danh mục. Nếu muốn nhiều bác sĩ thì cần ảnh / hỏi người dùng.
-- Test: 208 Vitest + 37 test Playwright (`pnpm e2e`, cổng 4174), chạy cả trong CI. Luồng mới thì thêm test vào `e2e/`.
+- Test: 257 Vitest + 41 test Playwright (`pnpm e2e`, cổng 4174), chạy cả trong CI. Luồng mới thì thêm test vào `e2e/`.
 - Danh sách việc đang chờ người dùng quyết: `HANDOFF.md` ở thư mục gốc `portfolio 1/`, mục 9.
 - Nếu người dùng gửi thêm ảnh cho các trang chờ: phân loại vào `docs/reference/screenshots/<NN-module>/`,
   cập nhật INDEX, thêm giai đoạn mới vào ROADMAP rồi làm.

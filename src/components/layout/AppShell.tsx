@@ -9,6 +9,10 @@ import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { ReceptionPage } from '@/features/reception/ReceptionPage'
 import { PlaceholderPage } from '@/features/placeholder/PlaceholderPage'
 import { findNav } from '@/navigation'
+import { canAccess, homeRoute, roleLabel, rolesFor, setRole, useRole } from '@/store/roles'
+import { RoleLoginPage } from './RolePicker'
+import { ServerDataGate } from './ServerData'
+import { useDataSync } from '@/store/syncContext'
 import type { RouteKey } from '@/store/types'
 
 /** Tải màn hình theo nhu cầu (tách bundle) – Lễ tân tải sẵn vì là màn mặc định */
@@ -58,7 +62,9 @@ function Loading() {
 
 export function AppShell() {
   const { ui } = useClinicState()
-  const { resetDemoData } = useClinicActions()
+  const { resetDemoData, navigate } = useClinicActions()
+  const role = useRole()
+  const sync = useDataSync()
   const toast = useToast()
   useEffect(() => applyTheme(ui.theme ?? 'light'), [ui.theme])
   // Tiêu đề tab theo màn đang mở (dễ phân biệt khi mở nhiều tab / lịch sử trình duyệt)
@@ -66,7 +72,7 @@ export function AppShell() {
     const nav = findNav(ui.activeRoute)
     const label = ui.activeRoute === 'paraclinical-settings' ? 'Thiết lập CLS' : nav?.label
     document.title = label ? `${label} · ClinicHIS` : 'ClinicHIS — Phòng khám Nhi Khoa'
-  }, [ui.activeRoute])
+  }, [ui.activeRoute, role])
   // Chuyển màn: đưa tiêu điểm vào vùng nội dung (người dùng bàn phím / trình đọc màn hình không phải Tab lại qua menu).
   // Bỏ qua lần mở đầu, khi đang có hộp thoại, hoặc khi màn mới đã tự đặt con trỏ vào một ô.
   const prevRoute = useRef(ui.activeRoute)
@@ -84,7 +90,25 @@ export function AppShell() {
     window.addEventListener('clinic:storage-full', onFull)
     return () => window.removeEventListener('clinic:storage-full', onFull)
   }, [toast])
+  useEffect(() => {
+    const onSyncError = (e: Event) =>
+      toast({ title: 'Chưa lưu được lên máy chủ', description: `${(e as CustomEvent<string>).detail} Thao tác tiếp theo sẽ tự lưu lại.`, tone: 'warning' })
+    window.addEventListener('clinic:sync-error', onSyncError)
+    return () => window.removeEventListener('clinic:sync-error', onSyncError)
+  }, [toast])
   const Screen = SCREENS[ui.activeRoute]
+  // Dữ liệu chung đang tải / tải hỏng: chưa hiện màn nào (tránh thao tác trên dữ liệu mẫu rồi bị ghi lên máy chủ)
+  if (sync.mode === 'server' && (sync.status === 'loading' || sync.status === 'load-error')) return <ServerDataGate />
+  if (!role)
+    return (
+      <RoleLoginPage
+        onPick={(r) => {
+          setRole(r)
+          navigate(homeRoute(r))
+        }}
+      />
+    )
+  const allowed = canAccess(role, ui.activeRoute)
   // h-dvh: trên điện thoại khung đúng bằng phần nhìn thấy, thanh địa chỉ không che thanh nút cuối màn
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink">
@@ -104,9 +128,30 @@ export function AppShell() {
       <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-hidden outline-none">
         {/* key theo route: chuyển màn khác là thử hiển thị lại từ đầu */}
         <ErrorBoundary key={ui.activeRoute} onResetData={resetDemoData}>
-          <Suspense fallback={<Loading />}>{Screen ? <Screen key={ui.activeRoute} /> : <PlaceholderPage key={ui.activeRoute} route={ui.activeRoute} />}</Suspense>
+          {allowed ? (
+            <Suspense fallback={<Loading />}>{Screen ? <Screen key={ui.activeRoute} /> : <PlaceholderPage key={ui.activeRoute} route={ui.activeRoute} />}</Suspense>
+          ) : (
+            <NoAccess route={ui.activeRoute} roleName={roleLabel(role)} onHome={() => navigate(homeRoute(role))} />
+          )}
         </ErrorBoundary>
       </main>
+    </div>
+  )
+}
+
+/** Màn không thuộc vai trò đang dùng (mở qua nút chuyển màn trong một màn khác) */
+function NoAccess({ route, roleName, onHome }: { route: RouteKey; roleName: string; onHome: () => void }) {
+  const label = findNav(route)?.label ?? 'Màn này'
+  const who = rolesFor(route)
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
+      <p className="text-[15px] font-semibold text-ink">{label} không thuộc vai trò {roleName}</p>
+      <p className="max-w-md text-[13px] text-ink-3">
+        Màn này dành cho {who.length ? who.join(', ') : 'Quản trị viên'}. Đổi vai trò ở menu tài khoản (góc phải) để dùng.
+      </p>
+      <button type="button" onClick={onHome} className="mt-1 rounded-[10px] bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-strong">
+        Về màn của vai trò {roleName}
+      </button>
     </div>
   )
 }
