@@ -69,7 +69,7 @@ Transcript phiên trước nằm trên máy này:
 - **26/11 `[CC]`:** Người dùng giao toàn quyền hoàn thiện giao diện (kể cả phần AG vừa làm): hệ màu token + giao diện tối, TopNav đáp ứng màn hẹp, đồng bộ màn danh sách, vài sửa logic (ROADMAP giai đoạn P). Phần của AG và của CC commit chung theo yêu cầu "hoàn thiện, build hết" của người dùng.
 - **26/11 `[CC]` (sau đó):** P7–P11 commit `10c213e`, `f9fa69b`, đã push + triển khai (bản đang chạy trên Vercel).
 - **04/12 `[CC]`:** commit P12 (`4b64eda`) rồi gộp nhánh `auto/hoan-thien` (giai đoạn Q, 79 commit) vào `ui/2026-11` (commit gộp `6b17440`),
-  **`ui/2026-11` đi trước `origin/ui/2026-11` hơn 80 commit, CHƯA PUSH** (push = lên production; chỉ khi người dùng nói rõ). Chỉ còn `docs/2.0/` cố ý không commit.
+  người dùng bảo push ⇒ **đã push và triển khai production** (Vercel READY, `clinichis-ico18.vercel.app`). Chỉ còn `docs/2.0/` cố ý không commit.
   Worktree `clinic-auto/` (nhánh `auto/hoan-thien`, cổng dev 8445, E2E 4175) vẫn còn trên máy; đã gộp hết, không còn việc riêng.
 - Git có cảnh báo LF → CRLF khi commit trên Windows: vô hại, không cần xử lý.
 - Ảnh tham chiếu `docs/reference/screenshots/` (176 ảnh, 15 thư mục module, đọc theo số thứ tự) bị `.gitignore` (ảnh của bên thứ ba, có thể chứa dữ liệu
