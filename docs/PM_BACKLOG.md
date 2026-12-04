@@ -350,5 +350,8 @@ TT 13 (cần hạ tầng máy chủ, lộ trình tới cuối 2026); không làm
   khác không hỏi. +2 test, +1 E2E. Thử tay: Hồ Thiên Ân (Đã đăng ký 08:10) → Thêm bệnh cũ → Đăng ký khám → hộp hỏi, Quay lại không tạo lượt.
 
 ### P2
-- [ ] **5-05. Ngày khám ở form Tiếp nhận nhận ngày đã qua; "Khám bệnh" với ngày khác hôm nay tạo lượt Đang khám ở ngày đó** (không hiện ở
+- [x] **5-05. Ngày khám ở form Tiếp nhận nhận ngày đã qua; "Khám bệnh" với ngày khác hôm nay tạo lượt Đang khám ở ngày đó** (không hiện ở
   hàng chờ hôm nay, không ai khám). `reception/ReceptionIntakeView.tsx` (`validateAll`). Lợi: LT, BS.
+  _Đã sửa:_ ngày đã qua báo "Ngày khám không được trước hôm nay"; bấm Khám bệnh với ngày khác hôm nay báo "Khám ngay chỉ dùng cho hôm nay;
+  ngày khác bấm Đăng ký khám" (đặt lịch ngày sau vẫn qua Đăng ký khám như cũ). Lỗi giữ đúng theo nút vừa bấm khi sửa tiếp form. E2E "đặt lịch
+  ngày mai" thêm 2 bước này. Thử tay ở 1366px: lỗi hiện dưới ô Ngày khám, xuống 2 dòng, không đè ô khác.

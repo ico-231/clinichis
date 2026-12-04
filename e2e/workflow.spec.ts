@@ -292,6 +292,17 @@ test.describe('Lịch hẹn', () => {
     const dateBox = main.getByRole('textbox', { name: 'Ngày khám*' })
     await dateBox.fill(tomorrow)
     await dateBox.press('Tab')
+    // "Khám bệnh" là vào khám ngay: chỉ cho hôm nay
+    await main.getByRole('button', { name: 'Khám bệnh', exact: true }).click()
+    await expect(main.getByText('Khám ngay chỉ dùng cho hôm nay; ngày khác bấm Đăng ký khám').first()).toBeVisible()
+    // Ngày đã qua: không nhận
+    const y = new Date(Date.now() - 86_400_000)
+    await dateBox.fill(`${String(y.getDate()).padStart(2, '0')}/${String(y.getMonth() + 1).padStart(2, '0')}/${y.getFullYear()}`)
+    await dateBox.press('Tab')
+    await main.getByRole('button', { name: 'Đăng ký khám', exact: true }).click()
+    await expect(main.getByText('Ngày khám không được trước hôm nay').first()).toBeVisible()
+    await dateBox.fill(tomorrow)
+    await dateBox.press('Tab')
     await main.getByRole('button', { name: 'Đăng ký khám', exact: true }).click()
     await expect(page.getByRole('status').filter({ hasText: 'VÕ HẸN MAI' })).toBeVisible()
     // Dữ liệu lưu gom nhịp ~400ms: chờ tới khi có trong localStorage

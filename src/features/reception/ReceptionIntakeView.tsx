@@ -330,7 +330,9 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
     return list.map((w) => ({ value: w, label: w }))
   }, [pForm.province])
 
-  const validateAll = useCallback((pf: PatientFormState, vf: VisitFormState) => {
+  // Nút vừa bấm (Đăng ký / Khám bệnh): kiểm tra lại khi sửa form phải theo đúng nút đó
+  const [submitTarget, setSubmitTarget] = useState<VisitStatus>('registered')
+  const validateAll = useCallback((pf: PatientFormState, vf: VisitFormState, target: VisitStatus = 'registered') => {
     const e: Record<string, string> = {}
     if (pf.fullName.trim().split(/\s+/).filter(Boolean).length < 2) {
       e.fullName = 'Nhập đầy đủ họ và tên'
@@ -349,6 +351,12 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
     }
     if (!vf.date) {
       e.visitDate = 'Chọn ngày khám'
+    } else if (vf.date < todayISO()) {
+      // Lượt ngày đã qua không ai khám, phiếu thu lại mang ngày hôm nay (lệch báo cáo)
+      e.visitDate = 'Ngày khám không được trước hôm nay'
+    } else if (target !== 'registered' && vf.date !== todayISO()) {
+      // "Khám bệnh" = vào khám ngay: lượt Đang khám ngày khác không hiện ở hàng chờ hôm nay
+      e.visitDate = 'Khám ngay chỉ dùng cho hôm nay; ngày khác bấm Đăng ký khám'
     }
     if (!/^\d{2}:\d{2}$/.test(vf.time)) {
       e.visitTime = 'Chọn giờ khám'
@@ -358,13 +366,14 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
 
   useEffect(() => {
     if (!submitted) return
-    setErrors(validateAll(pForm, vForm))
-  }, [submitted, pForm, vForm, validateAll])
+    setErrors(validateAll(pForm, vForm, submitTarget))
+  }, [submitted, pForm, vForm, validateAll, submitTarget])
 
   const handleSubmit = useCallback(
     (targetStatus: VisitStatus, opts?: { print?: boolean; allowDuplicate?: boolean; allowOpenVisit?: boolean }) => {
       setSubmitted(true)
-      const errs = validateAll(pForm, vForm)
+      setSubmitTarget(targetStatus)
+      const errs = validateAll(pForm, vForm, targetStatus)
       setErrors(errs)
       if (Object.keys(errs).length > 0) {
         setErrorTick((n) => n + 1)
