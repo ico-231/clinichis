@@ -1,4 +1,5 @@
-import { SERVICES, DOCTORS } from './catalog.js'
+import { SERVICES } from './catalog.js'
+import { doctorsForService } from './doctorAssign.js'
 import { INITIAL_COMBOS } from './paraclinicalCatalog.js'
 import { INITIAL_PRESCRIPTION_TEMPLATES, allergyConflict, drugById } from './drugCatalog.js'
 import { ICD10 } from './icd10.js'
@@ -401,8 +402,8 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
       if (age < 1.5 && rand() < 0.4) serviceId = 's7'
       if (time >= '17:00') serviceId = 's6'
       const service = SERVICES.find((s) => s.id === serviceId)!
-      const doctor =
-        serviceId === 's4' ? DOCTORS[2] : serviceId === 's5' ? DOCTORS[3] : serviceId === 's7' ? DOCTORS[4] : pick(rand, DOCTORS.slice(0, 2))
+      const doctors = doctorsForService(serviceId)
+      const doctor = doctors.length > 1 ? pick(rand, doctors) : doctors[0]
 
       /* trạng thái */
       let status: VisitStatus

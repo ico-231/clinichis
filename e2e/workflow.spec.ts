@@ -27,7 +27,10 @@ test.describe('Lễ tân', () => {
     const before = await chipCount(page, 'Đã đăng ký khám')
 
     const upper = await registerNewPatient(page, 'Trần Thử Nghiệm', '0912345678')
-    await expect(page.getByRole('status').filter({ hasText: `Đã đăng ký khám: ${upper}` })).toBeVisible()
+    const toast = page.getByRole('status').filter({ hasText: `Đã đăng ký khám: ${upper}` })
+    await expect(toast).toBeVisible()
+    // Công khám mặc định → chia đều cho bác sĩ Nhi tổng quát, thông báo ghi bác sĩ + phòng để báo người nhà
+    await expect(toast).toContainText(/(BS\.CKII Phạm Thu Hà · Phòng khám Nhi 1|ThS\.BS Trần Quốc Huy · Phòng khám Nhi 2)/)
     await expect(page.getByRole('heading', { level: 1, name: 'Lễ tân' })).toBeVisible()
     await expect(page.locator('main tbody tr', { hasText: upper })).toContainText('Đã đăng ký')
     expect(await chipCount(page, 'Đã đăng ký khám')).toBe(before + 1)

@@ -142,6 +142,7 @@ Transcript phiên trước nằm trên máy này:
   bàn phím, đơn thuốc theo TT 26/2025/TT-BYT, quy tắc huỷ lượt, lượt trùng trong ngày, lịch nghỉ ↔ lượt hẹn, form Tiếp nhận kiểm như ngăn
   Người bệnh, Dịch vụ chưa thu theo ảnh 142, hạn mức tệp 2,5 MB, hoàn tiền theo từng dòng. Người dùng chốt 04/12: **nhi là chính, không chặn
   người lớn**; dự án portfolio ⇒ kết nối ra ngoài (đơn thuốc quốc gia, HĐĐT, SMS…) chỉ mô phỏng. Q-5 làm 04/12: mô phỏng liên thông đơn thuốc quốc gia (ROADMAP Q8).
+  Giao bác sĩ khi tiếp nhận: chia đều theo công khám, ai ít lượt chưa khám xong nhất trong ngày (ROADMAP Q9, người dùng chọn 04/12).
 - **24–25/11 `[CC]`:** Giai đoạn O (`O1–O6f`) — backend Supabase + Vercel, API `/api/*`, `/api/health`, cron reset demo hằng đêm & giữ Supabase hoạt động, CI GitHub Actions, dữ liệu mẫu 60 ngày tới (chi tiết ở `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`).
 - **25/11 `[AG]`:** Thiết kế & áp dụng giao diện **6C** toàn ứng dụng qua 6 batch cho đủ **14/14 màn** (`TopNav`, `DashboardPage` bento, `ReceptionBoard` 4 cột + `ReceptionPage`, `ExamWorkspace`/`ExamListPage`, `Kê đơn`, `Appointments`/`Schedule`, `EMR`/`Patients` gỡ `PanelLeft` thừa, toàn bộ 4 màn `Cận lâm sàng` + modal kết quả, `Reports`/`System`/`ClinicInfo`). Kiểm định sau lần sửa cuối: `tsc` 0 lỗi, `126/126` vitest pass, `vite build` pass (`3.34s`), Playwright `1440×900` quét 14/14 màn trên `http://localhost:8444` đạt `0` lỗi JS & `overflowX=0px`.
 

@@ -32,7 +32,8 @@ import {
   OCCUPATIONS,
   PROVINCES,
 } from '@/store/administrativeCatalog'
-import { DOCTORS, PAYMENT_METHOD_LABEL, RELATION_LABEL, SERVICES, serviceById, toOptions, VISIT_STATUS } from '@/store/catalog'
+import { doctorLabel, PAYMENT_METHOD_LABEL, RELATION_LABEL, roomById, SERVICES, serviceById, toOptions, VISIT_STATUS } from '@/store/catalog'
+import { pickDoctor } from '@/store/doctorAssign'
 import { addMinutesToTime, ageInYears, formatDateVN, nowTime, pad, todayISO } from '@/lib/date'
 import { formatMoney, formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -455,7 +456,8 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         guardianRelation: hasRelative ? rForm.relation : undefined,
       }
 
-      const defaultDoc = DOCTORS[0]
+      // Chia đều: bác sĩ hợp công khám đang có ít lượt chưa khám xong nhất trong ngày khám
+      const doctor = pickDoctor(vForm.serviceId, vForm.date, visits)
       const visitInput = {
         date: vForm.date,
         time: vForm.time,
@@ -464,8 +466,8 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         consultationFee: ckTotal,
         paraclinicalOrders: orders,
         fee: grandTotal,
-        doctorId: defaultDoc.id,
-        roomId: defaultDoc.defaultRoomId,
+        doctorId: doctor.id,
+        roomId: doctor.defaultRoomId,
         category: 'walk_in' as const,
         source: 'direct' as const,
         reason: vForm.reason.trim(),
@@ -489,12 +491,13 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         createdVisit = registerNewPatient(patientInput, visitInput).visit
       }
 
+      const room = roomById(createdVisit.roomId)
       toast({
         title:
           targetStatus === 'in_progress'
             ? `Đã chuyển ${patientInput.fullName} vào khám`
             : `Đã đăng ký khám: ${patientInput.fullName}`,
-        description: `${createdVisit.code} · STT ${createdVisit.queueNumber} · ${formatDateVN(createdVisit.date)} ${createdVisit.time}`,
+        description: `${createdVisit.code} · STT ${createdVisit.queueNumber} · ${formatDateVN(createdVisit.date)} ${createdVisit.time} · ${doctorLabel(createdVisit.doctorId)}${room ? ` · ${room.name}` : ''}`,
         tone: 'success',
       })
       onSaved(createdVisit, targetStatus, opts)

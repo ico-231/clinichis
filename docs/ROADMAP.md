@@ -210,7 +210,7 @@ Giữ nguyên nghiệp vụ, trường và luồng của 1.0; chỉ thay lớp n
     (đơn mẫu mới "Ho, sổ mũi do virus"); đơn mẫu viêm họng do liên cầu 10 ngày; dữ liệu lưu hỏng được sao lưu trước khi nạp mẫu.
   - **Câu chữ:** bỏ chữ nội bộ "chưa có ảnh tham chiếu…" trên giao diện; lịch nghỉ không còn hứa "tự huỷ lịch đã đặt"; Xóa→Xoá, SINH HÓA→SINH HOÁ.
   - Tổng 139 test Vitest + 12 test E2E; bộ dò impeccable 0 phát hiện.
-  - **Chưa làm (cần người dùng quyết):** gán bác sĩ theo dịch vụ hay rút còn 1 bác sĩ; ~~mã phiếu thu trùng dạng mã khám (đối chiếu ảnh 042)~~ (P12: giữ nguyên);
+  - **Chưa làm (cần người dùng quyết):** ~~gán bác sĩ theo dịch vụ hay rút còn 1 bác sĩ~~ (Q9: chia đều); ~~mã phiếu thu trùng dạng mã khám (đối chiếu ảnh 042)~~ (P12: giữ nguyên);
     danh mục địa giới cũ/mới lẫn lộn; quy tắc huỷ lượt "Đang khám" và hoàn tiền theo dòng CLS; cảnh báo bé đã có lượt mở trong ngày,
     giới hạn ngày khám ở form tiếp nhận; ô Dị ứng ở form tiếp nhận; không ghi đè hồ sơ (tên IN HOA) khi nhận bệnh cũ; khoảng tham chiếu XN theo tuổi.
 - [x] P12. `[CC]` (03/12) Rà tài liệu theo code/git và chốt mã phiếu thu:
@@ -273,3 +273,8 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   chung — bản demo mặc định `DEMO1` — + 7 ký tự + "-c"), lưu giờ / người liên thông; chặn khi lượt đã huỷ, đơn chưa có thuốc, chưa khai mã
   cơ sở hoặc đơn thiếu mục bắt buộc; sửa đơn sau khi liên thông thì báo và đổi nút thành "Liên thông lại"; mã in trên đơn thuốc khi còn khớp.
   Không gọi máy chủ thật, không đổi `STATE_VERSION` (thêm trường tuỳ chọn `exam.prescriptionLink`). 216 Vitest + 38 E2E.
+- [x] Q9. `[CC]` (04/12) Giao bác sĩ khi tiếp nhận — người dùng chọn (a) chia đều (trước đây form Tiếp nhận luôn gán bác sĩ đầu tiên):
+  lượt mới vào bác sĩ hợp công khám (Khám hô hấp nhi / Khám dinh dưỡng / Tư vấn tiêm chủng → bác sĩ chuyên khoa đó; công khám khác →
+  bác sĩ Nhi tổng quát) đang có ít lượt chưa khám xong nhất trong ngày khám (bằng nhau → ít lượt trong ngày hơn → thứ tự danh mục; không
+  tính lượt huỷ, lượt chỉ làm CLS). Phòng = phòng mặc định của bác sĩ. Thông báo sau khi đăng ký ghi bác sĩ + phòng. Bảng công khám →
+  chuyên khoa dùng chung với dữ liệu mẫu (`store/doctorAssign.ts`). Form không thêm ô (ảnh 011 không có ô bác sĩ / phòng). 223 Vitest + 38 E2E.
