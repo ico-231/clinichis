@@ -119,6 +119,35 @@ export function unpaidReportLines(visit: Visit): ReceiptLine[] {
   return credit > 0 ? [...lines, { kind: 'consultation', refId: 'prepaid', name: 'Đã tạm thu trước', unit: '', quantity: 1, unitPrice: -credit, discount: 0 }] : lines
 }
 
+type UnpaidItem = { visit: Pick<Visit, 'date' | 'doctorId'>; patient: Pick<Patient, 'id'>; line: ReceiptLine }
+
+/**
+ * Nhóm các dòng chưa thu theo Ngày › Bác sĩ › Người bệnh (ảnh 142). Ngày mới nhất lên trước; mỗi cấp có tổng tiền và
+ * số người bệnh (một bé có hai lượt cùng ngày, cùng bác sĩ vẫn là một nhóm).
+ */
+export function groupUnpaid<T extends UnpaidItem>(items: readonly T[]) {
+  const sum = (list: readonly T[]) => list.reduce((s, x) => s + x.line.unitPrice * x.line.quantity, 0)
+  const people = (list: readonly T[]) => new Set(list.map((x) => x.patient.id)).size
+  const groupBy = (list: readonly T[], key: (x: T) => string) => {
+    const m = new Map<string, T[]>()
+    list.forEach((x) => m.set(key(x), [...(m.get(key(x)) ?? []), x]))
+    return [...m.entries()]
+  }
+  return groupBy(items, (x) => x.visit.date)
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([date, dayItems]) => ({
+      date,
+      total: sum(dayItems),
+      patients: people(dayItems),
+      doctors: groupBy(dayItems, (x) => x.visit.doctorId).map(([doctorId, docItems]) => ({
+        doctorId,
+        total: sum(docItems),
+        patients: people(docItems),
+        byPatient: groupBy(docItems, (x) => x.patient.id).map(([, list]) => ({ patient: list[0].patient as T['patient'], total: sum(list), items: list })),
+      })),
+    }))
+}
+
 export const netOf = (e: RevenueEntry) => (e.kind === 'payment' ? e.amount : -e.amount)
 
 export type AgeGroup = 'newborn' | 'child' | 'teen' | 'adult' | 'senior'

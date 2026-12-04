@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { netOf, revenueEntries, unpaidReportLines } from './reportData'
+import { groupUnpaid, netOf, revenueEntries, unpaidReportLines } from './reportData'
 import type { Visit } from '@/store/types'
 
 const visit = (payments: Visit['payments'], consultationFee?: number) => ({ id: 'v1', payments, consultationFee }) as Visit
@@ -102,5 +102,23 @@ describe('Dịch vụ chưa thu', () => {
   it('lượt đã thu đủ: không có dòng nào', () => {
     const v = { id: 'v2', serviceId: 's1', consultationFee: 150_000, fee: 150_000, paymentStatus: 'paid', paraclinicalOrders: [], payments: [{ id: 'p', kind: 'payment', amount: 150_000, method: 'cash', at }] } as unknown as Visit
     expect(unpaidReportLines(v)).toEqual([])
+  })
+})
+
+describe('groupUnpaid — Ngày › Bác sĩ › Người bệnh (ảnh 142)', () => {
+  const line = (unitPrice: number, quantity = 1) => ({ kind: 'consultation', refId: 'x', name: 'Khám', unit: 'Lượt', unitPrice, quantity, discount: 0 }) as const
+  const it_ = (date: string, doctorId: string, pid: string, price: number) => ({ visit: { date, doctorId }, patient: { id: pid }, line: line(price) })
+  it('ngày mới nhất trước; tổng tiền và số người bệnh từng cấp; hai lượt cùng bé gộp một nhóm', () => {
+    const g = groupUnpaid([
+      it_('2026-12-03', 'd1', 'p1', 100_000),
+      it_('2026-12-04', 'd1', 'p1', 150_000),
+      it_('2026-12-04', 'd1', 'p1', 50_000),
+      it_('2026-12-04', 'd1', 'p2', 80_000),
+      it_('2026-12-04', 'd2', 'p3', 20_000),
+    ])
+    expect(g.map((d) => d.date)).toEqual(['2026-12-04', '2026-12-03'])
+    expect(g[0]).toMatchObject({ total: 300_000, patients: 3 })
+    expect(g[0].doctors.map((d) => [d.doctorId, d.total, d.patients])).toEqual([['d1', 280_000, 2], ['d2', 20_000, 1]])
+    expect(g[0].doctors[0].byPatient.map((p) => [p.patient.id, p.total, p.items.length])).toEqual([['p1', 200_000, 2], ['p2', 80_000, 1]])
   })
 })

@@ -433,3 +433,8 @@ Nguồn: mục "Chờ tôi quyết", người dùng chốt 04/12: Q-1 (a), Q-2 (
   người thân: có nhập thì cần họ tên, SĐT 10 số; dưới 16 tuổi bắt buộc) — ngăn Người bệnh và form Tiếp nhận cùng gọi; lỗi hiện dưới đúng ô,
   ô "Họ và tên" người thân có dấu * khi bé dưới 16 tuổi; thứ tự lỗi theo thứ tự ô (thông báo nổi nói đúng ô con trỏ tới). Người lớn không
   bắt người thân (giữ hướng "nhi là chính, không chặn người lớn"). +4 Vitest, +1 E2E; 3 ca E2E cũ tạo bé không người thân → thêm người thân.
+- [x] **7-02 (Q-3). Báo cáo "Dịch vụ chưa thu" nhóm theo ảnh 142.** Trước: Ngày › Bác sĩ, tên người bệnh ghép vào từng dòng dịch vụ.
+  `reports/reportData.ts`, `reports/ReportsPage.tsx`. Lợi: TN, QL. _Đã sửa:_ hàm `groupUnpaid` nhóm 3 cấp Ngày › Bác sĩ › **Người bệnh
+  (mã)**, mỗi cấp có tổng tiền, cấp Ngày và Bác sĩ ghi số người bệnh trong ngoặc như ảnh; số thứ tự dịch vụ đếm lại trong từng người bệnh;
+  dòng cuối "Tổng cộng N người bệnh"; tệp tải về theo cùng thứ tự. +1 Vitest. Thử tay: 28/11–04/12 có 6 ngày, 9 người bệnh, tổng 1.580.000
+  = cộng 6 dòng ngày.

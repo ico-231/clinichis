@@ -23,7 +23,7 @@ import { downloadText } from '@/lib/csv'
 import { cn } from '@/lib/cn'
 import { ReceiptModal } from '../billing/ReceiptModal'
 import { LegendRow } from '../dashboard/DashboardPage'
-import { AGE_GROUP_LABEL, ageGroupOf, countBy, localDate, dailyAttendance, inRange, isAttended, netOf, pctChange, previousRange, revenueEntries, unpaidReportLines, type AgeGroup } from './reportData'
+import { AGE_GROUP_LABEL, ageGroupOf, countBy, localDate, dailyAttendance, groupUnpaid, inRange, isAttended, netOf, pctChange, previousRange, revenueEntries, unpaidReportLines, type AgeGroup } from './reportData'
 import { useExport } from './useExport'
 import type { PaymentMethod } from '@/store/types'
 
@@ -503,15 +503,16 @@ function UnpaidReport() {
   const [from, setFrom] = useState(() => addDays(todayISO(), -6))
   const [to, setTo] = useState(todayISO)
   const [doctor, setDoctor] = useState('all')
-  const groups = useMemo(() => {
-    const items = rows
-      .filter(({ visit: v }) => isAttended(v) && inRange(v.date, from, to) && (doctor === 'all' || v.doctorId === doctor))
-      .flatMap(({ visit, patient }) => unpaidReportLines(visit).map((l) => ({ visit, patient, line: l })))
-    const byDate = new Map<string, typeof items>()
-    items.forEach((x) => byDate.set(x.visit.date, [...(byDate.get(x.visit.date) ?? []), x]))
-    return [...byDate.entries()].sort((a, b) => b[0].localeCompare(a[0]))
-  }, [rows, from, to, doctor])
-  const total = groups.reduce((s, [, l]) => s + l.reduce((a, x) => a + x.line.unitPrice * x.line.quantity, 0), 0)
+  const items = useMemo(
+    () =>
+      rows
+        .filter(({ visit: v }) => isAttended(v) && inRange(v.date, from, to) && (doctor === 'all' || v.doctorId === doctor))
+        .flatMap(({ visit, patient }) => unpaidReportLines(visit).map((l) => ({ visit, patient, line: l }))),
+    [rows, from, to, doctor],
+  )
+  const groups = useMemo(() => groupUnpaid(items), [items])
+  const total = groups.reduce((s, d) => s + d.total, 0)
+  const patientCount = new Set(items.map((x) => x.patient.id)).size
   return (
     <>
       <Toolbar>
@@ -526,8 +527,12 @@ function UnpaidReport() {
               rangeLabel: `${formatDateVN(from)} - ${formatDateVN(to)}`,
               filename: `dich-vu-chua-thu-${from}-${to}`,
               header: ['Ngày', 'Bác sĩ', 'Người bệnh', 'Mã NB', 'Dịch vụ', 'ĐVT', 'Đơn giá', 'Số lượng', 'Thành tiền'],
-              rows: groups.flatMap(([date, list]) =>
-                list.map((x) => [formatDateVN(date), doctorLabel(x.visit.doctorId), x.patient.fullName, x.patient.code, x.line.name, x.line.unit, x.line.unitPrice, x.line.quantity, x.line.unitPrice * x.line.quantity]),
+              rows: groups.flatMap((d) =>
+                d.doctors.flatMap((doc) =>
+                  doc.byPatient.flatMap((p) =>
+                    p.items.map((x) => [formatDateVN(d.date), doctorLabel(doc.doctorId), x.patient.fullName, x.patient.code, x.line.name, x.line.unit, x.line.unitPrice, x.line.quantity, x.line.unitPrice * x.line.quantity]),
+                  ),
+                ),
               ),
             })
           }
@@ -541,49 +546,50 @@ function UnpaidReport() {
             </td>
           </tr>
         )}
-        {groups.map(([date, list]) => {
-          const byDoctor = new Map<string, typeof list>()
-          list.forEach((x) => byDoctor.set(x.visit.doctorId, [...(byDoctor.get(x.visit.doctorId) ?? []), x]))
-          return (
-            <FragmentRows key={date}>
-              <tr className="bg-inverse font-semibold text-on-inverse">
-                <td className="px-3 py-2" colSpan={5}>
-                  – NGÀY: {formatDateVN(date)} ({new Set(list.map((x) => x.patient.id)).size})
-                </td>
-                <td className="px-3 py-2 text-right tabular-nums">{formatNumber(list.reduce((s, x) => s + x.line.unitPrice * x.line.quantity, 0))}</td>
-              </tr>
-              {[...byDoctor.entries()].map(([did, dl]) => (
-                <FragmentRows key={did}>
-                  <tr className="bg-subtle font-semibold text-ink">
-                    <td className="px-3 py-2 pl-6" colSpan={5}>
-                      – BÁC SĨ: {doctorLabel(did).toUpperCase()}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatNumber(dl.reduce((s, x) => s + x.line.unitPrice * x.line.quantity, 0))}</td>
-                  </tr>
-                  {dl.map((x, i) => (
-                    <tr key={`${x.visit.id}${x.line.refId}`} className="transition-colors hover:bg-brand-wash">
-                      <td className={cn(td, 'text-ink-3 tabular-nums')}>{i + 1}</td>
-                      <td className={td}>
-                        <span className="font-medium text-ink">{x.line.name}</span>
-                        <span className="ml-1 text-xs text-ink-3">
-                          · {x.patient.fullName} ({x.patient.code})
-                        </span>
+        {groups.map((d) => (
+          <FragmentRows key={d.date}>
+            <tr className="bg-inverse font-semibold text-on-inverse">
+              <td className="px-3 py-2" colSpan={5}>
+                – NGÀY: {formatDateVN(d.date)} ({d.patients})
+              </td>
+              <td className="px-3 py-2 text-right tabular-nums">{formatNumber(d.total)}</td>
+            </tr>
+            {d.doctors.map((doc) => (
+              <FragmentRows key={doc.doctorId}>
+                <tr className="bg-subtle font-semibold text-ink">
+                  <td className="px-3 py-2 pl-6" colSpan={5}>
+                    – BÁC SĨ: {doctorLabel(doc.doctorId).toUpperCase()} ({doc.patients})
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">{formatNumber(doc.total)}</td>
+                </tr>
+                {doc.byPatient.map((p) => (
+                  <FragmentRows key={p.patient.id}>
+                    <tr className="bg-canvas font-semibold text-ink">
+                      <td className="px-3 py-2 pl-9" colSpan={5}>
+                        – NGƯỜI BỆNH: {p.patient.fullName.toLocaleUpperCase('vi')} ({p.patient.code})
                       </td>
-                      <td className={cn(td, 'text-ink-2')}>{x.line.unit}</td>
-                      <td className={tdR}>{formatNumber(x.line.unitPrice)}</td>
-                      <td className={tdR}>{x.line.quantity}</td>
-                      <td className={cn(tdR, 'font-medium text-ink')}>{formatNumber(x.line.unitPrice * x.line.quantity)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{formatNumber(p.total)}</td>
                     </tr>
-                  ))}
-                </FragmentRows>
-              ))}
-            </FragmentRows>
-          )
-        })}
+                    {p.items.map((x, i) => (
+                      <tr key={`${x.visit.id}${x.line.refId}`} className="transition-colors hover:bg-brand-wash">
+                        <td className={cn(td, 'text-ink-3 tabular-nums')}>{i + 1}</td>
+                        <td className={cn(td, 'font-medium text-ink')}>{x.line.name}</td>
+                        <td className={cn(td, 'text-ink-2')}>{x.line.unit}</td>
+                        <td className={tdR}>{formatNumber(x.line.unitPrice)}</td>
+                        <td className={tdR}>{x.line.quantity}</td>
+                        <td className={cn(tdR, 'font-medium text-ink')}>{formatNumber(x.line.unitPrice * x.line.quantity)}</td>
+                      </tr>
+                    ))}
+                  </FragmentRows>
+                ))}
+              </FragmentRows>
+            ))}
+          </FragmentRows>
+        ))}
         {groups.length > 0 && (
           <tr className="font-semibold">
             <td className={td} colSpan={5}>
-              Tổng cộng {new Set(groups.flatMap(([, l]) => l.map((x) => x.patient.id))).size} người bệnh
+              Tổng cộng {patientCount} người bệnh
             </td>
             <td className={tdR}>{formatNumber(total)}</td>
           </tr>
