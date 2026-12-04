@@ -31,3 +31,30 @@ test('vai trò: mặc định Quản trị viên; đổi sang Lễ tân thì men
   await expect(page.getByRole('button', { name: /^Tài khoản:/ })).toContainText('Bác sĩ')
   expect(errors).toEqual([])
 })
+
+test('vai trò Lễ tân: không có nút dẫn sang màn ngoài vai trò (Khám bệnh, Hệ thống)', async ({ page }) => {
+  const errors = trackErrors(page)
+  await page.goto('/')
+  const account = page.getByRole('button', { name: /^Tài khoản:/ })
+  await account.click()
+  await page.getByRole('menuitem', { name: 'Đổi vai trò' }).click()
+  await page.getByRole('dialog', { name: 'Đổi vai trò' }).getByRole('button', { name: /^Lễ tân/ }).click()
+  await expect(account).toContainText('Lễ tân')
+
+  // Form tiếp nhận: lễ tân chỉ đăng ký, không có "Khám bệnh" (vào màn khám ngay)
+  await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+  await expect(page.getByRole('button', { name: 'Đăng ký khám', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Khám bệnh', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Danh sách lễ tân' }).click()
+
+  // Bảng điều phối: cột Đang khám không có "Mở màn khám"
+  await page.getByRole('button', { name: 'Bảng điều phối' }).click()
+  await expect(page.getByRole('button', { name: 'Gọi vào khám' }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mở màn khám' })).toHaveCount(0)
+
+  // Tổng quan: mục "Thiết lập thông tin phòng khám" (màn Hệ thống) không bấm được
+  await page.getByRole('navigation', { name: 'Menu chính' }).getByRole('button', { name: 'Tổng quan' }).click()
+  await expect(page.getByRole('button', { name: 'Thiết lập thông tin phòng khám' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Thiết lập lịch làm việc' })).toBeEnabled()
+  expect(errors).toEqual([])
+})

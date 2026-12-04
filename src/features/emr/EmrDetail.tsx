@@ -8,6 +8,7 @@ import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { GENDER_LABEL } from '@/store/catalog'
+import { formatDecimal } from '@/lib/format'
 import { formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import { useControlLabel } from '@/lib/useControlLabel'
@@ -431,10 +432,10 @@ function VitalsLine({ visit }: { visit: Visit }) {
   const v = visit.vitals ?? {}
   const items: [string, string | undefined, string][] = [
     ['Mạch', v.pulse, 'lần/phút'],
-    ['Nhiệt độ', v.temperatureC, '°C'],
+    ['Nhiệt độ', formatDecimal(v.temperatureC), '°C'],
     ['Huyết áp', v.bpSystolic ? `${v.bpSystolic}/${v.bpDiastolic ?? ''}` : '', 'mmHg'],
     ['Nhịp thở', v.respiratoryRate, 'lần/phút'],
-    ['Cân nặng', v.weightKg, 'kg'],
+    ['Cân nặng', formatDecimal(v.weightKg), 'kg'],
   ]
   return (
     <div className="grid grid-cols-5 gap-2">

@@ -12,7 +12,7 @@ import { canCancelVisit } from '@/store/storeLogic'
 import { refundableLines } from '@/store/billing'
 import { CATEGORY_LABEL, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL, RELATION_LABEL, roomById, serviceById, SOURCE_LABEL } from '@/store/catalog'
 import { ageLabel, formatDateTimeVN, formatDateVN, localDateOf } from '@/lib/date'
-import { formatMoney, formatPhone } from '@/lib/format'
+import { formatDecimal, formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { PatientFormDrawer } from '@/features/patients/PatientFormDrawer'
 import { NEXT_STEP, STEP_LABEL } from './visitFlow'
@@ -20,6 +20,7 @@ import { CheckInTicket } from '@/components/clinic/CheckInTicket'
 import { RefundVisitModal } from './PaymentModals'
 import type { Visit } from '@/store/types'
 import { AddressText } from '@/features/patients/AddressPicker'
+import { useCanAccess } from '@/store/roles'
 
 type Tab = 'visit' | 'patient' | 'payment' | 'history'
 
@@ -39,6 +40,7 @@ export function VisitDetailDrawer(props: Props) {
 function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props & { visitId: string }) {
   const { visits, patients } = useClinicState()
   const { setVisitStatus, openExam } = useClinicActions()
+  const canExam = useCanAccess('examination')
   const toast = useToast()
   const [tab, setTab] = useState<Tab>('visit')
   const [ticketOpen, setTicketOpen] = useState(false)
@@ -114,7 +116,7 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
               {step.label}
             </Button>
           )}
-          {visit.status === 'in_progress' && (
+          {visit.status === 'in_progress' && canExam && (
             <Button size="sm" leftIcon={<Stethoscope className="h-3.5 w-3.5" />} onClick={() => openExam(visit.id)}>
               Mở màn khám
             </Button>
@@ -251,10 +253,10 @@ function VisitTab({ visit }: { visit: Visit }) {
         <div className="rounded-lg border border-line p-3">
           <p className="mb-2 text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">Chỉ số sinh hiệu</p>
           <div className="grid grid-cols-4 gap-2 text-[12.5px]">
-            {vt?.heightCm && <div><span className="text-ink-4">Cao:</span> <span className="font-medium">{vt.heightCm} cm</span></div>}
-            {vt?.weightKg && <div><span className="text-ink-4">Nặng:</span> <span className="font-medium">{vt.weightKg} kg</span></div>}
-            {vt?.bmi && <div><span className="text-ink-4">BMI:</span> <span className="font-medium">{vt.bmi} kg/m²</span></div>}
-            {vt?.temperatureC && <div><span className="text-ink-4">Nhiệt độ:</span> <span className="font-medium">{vt.temperatureC} °C</span></div>}
+            {vt?.heightCm && <div><span className="text-ink-4">Cao:</span> <span className="font-medium">{formatDecimal(vt.heightCm)} cm</span></div>}
+            {vt?.weightKg && <div><span className="text-ink-4">Nặng:</span> <span className="font-medium">{formatDecimal(vt.weightKg)} kg</span></div>}
+            {vt?.bmi && <div><span className="text-ink-4">BMI:</span> <span className="font-medium">{formatDecimal(vt.bmi)} kg/m²</span></div>}
+            {vt?.temperatureC && <div><span className="text-ink-4">Nhiệt độ:</span> <span className="font-medium">{formatDecimal(vt.temperatureC)} °C</span></div>}
             {(vt?.bpSystolic || vt?.bpDiastolic) && (
               <div><span className="text-ink-4">HA:</span> <span className="font-medium">{vt.bpSystolic || '—'}/{vt.bpDiastolic || '—'} mmHg</span></div>
             )}

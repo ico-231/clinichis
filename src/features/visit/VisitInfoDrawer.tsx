@@ -11,7 +11,7 @@ import { isLinePaid, receiptsOf } from '@/store/billing'
 import { CATEGORY_LABEL, GENDER_LABEL, PAYMENT_STATUS, RELATION_LABEL, VISIT_STATUS } from '@/store/catalog'
 import { formatDiagnosis } from '@/store/icd10'
 import { formatDateTimeVN, formatDateVN, formatTimeRange } from '@/lib/date'
-import { formatMoney, formatNumber, formatPhone } from '@/lib/format'
+import { formatDecimal, formatMoney, formatNumber, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { PrescriptionDoc, PrintPreviewModal } from '../examination/PrintDocs'
 import { draftFromVisit, rxMissing } from '../examination/examDraft'
@@ -133,14 +133,14 @@ function InfoTab({ visit, patient }: { visit: Visit; patient: Patient }) {
       </div>
 
       <Block icon={<HeartPulse className="h-4 w-4" />} title="Chỉ số sinh hiệu">
-        <Field label="Chiều cao (cm)">{dash(v.heightCm)}</Field>
-        <Field label="Cân nặng (kg)">{dash(v.weightKg)}</Field>
-        <Field label="Nhiệt độ (°C)">{dash(v.temperatureC)}</Field>
+        <Field label="Chiều cao (cm)">{dash(formatDecimal(v.heightCm))}</Field>
+        <Field label="Cân nặng (kg)">{dash(formatDecimal(v.weightKg))}</Field>
+        <Field label="Nhiệt độ (°C)">{dash(formatDecimal(v.temperatureC))}</Field>
         <Field label="Huyết áp (mmHg)">{`${v.bpSystolic || '--'}/${v.bpDiastolic || '--'}`}</Field>
         <Field label="Mạch (lần/phút)">{dash(v.pulse)}</Field>
         <Field label="Nhịp thở (lần/phút)">{dash(v.respiratoryRate)}</Field>
         <Field label="SpO2 (%)">{dash(v.spo2)}</Field>
-        <Field label="BMI (kg/m²)">{dash(v.bmi)}</Field>
+        <Field label="BMI (kg/m²)">{dash(formatDecimal(v.bmi))}</Field>
       </Block>
 
       <Block icon={<Users className="h-4 w-4" />} title="Người thân">

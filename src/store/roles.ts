@@ -81,3 +81,9 @@ const subscribe = (l: () => void) => {
 }
 
 export const useRole = () => useSyncExternalStore(subscribe, () => current, () => 'admin' as Role | null)
+
+/** Vai trò đang chọn mở được màn này không — để ẩn nút chuyển sang màn không thuộc vai trò (vd. Lễ tân không có "Mở màn khám") */
+export function useCanAccess(route: RouteKey): boolean {
+  const role = useRole()
+  return role !== null && canAccess(role, route)
+}

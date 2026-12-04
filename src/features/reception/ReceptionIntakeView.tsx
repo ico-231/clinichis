@@ -36,13 +36,14 @@ import { AddressCells, AddressModeToggle, AddressSuggestion } from '@/features/p
 import { doctorLabel, PAYMENT_METHOD_LABEL, RELATION_LABEL, roomById, SERVICES, serviceById, toOptions, VISIT_STATUS } from '@/store/catalog'
 import { pickDoctor } from '@/store/doctorAssign'
 import { addMinutesToTime, ageInYears, formatDateVN, nowTime, pad, todayISO } from '@/lib/date'
-import { formatMoney, formatPhone, normalizeText } from '@/lib/format'
+import { formatDecimal, formatMoney, formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { CostSummary } from '@/components/clinic/CostSummary'
 import { TimeInput } from '@/components/ui/TimeInput'
 import { ParaclinicalOrderModal } from './ParaclinicalOrderModal'
 import { findOpenVisit } from './visitFlow'
 import { patientChanges } from './intakePatch'
+import { useCanAccess } from '@/store/roles'
 import {
   CardSectionHeader,
   FieldLabel,
@@ -222,6 +223,8 @@ function buildPatientInput(pForm: PatientFormState, rForm: RelativeFormState): P
 export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntakeViewProps) {
   const { patients, visits, schedules } = useClinicState()
   const { registerNewPatient, registerVisit, setNavigationGuard, forceNavigate } = useClinicActions()
+  /** Nút "Khám bệnh" (đăng ký rồi vào khám ngay) chỉ cho vai trò mở được màn Khám bệnh */
+  const canExam = useCanAccess('examination')
   const toast = useToast()
 
   const initialExisting = init.patientId ? patients.find((p) => p.id === init.patientId) : undefined
@@ -997,7 +1000,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 value={vitals.spo2 ?? ''}
                 onChange={(spo2) => updateVitals({ spo2 })}
               />
-              <VitalUnderlineInput label="BMI" unit="kg/m²" value={vitals.bmi ?? ''} readOnly />
+              <VitalUnderlineInput label="BMI" unit="kg/m²" value={formatDecimal(vitals.bmi)} readOnly />
             </div>
           </section>
         </div>
@@ -1173,13 +1176,15 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
             <span>In phiếu tiếp nhận</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => handleSubmit('in_progress')}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-3.5 text-[13px] font-semibold text-white shadow-xs transition hover:bg-brand-strong"
-          >
-            <span>Khám bệnh</span>
-          </button>
+          {canExam && (
+            <button
+              type="button"
+              onClick={() => handleSubmit('in_progress')}
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-3.5 text-[13px] font-semibold text-white shadow-xs transition hover:bg-brand-strong"
+            >
+              <span>Khám bệnh</span>
+            </button>
+          )}
 
           <button
             type="button"

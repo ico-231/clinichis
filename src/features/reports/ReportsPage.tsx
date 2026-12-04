@@ -18,7 +18,7 @@ import { DOCTORS, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL } from '@/stor
 import { clsCharge, receiptRefund } from '@/store/billing'
 import { ICD10 } from '@/store/icd10'
 import { addDays, ageInYears, formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
-import { formatMoney, formatNumber, formatPhone, normalizeText } from '@/lib/format'
+import { formatDecimal, formatMoney, formatNumber, formatPhone, normalizeText } from '@/lib/format'
 import { downloadText } from '@/lib/csv'
 import { cn } from '@/lib/cn'
 import { ReceiptModal } from '../billing/ReceiptModal'
@@ -263,7 +263,7 @@ function OverviewReport() {
             <div>
               <p className="text-ink-3">Số lần khám trung bình</p>
               <p className="text-[18px] font-bold text-ink tabular-nums">
-                {d.avgVisits.toFixed(2)} <span className="text-[12px] font-medium text-brand-ink">lần/người bệnh</span>
+                {formatDecimal(d.avgVisits.toFixed(2))} <span className="text-[12px] font-medium text-brand-ink">lần/người bệnh</span>
               </p>
               {change(d.avgVisits, d.prevAvgVisits)}
             </div>

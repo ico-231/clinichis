@@ -5,6 +5,7 @@ import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import type { VisitRow } from '@/store/selectors'
 import type { VisitStatus } from '@/store/types'
+import { useCanAccess } from '@/store/roles'
 
 interface ReceptionBoardProps {
   rows: VisitRow[]
@@ -31,6 +32,8 @@ const BOARD_COLUMNS: {
 /** Bảng điều phối 4 cột theo trạng thái khám (giao diện 6C) */
 export function ReceptionBoard({ rows, onOpen, onChangeStatus, onPay, onOpenExam }: ReceptionBoardProps) {
   const cancelledRows = rows.filter((r) => r.visit.status === 'cancelled')
+  /** Lễ tân / Thu ngân không vào màn Khám bệnh ⇒ cột Đang khám không có nút "Mở màn khám" */
+  const canExam = useCanAccess('examination')
 
   return (
     <div className="space-y-3">
@@ -109,7 +112,7 @@ export function ReceptionBoard({ rows, onOpen, onChangeStatus, onPay, onOpenExam
                             </span>
                           )}
                         </div>
-                        {col.actionLabel && (
+                        {col.actionLabel && (col.nextStatus || canExam) && (
                           <button
                             type="button"
                             onClick={(e) => {

@@ -324,3 +324,15 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   Bản ghi sau thắng (không khoá theo bản ghi). `npm run dev` có API giả lập trong bộ nhớ (mã `demo-local`, plugin trong `vite.config.ts`).
   Migration `0004_old_address.sql` thêm cột `patients.old_address` để lưu địa chỉ cũ (Q11), đã chạy trên Supabase 05/12. Files: `server/{sync,routes/sync}.ts`,
   `src/store/{dataSource,serverSync,syncContext}.ts`, `components/layout/ServerData.tsx`. 257 Vitest + 41 E2E.
+
+## Giai đoạn R — Vòng hoàn thiện sau 05/12 (phiên con `[CC]`, người dùng giao tự quyết, push sau mỗi vòng)
+
+> Mỗi vòng rà theo một góc chưa rà kỹ, sửa lỗi thật trong phạm vi đã chốt (không thêm màn / trường). Dừng khi hai vòng liên tiếp không còn lỗi.
+
+- [x] R1. `[CC]` (05/12) Góc rà: **vai trò (Q16) + Thu ngân**. Lỗi tìm thấy và đã sửa:
+  - Lễ tân / Thu ngân vẫn thấy nút dẫn sang màn không thuộc vai trò rồi gặp trang "không thuộc vai trò": nút "Khám bệnh" ở form tiếp nhận,
+    "Mở màn khám" ở bảng điều phối và ngăn chi tiết lượt, thông báo "Có kết quả CLS" / mục "Thiết lập thông tin phòng khám" ở Tổng quan.
+    Nay ẩn nút / mục không bấm được theo vai trò (`useCanAccess` trong `store/roles.ts`); thông báo của màn khác chỉ đánh dấu đã đọc.
+  - Số thập phân trên giao diện còn dấu chấm (bản in đã sửa ở Q14): sinh hiệu ở ngăn chi tiết lượt / thông tin lượt / bệnh án, BMI tự tính,
+    "Số lần khám trung bình" ở Báo cáo tổng quan, dung lượng tệp ("2,5 MB"). Nay dấu phẩy (`formatDecimal`). Ô nhập vẫn nhận cả hai dấu.
+  - Thêm test: Vitest định dạng số (258), E2E vai trò Lễ tân không có nút sang màn ngoài vai trò (42).

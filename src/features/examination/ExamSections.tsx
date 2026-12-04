@@ -7,7 +7,7 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { Select } from '@/components/ui/Select'
 import { GENDER_LABEL, SERVICES } from '@/store/catalog'
 import { addDays, formatDateTimeVN, formatDateVN, parseISODate } from '@/lib/date'
-import { formatMoney, formatPhone } from '@/lib/format'
+import { formatDecimal, formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { PatientFormDrawer } from '../patients/PatientFormDrawer'
 import { computeBmi, type ExamDraft } from './examDraft'
@@ -253,7 +253,7 @@ export function ClinicalSections({ draft, update, vitalErrors }: { draft: ExamDr
           ))}
           <label className="block">
             <Label>BMI</Label>
-            <input value={draft.vitals.bmi} readOnly placeholder="kg/m²" className={cn(boxInput, 'h-9 bg-canvas tabular-nums')} />
+            <input value={formatDecimal(draft.vitals.bmi)} readOnly placeholder="kg/m²" className={cn(boxInput, 'h-9 bg-canvas tabular-nums')} />
           </label>
         </div>
       </Section>

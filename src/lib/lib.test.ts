@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { toCsv } from './csv'
 import { addDays, addMinutesToTime, ageInYears, ageLabel, formatDateVN, isoToTyped, isUnder72Months, localDateOf, readTypedDate } from './date'
-import { formatMoney, formatPhone, initials, normalizeText } from './format'
-import { FILE_BUDGET_BYTES, overBudget, storedFileBytes } from './files'
+import { formatDecimal, formatMoney, formatPhone, initials, normalizeText } from './format'
+import { FILE_BUDGET_BYTES, formatBytes, overBudget, storedFileBytes } from './files'
 
 const BOM = '﻿'
 const body = (csv: string) => csv.slice(BOM.length).split('\r\n')
@@ -70,6 +70,15 @@ describe('định dạng', () => {
 
   it('tìm không dấu: bỏ dấu, đ -> d, chữ thường', () => {
     expect(normalizeText('  Đặng Thị Ánh ')).toBe('dang thi anh')
+  })
+
+  it('số thập phân hiển thị dấu phẩy (sinh hiệu, số lần khám trung bình, dung lượng tệp)', () => {
+    expect(formatDecimal('36.5')).toBe('36,5')
+    expect(formatDecimal('16,1')).toBe('16,1')
+    expect(formatDecimal(undefined)).toBe('')
+    expect(formatDecimal((6.888).toFixed(2))).toBe('6,89')
+    expect(formatBytes(2.5 * 1024 * 1024)).toBe('2,5 MB')
+    expect(formatBytes(300)).toBe('1 KB')
   })
 })
 

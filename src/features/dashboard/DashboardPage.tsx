@@ -11,6 +11,7 @@ import { formatMoney, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { dailyAttendance, inRange, isAttended, netOf, revenueEntries } from '../reports/reportData'
 import type { RouteKey } from '@/store/types'
+import { canAccess, useRole } from '@/store/roles'
 
 type Period = 'today' | '7d' | '30d'
 
@@ -97,6 +98,9 @@ function MixDonut({ nw, old, total }: { nw: number; old: number; total: number }
 export function DashboardPage() {
   const { visits, patients, schedules, clinicProfile } = useClinicState()
   const { navigate, setUI } = useClinicActions()
+  const role = useRole()
+  /** Thông báo / mục kích hoạt chỉ dẫn tới màn mà vai trò đang chọn mở được */
+  const reachable = (route?: RouteKey) => Boolean(route && role && canAccess(role, route))
   const toast = useToast()
   const [period, setPeriod] = useState<Period>('7d')
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
@@ -291,13 +295,15 @@ export function DashboardPage() {
                           type="button"
                           onClick={() => {
                             setReadIds((s) => new Set(s).add(n.id))
+                            // Màn không thuộc vai trò (vd. Thu ngân bấm "Có kết quả cận lâm sàng"): chỉ đánh dấu đã đọc
+                            if (!reachable(n.route)) return
                             if (n.route === 'examination') setUI({ examVisitId: null })
                             navigate(n.route)
                           }}
                           className="group flex w-full flex-col gap-0.5 py-2 text-left last:pb-0"
                         >
                           <div className="flex w-full items-center justify-between gap-1.5">
-                            <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold text-ink group-hover:text-brand-ink">
+                            <span className={cn('flex min-w-0 items-center gap-1.5 text-[13px] font-semibold text-ink', reachable(n.route) && 'group-hover:text-brand-ink')}>
                               {unread && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />}
                               <span className="truncate">{n.title}</span>
                             </span>
@@ -340,8 +346,8 @@ export function DashboardPage() {
                       <li key={c.label}>
                         <button
                           type="button"
-                          disabled={!c.route}
-                          onClick={() => c.route && navigate(c.route)}
+                          disabled={!reachable(c.route)}
+                          onClick={() => c.route && reachable(c.route) && navigate(c.route)}
                           className="flex w-full items-start gap-2 py-0.5 text-left text-[13.5px] leading-snug enabled:hover:text-brand-ink disabled:cursor-default"
                         >
                           {c.done ? (
