@@ -81,6 +81,19 @@ test.describe('Khám bệnh', () => {
     await main.getByRole('textbox', { name: 'Tìm theo tên thuốc, hoạt chất' }).fill('Para')
     await page.getByRole('option', { name: /Paracetamol 250mg/ }).click()
     await expect(main.getByRole('spinbutton', { name: 'Số lượng Paracetamol 250mg' })).toHaveValue('6')
+    // TT 26/2025: mỗi lần kê tối đa 30 ngày — chỉ nhắc, không chặn
+    const days = main.getByRole('spinbutton', { name: 'Số ngày dùng Paracetamol 250mg' })
+    await days.fill('35')
+    await expect(main.getByText('Quá 30 ngày / lần kê')).toBeVisible()
+    await days.fill('3')
+    await expect(main.getByText('Quá 30 ngày / lần kê')).toHaveCount(0)
+    // Đơn in: đường dùng + số lần / ngày, số lượng một chữ số có số 0 phía trước, hạn lĩnh thuốc 05 ngày
+    await main.getByRole('button', { name: 'In đơn thuốc' }).click()
+    const doc = page.locator('.print-area')
+    await expect(doc).toContainText('Uống, ngày 2 lần — Sáng: 1 Gói, Chiều: 1 Gói × 3 ngày')
+    await expect(doc).toContainText('06 Gói')
+    await expect(doc).toContainText('trong 05 ngày kể từ ngày kê đơn')
+    await page.getByRole('dialog', { name: 'Đơn thuốc' }).getByRole('button', { name: 'Đóng', exact: true }).last().click()
 
     await main.getByRole('button', { name: 'Hoàn thành' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Đã hoàn thành khám' })).toContainText('J02.9')

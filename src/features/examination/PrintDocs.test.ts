@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { PrescriptionDoc } from './PrintDocs'
-import { rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
+import { childRxMissing, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
 import type { Patient, PrescriptionItem, Visit } from '@/store/types'
 
 const item = (p: Partial<PrescriptionItem>): PrescriptionItem => ({
@@ -80,5 +80,18 @@ describe('Đơn thuốc in theo TT 26/2025/TT-BYT', () => {
     expect(t).toContain('(36 tuổi)')
     expect(t).toContain('Người giám hộ: Trần Thị Bình')
     expect(t).not.toContain('bố / mẹ')
+  })
+})
+
+describe('Nhắc khi kê đơn cho bé dưới 72 tháng', () => {
+  it('thiếu cân nặng / người thân thì nhắc, đủ thì không; người lớn không nhắc', () => {
+    expect(childRxMissing(child, visit.date, '13')).toEqual([])
+    expect(childRxMissing({ ...child, relative: undefined }, visit.date, ' ')).toEqual([
+      'cân nặng (nhập ở Chỉ số sinh hiệu)',
+      'họ tên bố / mẹ / người giám hộ (bổ sung ở hồ sơ người bệnh)',
+    ])
+    // hồ sơ cũ chỉ có guardianName (chưa có khối người thân) vẫn tính là có
+    expect(childRxMissing({ ...child, relative: undefined, guardianName: 'Lê Văn Cường' }, visit.date, '13')).toEqual([])
+    expect(childRxMissing({ ...child, dob: '2020-12-04', relative: undefined }, visit.date, '')).toEqual([])
   })
 })

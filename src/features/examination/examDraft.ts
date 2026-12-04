@@ -1,8 +1,8 @@
-import { addDays } from '@/lib/date'
+import { addDays, isUnder72Months } from '@/lib/date'
 import { serviceById } from '@/store/catalog'
 import { drugById } from '@/store/drugCatalog'
 import { clsCharge, isVoidOrder } from '@/store/billing'
-import type { PaymentRecord, Diagnosis, ExamRecord, ParaclinicalOrderItem, PrescriptionItem, VisitNote, Visit, VitalSigns } from '@/store/types'
+import type { PaymentRecord, Diagnosis, ExamRecord, ParaclinicalOrderItem, Patient, PrescriptionItem, VisitNote, Visit, VitalSigns } from '@/store/types'
 
 /** Bản nháp màn khám – chỉ ghi vào store khi bấm Lưu / Hoàn thành */
 export interface ExamDraft {
@@ -181,6 +181,21 @@ export function doseSummary(item: PrescriptionItem) {
 }
 
 export const formatDose = (n: number) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','))
+
+/** Mỗi lần kê tối đa 30 ngày (bệnh mạn tính ở Phụ lục VII được tới 90 ngày) — TT 26/2025/TT-BYT Điều 6 */
+export const RX_MAX_DAYS = 30
+
+/**
+ * Nhắc khi kê đơn cho bé dưới 72 tháng: đơn thuốc bắt buộc có cân nặng và họ tên bố / mẹ / người giám hộ (TT 26/2025 Điều 6).
+ * Chỉ nhắc, không chặn lưu / in.
+ */
+export function childRxMissing(patient: Pick<Patient, 'dob' | 'relative' | 'guardianName'>, visitDate: string, weightKg: string | undefined): string[] {
+  if (!isUnder72Months(patient.dob, visitDate)) return []
+  const out: string[] = []
+  if (!weightKg?.trim()) out.push('cân nặng (nhập ở Chỉ số sinh hiệu)')
+  if (!(patient.relative?.fullName || patient.guardianName)?.trim()) out.push('họ tên bố / mẹ / người giám hộ (bổ sung ở hồ sơ người bệnh)')
+  return out
+}
 
 /** Số lượng trên đơn in: một chữ số thì viết thêm số 0 phía trước ("06 Gói" — TT 26/2025/TT-BYT Điều 6) */
 export const rxQuantity = (n: number) => (Number.isInteger(n) && n >= 1 && n < 10 ? `0${n}` : formatDose(n))

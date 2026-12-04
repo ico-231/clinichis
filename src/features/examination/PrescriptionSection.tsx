@@ -13,9 +13,9 @@ import { normalizeText } from '@/lib/format'
 import { formatDateTimeVN } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import { Section, boxInput, type DraftUpdate } from './ExamSections'
-import { allergyTextFor, computeQuantity, type ExamDraft } from './examDraft'
+import { RX_MAX_DAYS, allergyTextFor, childRxMissing, computeQuantity, type ExamDraft } from './examDraft'
 import { TemplateManagerModal } from './TemplateManagerModal'
-import type { Drug, PrescriptionItem, PrescriptionTemplate } from '@/store/types'
+import type { Drug, Patient, PrescriptionItem, PrescriptionTemplate } from '@/store/types'
 
 interface Props {
   draft: ExamDraft
@@ -23,6 +23,9 @@ interface Props {
   sentAt?: string
   /** Tiền sử dị ứng trong hồ sơ người bệnh (cảnh báo cả khi phiếu khám chưa ghi) */
   patientAllergies?: string
+  /** Người bệnh + ngày khám: nhắc mục bắt buộc của đơn thuốc trẻ dưới 72 tháng */
+  patient: Pick<Patient, 'dob' | 'relative' | 'guardianName'>
+  visitDate: string
   onPrint: () => void
   onSend: () => void
 }
@@ -51,7 +54,7 @@ function itemFromDrug(d: Drug): PrescriptionItem {
 }
 
 /** Kê đơn thuốc (chỉ kê – không bán thuốc). Số lượng tự tính theo số ngày × liều. */
-export function PrescriptionSection({ draft, update, sentAt, patientAllergies, onPrint, onSend }: Props) {
+export function PrescriptionSection({ draft, update, sentAt, patientAllergies, patient, visitDate, onPrint, onSend }: Props) {
   const toast = useToast()
   const items = draft.prescription
   const searchRef = useRef<HTMLInputElement>(null)
@@ -60,6 +63,7 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, o
 
   const setItems = (next: PrescriptionItem[]) => update({ prescription: next })
   const allergyNote = allergyTextFor(draft, patientAllergies)
+  const childMissing = items.length ? childRxMissing(patient, visitDate, draft.vitals.weightKg) : []
   const patchItem = (id: string, patch: Partial<PrescriptionItem>) =>
     setItems(
       items.map((it) => {
@@ -129,6 +133,14 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, o
           </span>
         </p>
       )}
+      {childMissing.length > 0 && (
+        <p role="note" className="mb-2 flex items-start gap-1.5 rounded-md border border-warn-line bg-warn-tint px-2.5 py-1.5 text-[12.5px] text-warn-strong">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            <b>Bé dưới 72 tháng:</b> đơn thuốc phải ghi {childMissing.join(' và ')} — hiện chưa có.
+          </span>
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <TemplatePicker onPick={applyTemplate} />
         <DrugSearch inputRef={searchRef} onPick={addDrug} />
@@ -175,6 +187,11 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, o
                     {allergic && (
                       <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-danger-ink">
                         <AlertTriangle className="h-3 w-3 shrink-0" /> Trùng ghi chú dị ứng
+                      </p>
+                    )}
+                    {it.days > RX_MAX_DAYS && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-warn-strong" title="Mỗi lần kê tối đa 30 ngày; bệnh mạn tính được kê tới 90 ngày (TT 26/2025/TT-BYT)">
+                        <AlertTriangle className="h-3 w-3 shrink-0" /> Quá {RX_MAX_DAYS} ngày / lần kê
                       </p>
                     )}
                   </td>

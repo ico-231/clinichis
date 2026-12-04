@@ -352,6 +352,8 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
                 update={update}
                 sentAt={visit.exam?.prescriptionSentAt}
                 patientAllergies={patient.allergies}
+                patient={patient}
+                visitDate={draft.date}
                 onPrint={() => setPrintKind('prescription')}
                 onSend={() => setSendRxOpen(true)}
               />

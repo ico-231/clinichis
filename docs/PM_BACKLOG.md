@@ -329,9 +329,12 @@ TT 13 (cần hạ tầng máy chủ, lộ trình tới cuối 2026); không làm
   _Đã sửa:_ đơn in thêm "Số định danh / CCCD" (khi có); bé dưới 72 tháng ghi "63 tháng" và dòng "Họ tên bố / mẹ / người giám hộ" (thiếu thì
   "—"); dòng cách dùng "Uống, ngày 2 lần — Sáng: 1 Ống, Chiều: 1 Ống × 3 ngày" (đường dùng theo danh mục thuốc); số lượng "06 Ống"; chân đơn
   thêm "lĩnh thuốc trong 05 ngày". Bố cục giữ theo ảnh 029. Phiếu chỉ định không đổi. +6 test (dựng bản in thật bằng `renderToStaticMarkup`).
-- [ ] **5-02. Kê đơn không nhắc các điều kiện của đơn thuốc trẻ em.** Phòng khám Nhi: gần như mọi bé dưới 72 tháng, đơn bắt buộc có cân nặng
+- [x] **5-02. Kê đơn không nhắc các điều kiện của đơn thuốc trẻ em.** Phòng khám Nhi: gần như mọi bé dưới 72 tháng, đơn bắt buộc có cân nặng
   và họ tên bố / mẹ / người giám hộ, nhưng màn khám không nhắc khi thiếu (cân nặng còn là căn cứ tính liều); số ngày dùng nhập 60, 90 không
   có nhắc nào. `examination/PrescriptionSection.tsx`. Lợi: BS. Chỉ nhắc, không chặn.
+  _Đã sửa:_ phần Đơn thuốc có dòng nhắc vàng khi bé dưới 72 tháng đã có thuốc mà thiếu cân nặng / họ tên bố mẹ, người giám hộ (nói rõ
+  bổ sung ở đâu); dòng thuốc kê quá 30 ngày hiện "Quá 30 ngày / lần kê" (rê chuột xem lý do, bệnh mạn tính được 90 ngày). Không chặn lưu / in.
+  +1 test, E2E màn khám thêm bước nhập 35 ngày và kiểm bản in. Thử tay: Lê Gia Bảo (63 tháng, chưa có người thân) hiện nhắc; nhập 40 ngày hiện nhắc.
 - [ ] **5-03. Huỷ lượt: ngăn chi tiết cho huỷ lượt Đang khám, bảng (ảnh 019) thì không; huỷ lượt có CLS đã làm mặc định hoàn cả tiền CLS.**
   Huỷ một lượt bác sĩ đang khám làm mất dấu lượt khám (bác sĩ đã ghi), đúng ra bác sĩ Hoàn thành. Lượt đã thu + đã làm xét nghiệm, huỷ thì
   hộp thoại tích sẵn "Hoàn tiền" toàn bộ — mất tiền xét nghiệm đã làm. `reception/VisitDetailDrawer.tsx:49`, `store/storeLogic.ts` (`cancelVisit`),
