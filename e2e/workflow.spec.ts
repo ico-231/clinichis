@@ -158,6 +158,43 @@ test.describe('Lễ tân — lượt trùng', () => {
     await expect(rows).toHaveCount(2)
     expect(errors).toEqual([])
   })
+
+  test('nhận bệnh cũ: chỉ ghi mục đã sửa, họ tên trong hồ sơ không bị đổi sang IN HOA', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    // Một người bệnh mẫu có tên viết thường, chưa có lượt mở hôm nay (để không bị hỏi lượt trùng)
+    await page.waitForFunction(() => !!JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}').visits)
+    const target = await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+      const d = new Date()
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      const open = new Set(
+        s.visits.filter((v: { date: string; status: string }) => v.date === today && !['done', 'cancelled'].includes(v.status)).map((v: { patientId: string }) => v.patientId),
+      )
+      const p = s.patients.find((x: { id: string; fullName: string }) => x.fullName !== x.fullName.toLocaleUpperCase('vi') && !open.has(x.id))
+      return { id: p.id as string, fullName: p.fullName as string, phone: p.phone as string, address: p.address as string }
+    })
+    await page.locator('main').getByRole('button', { name: 'Thêm bệnh cũ' }).click()
+    const box = page.getByRole('dialog', { name: 'Tìm người bệnh cũ' })
+    await box.getByRole('textbox').fill(target.phone)
+    await box.getByRole('button', { name: new RegExp(target.fullName, 'i') }).first().click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0977000111')
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã cập nhật hồ sơ: điện thoại' })).toBeVisible()
+
+    // App ghi localStorage theo nhịp: chờ tới khi lưu xong
+    await expect
+      .poll(() =>
+        page.evaluate((id) => {
+          const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+          const p = s.patients.find((x: { id: string }) => x.id === id)
+          return { fullName: p.fullName as string, phone: p.phone as string, address: p.address as string }
+        }, target.id),
+      )
+      .toEqual({ fullName: target.fullName, phone: '0977000111', address: target.address })
+    expect(errors).toEqual([])
+  })
 })
 
 test.describe('Khám bệnh', () => {

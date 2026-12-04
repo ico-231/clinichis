@@ -137,9 +137,9 @@ báo cáo trong app thì tính thật.
 
 ## Chất lượng
 
-- Kiểm thử: 231 test Vitest (169 cho app, 62 cho API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
+- Kiểm thử: 236 test Vitest (174 cho app, 62 cho API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
   khám → chỉ định CLS → thu tiền → huỷ, hoàn tiền), và test cho từng API: kiểm dữ liệu, chuyển trạng thái, thu tiền,
-  phân trang Supabase, giờ VN. Thêm 39 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
+  phân trang Supabase, giờ VN. Thêm 40 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
   tiếp nhận (kiểm CCCD, mã BHYT, người thân, lượt trùng trong ngày, địa chỉ cũ), khám → chẩn đoán ICD → kê thuốc → hoàn thành, thu tiền
   và giảm giá, huỷ lượt rồi hoàn tiền sau, chỉ định xét nghiệm từ quầy, liên thông đơn thuốc, đơn mẫu, in bệnh án, dùng
   menu và hộp thoại bằng bàn phím.

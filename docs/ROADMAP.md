@@ -290,3 +290,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   vietnamadminunits (dựa trên danh mục Tổng cục Thống kê, NQ 202/2025/QH15); bản demo chỉ có phường/xã mới của 5 tỉnh và ~150 phường
   cũ (`store/addressData.ts`). API máy chủ chưa lưu địa chỉ cũ (bảng `patients` không có cột; `server/seed.ts` bỏ trường này).
   231 Vitest + 39 E2E.
+- [x] Q12. `[CC]` (04/12) Nhận bệnh cũ không ghi đè hồ sơ (HANDOFF mục 9.4, người dùng bảo làm): trước đây form Tiếp nhận ghi cả form vào
+  hồ sơ nên họ tên bị đổi sang IN HOA, địa chỉ / người thân bị ghép lại dù không ai sửa. Nay so với giá trị lúc nạp hồ sơ, chỉ ghi mục đã
+  sửa (địa chỉ, người thân ghi theo nhóm cho khớp nhau); thông báo sau khi đăng ký ghi "Đã cập nhật hồ sơ: …" khi có sửa
+  (`features/reception/intakePatch.ts`). Không thêm ô / màn, không đổi `STATE_VERSION`. 236 Vitest + 40 E2E.

@@ -42,6 +42,7 @@ import { CostSummary } from '@/components/clinic/CostSummary'
 import { TimeInput } from '@/components/ui/TimeInput'
 import { ParaclinicalOrderModal } from './ParaclinicalOrderModal'
 import { findOpenVisit } from './visitFlow'
+import { patientChanges } from './intakePatch'
 import {
   CardSectionHeader,
   FieldLabel,
@@ -181,6 +182,43 @@ function buildInitialRelativeState(existing: Patient | undefined): RelativeFormS
   }
 }
 
+/** Dữ liệu hồ sơ từ form (chuẩn hoá: bỏ khoảng trắng thừa, SĐT chỉ còn số, ghép địa chỉ đầy đủ) */
+function buildPatientInput(pForm: PatientFormState, rForm: RelativeFormState): PatientInput {
+  const where = addressToStored(pForm.addr)
+  const composedAddress = [pForm.streetAddress.trim(), where.ward, where.province].filter(Boolean).join(', ')
+  const hasRelative = rForm.fullName.trim().length > 0 || rForm.phone.trim().length > 0
+  return {
+    fullName: pForm.fullName.trim().replace(/\s+/g, ' '),
+    dob: pForm.dob,
+    gender: pForm.gender,
+    phone: pForm.phone.replace(/\D/g, ''),
+    address: composedAddress,
+    cccd: pForm.cccd.trim(),
+    email: pForm.email.trim(),
+    bloodType: pForm.bloodType,
+    insuranceNumber: pForm.insuranceNumber.trim().toUpperCase(),
+    occupation: pForm.occupation,
+    ethnicity: pForm.ethnicity || 'Kinh',
+    nationality: pForm.nationality || 'Việt Nam',
+    province: where.province,
+    ward: where.ward,
+    oldAddress: where.oldAddress,
+    streetAddress: pForm.streetAddress.trim(),
+    relative: hasRelative
+      ? {
+          fullName: rForm.fullName.trim(),
+          phone: rForm.phone.replace(/\D/g, ''),
+          dob: rForm.dob,
+          gender: rForm.gender,
+          relation: rForm.relation,
+          address: rForm.address.trim(),
+        }
+      : undefined,
+    guardianName: rForm.fullName.trim() || undefined,
+    guardianRelation: hasRelative ? rForm.relation : undefined,
+  }
+}
+
 export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntakeViewProps) {
   const { patients, visits, schedules } = useClinicState()
   const { registerNewPatient, registerVisit, setNavigationGuard, forceNavigate } = useClinicActions()
@@ -190,6 +228,10 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
 
   const [pForm, setPForm] = useState<PatientFormState>(() => buildInitialPatientState(init, initialExisting))
   const [rForm, setRForm] = useState<RelativeFormState>(() => buildInitialRelativeState(initialExisting))
+  /** Giá trị form lúc nạp hồ sơ cũ: lúc lưu so với nó để chỉ ghi những gì đã sửa */
+  const [baseline, setBaseline] = useState<{ patientId: string; p: PatientFormState; r: RelativeFormState } | null>(() =>
+    initialExisting ? { patientId: initialExisting.id, p: pForm, r: rForm } : null,
+  )
   const [vForm, setVForm] = useState<VisitFormState>(() => ({
     date: todayISO(),
     time: roundedNowTime(),
@@ -275,8 +317,11 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
   }, [pForm.fullName, pForm.existingPatientId, patients])
 
   const applyExistingPatient = (p: Patient) => {
-    setPForm(buildInitialPatientState({ mode: 'existing', patientId: p.id }, p))
-    setRForm(buildInitialRelativeState(p))
+    const nextP = buildInitialPatientState({ mode: 'existing', patientId: p.id }, p)
+    const nextR = buildInitialRelativeState(p)
+    setPForm(nextP)
+    setRForm(nextR)
+    setBaseline({ patientId: p.id, p: nextP, r: nextR })
     setPatientLookupOpen(false)
     toast({ title: `Đã nạp hồ sơ ${p.fullName}`, description: `${p.code} · ${formatPhone(p.phone)}`, tone: 'info' })
   }
@@ -414,42 +459,12 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         }
       }
 
-      const where = addressToStored(pForm.addr)
-      const composedAddress = [pForm.streetAddress.trim(), where.ward, where.province]
-        .filter(Boolean)
-        .join(', ')
-
-      const hasRelative = rForm.fullName.trim().length > 0 || rForm.phone.trim().length > 0
-      const patientInput: PatientInput = {
-        fullName: pForm.fullName.trim().replace(/\s+/g, ' '),
-        dob: pForm.dob,
-        gender: pForm.gender,
-        phone: pForm.phone.replace(/\D/g, ''),
-        address: composedAddress,
-        cccd: pForm.cccd.trim(),
-        email: pForm.email.trim(),
-        bloodType: pForm.bloodType,
-        insuranceNumber: pForm.insuranceNumber.trim().toUpperCase(),
-        occupation: pForm.occupation,
-        ethnicity: pForm.ethnicity || 'Kinh',
-        nationality: pForm.nationality || 'Việt Nam',
-        province: where.province,
-        ward: where.ward,
-        oldAddress: where.oldAddress,
-        streetAddress: pForm.streetAddress.trim(),
-        relative: hasRelative
-          ? {
-              fullName: rForm.fullName.trim(),
-              phone: rForm.phone.replace(/\D/g, ''),
-              dob: rForm.dob,
-              gender: rForm.gender,
-              relation: rForm.relation,
-              address: rForm.address.trim(),
-            }
-          : undefined,
-        guardianName: rForm.fullName.trim() || undefined,
-        guardianRelation: hasRelative ? rForm.relation : undefined,
-      }
+      const patientInput = buildPatientInput(pForm, rForm)
+      // Bệnh cũ: chỉ ghi các mục lễ tân đã sửa (không đổi họ tên sang IN HOA, không ghép lại địa chỉ khi không ai sửa)
+      const changes =
+        pForm.existingPatientId && baseline?.patientId === pForm.existingPatientId
+          ? patientChanges(buildPatientInput(baseline.p, baseline.r), patientInput)
+          : null
 
       // Chia đều: bác sĩ hợp công khám đang có ít lượt chưa khám xong nhất trong ngày khám
       const doctor = pickDoctor(vForm.serviceId, vForm.date, visits)
@@ -481,7 +496,8 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
 
       let createdVisit: Visit
       if (pForm.existingPatientId) {
-        createdVisit = registerVisit(pForm.existingPatientId, visitInput, patientInput)
+        const patch = changes ? changes.patch : patientInput
+        createdVisit = registerVisit(pForm.existingPatientId, visitInput, Object.keys(patch).length ? patch : undefined)
       } else {
         createdVisit = registerNewPatient(patientInput, visitInput).visit
       }
@@ -492,7 +508,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
           targetStatus === 'in_progress'
             ? `Đã chuyển ${patientInput.fullName} vào khám`
             : `Đã đăng ký khám: ${patientInput.fullName}`,
-        description: `${createdVisit.code} · STT ${createdVisit.queueNumber} · ${formatDateVN(createdVisit.date)} ${createdVisit.time} · ${doctorLabel(createdVisit.doctorId)}${room ? ` · ${room.name}` : ''}`,
+        description: `${createdVisit.code} · STT ${createdVisit.queueNumber} · ${formatDateVN(createdVisit.date)} ${createdVisit.time} · ${doctorLabel(createdVisit.doctorId)}${room ? ` · ${room.name}` : ''}${changes?.labels.length ? ` · Đã cập nhật hồ sơ: ${changes.labels.join(', ')}` : ''}`,
         tone: 'success',
       })
       onSaved(createdVisit, targetStatus, opts)
@@ -513,6 +529,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
       onSaved,
       patients,
       visits,
+      baseline,
     ],
   )
 
