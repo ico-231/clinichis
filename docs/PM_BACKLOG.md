@@ -8,6 +8,9 @@
 > Vai: LT = lễ tân, BS = bác sĩ, CLS = kỹ thuật viên CLS, TN = thu ngân, QL = quản lý.
 > **Phạm vi (người dùng chốt 04/12):** chỉ màn máy tính 1280–2560px, giao diện sáng — không cần quan tâm điện thoại và giao diện tối
 > (phần đã làm cho hai thứ này giữ nguyên, không đầu tư thêm).
+> **Người bệnh (người dùng chốt 04/12):** nhi là chính, **không chặn người lớn** — không thêm luật chặn tuổi, không chuyển sang đa khoa
+> (không thêm dịch vụ / thuốc / ICD cho người lớn). Quy tắc riêng cho trẻ giữ nguyên: người thân với bé dưới 16 tuổi, các mục đơn thuốc
+> cho bé dưới 72 tháng (TT 26/2025).
 
 ## Chờ tôi quyết
 
