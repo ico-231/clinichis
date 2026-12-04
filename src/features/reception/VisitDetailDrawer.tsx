@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Ban, Pencil, Phone, Printer, ShieldAlert, Stethoscope, Wallet } from 'lucide-react'
+import { Ban, Pencil, Phone, Printer, RotateCcw, ShieldAlert, Stethoscope, Wallet } from 'lucide-react'
 import { Drawer } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui/Tabs'
@@ -9,6 +9,7 @@ import { PaymentStatusBadge, PatientTypeTag, VisitStatusBadge } from '@/componen
 import { paidAmount, remainingAmount, useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { usePatientVisits } from '@/store/selectors'
 import { canCancelVisit } from '@/store/storeLogic'
+import { refundableLines } from '@/store/billing'
 import { CATEGORY_LABEL, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL, RELATION_LABEL, roomById, serviceById, SOURCE_LABEL } from '@/store/catalog'
 import { ageLabel, formatDateTimeVN, formatDateVN, localDateOf } from '@/lib/date'
 import { formatMoney, formatPhone } from '@/lib/format'
@@ -16,6 +17,7 @@ import { cn } from '@/lib/cn'
 import { PatientFormDrawer } from '@/features/patients/PatientFormDrawer'
 import { NEXT_STEP, STEP_LABEL } from './visitFlow'
 import { CheckInTicket } from '@/components/clinic/CheckInTicket'
+import { RefundVisitModal } from './PaymentModals'
 import type { Visit } from '@/store/types'
 
 type Tab = 'visit' | 'patient' | 'payment' | 'history'
@@ -39,6 +41,7 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
   const toast = useToast()
   const [tab, setTab] = useState<Tab>('visit')
   const [ticketOpen, setTicketOpen] = useState(false)
+  const [refundOpen, setRefundOpen] = useState(false)
   const visit = visits.find((v) => v.id === visitId)
   const patient = visit ? patients.find((p) => p.id === visit.patientId) : undefined
   const history = usePatientVisits(patient?.id)
@@ -48,6 +51,8 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
   const remaining = remainingAmount(visit)
   const canPay = visit.status !== 'cancelled' && remaining > 0
   const canCancel = canCancelVisit(visit)
+  // Lượt đã huỷ còn giữ tiền (huỷ không hoàn / hoàn một phần): hoàn tiếp được theo từng dòng
+  const canRefund = visit.status === 'cancelled' && refundableLines(visit).length > 0
 
   return (
     <Drawer
@@ -126,7 +131,13 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
               Huỷ lượt
             </Button>
           )}
+          {canRefund && (
+            <Button size="sm" variant="outline" leftIcon={<RotateCcw className="h-3.5 w-3.5" />} onClick={() => setRefundOpen(true)}>
+              Hoàn tiền · {formatMoney(paidAmount(visit))}
+            </Button>
+          )}
         </div>
+        <RefundVisitModal visitId={refundOpen ? visit.id : null} onClose={() => setRefundOpen(false)} />
 
         <Tabs
           className="mt-5"
@@ -369,6 +380,7 @@ function PaymentTab({ visit }: { visit: Visit }) {
                 <td className="py-2">
                   <span className={p.kind === 'payment' ? 'text-brand-ink' : 'text-aux-ink'}>{p.kind === 'payment' ? 'Thu tiền' : 'Hoàn tiền'}</span>
                   {p.note && <span className="block text-[11px] text-ink-4">{p.note}</span>}
+                  {p.kind === 'refund' && !!p.lines?.length && <span className="block text-[11px] text-ink-4">{p.lines.map((l) => l.name).join(', ')}</span>}
                 </td>
                 <td className="py-2 text-ink-2">{PAYMENT_METHOD_LABEL[p.method]}</td>
                 <td className={cn('py-2 text-right font-medium tabular-nums', p.kind === 'refund' ? 'text-aux-ink' : 'text-ink')}>

@@ -82,6 +82,48 @@ test.describe('Lễ tân', () => {
   })
 })
 
+test.describe('Huỷ lượt — hoàn tiền theo dòng', () => {
+  test('thu công khám ở quầy → huỷ không hoàn → hoàn sau ở ngăn chi tiết lượt', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Lý Thử Hoàn')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000555')
+    await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
+    await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+    await fillRelative(page)
+    await main.getByRole('combobox', { name: /^Công khám:/ }).click()
+    await page.getByRole('option', { name: /Khám nhi tổng quát/ }).click()
+    await main.getByRole('button', { name: 'Thu tiền', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Thu tiền tiếp nhận' }).getByRole('button', { name: 'Xác nhận thu 150.000đ' }).click()
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+
+    const row = page.locator('main tbody tr', { hasText: 'LÝ THỬ HOÀN' })
+    await row.getByRole('button', { name: /^Mở lượt khám YMD/ }).click()
+    await page.getByRole('button', { name: 'Huỷ lượt', exact: true }).click()
+    const cancel = page.getByRole('dialog', { name: 'Huỷ lượt khám' })
+    await cancel.getByRole('button', { name: 'Đăng ký nhầm' }).click()
+    // Mặc định hoàn công khám (bé chưa khám); bỏ tích = giữ tiền
+    await expect(cancel.getByText('Số tiền hoàn')).toBeVisible()
+    await cancel.getByText('Khám nhi tổng quát').click()
+    await expect(cancel.getByText('Giữ lại 150.000đ', { exact: false })).toBeVisible()
+    await cancel.getByRole('button', { name: 'Xác nhận huỷ' }).click()
+    await expect(cancel).toHaveCount(0)
+
+    // Người nhà xin lại tiền: hoàn ở ngăn chi tiết lượt
+    await page.getByRole('button', { name: 'Hoàn tiền · 150.000đ' }).click()
+    const refund = page.getByRole('dialog', { name: 'Hoàn tiền' })
+    await refund.getByRole('button', { name: 'Hoàn 150.000đ' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã hoàn tiền' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Hoàn tiền · / })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(row).toContainText('Đã hoàn tiền')
+    expect(errors).toEqual([])
+  })
+})
+
 test.describe('Lễ tân — lượt trùng', () => {
   test('bệnh cũ đã có lượt chưa khám trong ngày: hỏi lại trước khi tạo lượt thứ hai', async ({ page }) => {
     const errors = trackErrors(page)

@@ -122,3 +122,25 @@ describe('groupUnpaid — Ngày › Bác sĩ › Người bệnh (ảnh 142)', (
     expect(g[0].doctors[0].byPatient.map((p) => [p.patient.id, p.total, p.items.length])).toEqual([['p1', 200_000, 2], ['p2', 80_000, 1]])
   })
 })
+
+describe('Doanh thu — phiếu hoàn theo dòng (Q-4)', () => {
+  it('hoàn công khám, giữ xét nghiệm: phần hoàn trừ đúng vào công khám, không chia tỉ lệ; không tính là giảm giá', () => {
+    const ck = { kind: 'consultation', refId: 'ck', name: 'Khám', unit: 'Lần', quantity: 1, unitPrice: 150_000, discount: 0 } as const
+    const xn = { kind: 'paraclinical', refId: 'a', name: 'XN', unit: 'Lần', quantity: 1, unitPrice: 90_000, discount: 0 } as const
+    const v = {
+      id: 'v9',
+      serviceId: 's1',
+      consultationFee: 150_000,
+      fee: 240_000,
+      paymentStatus: 'paid',
+      paraclinicalOrders: [],
+      payments: [
+        { id: 'p1', kind: 'payment', amount: 240_000, method: 'cash', at, lines: [ck, xn] },
+        { id: 'p2', kind: 'refund', amount: 150_000, method: 'cash', at, lines: [ck] },
+      ],
+    } as unknown as Visit
+    const [pay, ref] = revenueEntries([v])
+    expect([pay.consultation, pay.paraclinical]).toEqual([150_000, 90_000])
+    expect([ref.consultation, ref.paraclinical, ref.discount]).toEqual([-150_000, 0, 0])
+  })
+})

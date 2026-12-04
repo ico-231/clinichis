@@ -5,7 +5,7 @@
 import type { Dispatch } from 'react'
 import { createSeedState } from './seed'
 import { migrateState } from './migrations'
-import { clsCharge, clsUnit, defaultRefundMethod, derivePaymentStatus, nextReceiptCode, paidAmount, paidLineKeys, patientDeleteBlock, prepaidCredit } from './billing'
+import { clsCharge, clsUnit, defaultRefundMethod, derivePaymentStatus, lineKey, nextReceiptCode, paidAmount, paidLineKeys, patientDeleteBlock, prepaidCredit, refundableLines, refundRecordLines } from './billing'
 import { currentUser, runtimeCode } from './runtime'
 import { addMinutesToTime, todayISO } from '@/lib/date'
 import { serviceById } from './catalog'
@@ -509,17 +509,25 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
       dispatch({ type: 'UPDATE_VISIT', id: visitId, patch: { payments: visit.payments.map((p) => (p.id === paymentId ? { ...p, invoice } : p)) } })
     },
 
-    /** Không truyền hình thức hoàn ⇒ hoàn theo cách khách đã trả ở phiếu thu gần nhất */
-    cancelVisit: (id: string, reason: string, refund: boolean, refundMethod?: PaymentMethod): boolean => {
+    /**
+     * Huỷ lượt. refund: true = hoàn mọi dòng đã thu, false = không hoàn, danh sách khoá dòng (`kind:refId`, xem
+     * refundableLines) = chỉ hoàn các dòng đó (vd. hoàn công khám, giữ tiền xét nghiệm đã làm).
+     * Không truyền hình thức hoàn ⇒ hoàn theo cách khách đã trả ở phiếu thu gần nhất.
+     */
+    cancelVisit: (id: string, reason: string, refund: boolean | readonly string[], refundMethod?: PaymentMethod): boolean => {
       const visit = getState().visits.find((v) => v.id === id)
       // Lượt đã khám xong / đang khám đã có chẩn đoán, đơn thuốc, CLS đã làm (bệnh án, chứng từ phải giữ) hoặc đã huỷ thì không huỷ được
       if (!visit || !canCancelVisit(visit)) return false
       const paid = paidAmount(visit)
+      const all = refundableLines(visit)
+      const pick = refund === true ? all : refund === false ? [] : all.filter((r) => refund.includes(lineKey(r.line)))
+      const amount = pick.reduce((s, r) => s + r.value, 0)
       const method = refundMethod ?? defaultRefundMethod(visit)
       const payments =
-        refund && paid > 0
-          ? [...visit.payments, { id: uid('pay'), kind: 'refund' as const, amount: paid, method, at: now(), note: 'Hoàn tiền do huỷ lượt khám' }]
+        amount > 0
+          ? [...visit.payments, { id: uid('pay'), kind: 'refund' as const, amount, method, at: now(), note: 'Hoàn tiền do huỷ lượt khám', lines: refundRecordLines(pick), cashier: currentUser() }]
           : visit.payments
+      const left = paid - amount
       dispatch({
         type: 'UPDATE_VISIT',
         id,
@@ -531,10 +539,24 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
           paraclinicalOrders: (visit.paraclinicalOrders ?? []).map((o) =>
             o.resultStatus === 'has_result' || o.performStatus === 'done' ? o : { ...o, performStatus: 'cancelled' as const },
           ),
-          paymentStatus: refund && paid > 0 ? 'refunded' : paid > 0 ? visit.paymentStatus : visit.fee === 0 ? 'none' : 'cancelled',
+          // Hoàn hết ⇒ "Đã hoàn tiền"; còn giữ tiền (vd. xét nghiệm đã làm) ⇒ giữ trạng thái thanh toán
+          paymentStatus: amount > 0 && left <= 0 ? 'refunded' : left > 0 ? visit.paymentStatus : visit.fee === 0 ? 'none' : 'cancelled',
         },
       })
       return true
+    },
+
+    /** Hoàn tiền cho lượt đã huỷ còn giữ tiền (huỷ không hoàn rồi người nhà xin lại): chỉ các dòng được chọn */
+    refundVisit: (id: string, keys: readonly string[], method: PaymentMethod): PaymentRecord | null => {
+      const visit = getState().visits.find((v) => v.id === id)
+      if (!visit || visit.status !== 'cancelled') return null
+      const pick = refundableLines(visit).filter((r) => keys.includes(lineKey(r.line)))
+      const amount = pick.reduce((s, r) => s + r.value, 0)
+      if (amount <= 0) return null
+      const record: PaymentRecord = { id: uid('pay'), kind: 'refund', amount, method, at: now(), note: 'Hoàn tiền sau khi huỷ lượt', lines: refundRecordLines(pick), cashier: currentUser() }
+      const left = paidAmount(visit) - amount
+      dispatch({ type: 'UPDATE_VISIT', id, patch: { payments: [...visit.payments, record], paymentStatus: left <= 0 ? 'refunded' : visit.paymentStatus } })
+      return record
     },
   }
 }

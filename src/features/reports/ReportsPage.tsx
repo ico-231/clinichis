@@ -15,7 +15,7 @@ import { Donut, HBars, MiniArea, SERIES, StackedBarLine, CATEGORICAL } from '@/c
 import { useClinicState } from '@/store/ClinicStore'
 import { useVisitRows } from '@/store/selectors'
 import { DOCTORS, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL } from '@/store/catalog'
-import { clsCharge } from '@/store/billing'
+import { clsCharge, receiptRefund } from '@/store/billing'
 import { ICD10 } from '@/store/icd10'
 import { addDays, ageInYears, formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
 import { formatMoney, formatNumber, formatPhone, normalizeText } from '@/lib/format'
@@ -417,6 +417,9 @@ function SalesReport() {
   )
 }
 
+/** Nhãn hoàn tiền của một phiếu thu: hoàn hết / hoàn một phần (kèm số) */
+const refundLabel = (r: { amount: number; full: boolean }) => (r.full ? 'Đã hoàn tiền' : `Hoàn một phần · ${formatNumber(r.amount)}`)
+
 function FragmentRows({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
@@ -618,9 +621,8 @@ function InvoicesReport() {
     () =>
       visits
         .flatMap((v) => {
-          // Lượt đã hoàn tiền (huỷ lượt): phiếu thu vẫn hiện nhưng đánh dấu để không nhầm là tiền còn giữ
-          const refund = v.payments.find((x) => x.kind === 'refund')
-          return v.payments.filter((p) => p.kind === 'payment').map((p) => ({ v, p, refund, patient: byId.get(v.patientId) }))
+          // Phiếu thu đã hoàn (huỷ lượt): vẫn hiện nhưng đánh dấu — hoàn hết thì gạch số tiền, hoàn một phần thì ghi số đã hoàn
+          return v.payments.filter((p) => p.kind === 'payment').map((p) => ({ v, p, refund: receiptRefund(v, p), patient: byId.get(v.patientId) }))
         })
         .filter(({ p }) => inRange(localDate(p.at), range.from, range.to))
         .filter(({ p }) => method === 'all' || p.method === method)
@@ -674,7 +676,7 @@ function InvoicesReport() {
                 formatDateTimeVN(p.at),
                 PAYMENT_METHOD_LABEL[p.method],
                 p.amount,
-                `${p.invoice?.status === 'issued' ? 'Đã phát hành' : 'Chưa phát hành'}${refund ? ` · Đã hoàn tiền ${formatDateTimeVN(refund.at)}` : ''}`,
+                `${p.invoice?.status === 'issued' ? 'Đã phát hành' : 'Chưa phát hành'}${refund.amount > 0 ? ` · ${refundLabel(refund)} ${formatDateTimeVN(refund.at ?? p.at)}` : ''}`,
               ]),
             })
           }
@@ -699,14 +701,14 @@ function InvoicesReport() {
             <td className={cn(td, 'font-semibold text-ink uppercase')}>{patient?.fullName}</td>
             <td className={cn(td, 'text-ink-2 tabular-nums')}>{formatDateTimeVN(p.at).split(' ').reverse().join(' ')}</td>
             <td className={cn(td, 'text-ink-2')}>{PAYMENT_METHOD_LABEL[p.method]}</td>
-            <td className={cn(tdR, 'font-semibold', refund ? 'text-ink-3 line-through' : 'text-ink')}>{formatNumber(p.amount)}</td>
+            <td className={cn(tdR, 'font-semibold', refund.full ? 'text-ink-3 line-through' : 'text-ink')}>{formatNumber(p.amount)}</td>
             <td className={td}>
               <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[11.5px]', p.invoice?.status === 'issued' ? 'bg-brand-soft font-semibold text-brand-ink' : 'bg-subtle font-medium text-ink-3')}>
                 {p.invoice?.status === 'issued' ? 'Đã phát hành' : 'Chưa phát hành'}
               </span>
-              {refund && (
-                <span className="ml-1.5 inline-block rounded-full bg-danger-soft px-2.5 py-0.5 text-[11.5px] font-medium text-danger-ink" title={`Hoàn ${formatNumber(refund.amount)} lúc ${formatDateTimeVN(refund.at)}`}>
-                  Đã hoàn tiền
+              {refund.amount > 0 && (
+                <span className="ml-1.5 inline-block rounded-full bg-danger-soft px-2.5 py-0.5 text-[11.5px] font-medium text-danger-ink" title={`Hoàn ${formatNumber(refund.amount)} lúc ${formatDateTimeVN(refund.at ?? p.at)}`}>
+                  {refundLabel(refund)}
                 </span>
               )}
             </td>

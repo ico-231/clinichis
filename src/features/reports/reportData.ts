@@ -88,8 +88,14 @@ export function revenueEntries(visits: Visit[]): RevenueEntry[] {
     const ckShare = paidAll > 0 ? paidCk / paidAll : 1
     for (const p of v.payments) {
       const lines = p.lines ?? []
-      const discount = (p.discount ?? 0) + lines.reduce((s, l) => s + l.discount, 0)
-      const consultation = p.kind === 'refund' ? -Math.round(p.amount * ckShare) : (ckOf.get(p.id) ?? 0)
+      // Phiếu hoàn ghi rõ dòng nào được hoàn (Q-4): giảm giá ghi trên dòng hoàn chỉ để ra đúng số hoàn, không phải giảm giá
+      const discount = p.kind === 'refund' ? 0 : (p.discount ?? 0) + lines.reduce((s, l) => s + l.discount, 0)
+      const consultation =
+        p.kind !== 'refund'
+          ? (ckOf.get(p.id) ?? 0)
+          : lines.length
+            ? 0 - lines.filter((l) => l.kind === 'consultation').reduce((s, l) => s + lineNet(l), 0)
+            : 0 - Math.round(p.amount * ckShare)
       out.push({
         visit: v,
         date: localDate(p.at),
@@ -97,7 +103,7 @@ export function revenueEntries(visits: Visit[]): RevenueEntry[] {
         kind: p.kind,
         amount: p.amount,
         consultation,
-        paraclinical: p.kind === 'refund' ? -(p.amount + consultation) : p.amount - consultation,
+        paraclinical: p.kind === 'refund' ? -p.amount - consultation : p.amount - consultation,
         discount,
         method: p.method,
         code: p.code,

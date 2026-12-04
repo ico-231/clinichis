@@ -447,3 +447,25 @@ Nguồn: mục "Chờ tôi quyết", người dùng chốt 04/12: Q-1 (a), Q-2 (
   ⇒ thông báo "Tối đa 6 ảnh" / vượt bộ nhớ không còn hiện hai lần. Không đổi cách lưu (không chuyển IndexedDB). +2 Vitest. Thử tay: XN thả 2
   PDF 1,5 MB → nhận 1, chặn 1; CĐHA thư mục 1,9 + 1,0 MB → chặn tệp sau; thêm ảnh tới khi chạm trần → ảnh thứ 4 bị chặn, một thông báo; đóng
   không lưu, dữ liệu không đổi.
+- [x] **7-04 (Q-4). Hoàn tiền theo từng dòng; hoàn được sau khi đã huỷ.** Trước: huỷ lượt chỉ có "hoàn toàn bộ" / "không hoàn"; huỷ
+  không hoàn rồi thì không còn đường hoàn; báo cáo chia tiền hoàn theo tỉ lệ, danh sách Hoá đơn gạch cả phiếu khi có hoàn. `store/billing.ts`,
+  `store/storeLogic.ts`, `reception/PaymentModals.tsx`, `reception/VisitDetailDrawer.tsx`, `reports/reportData.ts`, `reports/ReportsPage.tsx`,
+  `billing/ReceiptModal.tsx`. Lợi: TN, QL. _Đã sửa:_
+  - `refundableLines`: các dòng đã thu chưa hoàn, mỗi dòng kèm **số đã thu thực** (giảm giá trên phiếu trừ vào công khám trước, phần dư
+    chia CLS theo tỉ lệ — đúng cách báo cáo Doanh thu chia), dòng CLS đã làm đánh dấu "Đã làm"; tiền tạm thu chưa gắn dịch vụ thành một dòng
+    riêng ⇒ tổng các dòng luôn = số đã thu thuần.
+  - Phiếu hoàn ghi rõ dòng (`lines`), giá trị thực của dòng = số hoàn. Dòng đã hoàn không còn là "đã thu". Hoàn hết ⇒ "Đã hoàn tiền"; còn giữ
+    tiền (vd. xét nghiệm đã làm) ⇒ giữ trạng thái thanh toán. Phiếu hoàn cũ không ghi dòng vẫn hiểu là hoàn cả lượt.
+  - Hộp Huỷ lượt: danh sách khoản để tích (mặc định: dòng chưa làm), "Số tiền hoàn", hình thức hoàn; giữ lại tiền thì nhắc "hoàn ở ngăn chi
+    tiết lượt". Lượt đã huỷ còn tiền: nút **"Hoàn tiền · số còn giữ"** trong ngăn chi tiết → hộp Hoàn tiền (mặc định chọn mọi khoản).
+    Tab Thanh toán ghi tên dòng dưới phiếu hoàn.
+  - Báo cáo Doanh thu: phiếu hoàn ghi dòng trừ đúng vào công khám / CLS (không chia tỉ lệ), không tính là giảm giá. Hoá đơn phòng khám và
+    Xem phiếu thu: hoàn hết thì gạch + "Đã hoàn tiền", hoàn một phần thì "Hoàn một phần · số" + dòng "Đã hoàn tiền −số"; chỉ chặn phát
+    hành HĐĐT khi phiếu đã hoàn hết.
+  - Sửa kèm: tiền tạm thu đã trừ vào phiếu sau (`prepaid`) không còn bị phân bổ lần nữa cho dòng khác. Bỏ `performedPaidOrders` (thay bằng
+    cờ "Đã làm"). `cancelVisit` nhận `true` / `false` / danh sách dòng (giữ tương thích).
+  - +5 Vitest (store), +1 Vitest (báo cáo), +1 E2E. Thử tay: bé mới + CTM, thu 240.000 CK ở quầy → Tiếp nhận → XN trả kết quả → Huỷ lượt
+    (mặc định tích công khám 150.000, CTM "Đã làm" không tích) → Hoá đơn "Hoàn một phần · 150.000", phiếu thu "Đã hoàn tiền −150.000",
+    Doanh thu 04/12 10 phiếu 2.510.000 − 35.000 − 300.000 = 2.175.000 → ngăn chi tiết "Hoàn tiền · 90.000đ" → hoàn → "Đã hoàn tiền",
+    Hoá đơn gạch, Doanh thu về 2.085.000. Console 0 lỗi.
+  - Chưa làm: API máy chủ (`server/visits.ts`, chưa nối vào giao diện) vẫn huỷ kiểu hoàn toàn bộ / không hoàn.

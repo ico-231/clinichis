@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { adoptSavedState, canCancelVisit, createActions, reducer, type Action, type ClinicActions } from './storeLogic'
 import { createSeedState } from './seed'
-import { paidAmount, performedPaidOrders, prepaidCredit, remainingAmount, unpaidLines } from './billing'
+import { paidAmount, paidLineKeys, prepaidCredit, receiptRefund, refundableLines, remainingAmount, unpaidLines } from './billing'
 import { todayISO } from '@/lib/date'
 import type { ClinicState, ParaclinicalOrderItem, PatientInput, VisitInput } from './types'
 
@@ -347,6 +347,64 @@ describe('Huỷ lượt khám', () => {
   })
 })
 
+describe('Hoàn tiền theo dòng (Q-4)', () => {
+  const keysOf = (v: ReturnType<typeof visitOf>) => refundableLines(v).map((r) => `${r.line.kind}:${r.line.refId}`)
+
+  it('huỷ: hoàn công khám, giữ tiền xét nghiệm đã làm; mặc định gợi ý = dòng chưa làm', () => {
+    const orders = [order('a', 90_000, { performStatus: 'done', resultStatus: 'has_result' }), order('b', 60_000)]
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ paraclinicalOrders: orders, fee: 300_000, payNow: true }))
+    const before = refundableLines(visitOf(visit.id))
+    expect(before.map((r) => [r.line.refId, r.value, r.performed])).toEqual([['ck', 150_000, false], ['a', 90_000, true], ['b', 60_000, false]])
+    expect(actions.cancelVisit(visit.id, 'Bé bỏ về', ['consultation:ck', 'paraclinical:b'], 'cash')).toBe(true)
+    const v = visitOf(visit.id)
+    const refund = v.payments.find((p) => p.kind === 'refund')!
+    expect(refund.amount).toBe(210_000)
+    expect(refund.lines!.map((l) => l.refId)).toEqual(['ck', 'b'])
+    expect(paidAmount(v)).toBe(90_000)
+    // Còn giữ tiền xét nghiệm: chưa phải "Đã hoàn tiền"; dòng đã hoàn không còn là đã thu
+    expect(v.paymentStatus).toBe('paid')
+    expect([...paidLineKeys(v)]).toEqual(['paraclinical:a'])
+    expect(keysOf(v)).toEqual(['paraclinical:a'])
+    // Phiếu thu: hoàn một phần
+    const receipt = v.payments.find((p) => p.kind === 'payment')!
+    expect(receiptRefund(v, receipt)).toMatchObject({ amount: 210_000, full: false })
+  })
+
+  it('huỷ không hoàn, sau đó hoàn: chỉ lượt đã huỷ, chỉ dòng chọn; hoàn hết ⇒ Đã hoàn tiền', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ paraclinicalOrders: [order('a', 100_000)], fee: 250_000, payNow: true, payMethod: 'transfer' }))
+    expect(actions.refundVisit(visit.id, ['consultation:ck'], 'cash')).toBeNull() // chưa huỷ
+    actions.cancelVisit(visit.id, 'Người nhà báo bận', false)
+    expect(visitOf(visit.id).paymentStatus).toBe('paid')
+    const r1 = actions.refundVisit(visit.id, ['consultation:ck'], 'transfer')!
+    expect(r1).toMatchObject({ kind: 'refund', amount: 150_000, method: 'transfer' })
+    expect(visitOf(visit.id).paymentStatus).toBe('paid')
+    expect(actions.refundVisit(visit.id, ['consultation:ck'], 'cash')).toBeNull() // đã hoàn rồi
+    actions.refundVisit(visit.id, ['paraclinical:a'], 'cash')
+    const v = visitOf(visit.id)
+    expect(paidAmount(v)).toBe(0)
+    expect(v.paymentStatus).toBe('refunded')
+    expect(refundableLines(v)).toEqual([])
+    expect(receiptRefund(v, v.payments.find((p) => p.kind === 'payment')!)).toMatchObject({ amount: 250_000, full: true })
+  })
+
+  it('giảm giá trên phiếu trừ vào công khám trước: số hoàn từng dòng = số đã thu thực', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ paraclinicalOrders: [order('a', 100_000)], fee: 250_000 }))
+    actions.checkout(visit.id, { lines: unpaidLines(visitOf(visit.id)), discount: 50_000, customerPaid: 200_000, method: 'cash' })
+    const lines = refundableLines(visitOf(visit.id))
+    expect(lines.map((r) => r.value)).toEqual([100_000, 100_000])
+    expect(lines.reduce((s, r) => s + r.value, 0)).toBe(paidAmount(visitOf(visit.id)))
+  })
+
+  it('tạm thu chưa gắn dòng: thành một dòng riêng, tổng các dòng = số đã thu', () => {
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ payNow: true, paidAmountNow: 80_000 }))
+    const lines = refundableLines(visitOf(visit.id))
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatchObject({ value: 80_000, line: { refId: 'prepaid' } })
+    actions.cancelVisit(visit.id, 'x', true)
+    expect(visitOf(visit.id).paymentStatus).toBe('refunded')
+  })
+})
+
 describe('Chốt chặn trong store (màn cũ / tab khác gửi thao tác sai)', () => {
   it('chỉ cho chuyển trạng thái theo đúng luồng 5 trạng thái', () => {
     const { visit } = actions.registerNewPatient(patientInput(), visitInput())
@@ -393,13 +451,13 @@ describe('Chốt chặn trong store (màn cũ / tab khác gửi thao tác sai)',
     expect(actions.cancelVisit(booked.id, 'Đổi ngày', false)).toBe(true)
   })
 
-  it('CLS đã thu + đã làm: nhận ra để hộp Huỷ lượt cảnh báo trước khi hoàn toàn bộ', () => {
+  it('CLS đã thu + đã làm: đánh dấu "Đã làm" để hộp Huỷ lượt mặc định không hoàn dòng đó', () => {
     const orders = [order('a', 200_000), order('b', 100_000, { performStatus: 'done', resultStatus: 'has_result' }), order('c', 50_000, { performStatus: 'done' })]
     const paid = actions.registerNewPatient(patientInput(), visitInput({ paraclinicalOrders: orders, fee: 500_000, payNow: true })).visit
-    expect(performedPaidOrders(visitOf(paid.id)).map((o) => o.id)).toEqual(['b', 'c'])
-    // Chưa thu thì huỷ không mất tiền gì: không cảnh báo
+    expect(refundableLines(visitOf(paid.id)).filter((r) => r.performed).map((r) => r.line.refId)).toEqual(['b', 'c'])
+    // Chưa thu thì không có gì để hoàn
     const unpaid = actions.registerNewPatient(patientInput({ fullName: 'Bé B', phone: '0900000002' }), visitInput({ paraclinicalOrders: orders, fee: 500_000 })).visit
-    expect(performedPaidOrders(visitOf(unpaid.id))).toEqual([])
+    expect(refundableLines(visitOf(unpaid.id))).toEqual([])
   })
 
   it('thu tiền không thu lại dòng đã thu (bấm hai lần / hộp thu mở từ trước), lượt đã huỷ không thu', () => {

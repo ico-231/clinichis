@@ -4,7 +4,7 @@ import type { ParaclinicalOrderItem, PaymentMethod, PaymentRecord, PaymentStatus
 
 import { RUNTIME } from './runtime.js'
 
-const lineKey = (l: Pick<ReceiptLine, 'kind' | 'refId'>) => `${l.kind}:${l.refId}`
+export const lineKey = (l: Pick<ReceiptLine, 'kind' | 'refId'>) => `${l.kind}:${l.refId}`
 
 /** Giá trị thực của dòng sau giảm giá */
 export const lineNet = (l: ReceiptLine) => Math.max(l.unitPrice * l.quantity - l.discount, 0)
@@ -47,17 +47,6 @@ export const isVoidOrder = (o: Pick<ParaclinicalOrderItem, 'performStatus'>) => 
 export function isOrderCharged(o: ParaclinicalOrderItem, payments: PaymentRecord[] = []) {
   if (!isVoidOrder(o)) return true
   return payments.some((p) => p.kind === 'payment' && p.lines?.some((l) => l.kind === 'paraclinical' && l.refId === o.id))
-}
-
-/**
- * Chỉ định đã thu tiền và đã làm (xong / có kết quả). Huỷ lượt mà hoàn toàn bộ là hoàn cả tiền dịch vụ đã làm,
- * nên hộp Huỷ lượt cảnh báo và để mặc định không hoàn (hoàn theo từng dòng chưa có — chờ người dùng quyết, Q-4).
- */
-export function performedPaidOrders(visit: Visit) {
-  const paid = paidLineKeys(visit)
-  return (visit.paraclinicalOrders ?? []).filter(
-    (o) => !isVoidOrder(o) && (o.performStatus === 'done' || o.resultStatus === 'has_result') && paid.has(lineKey({ kind: 'paraclinical', refId: o.id })),
-  )
 }
 
 /** Tổng tiền CLS tính phí của một lượt khám */
@@ -106,8 +95,11 @@ function computePaidLineKeys(visit: Visit): Set<string> {
   let legacy = 0
   for (const p of visit.payments) {
     if (p.kind !== 'payment') continue
-    if (p.lines?.length) p.lines.forEach((l) => keys.add(lineKey(l)))
-    else legacy += p.amount
+    if (p.lines?.length) {
+      p.lines.forEach((l) => keys.add(lineKey(l)))
+      // Tiền tạm thu trước đã được trừ vào phiếu này: không phân bổ lần nữa cho dòng khác
+      legacy -= p.prepaid ?? 0
+    } else legacy += p.amount
   }
   if (legacy > 0) {
     for (const l of billableLines(visit)) {
@@ -121,7 +113,127 @@ function computePaidLineKeys(visit: Visit): Set<string> {
   }
   // Công khám 0đ được xem như đã thu khi lượt khám đã "Đã thanh toán"
   if (visit.paymentStatus === 'paid' && (visit.consultationFee ?? 0) === 0) keys.add('consultation:ck')
+  // Dòng đã hoàn (phiếu hoàn ghi dòng) không còn là đã thu
+  refundedLineKeys(visit).forEach((k) => keys.delete(k))
   return keys
+}
+
+/** Khoá các dòng đã hoàn tiền (phiếu hoàn ghi dòng; phiếu hoàn cũ không ghi dòng là hoàn cả lượt) */
+export function refundedLineKeys(visit: Pick<Visit, 'payments'>): Set<string> {
+  const keys = new Set<string>()
+  for (const p of visit.payments) if (p.kind === 'refund') p.lines?.forEach((l) => keys.add(lineKey(l)))
+  return keys
+}
+
+/** Một dòng còn hoàn được: value = số đã thu thực của dòng (sau giảm giá) */
+export interface RefundLine {
+  line: ReceiptLine
+  value: number
+  /** Dịch vụ đã làm (CLS xong / có kết quả; công khám khi lượt đã khám xong) */
+  performed: boolean
+}
+
+/** Khoá giả cho tiền đã thu mà không gắn được vào dịch vụ nào (tạm thu trước, phiếu cũ) */
+export const UNASSIGNED_REFUND_KEY = 'consultation:prepaid'
+
+/** Chia số tiền theo tỉ lệ giá các dòng, dòng cuối nhận phần làm tròn */
+function splitByNet(lines: ReceiptLine[], total: number): number[] {
+  const base = lines.reduce((s, l) => s + lineNet(l), 0)
+  let left = total
+  return lines.map((l, i) => {
+    const v = i === lines.length - 1 ? left : base > 0 ? Math.round((total * lineNet(l)) / base) : 0
+    left -= v
+    return v
+  })
+}
+
+/**
+ * Các dòng đã thu mà chưa hoàn của lượt, kèm số đã thu thực của từng dòng — chia giống báo cáo Doanh thu: giảm giá trên
+ * phiếu trừ vào công khám trước, phần dư trừ vào CLS theo tỉ lệ; phiếu cũ không ghi dòng phân bổ từ công khám tới CLS.
+ * Tiền còn lại không gắn được dòng nào thành một dòng "Tiền tạm thu chưa gắn dịch vụ". Tổng các dòng = số đã thu thuần.
+ */
+export function refundableLines(visit: Visit): RefundLine[] {
+  const net = paidAmount(visit)
+  if (visit.paymentStatus === 'refunded' || net <= 0) return []
+  const refunded = refundedLineKeys(visit)
+  const values = new Map<string, { line: ReceiptLine; value: number }>()
+  let legacy = 0
+  for (const p of visit.payments) {
+    if (p.kind !== 'payment') continue
+    const ls = p.lines ?? []
+    if (!ls.length) {
+      legacy += p.amount
+      continue
+    }
+    legacy -= p.prepaid ?? 0
+    const ck = ls.filter((l) => l.kind === 'consultation')
+    const cls = ls.filter((l) => l.kind !== 'consultation')
+    const ckNet = ck.reduce((s, l) => s + lineNet(l), 0)
+    const clsNet = cls.reduce((s, l) => s + lineNet(l), 0)
+    const d = p.discount ?? 0
+    const ckValue = Math.max(ckNet - d, 0)
+    const clsValue = Math.max(ckNet + clsNet - d, 0) - ckValue
+    splitByNet(ck, ckValue).forEach((v, i) => values.set(lineKey(ck[i]), { line: ck[i], value: v }))
+    splitByNet(cls, clsValue).forEach((v, i) => values.set(lineKey(cls[i]), { line: cls[i], value: v }))
+  }
+  if (legacy > 0) {
+    for (const l of billableLines(visit)) {
+      if (values.has(lineKey(l))) continue
+      const cost = l.unitPrice * l.quantity
+      if (legacy < cost) break
+      values.set(lineKey(l), { line: l, value: cost })
+      legacy -= cost
+    }
+  }
+  const orders = new Map((visit.paraclinicalOrders ?? []).map((o) => [o.id, o]))
+  const out: RefundLine[] = []
+  let left = net
+  for (const [key, { line, value }] of values) {
+    if (refunded.has(key) || value <= 0 || left <= 0) continue
+    const o = line.kind === 'paraclinical' ? orders.get(line.refId) : undefined
+    const performed = line.kind === 'consultation' ? visit.status === 'done' : !!o && !isVoidOrder(o) && (o.performStatus === 'done' || o.resultStatus === 'has_result')
+    const v = Math.min(value, left)
+    out.push({ line, value: v, performed })
+    left -= v
+  }
+  if (left > 0) {
+    const line: ReceiptLine = { kind: 'consultation', refId: 'prepaid', name: 'Tiền tạm thu chưa gắn dịch vụ', unit: '', quantity: 1, unitPrice: left, discount: 0 }
+    out.push({ line, value: left, performed: false })
+  }
+  return out
+}
+
+/** Dòng ghi trên phiếu hoàn: giữ tên / giá gốc, phần giảm ghi sao cho giá trị thực (lineNet) đúng bằng số hoàn */
+export const refundRecordLines = (list: RefundLine[]): ReceiptLine[] =>
+  list.map(({ line, value }) => ({ ...line, discount: line.unitPrice * line.quantity - value }))
+
+/**
+ * Phần đã hoàn của một phiếu thu: phiếu hoàn cũ không ghi dòng = hoàn cả lượt; phiếu hoàn ghi dòng tính theo các dòng của
+ * phiếu thu này (phiếu thu cũ không ghi dòng nhận các dòng không thuộc phiếu thu nào).
+ */
+export function receiptRefund(visit: Pick<Visit, 'payments'>, receipt: PaymentRecord): { amount: number; full: boolean; at?: string } {
+  const refunds = visit.payments.filter((p) => p.kind === 'refund').sort((a, b) => a.at.localeCompare(b.at))
+  if (!refunds.length) return { amount: 0, full: false }
+  const legacy = refunds.filter((r) => !r.lines?.length)
+  if (legacy.length) return { amount: receipt.amount, full: true, at: legacy[legacy.length - 1].at }
+  const own = receipt.lines?.length
+    ? new Set(receipt.lines.map(lineKey))
+    : null
+  const lined = new Set(visit.payments.filter((p) => p.kind === 'payment').flatMap((p) => (p.lines ?? []).map(lineKey)))
+  let amount = 0
+  let at: string | undefined
+  const done = new Set<string>()
+  for (const r of refunds)
+    for (const l of r.lines ?? []) {
+      const k = lineKey(l)
+      if (own ? !own.has(k) : lined.has(k)) continue
+      amount += lineNet(l)
+      done.add(k)
+      at = r.at
+    }
+  amount = Math.min(amount, receipt.amount)
+  const full = own ? [...own].every((k) => done.has(k)) : amount >= receipt.amount
+  return { amount, full: amount > 0 && full, at }
 }
 
 /**
