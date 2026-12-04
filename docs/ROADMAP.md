@@ -278,3 +278,6 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   bác sĩ Nhi tổng quát) đang có ít lượt chưa khám xong nhất trong ngày khám (bằng nhau → ít lượt trong ngày hơn → thứ tự danh mục; không
   tính lượt huỷ, lượt chỉ làm CLS). Phòng = phòng mặc định của bác sĩ. Thông báo sau khi đăng ký ghi bác sĩ + phòng. Bảng công khám →
   chuyên khoa dùng chung với dữ liệu mẫu (`store/doctorAssign.ts`). Form không thêm ô (ảnh 011 không có ô bác sĩ / phòng). 223 Vitest + 38 E2E.
+- [x] Q10. `[CC]` (04/12) README cho portfolio: số test mới (223 Vitest, 38 E2E), thêm mục "Nghiệp vụ" (tiếp nhận, kê đơn theo
+  TT 26/2025/TT-BYT, liên thông đơn thuốc mô phỏng, huỷ lượt / hoàn tiền theo dòng, chia đều bác sĩ), bỏ ảnh giao diện tối (chỉ
+  hoàn thiện giao diện sáng; tệp `docs/images/le-tan-toi.webp` vẫn để trong repo), sửa văn theo giọng người viết.
