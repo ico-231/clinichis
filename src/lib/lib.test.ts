@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toCsv } from './csv'
-import { addDays, addMinutesToTime, ageInYears, ageLabel, formatDateVN, isoToTyped, localDateOf, readTypedDate } from './date'
+import { addDays, addMinutesToTime, ageInYears, ageLabel, formatDateVN, isoToTyped, isUnder72Months, localDateOf, readTypedDate } from './date'
 import { formatMoney, formatPhone, initials, normalizeText } from './format'
 
 const BOM = '﻿'
@@ -34,6 +34,15 @@ describe('ngày giờ', () => {
     expect(ageLabel('2025-01-23', '2026-11-22')).toBe('21 tháng')
     expect(ageLabel('2020-11-23', '2026-11-22')).toBe('5 tuổi')
     expect(ageLabel('2027-01-01', '2026-11-22')).toBe('')
+  })
+
+  it('đơn thuốc trẻ dưới 72 tháng ghi số tháng tuổi', () => {
+    expect(ageLabel('2023-06-10', '2026-12-04', 72)).toBe('41 tháng')
+    expect(ageLabel('2020-12-05', '2026-12-04', 72)).toBe('71 tháng')
+    expect(ageLabel('2020-12-04', '2026-12-04', 72)).toBe('6 tuổi')
+    expect(isUnder72Months('2020-12-05', '2026-12-04')).toBe(true)
+    expect(isUnder72Months('2020-12-04', '2026-12-04')).toBe(false)
+    expect(isUnder72Months('', '2026-12-04')).toBe(false)
   })
 
   it('ageInYears tính đúng trước / sau sinh nhật', () => {

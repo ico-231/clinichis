@@ -1,5 +1,6 @@
 import { addDays } from '@/lib/date'
 import { serviceById } from '@/store/catalog'
+import { drugById } from '@/store/drugCatalog'
 import { clsCharge, isVoidOrder } from '@/store/billing'
 import type { PaymentRecord, Diagnosis, ExamRecord, ParaclinicalOrderItem, PrescriptionItem, VisitNote, Visit, VitalSigns } from '@/store/types'
 
@@ -180,3 +181,18 @@ export function doseSummary(item: PrescriptionItem) {
 }
 
 export const formatDose = (n: number) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','))
+
+/** Số lượng trên đơn in: một chữ số thì viết thêm số 0 phía trước ("06 Gói" — TT 26/2025/TT-BYT Điều 6) */
+export const rxQuantity = (n: number) => (Number.isInteger(n) && n >= 1 && n < 10 ? `0${n}` : formatDose(n))
+
+/**
+ * Dòng cách dùng trên đơn in, đủ các mục TT 26/2025 Điều 6 yêu cầu: đường dùng, số lần / ngày, liều mỗi lần, số ngày.
+ * "Uống, ngày 2 lần — Sáng: 1 Gói, Chiều: 1 Gói × 3 ngày". Đường dùng lấy theo danh mục thuốc.
+ */
+export function rxUsageLine(item: PrescriptionItem) {
+  const times = [item.morning, item.noon, item.afternoon, item.evening].filter((n) => n > 0).length
+  const head = [drugById(item.drugId)?.route ?? '', times ? `ngày ${times} lần` : ''].filter(Boolean).join(', ')
+  const dose = doseSummary(item)
+  const line = [head, dose].filter(Boolean).join(' — ')
+  return `${line.charAt(0).toUpperCase()}${line.slice(1)} × ${item.days} ngày`.trim()
+}

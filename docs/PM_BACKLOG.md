@@ -22,6 +22,17 @@
   "Tổng cộng N người bệnh"; app chỉ nhóm Ngày › Bác sĩ, tên người bệnh ghép vào từng dòng dịch vụ. Số tiền đúng, chỉ khác cách nhóm.
   Chọn: (a) làm theo ảnh (thêm cấp Người bệnh + dòng tổng số người bệnh) hay (b) giữ như hiện nay. File: `reports/ReportsPage.tsx`
   (khối Dịch vụ chưa thu, quanh dòng 520–580). Lợi: TN, QL.
+- **Q-4. Hoàn tiền theo từng dòng khi huỷ lượt** (thấy ở vòng 5). Hiện huỷ lượt chỉ có "hoàn toàn bộ" hoặc "không hoàn". Ca thường gặp ở
+  phòng khám nhỏ: đã thu công khám + xét nghiệm, bé làm xét nghiệm rồi bỏ về không gặp bác sĩ ⇒ đúng ra hoàn công khám, giữ tiền xét nghiệm.
+  Cần chính sách hoàn tiền của phòng khám, và đụng 3 chỗ: hộp Huỷ lượt (chọn dòng hoàn), báo cáo Doanh thu theo loại dịch vụ (đang chia tiền
+  hoàn theo tỉ lệ), danh sách Hoá đơn (đang gạch cả phiếu khi có hoàn). Đã làm trong phạm vi (5-03): cảnh báo + mặc định không tích hoàn khi
+  có CLS đã làm. Đề xuất: (a) hoàn theo dòng — mặc định chọn các dòng chưa thực hiện; (b) giữ như nay. File: `reception/PaymentModals.tsx`,
+  `store/storeLogic.ts` (`cancelVisit`), `reports/reportData.ts`, `reports/ReportsPage.tsx`. Lợi: TN, QL.
+- **Q-5. Liên thông đơn thuốc quốc gia.** TT 26/2025/TT-BYT (Điều 13 k3b) bắt cơ sở khám chữa bệnh ngoài bệnh viện — gồm phòng khám tư —
+  kê đơn điện tử và gửi lên Hệ thống đơn thuốc quốc gia từ 01/01/2026. Ảnh 029 có nút "Liên thông toa thuốc"; app chỉ mô phỏng "Gửi đơn
+  thuốc" (SMS/Zalo). Làm thật cần tài khoản cơ sở + mã liên thông của bác sĩ trên hệ thống của Bộ Y tế và máy chủ gọi API (không gọi từ trình
+  duyệt được), tức là việc của bản có máy chủ (Supabase), không phải bản demo. Chọn: (a) để sau khi có máy chủ; (b) thêm ô "Mã đơn
+  thuốc quốc gia" nhập tay (BS dán mã lấy từ cổng của Bộ). Lợi: BS, QL.
 
 ## Vòng 1 (03/12)
 
@@ -286,3 +297,48 @@ Nguồn: rà các tab báo cáo chưa đối chiếu ở 3 ca (Dịch vụ chưa
   Tổng quan / Doanh thu / Hoá đơn / Báo cáo CLS / Báo cáo khám bệnh cũng khớp. Vitest 179 → 182, E2E 29 → 34.
 - Không đổi `STATE_VERSION`, không thêm thư viện, không thêm màn / trường / trạng thái. Chờ người dùng quyết: Q-1, Q-2, Q-3.
 - Gộp vào `ui/2026-11`: người dùng duyệt. Trước khi gộp, commit (hoặc tự xử lý) phần P12 đang sửa dở trong `clinic/`.
+
+## Vòng 5 (04/12) — nghiệp vụ, theo quy định Việt Nam cho phòng khám nhỏ / vừa
+
+Người dùng yêu cầu: đi sâu nghiệp vụ, BA làm kỹ, được nâng cấp; nhớ đây là phòng khám nhỏ và vừa ở Việt Nam, không phải bệnh viện.
+
+**Đã nghiên cứu (nguồn chính):**
+- TT 26/2025/TT-BYT (30/6/2025, hiệu lực 01/7/2025) về đơn thuốc ngoại trú — Điều 6: ghi số định danh / CCCD / hộ chiếu (nếu có), nơi cư trú;
+  trẻ dưới 72 tháng ghi **số tháng tuổi, cân nặng, họ tên bố/mẹ hoặc người giám hộ / người đưa trẻ đến khám**; tên chung (INN) + hàm lượng;
+  liều mỗi lần, số lần / ngày, **đường dùng**, thời điểm dùng, số ngày; số lượng một chữ số thì **viết thêm số 0 phía trước**; mỗi lần kê
+  **tối đa 30 ngày** (bệnh mạn tính ở Phụ lục VII tới 90 ngày); sửa đơn thì kê đơn mới thay đơn cũ. Điều 12: mua / lĩnh thuốc trong 05 ngày.
+  Điều 13: phòng khám tư phải kê đơn điện tử, liên thông Hệ thống đơn thuốc quốc gia từ 01/01/2026 (→ Q-5).
+  [luatvietnam](https://luatvietnam.vn/y-te/thong-tu-26-2025-tt-byt-quy-dinh-ke-don-thuoc-hoa-duoc-sinh-pham-tai-co-so-kham-chua-benh-404246-d1.html),
+  [vnras](https://vnras.com/thong-tu-so-26-2025-tt-byt-ngay-30-thang-06-nam-2025-quy-dinh-ve-don-thuoc-va-viec-ke-don-thuoc-hoa-duoc-sinh-pham-trong-dieu-tri-ngoai-tru-tai-co-so-kham-benh-chua-benh/),
+  [znews](https://znews.vn/quy-dinh-ve-ke-don-thuoc-ap-dung-tu-17-nguoi-dan-can-biet-post1567976.html),
+  [vneconomy](https://vneconomy.vn/bo-y-te-quy-dinh-moi-ve-don-thuoc-va-ke-don-thuoc-trong-dieu-tri-ngoai-tru.htm).
+- TT 13/2025/TT-BYT (bệnh án điện tử, hiệu lực 21/7/2025): bệnh viện xong trước 30/9/2025; cơ sở khác theo trang tóm tắt là trước 31/12/2026
+  (chưa đối chiếu bản gốc). [luatvietnam](https://luatvietnam.vn/y-te/thong-tu-13-2025-tt-byt-huong-dan-trien-khai-ho-so-benh-an-dien-tu-tu-bo-y-te-402396-d1.html),
+  [Cần Thơ](https://pbgdpl.cantho.gov.vn/lo-trinh-trien-khai-ho-so-benh-an-dien-tu).
+- TT 32/2023/TT-BYT: mẫu bệnh án ngoại trú ở Phụ lục XXVIII. [caselaw](https://caselaw.vn/van-ban-phap-luat/413094-thong-tu-so-32-2023-tt-byt-ngay-31-12-2023-cua-bo-truong-bo-y-te-huong-dan-luat-kham-benh-chua-benh?luocdo=true).
+
+**Cân nhắc cho phòng khám nhỏ (không làm / làm nhẹ):** không chặn cứng 30 ngày (chỉ nhắc: bệnh mạn tính được 90 ngày, phòng khám nhi hiếm
+gặp); không bắt buộc CCCD (TT ghi "nếu có", trẻ nhỏ thường chưa có); không làm ký số, lưu trữ bệnh án 10 năm, chuẩn trao đổi dữ liệu của
+TT 13 (cần hạ tầng máy chủ, lộ trình tới cuối 2026); không làm mẫu đơn thuốc gây nghiện / hướng thần (danh mục thuốc không có).
+
+### P1
+- [x] **5-01. Bản in đơn thuốc thiếu các mục TT 26/2025 bắt buộc dù app đã có dữ liệu.** Không in số định danh / CCCD; trẻ 24–71 tháng in
+  "3 tuổi" thay vì số tháng tuổi; không in đường dùng (thuốc nhỏ mắt, bôi da, khí dung in giống thuốc uống) và số lần / ngày; số lượng "6 Gói"
+  thay vì "06 Gói"; dòng "Người giám hộ" chưa đúng chữ TT với trẻ dưới 72 tháng; thiếu dòng mua / lĩnh thuốc trong 05 ngày.
+  `examination/PrintDocs.tsx`, `examination/examDraft.ts`, `lib/date.ts`. Lợi: BS, NB (đơn hợp lệ khi mua ở nhà thuốc ngoài).
+  _Đã sửa:_ đơn in thêm "Số định danh / CCCD" (khi có); bé dưới 72 tháng ghi "63 tháng" và dòng "Họ tên bố / mẹ / người giám hộ" (thiếu thì
+  "—"); dòng cách dùng "Uống, ngày 2 lần — Sáng: 1 Ống, Chiều: 1 Ống × 3 ngày" (đường dùng theo danh mục thuốc); số lượng "06 Ống"; chân đơn
+  thêm "lĩnh thuốc trong 05 ngày". Bố cục giữ theo ảnh 029. Phiếu chỉ định không đổi. +6 test (dựng bản in thật bằng `renderToStaticMarkup`).
+- [ ] **5-02. Kê đơn không nhắc các điều kiện của đơn thuốc trẻ em.** Phòng khám Nhi: gần như mọi bé dưới 72 tháng, đơn bắt buộc có cân nặng
+  và họ tên bố / mẹ / người giám hộ, nhưng màn khám không nhắc khi thiếu (cân nặng còn là căn cứ tính liều); số ngày dùng nhập 60, 90 không
+  có nhắc nào. `examination/PrescriptionSection.tsx`. Lợi: BS. Chỉ nhắc, không chặn.
+- [ ] **5-03. Huỷ lượt: ngăn chi tiết cho huỷ lượt Đang khám, bảng (ảnh 019) thì không; huỷ lượt có CLS đã làm mặc định hoàn cả tiền CLS.**
+  Huỷ một lượt bác sĩ đang khám làm mất dấu lượt khám (bác sĩ đã ghi), đúng ra bác sĩ Hoàn thành. Lượt đã thu + đã làm xét nghiệm, huỷ thì
+  hộp thoại tích sẵn "Hoàn tiền" toàn bộ — mất tiền xét nghiệm đã làm. `reception/VisitDetailDrawer.tsx:49`, `store/storeLogic.ts` (`cancelVisit`),
+  `reception/PaymentModals.tsx`. Lợi: TN, QL. (Hoàn theo dòng → Q-4.)
+- [ ] **5-04. Tiếp nhận không cảnh báo khi bé đã có lượt đang mở trong ngày.** Bấm Đăng ký / Khám bệnh cho bệnh cũ đang Chờ khám ⇒ lượt thứ
+  hai, STT mới, công khám tính hai lần. Đã có hỏi trùng **hồ sơ** nhưng chưa hỏi trùng **lượt**. `reception/ReceptionIntakeView.tsx`. Lợi: LT, TN.
+
+### P2
+- [ ] **5-05. Ngày khám ở form Tiếp nhận nhận ngày đã qua; "Khám bệnh" với ngày khác hôm nay tạo lượt Đang khám ở ngày đó** (không hiện ở
+  hàng chờ hôm nay, không ai khám). `reception/ReceptionIntakeView.tsx` (`validateAll`). Lợi: LT, BS.

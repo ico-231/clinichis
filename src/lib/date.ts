@@ -85,18 +85,32 @@ export function formatTimeRange(start: string, end?: string) {
   return `${start} - ${end || addMinutesToTime(start, 30)}`
 }
 
-/** Tuổi hiển thị kiểu nhi khoa: ngày / tháng / tuổi */
-export function ageLabel(dob: string, refIso: string = todayISO()) {
+/** Số tháng tuổi tròn (chưa đủ tháng thì chưa tính) */
+export function ageInMonths(dob: string, refIso: string = todayISO()) {
+  const birth = parseISODate(dob)
+  const ref = parseISODate(refIso)
+  let months = (ref.getFullYear() - birth.getFullYear()) * 12 + (ref.getMonth() - birth.getMonth())
+  if (ref.getDate() < birth.getDate()) months -= 1
+  return months
+}
+
+/**
+ * Tuổi hiển thị kiểu nhi khoa: ngày / tháng / tuổi. Dưới `monthsBelow` tháng thì ghi số tháng
+ * (đơn thuốc trẻ dưới 72 tháng phải ghi số tháng tuổi — TT 26/2025/TT-BYT Điều 6).
+ */
+export function ageLabel(dob: string, refIso: string = todayISO(), monthsBelow = 24) {
   const birth = parseISODate(dob)
   const ref = parseISODate(refIso)
   const days = Math.floor((ref.getTime() - birth.getTime()) / 86_400_000)
   if (days < 0) return ''
   if (days < 31) return `${days} ngày`
-  let months = (ref.getFullYear() - birth.getFullYear()) * 12 + (ref.getMonth() - birth.getMonth())
-  if (ref.getDate() < birth.getDate()) months -= 1
-  if (months < 24) return `${Math.max(months, 1)} tháng`
+  const months = ageInMonths(dob, refIso)
+  if (months < monthsBelow) return `${Math.max(months, 1)} tháng`
   return `${Math.floor(months / 12)} tuổi`
 }
+
+/** Trẻ dưới 72 tháng tuổi: đơn thuốc phải ghi số tháng tuổi, cân nặng, họ tên bố / mẹ / người giám hộ (TT 26/2025 Điều 6) */
+export const isUnder72Months = (dob: string, refIso: string = todayISO()) => !!dob && ageInMonths(dob, refIso) < 72
 
 export function ageInYears(dob: string, refIso: string = todayISO()) {
   const birth = parseISODate(dob)
