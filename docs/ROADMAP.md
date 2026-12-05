@@ -408,3 +408,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Khung "Thông báo hôm nay" lấy 8 sự kiện mới nhất bất kể ngày ⇒ hiện cả kết quả CLS mấy ngày trước; ở chế độ dữ liệu chung (máy chủ có
     sẵn lịch các ngày tới) còn kéo kết quả của ngày tương lai lên đầu. Nay chỉ lấy sự kiện trong ngày (tự quyết theo đúng tiêu đề khung).
   - Test: Vitest 271, E2E 47 (mới: thông báo chỉ trong ngày).
+- [x] R14. `[CC]` (05/12) Góc rà: **Khám bệnh — hàng chờ, hoàn thành khám, chỉ định, đơn thuốc**. Lỗi tìm thấy và đã sửa:
+  - Dòng thuốc để cả 4 liều bằng 0 hoặc sửa tay số lượng về 0 mà đơn không nhắc gì (đơn in "ngày 0 lần", "0 Gói"). Nay khung
+    "Đơn thuốc còn thiếu" nhắc "liều dùng — <tên thuốc>", "số lượng — <tên thuốc>" (chỉ nhắc, không chặn — như các mục TT 26/2025 khác).
+  - Test: Vitest 272 (nhắc liều / số lượng), E2E 47.

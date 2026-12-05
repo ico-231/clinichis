@@ -188,12 +188,21 @@ export const formatDose = (n: number) => (Number.isInteger(n) ? String(n) : Stri
 export const RX_MAX_DAYS = 30
 
 /**
- * Mục bắt buộc của đơn thuốc còn thiếu (TT 26/2025 Điều 6): chẩn đoán; với bé dưới 72 tháng thêm cân nặng và
- * họ tên bố / mẹ / người giám hộ. Chỉ nhắc, không chặn lưu / in.
+ * Mục bắt buộc của đơn thuốc còn thiếu (TT 26/2025 Điều 6): chẩn đoán; liều dùng và số lượng từng thuốc; với bé dưới 72 tháng
+ * thêm cân nặng và họ tên bố / mẹ / người giám hộ. Chỉ nhắc, không chặn lưu / in.
  */
-export function rxMissing(patient: Pick<Patient, 'dob' | 'relative' | 'guardianName'>, visitDate: string, draft: { diagnoses: Diagnosis[]; vitals: Pick<VitalSigns, 'weightKg'> }): string[] {
+export function rxMissing(
+  patient: Pick<Patient, 'dob' | 'relative' | 'guardianName'>,
+  visitDate: string,
+  draft: { diagnoses: Diagnosis[]; vitals: Pick<VitalSigns, 'weightKg'>; prescription?: Pick<PrescriptionItem, 'name' | 'morning' | 'noon' | 'afternoon' | 'evening' | 'quantity'>[] },
+): string[] {
   const out: string[] = []
   if (!draft.diagnoses.length) out.push('chẩn đoán (phần Chẩn đoán)')
+  // Cả 4 liều bằng 0 ⇒ đơn in "ngày 0 lần"; số lượng 0 ⇒ "0 Gói"
+  const noDose = (draft.prescription ?? []).filter((it) => ![it.morning, it.noon, it.afternoon, it.evening].some((n) => n > 0)).map((it) => it.name)
+  const noQty = (draft.prescription ?? []).filter((it) => !(it.quantity > 0)).map((it) => it.name)
+  if (noDose.length) out.push(`liều dùng — ${noDose.join(', ')}`)
+  if (noQty.length) out.push(`số lượng — ${noQty.join(', ')}`)
   if (!isUnder72Months(patient.dob, visitDate)) return out
   if (!draft.vitals.weightKg?.trim()) out.push('cân nặng — bé dưới 72 tháng (nhập ở Chỉ số sinh hiệu)')
   if (!(patient.relative?.fullName || patient.guardianName)?.trim()) out.push('họ tên bố / mẹ / người giám hộ — bé dưới 72 tháng (bổ sung ở hồ sơ người bệnh)')

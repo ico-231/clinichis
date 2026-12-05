@@ -105,6 +105,17 @@ describe('Nhắc mục bắt buộc của đơn thuốc khi kê', () => {
   it('chưa có chẩn đoán: nhắc với mọi tuổi', () => {
     expect(rxMissing({ ...child, dob: '1990-03-02' }, visit.date, d('', []))).toEqual(['chẩn đoán (phần Chẩn đoán)'])
   })
+
+  it('thuốc chưa có liều (cả 4 buổi bằng 0) hoặc số lượng 0: nhắc kèm tên thuốc', () => {
+    const rx = (p: Partial<PrescriptionItem>) => ({ ...para, ...p })
+    const withRx = (items: PrescriptionItem[]) => ({ ...d('13'), prescription: items })
+    expect(rxMissing(child, visit.date, withRx([para]))).toEqual([])
+    expect(rxMissing(child, visit.date, withRx([rx({ morning: 0, noon: 0, afternoon: 0, evening: 0, quantity: 0 })]))).toEqual([
+      `liều dùng — ${para.name}`,
+      `số lượng — ${para.name}`,
+    ])
+    expect(rxMissing(child, visit.date, withRx([rx({ quantity: 0 })]))).toEqual([`số lượng — ${para.name}`])
+  })
 })
 
 describe('Mã đơn thuốc quốc gia trên đơn in (mô phỏng)', () => {
