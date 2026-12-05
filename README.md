@@ -142,12 +142,12 @@ báo cáo trong app thì tính thật.
 
 ## Chất lượng
 
-- Kiểm thử: 283 test Vitest (216 cho app, 67 cho API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
+- Kiểm thử: 286 test Vitest (app và API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
   khám → chỉ định CLS → thu tiền → huỷ, hoàn tiền), và test cho từng API: kiểm dữ liệu, chuyển trạng thái, thu tiền,
-  phân trang Supabase, giờ VN, đồng bộ dữ liệu chung. Thêm 59 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
+  phân trang Supabase, giờ VN, đồng bộ dữ liệu chung. Thêm 62 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
   tiếp nhận (kiểm CCCD, mã BHYT, người thân, lượt trùng trong ngày, địa chỉ cũ), khám → chẩn đoán ICD → kê thuốc → hoàn thành, thu tiền
   và giảm giá, huỷ lượt rồi hoàn tiền sau, chỉ định xét nghiệm từ quầy, liên thông đơn thuốc, đơn mẫu, in bệnh án, dùng
-  menu và hộp thoại bằng bàn phím, đổi vai trò (mỗi vai trò chỉ thấy nút dẫn tới màn của mình), dữ liệu dùng chung (sai mã, ghi hỏng, lưu lại).
+  menu và hộp thoại bằng bàn phím, đổi vai trò (mỗi vai trò chỉ thấy nút dẫn tới màn của mình), dữ liệu dùng chung (sai mã, ghi hỏng, lưu lại), dữ liệu mẫu đủ ở mọi mục.
 - Tự kiểm tra trên GitHub: mỗi lần push, CI chạy kiểm tra kiểu, test, build và test trình duyệt ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - An toàn dữ liệu: không xoá được hồ sơ đã có bệnh án hoặc phiếu thu; chỉ định đã thu tiền hay đã làm thì không xoá được;
   bệnh án đã ký bị khoá; cảnh báo trùng hồ sơ khi tạo người bệnh mới; lỗi ở một màn không làm trắng cả ứng dụng.
