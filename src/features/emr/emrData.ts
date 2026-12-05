@@ -63,3 +63,13 @@ export function emrDefaults(visit: Visit, patient: Patient): EmrRecord {
 }
 
 export const emrOf = (visit: Visit, patient: Patient): EmrRecord => visit.emr ?? emrDefaults(visit, patient)
+
+/** Tải bệnh án thành tệp HTML (mở được bằng trình duyệt / Word) từ nội dung bản in đang hiển thị */
+export function downloadEmrHtml(code: string, innerHTML: string) {
+  const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Bệnh án ${code}</title><style>body{font-family:'Times New Roman',serif;max-width:760px;margin:24px auto;font-size:13px;line-height:1.6}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 6px}</style></head><body>${innerHTML}</body></html>`
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
+  a.download = `benh-an-${code}.html`
+  a.click()
+  URL.revokeObjectURL(a.href)
+}

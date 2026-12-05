@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Download, MoreHorizontal, Pencil, Printer, Search } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
@@ -14,7 +14,7 @@ import { cn } from '@/lib/cn'
 import { PrintPreviewModal } from '../examination/PrintDocs'
 import { EmrDetail, useEmrRows } from './EmrDetail'
 import { EmrPrintDoc } from './EmrPrintDoc'
-import { emrCodeOf, SIGN_LABEL } from './emrData'
+import { downloadEmrHtml, emrCodeOf, SIGN_LABEL } from './emrData'
 import type { SignStatus } from '@/store/types'
 
 /** Danh sách bệnh án điện tử (ảnh 089–090, 103–104) */
@@ -32,6 +32,15 @@ export function EmrPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [printId, setPrintId] = useState<string | null>(null)
+  /** "Tải bệnh án" ở menu dòng: dựng bản in ẩn rồi tải tệp HTML (như nút Tải ở trang chi tiết), không mở trang chi tiết */
+  const [downloadId, setDownloadId] = useState<string | null>(null)
+  const downloadRef = useRef<HTMLDivElement>(null)
+  const downloading = downloadId ? rows.find((r) => r.visit.id === downloadId) : undefined
+  useEffect(() => {
+    if (!downloading || !downloadRef.current) return
+    downloadEmrHtml(emrCodeOf(downloading.visit), downloadRef.current.innerHTML)
+    setDownloadId(null)
+  }, [downloading])
 
   const filtered = useMemo(() => {
     const q = normalizeText(query)
@@ -197,7 +206,7 @@ export function EmrPage() {
                           <MenuItem icon={<Printer className="h-3.5 w-3.5" />} onSelect={() => setPrintId(visit.id)}>
                             In bệnh án
                           </MenuItem>
-                          <MenuItem icon={<Download className="h-3.5 w-3.5" />} disabled={!visit.emr} onSelect={() => setUI({ emrVisitId: visit.id })}>
+                          <MenuItem icon={<Download className="h-3.5 w-3.5" />} disabled={!visit.emr} onSelect={() => setDownloadId(visit.id)}>
                             Tải bệnh án
                           </MenuItem>
                         </DropdownMenu>
@@ -214,6 +223,11 @@ export function EmrPage() {
         </div>
       </div>
 
+      {downloading && (
+        <div ref={downloadRef} hidden>
+          <EmrPrintDoc visit={downloading.visit} patient={downloading.patient} emr={downloading.emr} />
+        </div>
+      )}
       <PrintPreviewModal open={!!printing} title="Bệnh án ngoại trú" onClose={() => setPrintId(null)}>
         {printing && <EmrPrintDoc visit={printing.visit} patient={printing.patient} emr={printing.emr} />}
       </PrintPreviewModal>

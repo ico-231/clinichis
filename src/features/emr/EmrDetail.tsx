@@ -4,6 +4,7 @@ import { TimeInput } from '@/components/ui/TimeInput'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { ChevronDown, ChevronLeft, ChevronRight, Download, FileText, FlaskConical, Printer, Save } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
@@ -17,7 +18,7 @@ import { PrescriptionDoc, PrintPreviewModal } from '../examination/PrintDocs'
 import { draftFromVisit } from '../examination/examDraft'
 import { ResultReportDoc } from '../paraclinical/ResultViewer'
 import { EmrPrintDoc } from './EmrPrintDoc'
-import { emrCodeOf, emrOf, SIGN_LABEL, SUBJECT_LABEL } from './emrData'
+import { downloadEmrHtml, emrCodeOf, emrOf, SIGN_LABEL, SUBJECT_LABEL } from './emrData'
 import type { EmrRecord, Patient, Visit } from '@/store/types'
 
 type Tab = 'record' | 'treatment' | 'summary'
@@ -27,7 +28,7 @@ const box = 'w-full rounded-[10px] border border-line-strong bg-surface px-2.5 t
 
 /** Chi tiết bệnh án điện tử (ảnh 091–097) */
 export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: Patient; onBack: () => void }) {
-  const { saveExam, logEmrAccess } = useClinicActions()
+  const { saveExam, logEmrAccess, setNavigationGuard, forceNavigate } = useClinicActions()
   const toast = useToast()
   const [emr, setEmr] = useState<EmrRecord>(() => emrOf(visit, patient))
   const [saved, setSaved] = useState(() => JSON.stringify(emrOf(visit, patient)))
@@ -50,6 +51,27 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
     logEmrAccess({ action: 'view', visitId: visit.id, emrCode: code, signStatus: emr.signStatus, state })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  /* Rời bệnh án khi còn sửa dở (Quay lại, menu, đóng tab): hỏi lại như màn khám / Hệ thống */
+  const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null)
+  const leave = () => (dirty ? setPendingLeave(() => onBack) : onBack())
+  useEffect(() => {
+    setNavigationGuard(
+      dirty
+        ? (route) => {
+            setPendingLeave(() => () => forceNavigate(route))
+            return false
+          }
+        : null,
+    )
+    return () => setNavigationGuard(null)
+  }, [dirty, setNavigationGuard, forceNavigate])
+  useEffect(() => {
+    if (!dirty) return
+    const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [dirty])
 
   const set = (p: Partial<EmrRecord>) => setEmr((e) => ({ ...e, ...p }))
   const setSum = (p: Partial<EmrRecord['summary']>) => setEmr((e) => ({ ...e, summary: { ...e.summary, ...p } }))
@@ -79,13 +101,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
 
   const download = () => {
     const el = document.getElementById('emr-preview')
-    if (!el) return
-    const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Bệnh án ${code}</title><style>body{font-family:'Times New Roman',serif;max-width:760px;margin:24px auto;font-size:13px;line-height:1.6}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 6px}</style></head><body>${el.innerHTML}</body></html>`
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
-    a.download = `benh-an-${code}.html`
-    a.click()
-    URL.revokeObjectURL(a.href)
+    if (el) downloadEmrHtml(code, el.innerHTML)
   }
 
   const rx = draftFromVisit(visit)
@@ -97,7 +113,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
         <div className="mx-auto flex w-full max-w-[1920px] flex-wrap items-center gap-3 px-4 sm:px-6 2xl:px-8 py-2.5">
           <button
             type="button"
-            onClick={onBack}
+            onClick={leave}
             className="rounded-[10px] p-1.5 text-ink-2 transition-colors hover:bg-subtle hover:text-ink"
             aria-label="Quay lại danh sách bệnh án"
           >
@@ -111,7 +127,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
               <span className="text-[13px] font-semibold text-ink-2 uppercase">{patient.fullName}</span>
             </div>
             <nav className="mt-0.5 flex items-center gap-1 text-[12px] text-ink-3" aria-label="Breadcrumb">
-              <button type="button" onClick={onBack} className="hover:text-brand-ink">
+              <button type="button" onClick={leave} className="hover:text-brand-ink">
                 Danh sách bệnh án
               </button>
               <ChevronRight className="h-3 w-3" />
@@ -379,6 +395,18 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
       <PrintPreviewModal open={printOpen} title="Bệnh án ngoại trú" onClose={() => setPrintOpen(false)}>
         <EmrPrintDoc visit={visit} patient={patient} emr={emr} />
       </PrintPreviewModal>
+
+      <ConfirmDiscardModal
+        open={pendingLeave !== null}
+        description="Bệnh án có thay đổi chưa lưu. Rời đi thì các thay đổi này không được lưu."
+        onCancel={() => setPendingLeave(null)}
+        onConfirm={() => {
+          const action = pendingLeave
+          setPendingLeave(null)
+          setNavigationGuard(null)
+          action?.()
+        }}
+      />
     </div>
   )
 }

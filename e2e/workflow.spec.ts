@@ -687,6 +687,53 @@ test.describe('Bệnh án điện tử', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Đã lưu bệnh án' })).toBeVisible()
     expect(errors).toEqual([])
   })
+
+  test('sửa dở rồi Quay lại / chuyển menu thì hỏi lại; "Không" giữ chữ, "Có" bỏ thay đổi', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Bệnh án điện tử')
+    await page.locator('main tbody tr').first().getByRole('button', { name: /^Sửa bệnh án/ }).click()
+    const main = page.locator('main')
+    const specialty = main.getByRole('textbox', { name: 'Chuyên khoa' })
+    const before = await specialty.inputValue()
+    await specialty.fill('Nhi hô hấp thử')
+    const ask = page.getByRole('alertdialog', { name: 'Huỷ các thay đổi?' })
+    await main.getByRole('button', { name: 'Quay lại danh sách bệnh án' }).click()
+    await expect(ask).toBeVisible()
+    await ask.getByRole('button', { name: 'Không' }).click()
+    await expect(specialty).toHaveValue('Nhi hô hấp thử')
+    // Chuyển sang màn khác bằng menu ngang: cũng hỏi
+    await openScreen(page, 'Phòng khám', 'Lễ tân')
+    await expect(ask).toBeVisible()
+    await ask.getByRole('button', { name: 'Có' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Lễ tân' })).toBeVisible()
+    // Quay lại bệnh án: chữ sửa dở không được lưu
+    await openScreen(page, 'Hồ sơ', 'Bệnh án điện tử')
+    await expect(main.getByRole('textbox', { name: 'Chuyên khoa' })).toHaveValue(before)
+    expect(errors).toEqual([])
+  })
+
+  test('"Tải bệnh án" ở menu dòng tải tệp ngay, không mở trang chi tiết', async ({ page }) => {
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Bệnh án điện tử')
+    const main = page.locator('main')
+    const row = main.locator('tbody tr').first()
+    const code = (await row.locator('td').nth(1).textContent())!.trim()
+    // Bệnh án chưa lưu lần nào: chưa có gì để tải
+    await row.getByRole('button', { name: /^Thao tác khác/ }).click()
+    if (await page.getByRole('menuitem', { name: 'Tải bệnh án' }).isDisabled()) {
+      await page.keyboard.press('Escape')
+      await row.getByRole('button', { name: /^Sửa bệnh án/ }).click()
+      await main.getByRole('button', { name: 'Lưu bệnh án' }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Đã lưu bệnh án' })).toBeVisible()
+      await main.getByRole('button', { name: 'Quay lại danh sách bệnh án' }).click()
+      await main.locator('tbody tr').filter({ hasText: code }).getByRole('button', { name: /^Thao tác khác/ }).click()
+    }
+    const dl = page.waitForEvent('download')
+    await page.getByRole('menuitem', { name: 'Tải bệnh án' }).click()
+    expect((await dl).suggestedFilename()).toBe(`benh-an-${code}.html`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Bệnh án điện tử' })).toBeVisible()
+  })
 })
 
 test.describe('Liên thông đơn thuốc quốc gia (mô phỏng)', () => {

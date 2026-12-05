@@ -438,3 +438,8 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Chẩn đoán tự do gõ lại khác hoa thường hoặc thừa dấu cách ("sốt  cao" / "Sốt cao") bị thêm hai lần. Nay coi là một.
   - Hẹn tái khám, đơn mẫu (đổi tên trùng, xoá): không thấy lỗi.
   - Test: Vitest 274, E2E 49 (bài khám bệnh kiểm thêm Enter ở ô trống và chẩn đoán tự do trùng).
+- [x] R20. `[CC]` (05/12) Góc rà: **Bệnh án điện tử** (danh sách, lọc, sửa / lưu / ký / đóng / mở lại, in, tải).
+  - Sửa dở bệnh án rồi bấm "Quay lại", đường dẫn "Danh sách bệnh án" hay menu ngang: mất hết thay đổi, không hỏi (màn khám,
+    form tiếp nhận, Hệ thống đều hỏi). Nay hỏi "Huỷ các thay đổi?" (Không / Có); đóng tab trình duyệt cũng được nhắc.
+  - Mục "Tải bệnh án" ở menu ⋯ của dòng chỉ mở trang chi tiết. Nay tải tệp ngay (cùng tệp với nút Tải ở trang chi tiết).
+  - Test: Vitest 274, E2E 51 (mới: hỏi lại khi rời bệnh án sửa dở; tải bệnh án từ menu dòng).
