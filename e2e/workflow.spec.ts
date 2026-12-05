@@ -591,7 +591,9 @@ test.describe('Lịch hẹn', () => {
     await openScreen(page, 'Lịch', 'Lịch hẹn')
     const main = page.locator('main')
     const prevText = async () => Number((await main.getByText(/^Kỳ trước:/).textContent())!.replace(/\D/g, ''))
-    // Kỳ này mặc định là hôm nay ⇒ kỳ trước là hôm qua; đếm lịch đặt trước hôm qua theo trạng thái từ dữ liệu đã lưu
+    // Kỳ này mặc định là hôm nay ⇒ kỳ trước là hôm qua; đếm lịch đặt trước hôm qua theo trạng thái từ dữ liệu đã lưu.
+    // App ghi bộ nhớ của tab trễ 400 ms sau thao tác cuối ⇒ tab mới phải chờ có dữ liệu rồi mới đọc (máy CI chậm hay đọc hụt).
+    await page.waitForFunction(() => !!JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}').visits)
     const expected = (status: string | null) =>
       page.evaluate((st) => {
         const s = JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}')
