@@ -127,6 +127,25 @@ test.describe('Huỷ lượt — hoàn tiền theo dòng', () => {
   })
 })
 
+test.describe('Lễ tân — cột', () => {
+  test('ẩn cột đang sắp xếp thì bỏ sắp xếp theo cột đó; hiện lại không còn mũi tên', async ({ page }) => {
+    await page.goto('/')
+    const main = page.locator('main')
+    const th = main.locator('thead th').filter({ hasText: 'Giờ khám' })
+    await th.getByRole('button').click()
+    await expect(th).toHaveAttribute('aria-sort', 'ascending')
+    const toggleCol = async () => {
+      await main.getByRole('button', { name: 'Ẩn/hiện cột' }).click()
+      await page.getByRole('menuitemcheckbox', { name: 'Giờ Khám' }).click()
+      await page.keyboard.press('Escape')
+    }
+    await toggleCol()
+    await expect(th).toHaveCount(0)
+    await toggleCol()
+    await expect(th).toHaveAttribute('aria-sort', 'none')
+  })
+})
+
 test.describe('Lễ tân — lượt trùng', () => {
   test('bệnh cũ đã có lượt chưa khám trong ngày: hỏi lại trước khi tạo lượt thứ hai', async ({ page }) => {
     const errors = trackErrors(page)

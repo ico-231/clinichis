@@ -107,6 +107,8 @@ export function ReceptionToolbar({ mode = 'list' }: { mode?: 'list' | 'board' })
                     onToggle={() =>
                       setReceptionView({
                         visibleColumns: checked ? view.visibleColumns.filter((k) => k !== c.key) : [...view.visibleColumns, c.key],
+                        // Ẩn cột đang sắp xếp thì bỏ sắp xếp theo cột đó (không còn mũi tên nào giải thích thứ tự danh sách)
+                        ...(checked && view.sort?.key === c.key ? { sort: null } : {}),
                       })
                     }
                   >
@@ -118,7 +120,7 @@ export function ReceptionToolbar({ mode = 'list' }: { mode?: 'list' | 'board' })
             <MenuSeparator />
             <button
               type="button"
-              onClick={() => setReceptionView({ visibleColumns: DEFAULT_COLUMNS })}
+              onClick={() => setReceptionView({ visibleColumns: DEFAULT_COLUMNS, ...(view.sort && !DEFAULT_COLUMNS.includes(view.sort.key) ? { sort: null } : {}) })}
               className="flex w-full items-center gap-2 rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold text-brand-ink hover:bg-subtle"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Mặc định

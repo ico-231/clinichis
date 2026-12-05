@@ -463,3 +463,8 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - "Cài đặt mẫu" kết quả CLS: đang soạn mẫu mà bấm mẫu khác, "Thêm mới", "Đóng" hay Esc là mất bài soạn, không hỏi. Nay hỏi
     "Huỷ các thay đổi?". Nút xoá mẫu xoá ngay không xác nhận; nay hỏi "Bạn có chắc muốn xoá?" như mọi chỗ xoá khác.
   - Test: Vitest 275, E2E 54 (mới: mẫu kết quả soạn dở / xoá mẫu).
+- [x] R25. `[CC]` (05/12) Góc rà: **danh sách Lễ tân** (lọc nhanh / nâng cao, ẩn/hiện cột, sắp xếp, phân trang, bộ lọc khi mở lại).
+  - Sắp xếp theo một cột rồi ẩn cột đó: danh sách vẫn xếp theo cột đã ẩn, không còn mũi tên nào giải thích thứ tự. Nay ẩn cột
+    đang sắp xếp (hoặc "Mặc định" bỏ cột đó) thì bỏ luôn sắp xếp.
+  - Bộ lọc nâng cao có số đếm trên nút; mở lại ứng dụng thì khoảng ngày về hôm nay: không thấy lỗi.
+  - Test: Vitest 275, E2E 55 (mới: ẩn cột đang sắp xếp).
