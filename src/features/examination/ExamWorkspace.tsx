@@ -153,7 +153,13 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
       toast({ title: 'Vui lòng nhập chiều cao và cân nặng', description: 'Chỉ số bắt buộc trước khi hoàn thành khám', tone: 'warning' })
       return
     }
-    // Chưa có chẩn đoán: hỏi lại trước khi đóng lượt khám (thay vì chỉ báo sau khi đã xong)
+    // Đã kê đơn mà chưa có chẩn đoán: không cho hoàn thành (đơn thuốc phải ghi chẩn đoán — mẫu đơn TT 26/2025/TT-BYT)
+    if (!draft.diagnoses.length && draft.prescription.length) {
+      scrollToSection('sec-diagnosis')
+      toast({ title: 'Nhập chẩn đoán trước khi hoàn thành', description: 'Đơn thuốc đã kê phải ghi chẩn đoán (mã ICD-10 hoặc tên bệnh).', tone: 'warning' })
+      return
+    }
+    // Không kê đơn, chưa có chẩn đoán (vd. chỉ làm CLS, tư vấn): hỏi lại trước khi đóng lượt khám
     if (!force && !draft.diagnoses.length) {
       setConfirmNoDx(true)
       return
@@ -450,7 +456,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
       <ConfirmDiscardModal
         open={confirmNoDx}
         title="Hoàn thành khi chưa có chẩn đoán?"
-        description={`Lượt khám chưa có chẩn đoán.${draft.prescription.length ? ' Đơn thuốc đã kê bắt buộc ghi chẩn đoán (TT 26/2025).' : ''} Bạn có thể quay lại nhập chẩn đoán (ICD-10) hoặc vẫn hoàn thành khám.${pendingNote ? ` ${pendingNote}` : ''}`}
+        description={`Lượt khám chưa có chẩn đoán. Bạn có thể quay lại nhập chẩn đoán (ICD-10) hoặc vẫn hoàn thành khám.${pendingNote ? ` ${pendingNote}` : ''}`}
         cancelLabel="Nhập chẩn đoán"
         confirmLabel="Vẫn hoàn thành"
         onCancel={() => {

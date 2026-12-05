@@ -216,6 +216,15 @@ export function rxNote(item: Pick<PrescriptionItem, 'drugId' | 'usage'>) {
   return usage.toLocaleLowerCase('vi') === route.toLocaleLowerCase('vi') ? '' : usage
 }
 
+/**
+ * Hoạt chất in trong ngoặc sau tên thuốc: chỉ khi tên chưa nói lên hoạt chất (tên thương mại, thuốc nhiều hoạt chất…).
+ * Tên đã là tên chung + hàm lượng ("Paracetamol 250mg") thì không lặp lại "(Paracetamol)" — TT 26/2025/TT-BYT Điều 6 khoản 5.
+ */
+export function rxIngredientNote(item: Pick<PrescriptionItem, 'name' | 'activeIngredient'>) {
+  const ing = item.activeIngredient.trim()
+  return !ing || item.name.toLocaleLowerCase('vi').startsWith(ing.toLocaleLowerCase('vi')) ? '' : ing
+}
+
 /** Số lượng trên đơn in: một chữ số thì viết thêm số 0 phía trước ("06 Gói" — TT 26/2025/TT-BYT Điều 6) */
 export const rxQuantity = (n: number) => (Number.isInteger(n) && n >= 1 && n < 10 ? `0${n}` : formatDose(n))
 

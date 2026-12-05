@@ -477,3 +477,11 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
 - [x] R28. `[CC]` (05/12) Góc rà: **Hệ thống — tiền công khám, nhật ký truy cập bệnh án** (giá công khám sửa ở Hệ thống áp vào form tiếp nhận
   qua danh mục dùng chung; nhật ký mới nhất trước, lọc theo ngày / hành động / ký số / trạng thái). Không thấy lỗi.
   ⇒ R27, R28 hai vòng liên tiếp không còn lỗi trong phạm vi: kết thúc giai đoạn R.
+- **Rà nghiệp vụ (05/12, theo lời dặn mới của người dùng):** phòng khám Nhi tư nhân nhỏ, đối chiếu quy định Việt Nam; chỉ phần lộ ra khi làm sai.
+- [x] R29. `[CC]` (05/12) Nghiệp vụ **kê đơn (TT 26/2025/TT-BYT Điều 6) và phiếu thu**. Đối chiếu: đơn in đã có CCCD (nếu có), nơi cư trú, trẻ
+  dưới 72 tháng ghi tháng tuổi + cân nặng + người đưa trẻ, tên chung + hàm lượng, số lượng < 10 có số 0, đường dùng / liều / số ngày, tối đa 30 ngày.
+  - Kê thuốc rồi mà chưa có chẩn đoán vẫn "Vẫn hoàn thành" được ⇒ đơn đã chốt không có chẩn đoán. Nay có thuốc trong đơn thì phải nhập chẩn đoán
+    mới hoàn thành; lượt không kê đơn (chỉ CLS / tư vấn) vẫn được hỏi lại như cũ.
+  - Đơn in ghi lặp "Paracetamol 250mg (Paracetamol)". Nay chỉ ghi hoạt chất trong ngoặc khi tên chưa nói lên hoạt chất (khoản 5).
+  - Phiếu bán hàng chỉ có "Ngày in" (in lại phiếu cũ thành ngày hôm nay). Nay ghi "Thời gian thu" của phiếu và số tiền bằng chữ.
+  - Test: Vitest 278, E2E 57 (mới: kê thuốc chưa có chẩn đoán không hoàn thành được).

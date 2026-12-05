@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { PrescriptionDoc } from './PrintDocs'
-import { rxMissing, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
+import { rxIngredientNote, rxMissing, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
 import { rxSignature } from '@/store/rxLink'
 import type { Patient, PrescriptionItem, Visit } from '@/store/types'
 
@@ -84,6 +84,15 @@ describe('Đơn thuốc in theo TT 26/2025/TT-BYT', () => {
     expect(t).toContain('(36 tuổi)')
     expect(t).toContain('Người giám hộ: Trần Thị Bình')
     expect(t).not.toContain('bố / mẹ')
+  })
+})
+
+describe('Tên thuốc trên đơn in (TT 26/2025 Điều 6 khoản 5)', () => {
+  it('tên chung + hàm lượng thì không lặp hoạt chất; tên thương mại / nhiều hoạt chất thì ghi hoạt chất trong ngoặc', () => {
+    expect(rxIngredientNote({ name: 'Paracetamol 250mg', activeIngredient: 'Paracetamol' })).toBe('')
+    expect(rxIngredientNote({ name: 'Vitamin D3 400IU', activeIngredient: 'Cholecalciferol' })).toBe('Cholecalciferol')
+    expect(rxIngredientNote({ name: 'Oresol 245', activeIngredient: 'Natri clorid; Kali clorid' })).toBe('Natri clorid; Kali clorid')
+    expect(rxIngredientNote({ name: 'Amoxicillin + Acid clavulanic 250mg/31,25mg', activeIngredient: 'Amoxicillin; Acid clavulanic' })).toBe('Amoxicillin; Acid clavulanic')
   })
 })
 

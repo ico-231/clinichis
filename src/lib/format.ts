@@ -54,3 +54,43 @@ export function initials(name: string) {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
+
+const DIGIT_WORDS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín']
+
+/** Đọc một nhóm 3 chữ số; `full` = không phải nhóm đầu ⇒ đọc đủ "không trăm", "linh" */
+function readTriple(n: number, full: boolean) {
+  const h = Math.floor(n / 100)
+  const t = Math.floor((n % 100) / 10)
+  const u = n % 10
+  const out: string[] = []
+  if (h > 0 || full) out.push(`${DIGIT_WORDS[h]} trăm`)
+  if (t === 0) {
+    if (u > 0 && (h > 0 || full)) out.push('linh')
+  } else out.push(t === 1 ? 'mười' : `${DIGIT_WORDS[t]} mươi`)
+  if (u > 0) out.push(u === 1 && t >= 2 ? 'mốt' : u === 5 && t >= 1 ? 'lăm' : u === 4 && t >= 2 ? 'tư' : DIGIT_WORDS[u])
+  return out.join(' ')
+}
+
+/**
+ * Số tiền viết bằng chữ cho phiếu thu: 150000 ⇒ "Một trăm năm mươi nghìn đồng", 1250500 ⇒ "Một triệu hai trăm năm mươi nghìn năm trăm đồng".
+ * Nhóm toàn số 0 bỏ qua; nhóm sau nhóm đầu đọc đủ "không trăm", "linh" (1005000 ⇒ "Một triệu không trăm linh năm nghìn đồng").
+ */
+export function moneyInWords(value: number) {
+  let n = Math.round(Math.abs(value))
+  if (n === 0) return 'Không đồng'
+  const units = ['', ' nghìn', ' triệu', ' tỷ']
+  const groups: number[] = []
+  while (n > 0) {
+    groups.push(n % 1000)
+    n = Math.floor(n / 1000)
+  }
+  const parts: string[] = []
+  for (let i = groups.length - 1; i >= 0; i--) {
+    if (!groups[i]) continue
+    // Từ nghìn tỷ trở lên: "nghìn tỷ", "triệu tỷ"
+    const unit = i < 4 ? units[i] : `${units[i % 3 || 3]} tỷ`.replace('  ', ' ')
+    parts.push(`${readTriple(groups[i], i < groups.length - 1)}${unit}`)
+  }
+  const s = `${value < 0 ? 'âm ' : ''}${parts.join(' ')} đồng`
+  return s.charAt(0).toLocaleUpperCase('vi') + s.slice(1)
+}

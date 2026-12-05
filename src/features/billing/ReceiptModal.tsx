@@ -9,7 +9,7 @@ import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { lineNet, receiptRefund } from '@/store/billing'
 import { CLINIC, GENDER_LABEL, PAYMENT_METHOD_LABEL } from '@/store/catalog'
 import { ageLabel, formatDateTimeVN } from '@/lib/date'
-import { formatNumber, formatPhone } from '@/lib/format'
+import { formatNumber, formatPhone, moneyInWords } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { PrintPreviewModal } from '../examination/PrintDocs'
 import { InvoiceInfoModal, emptyInvoice } from './InvoiceInfoModal'
@@ -255,6 +255,8 @@ export function SalesReceiptDoc({ visit, patient, receipt }: { visit: Visit; pat
         <p className="col-span-2">
           Mã phiếu: {receipt.code ?? receipt.id} · Mã khám: {visit.code}
         </p>
+        {/* Thời điểm thu tiền của phiếu (in lại phiếu cũ vẫn đúng ngày thu, không lấy ngày in) */}
+        <p className="col-span-2">Thời gian thu: {formatDateTimeVN(receipt.at)}</p>
       </div>
       <table className="mt-4 w-full border-collapse text-[13px]">
         <thead>
@@ -306,7 +308,10 @@ export function SalesReceiptDoc({ visit, patient, receipt }: { visit: Visit; pat
           </tr>
         </tbody>
       </table>
-      <p className="mt-2 text-[13px]">Phương thức: {PAYMENT_METHOD_LABEL[receipt.method]}</p>
+      <p className="mt-2 text-[13px]">
+        Bằng chữ: <i>{moneyInWords(receipt.amount)}</i>
+      </p>
+      <p className="text-[13px]">Phương thức: {PAYMENT_METHOD_LABEL[receipt.method]}</p>
       <div className="mt-6 flex justify-end">
         <div className="w-64 text-center">
           <p className="italic">Ngày in {formatDateTimeVN(new Date().toISOString())}</p>

@@ -7,7 +7,7 @@ import { formatDiagnosis } from '@/store/icd10'
 import { ageLabel, formatDateVN, isUnder72Months } from '@/lib/date'
 import { formatDecimal, formatPhone } from '@/lib/format'
 import { rxLinkState } from '@/store/rxLink'
-import { rxNote, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
+import { rxIngredientNote, rxNote, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
 import type { Patient, Visit } from '@/store/types'
 
 /** Xem trước bản in. Nút "In" gọi hộp thoại in của trình duyệt (chỉ in vùng .print-area). */
@@ -140,7 +140,8 @@ export function PrescriptionDoc({ visit, patient, draft }: { visit: Visit; patie
             <tr key={it.id} className="align-top">
               <td className="py-1.5">{i + 1}</td>
               <td className="py-1.5">
-                <b>{it.name}</b> <span className="text-[12px]">({it.activeIngredient})</span>
+                <b>{it.name}</b>
+                {rxIngredientNote(it) && <span className="text-[12px]"> ({rxIngredientNote(it)})</span>}
                 <br />
                 {rxUsageLine(it)}
                 {rxNote(it) && (

@@ -294,6 +294,26 @@ test.describe('Khám bệnh', () => {
   })
 })
 
+test.describe('Khám bệnh — đơn thuốc cần chẩn đoán', () => {
+  test('đã kê thuốc mà chưa có chẩn đoán: không hoàn thành được, đưa tới ô chẩn đoán', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Phòng khám', 'Khám bệnh')
+    await page.locator('main').getByRole('button', { name: /^Chờ khám \(/ }).click()
+    await page.locator('main tbody tr').first().click()
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Chiều cao (cm)' }).fill('95')
+    await main.getByRole('textbox', { name: 'Cân nặng (kg)' }).fill('14')
+    await main.getByRole('textbox', { name: 'Tìm theo tên thuốc, hoạt chất' }).fill('Para')
+    await page.getByRole('option', { name: /Paracetamol 250mg/ }).click()
+    await main.getByRole('button', { name: 'Hoàn thành' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Nhập chẩn đoán trước khi hoàn thành' })).toBeVisible()
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+    await expect(page.getByRole('status').filter({ hasText: 'Đã hoàn thành khám' })).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+})
+
 test.describe('Thông báo nổi', () => {
   test('lưu ở màn khám rồi mở hộp Thu tiền: thông báo không đè lên nút ở chân hộp', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 600 })

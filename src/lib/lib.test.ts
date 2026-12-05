@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toCsv } from './csv'
 import { addDays, addMinutesToTime, ageInMonths, ageInYears, ageLabel, monthsBefore, formatDateVN, isoToTyped, isUnder72Months, localDateOf, readTypedDate } from './date'
-import { cleanMeasure, formatDecimal, formatMoney, formatPhone, initials, normalizeText } from './format'
+import { cleanMeasure, formatDecimal, formatMoney, formatPhone, initials, moneyInWords, normalizeText } from './format'
 import { FILE_BUDGET_BYTES, formatBytes, overBudget, storedFileBytes } from './files'
 
 const BOM = '﻿'
@@ -79,6 +79,21 @@ describe('định dạng', () => {
     expect(formatDecimal((6.888).toFixed(2))).toBe('6,89')
     expect(formatBytes(2.5 * 1024 * 1024)).toBe('2,5 MB')
     expect(formatBytes(300)).toBe('1 KB')
+  })
+})
+
+describe('moneyInWords — số tiền bằng chữ trên phiếu thu', () => {
+  it('đọc đúng cách đọc tiếng Việt', () => {
+    expect(moneyInWords(0)).toBe('Không đồng')
+    expect(moneyInWords(150_000)).toBe('Một trăm năm mươi nghìn đồng')
+    expect(moneyInWords(15_000)).toBe('Mười lăm nghìn đồng')
+    expect(moneyInWords(21_000)).toBe('Hai mươi mốt nghìn đồng')
+    expect(moneyInWords(24_000)).toBe('Hai mươi tư nghìn đồng')
+    expect(moneyInWords(105_000)).toBe('Một trăm linh năm nghìn đồng')
+    expect(moneyInWords(1_250_500)).toBe('Một triệu hai trăm năm mươi nghìn năm trăm đồng')
+    expect(moneyInWords(1_005_000)).toBe('Một triệu không trăm linh năm nghìn đồng')
+    expect(moneyInWords(2_000_050)).toBe('Hai triệu không trăm năm mươi đồng')
+    expect(moneyInWords(3_000_000_000)).toBe('Ba tỷ đồng')
   })
 })
 
