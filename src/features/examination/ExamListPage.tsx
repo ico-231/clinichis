@@ -112,10 +112,10 @@ export function ExamListPage() {
         actions={
           <>
             <Button variant="outline" onClick={() => startReception('existing')}>
-              Thêm bệnh cũ
+              Thêm cũ
             </Button>
             <Button onClick={() => startReception('new')}>
-              Thêm bệnh mới
+              Thêm mới
             </Button>
           </>
         }

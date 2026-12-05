@@ -62,13 +62,13 @@ test.describe('Dùng bằng bàn phím', () => {
     await expect(add).toBeFocused()
   })
 
-  test('hộp Thêm bệnh cũ: Enter trên nút "Thêm bệnh mới" mở form trống, không chọn người đang tô sáng', async ({ page }) => {
+  test('hộp Thêm cũ: Enter trên nút "Thêm mới" mở form trống, không chọn người đang tô sáng', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
-    await page.locator('main').getByRole('button', { name: 'Thêm bệnh cũ' }).click()
+    await page.locator('main').getByRole('button', { name: 'Thêm cũ' }).click()
     const box = page.getByRole('dialog', { name: 'Tìm người bệnh cũ' })
     await expect(box.getByRole('textbox')).toBeFocused()
-    await box.getByRole('button', { name: 'Thêm bệnh mới' }).focus()
+    await box.getByRole('button', { name: 'Thêm mới' }).focus()
     await page.keyboard.press('Enter')
     await expect(box).toHaveCount(0)
     await expect(page.locator('main').getByRole('textbox', { name: 'Họ và tên*' })).toHaveValue('')
@@ -104,7 +104,7 @@ test.describe('Dùng bằng bàn phím', () => {
   test('Tiếp nhận: ô Nhóm máu chọn được bằng phím ↓ và Enter', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
-    await page.locator('main').getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    await page.locator('main').getByRole('button', { name: 'Thêm mới' }).click()
     const blood = page.locator('main').getByRole('combobox', { name: /^Nhóm máu:/ })
     await blood.focus()
     await page.keyboard.press('ArrowDown')

@@ -362,3 +362,4 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Ngăn thêm / sửa dịch vụ CLS đóng mất nội dung đang sửa không hỏi (ngăn hồ sơ người bệnh có hỏi). Nay hỏi "Huỷ các thay đổi?".
   - Nhập danh mục CLS từ tệp: hai dòng cùng tên trong tệp đều được thêm. Nay bỏ dòng trùng tên cả trong tệp.
   - Test: Vitest 265 (mã phiếu không trùng), E2E 42.
+- [x] Nhãn nút (người dùng bảo 05/12, `[CC]` phiên chính): "Thêm bệnh mới" / "Thêm bệnh cũ" → **"Thêm mới" / "Thêm cũ"** ở Lễ tân, Khám bệnh, chân hộp "Tìm người bệnh cũ" và nút trong bảng trống; E2E đổi tên nút theo.

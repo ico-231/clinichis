@@ -136,10 +136,10 @@ export function ReceptionPage() {
         actions={
           <>
             <Button variant="outline" onClick={() => setSpotlightOpen(true)}>
-              Thêm bệnh cũ
+              Thêm cũ
             </Button>
             <Button onClick={() => openIntake({ mode: 'new' })}>
-              Thêm bệnh mới
+              Thêm mới
             </Button>
           </>
         }
@@ -238,7 +238,7 @@ export function ReceptionPage() {
                 onPay={setPayId}
                 emptyAction={
                   <Button size="sm" variant="soft" leftIcon={<Plus className="h-3.5 w-3.5" />} onClick={() => openIntake({ mode: 'new' })}>
-                    Thêm bệnh mới
+                    Thêm mới
                   </Button>
                 }
               />

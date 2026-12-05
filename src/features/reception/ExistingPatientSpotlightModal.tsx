@@ -165,7 +165,7 @@ function SpotlightBody({
               onClick={() => onCreateNew(query.trim())}
               className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-ink transition hover:text-brand-ink"
             >
-              <span>Thêm bệnh mới</span>
+              <span>Thêm mới</span>
             </button>
           </div>
         </div>

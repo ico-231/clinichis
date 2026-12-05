@@ -8,7 +8,7 @@ async function fillRelative(page: Page, name = 'Lê Thị Mẹ') {
 
 /** Tiếp nhận một người bệnh mới, trả về họ tên đã in hoa như app lưu */
 async function registerNewPatient(page: Page, name: string, phone: string) {
-  await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+  await page.getByRole('button', { name: 'Thêm mới' }).click()
   const main = page.locator('main')
   await main.getByRole('textbox', { name: 'Họ và tên*' }).fill(name)
   await main.getByRole('textbox', { name: 'Điện thoại*' }).fill(phone)
@@ -44,7 +44,7 @@ test.describe('Lễ tân', () => {
   test('bỏ trống trường bắt buộc thì không đăng ký được', async ({ page }) => {
     await page.goto('/')
     const before = await chipCount(page, 'Tất cả')
-    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    await page.getByRole('button', { name: 'Thêm mới' }).click()
     await page.locator('main').getByRole('button', { name: 'Đăng ký khám' }).click()
     // Vẫn ở form tiếp nhận
     await expect(page.locator('main').getByText('Tiếp nhận người bệnh mới')).toBeVisible()
@@ -62,7 +62,7 @@ test.describe('Lễ tân', () => {
 
   test('CCCD, Mã BHYT sai và bé dưới 16 tuổi thiếu người thân: không đăng ký được (như ngăn Người bệnh)', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    await page.getByRole('button', { name: 'Thêm mới' }).click()
     const main = page.locator('main')
     await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Đinh Thử Luật')
     await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000333')
@@ -89,7 +89,7 @@ test.describe('Huỷ lượt — hoàn tiền theo dòng', () => {
   test('thu công khám ở quầy → huỷ không hoàn → hoàn sau ở ngăn chi tiết lượt', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    await page.getByRole('button', { name: 'Thêm mới' }).click()
     const main = page.locator('main')
     await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Lý Thử Hoàn')
     await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000555')
@@ -137,7 +137,7 @@ test.describe('Lễ tân — lượt trùng', () => {
     await expect(rows).toHaveCount(1)
 
     const pick = async () => {
-      await page.locator('main').getByRole('button', { name: 'Thêm bệnh cũ' }).click()
+      await page.locator('main').getByRole('button', { name: 'Thêm cũ' }).click()
       const box = page.getByRole('dialog', { name: 'Tìm người bệnh cũ' })
       await box.getByRole('textbox').fill('0912000111')
       await box.getByRole('button', { name: new RegExp(upper) }).click()
@@ -174,7 +174,7 @@ test.describe('Lễ tân — lượt trùng', () => {
       const p = s.patients.find((x: { id: string; fullName: string }) => x.fullName !== x.fullName.toLocaleUpperCase('vi') && !open.has(x.id))
       return { id: p.id as string, fullName: p.fullName as string, phone: p.phone as string, address: p.address as string }
     })
-    await page.locator('main').getByRole('button', { name: 'Thêm bệnh cũ' }).click()
+    await page.locator('main').getByRole('button', { name: 'Thêm cũ' }).click()
     const box = page.getByRole('dialog', { name: 'Tìm người bệnh cũ' })
     await box.getByRole('textbox').fill(target.phone)
     await box.getByRole('button', { name: new RegExp(target.fullName, 'i') }).first().click()
@@ -332,7 +332,7 @@ test.describe('Cận lâm sàng', () => {
   test('chỉ định xét nghiệm nhập ở quầy tới phòng Xét nghiệm ngay khi tiếp nhận', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    await page.getByRole('button', { name: 'Thêm mới' }).click()
     const main = page.locator('main')
     await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Phan Xét Nghiệm')
     await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000111')
@@ -394,7 +394,7 @@ test.describe('Lịch hẹn', () => {
   test('đặt lịch ngày mai ngay tại quầy → là lịch đặt trước (hiện trong Lịch hẹn)', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    await page.getByRole('button', { name: 'Thêm mới' }).click()
     const main = page.locator('main')
     await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Võ Hẹn Mai')
     await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000222')
@@ -503,7 +503,7 @@ test.describe('Người bệnh', () => {
   test('tiếp nhận theo địa chỉ cũ (trước 01/7/2025): tự đính kèm địa chỉ mới, phường bị chia thì chọn', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+    await page.getByRole('button', { name: 'Thêm mới' }).click()
     const main = page.locator('main')
     await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Phạm Địa Chỉ Cũ')
     await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0911222444')

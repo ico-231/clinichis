@@ -42,7 +42,7 @@ test('vai trò Lễ tân: không có nút dẫn sang màn ngoài vai trò (Khám
   await expect(account).toContainText('Lễ tân')
 
   // Form tiếp nhận: lễ tân chỉ đăng ký, không có "Khám bệnh" (vào màn khám ngay)
-  await page.getByRole('button', { name: 'Thêm bệnh mới' }).click()
+  await page.getByRole('button', { name: 'Thêm mới' }).click()
   await expect(page.getByRole('button', { name: 'Đăng ký khám', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Khám bệnh', exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Danh sách lễ tân' }).click()
