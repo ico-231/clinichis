@@ -113,6 +113,9 @@ Transcript phiên trước nằm trên máy này:
 - **Dữ liệu mẫu (05/12 `[CC]`)**: người dùng muốn mọi mục đều có dữ liệu như thật, ngày nào mở cũng có. Thêm chi tiết ở
   `src/store/seedRich.ts` (bộ sinh số riêng theo bản ghi, không đổi mã / trạng thái 10 ngày gần đây). Lượt chờ khám đầu tiên hôm nay giữ
   trống cho E2E; lượt chờ khám số lớn nhất là ca "khám lại". Ảnh CĐHA minh hoạ ở `public/demo/cls/` (vẽ bằng script, không phải ảnh thật).
+  Người bệnh mới không bao giờ dùng công khám "Tái khám" (s3 → s1 trong `seed.ts`). Thông tin phòng khám mẫu: `seedClinicProfile()`.
+  **Chế độ dữ liệu dùng chung**: Supabase còn dữ liệu nạp 25/11 — cron làm mới mỗi đêm chưa chạy vì người dùng chưa đặt `CRON_SECRET`
+  trên Vercel. Không tự đổi biến môi trường Vercel; để người dùng làm.
 
 - **Ô có nhãn nổi (`FieldShell`) ở đầu khung `overflow-hidden` / cuộn** (05/12 `[CC]`): nhãn nhô 7px trên viền ô ⇒ phía trên phải chừa ≥ 8px (khung trang chỉ có `pt-1` = 4px, nên hàng lọc đầu trang thêm `pt-1.5`). Ô ngày cần ≥ 160px để hiện đủ "dd / mm / yyyy".
 

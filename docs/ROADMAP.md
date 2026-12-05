@@ -547,3 +547,10 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
     Hệ thống › **Hoá đơn điện tử** (nhà cung cấp, MST, mẫu số, ký hiệu theo TT 78/2021, thuế suất KCT cho khám chữa bệnh, cách phát hành —
     mô phỏng, không lưu mật khẩu); CLS › Thiết lập › **Phân loại** (đếm dịch vụ, khoảng giá, lượt chỉ định 30 ngày), **Combo** (thêm / sửa / xoá).
   - Dung lượng dữ liệu mẫu ~2,7 triệu ký tự (sessionStorage mỗi tab ~5 triệu).
+- [x] 05/12 `[CC]` phiên chính: **việc nốt sau dữ liệu mẫu** — hôm nay có 5 lượt CĐHA (lượt đã khám 2 ngày gần nhất chưa có CĐHA thì thêm
+  một chỉ định theo chẩn đoán: X-quang ngực cho viêm phế quản / phổi / hen, siêu âm bụng cho tiêu chảy / sốt…); người bệnh mới không dùng
+  công khám "Tái khám" (s3 → s1 trong `seed.ts`, hai công khám cùng bác sĩ nên chuỗi số ngẫu nhiên không đổi); thông tin phòng khám mẫu
+  (`seedClinicProfile`, logo `public/demo/logo-phong-kham.svg`); chụp lại 3 ảnh README (`docs/images/`), README cập nhật phạm vi (hết trang chờ).
+  - Chế độ dữ liệu dùng chung: `server/seed.ts` dùng `createSeedState` nên nạp lại là có đủ dữ liệu giàu; nhưng Supabase **còn dữ liệu nạp
+    25/11** vì cron làm mới mỗi đêm (`/api/admin/reset-demo`) cần biến `CRON_SECRET` mà người dùng chưa đặt. Muốn làm mới: người dùng đặt
+    `CRON_SECRET` trên Vercel, hoặc tự nạp lại (ALLOW_SEED=yes → deploy lại → `POST /api/admin/seed` → ALLOW_SEED=no).
