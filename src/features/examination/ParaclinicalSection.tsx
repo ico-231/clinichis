@@ -69,7 +69,7 @@ export function ParaclinicalSection({ draft, update, savedOrders, isPaid, onAdd,
       }
       right={
         <>
-          <Button size="sm" variant="outline" leftIcon={<Printer className="h-3.5 w-3.5" />} onClick={onPrint} disabled={!orders.length}>
+          <Button size="sm" variant="outline" leftIcon={<Printer className="h-3.5 w-3.5" />} onClick={onPrint} disabled={!orders.some((o) => !isVoidOrder(o))}>
             In phiếu chỉ định
           </Button>
           <Button

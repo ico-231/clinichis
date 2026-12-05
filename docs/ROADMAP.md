@@ -485,3 +485,9 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Đơn in ghi lặp "Paracetamol 250mg (Paracetamol)". Nay chỉ ghi hoạt chất trong ngoặc khi tên chưa nói lên hoạt chất (khoản 5).
   - Phiếu bán hàng chỉ có "Ngày in" (in lại phiếu cũ thành ngày hôm nay). Nay ghi "Thời gian thu" của phiếu và số tiền bằng chữ.
   - Test: Vitest 278, E2E 57 (mới: kê thuốc chưa có chẩn đoán không hoàn thành được).
+- [x] R30. `[CC]` (05/12) Nghiệp vụ **tiếp đón → khám → CLS**. Rà: 5 trạng thái và bước chuyển (STATUS_FLOW), tiếp nhận đúng ngày hẹn,
+  huỷ lượt (chưa ghi nội dung lâm sàng), gửi chỉ định khi tiếp nhận / hoàn thành, nhắc chỉ định còn chờ kết quả, khám lại trên lượt đã xong.
+  - Phiếu chỉ định in ra vẫn liệt kê dịch vụ đã huỷ / NB không đến (nơi thực hiện có thể làm nhầm). Nay chỉ in dịch vụ còn làm;
+    nút "In phiếu chỉ định" tắt khi mọi chỉ định đã huỷ.
+  - Chỉ định CLS trước khi có chẩn đoán: phiếu in "Chẩn đoán: —". Nay in thêm lý do khám để nơi thực hiện có bối cảnh.
+  - Test: Vitest 280.

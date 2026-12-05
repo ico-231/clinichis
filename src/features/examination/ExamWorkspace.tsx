@@ -324,7 +324,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
               <MenuItem icon={<ClipboardList className="h-3.5 w-3.5" />} onSelect={() => guardLeave(() => openExam(null))}>
                 Về danh sách lịch khám
               </MenuItem>
-              <MenuItem icon={<Printer className="h-3.5 w-3.5" />} disabled={!draft.orders.length} onSelect={() => setPrintKind('orders')}>
+              <MenuItem icon={<Printer className="h-3.5 w-3.5" />} disabled={!draft.orders.some((o) => !isVoidOrder(o))} onSelect={() => setPrintKind('orders')}>
                 In phiếu chỉ định
               </MenuItem>
               <MenuItem icon={<Pill className="h-3.5 w-3.5" />} disabled={!draft.prescription.length} onSelect={() => setPrintKind('prescription')}>

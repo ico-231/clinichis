@@ -1,10 +1,10 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { PrescriptionDoc } from './PrintDocs'
+import { OrderSheetDoc, PrescriptionDoc } from './PrintDocs'
 import { rxIngredientNote, rxMissing, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
 import { rxSignature } from '@/store/rxLink'
-import type { Patient, PrescriptionItem, Visit } from '@/store/types'
+import type { ParaclinicalOrderItem, Patient, PrescriptionItem, Visit } from '@/store/types'
 
 const item = (p: Partial<PrescriptionItem>): PrescriptionItem => ({
   id: `rx_${p.drugId}`,
@@ -136,5 +136,26 @@ describe('Mã đơn thuốc quốc gia trên đơn in (mô phỏng)', () => {
     expect(print(v, draft([para]))).toContain('Mã đơn thuốc quốc gia (mô phỏng): DEMO1ab12cd3-c')
     expect(print(v, draft([para, eyeDrop]))).not.toContain('Mã đơn thuốc quốc gia')
     expect(print(visit, draft([para]))).not.toContain('Mã đơn thuốc quốc gia')
+  })
+})
+
+describe('Phiếu chỉ định in ra', () => {
+  const order = (id: string, name: string, performStatus?: ParaclinicalOrderItem['performStatus']) =>
+    ({ id, name, serviceId: id, providerId: 'lab', providerName: 'Phòng xét nghiệm', providerAddress: '', quantity: 1, unitPrice: 100_000, performStatus }) as ParaclinicalOrderItem
+  const sheet = (d: Partial<ExamDraft>) =>
+    renderToStaticMarkup(createElement(OrderSheetDoc, { visit, patient: child, draft: { ...draft([]), labNote: '', reason: '', ...d } as ExamDraft }))
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+
+  it('không in chỉ định đã huỷ / NB không đến; số thứ tự liền mạch', () => {
+    const t = sheet({ orders: [order('o1', 'Công thức máu', 'cancelled'), order('o2', 'CRP định lượng'), order('o3', 'Siêu âm bụng', 'no_show')] })
+    expect(t).not.toContain('Công thức máu')
+    expect(t).not.toContain('Siêu âm bụng')
+    expect(t).toContain('1 CRP định lượng')
+  })
+
+  it('chưa có chẩn đoán thì in lý do khám', () => {
+    expect(sheet({ orders: [order('o2', 'CRP định lượng')], reason: 'Sốt 3 ngày' })).toContain('Lý do khám: Sốt 3 ngày')
+    expect(sheet({ orders: [order('o2', 'CRP định lượng')], reason: 'Sốt 3 ngày', diagnoses: [{ code: 'J06.9', name: 'Nhiễm trùng đường hô hấp trên' }] as ExamDraft['diagnoses'] })).not.toContain('Lý do khám')
   })
 })

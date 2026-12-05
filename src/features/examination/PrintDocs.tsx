@@ -7,6 +7,7 @@ import { formatDiagnosis } from '@/store/icd10'
 import { ageLabel, formatDateVN, isUnder72Months } from '@/lib/date'
 import { formatDecimal, formatPhone } from '@/lib/format'
 import { rxLinkState } from '@/store/rxLink'
+import { isVoidOrder } from '@/store/billing'
 import { rxIngredientNote, rxNote, rxQuantity, rxUsageLine, type ExamDraft } from './examDraft'
 import type { Patient, Visit } from '@/store/types'
 
@@ -169,12 +170,19 @@ export function PrescriptionDoc({ visit, patient, draft }: { visit: Visit; patie
   )
 }
 
+/**
+ * Phiếu chỉ định: chỉ in dịch vụ còn làm (chỉ định đã huỷ / NB không đến không in — nơi thực hiện không làm, không tính tiền).
+ * Chưa có chẩn đoán (chỉ định CLS trước khi kết luận) thì in lý do khám để nơi thực hiện biết bối cảnh.
+ */
 export function OrderSheetDoc({ visit, patient, draft }: { visit: Visit; patient: Patient; draft: ExamDraft }) {
+  const orders = draft.orders.filter((o) => !isVoidOrder(o))
+  const reason = draft.reason?.trim()
   return (
     <>
       <DocHeader title="Phiếu chỉ định" codeLabel="Mã chỉ định" code={visit.code} />
       <PatientBlock patient={patient} draft={draft} date={visit.date} />
       <p className="mt-1 text-[13px]">Chẩn đoán: {draft.diagnoses.length ? draft.diagnoses.map(formatDiagnosis).join('; ') : '—'}</p>
+      {!draft.diagnoses.length && reason && <p className="text-[13px]">Lý do khám: {reason}</p>}
       <table className="mt-4 w-full text-[13px]">
         <thead>
           <tr className="border-b border-black">
@@ -184,7 +192,7 @@ export function OrderSheetDoc({ visit, patient, draft }: { visit: Visit; patient
           </tr>
         </thead>
         <tbody>
-          {draft.orders.map((o, i) => (
+          {orders.map((o, i) => (
             <tr key={o.id} className="align-top">
               <td className="py-1.5">{i + 1}</td>
               <td className="py-1.5">
