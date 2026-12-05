@@ -215,7 +215,11 @@ function nextQueue(visits: Visit[], date: string) {
 /* Context                                                             */
 /* ------------------------------------------------------------------ */
 
-type NavGuard = (nextRoute: RouteKey) => boolean
+/**
+ * Chốt chặn rời màn đang nhập dở. `proceed` là việc sẽ làm nếu người dùng đồng ý bỏ thay đổi (chuyển màn, đăng xuất,
+ * đổi vai trò…); trả false = đang hỏi lại, chưa làm.
+ */
+type NavGuard = (nextRoute: RouteKey | null, proceed: () => void) => boolean
 
 export function createActions(dispatch: Dispatch<Action>, getState: () => ClinicState) {
   const now = () => new Date().toISOString()
@@ -293,8 +297,14 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
   return {
     navigate: (route: RouteKey) => {
       if (route === getState().ui.activeRoute) return
-      if (navGuard && !navGuard(route)) return
-      dispatch({ type: 'NAVIGATE', route })
+      const go = () => dispatch({ type: 'NAVIGATE', route })
+      if (navGuard && !navGuard(route, go)) return
+      go()
+    },
+    /** Việc làm rời màn hiện tại mà không qua menu (đăng xuất, đổi vai trò): màn đang nhập dở được hỏi lại trước */
+    runGuarded: (proceed: () => void) => {
+      if (navGuard && !navGuard(null, proceed)) return
+      proceed()
     },
     forceNavigate: (route: RouteKey) => dispatch({ type: 'NAVIGATE', route }),
     setNavigationGuard: (guard: NavGuard | null) => {

@@ -32,7 +32,7 @@ const GROUPS: { title?: string; items: { key: Key; label: string }[] }[] = [
 /** Quản lý › Hệ thống (ảnh 155–176) */
 export function SystemPage() {
   const { ui } = useClinicState()
-  const { setUI } = useClinicActions()
+  const { setUI, setNavigationGuard } = useClinicActions()
   const isKey = (k: unknown): k is Key => GROUPS.some((g) => g.items.some((i) => i.key === k))
   const [key, setKey] = useState<Key>(() => (isKey(ui.systemSection) ? ui.systemSection : 'clinic'))
   // Mục đang mở còn thay đổi chưa lưu ⇒ bấm sang mục khác thì hỏi lại
@@ -40,12 +40,27 @@ export function SystemPage() {
   const reportDirty = useCallback((d: boolean) => {
     dirty.current = d
   }, [])
-  const [pending, setPending] = useState<Key | null>(null)
+  /** Đang hỏi bỏ thay đổi: sang mục khác trong Hệ thống, hoặc rời màn (menu ngang, đăng xuất, đổi vai trò) */
+  const [pending, setPending] = useState<{ section: Key } | { proceed: () => void } | null>(null)
   const go = (k: Key) => {
     if (k === key) return
-    if (dirty.current) setPending(k)
+    if (dirty.current) setPending({ section: k })
     else setKey(k)
   }
+  // Rời màn Hệ thống khi mục đang mở còn sửa dở: hỏi lại như khi đổi mục (đọc cờ tại lúc bấm nên đăng ký một lần)
+  useEffect(() => {
+    setNavigationGuard((_route, proceed) => {
+      if (!dirty.current) return true
+      setPending({ proceed })
+      return false
+    })
+    const onBeforeUnload = (e: BeforeUnloadEvent) => dirty.current && e.preventDefault()
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => {
+      setNavigationGuard(null)
+      window.removeEventListener('beforeunload', onBeforeUnload)
+    }
+  }, [setNavigationGuard])
   // Mở đúng mục khi được gọi từ nơi khác (vd. menu tài khoản › Hồ sơ cá nhân), kể cả khi đang ở màn này
   useEffect(() => {
     if (!ui.systemSection) return
@@ -103,15 +118,20 @@ export function SystemPage() {
       <ConfirmDiscardModal
         open={pending !== null}
         title="Bỏ thay đổi chưa lưu?"
-        description="Mục này còn thay đổi chưa lưu. Sang mục khác thì các thay đổi này mất."
+        description={`Mục này còn thay đổi chưa lưu. ${pending && 'proceed' in pending ? 'Rời màn này' : 'Sang mục khác'} thì các thay đổi này mất.`}
         cancelLabel="Ở lại"
         confirmLabel="Bỏ thay đổi"
         danger
         onCancel={() => setPending(null)}
         onConfirm={() => {
-          if (pending) setKey(pending)
           dirty.current = false
           setPending(null)
+          if (!pending) return
+          if ('section' in pending) setKey(pending.section)
+          else {
+            setNavigationGuard(null)
+            pending.proceed()
+          }
         }}
       />
     </div>

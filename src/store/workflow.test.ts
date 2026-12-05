@@ -584,6 +584,24 @@ describe('Điều hướng', () => {
     actions.setNavigationGuard(null)
   })
 
+  it('đăng xuất / đổi vai trò khi màn đang nhập dở: hỏi lại trước, đồng ý mới làm', () => {
+    let pending: (() => void) | null = null
+    let ran = 0
+    actions.setNavigationGuard((route, proceed) => {
+      expect(route).toBeNull()
+      pending = proceed
+      return false
+    })
+    actions.runGuarded(() => ran++)
+    expect(ran).toBe(0)
+    pending!()
+    expect(ran).toBe(1)
+    // Không có màn nào chặn: làm ngay
+    actions.setNavigationGuard(null)
+    actions.runGuarded(() => ran++)
+    expect(ran).toBe(2)
+  })
+
   it('openExam chuyển sang màn khám và nhớ lượt đang mở', () => {
     const { visit } = actions.registerNewPatient(patientInput(), visitInput())
     actions.openExam(visit.id)

@@ -55,7 +55,7 @@ export function ExamWorkspace({ visitId }: { visitId: string }) {
 }
 
 function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<ReturnType<typeof useClinicState>['patients'][number]> }) {
-  const { saveExam, openExam, forceNavigate, setNavigationGuard, startReception } = useClinicActions()
+  const { saveExam, openExam, setNavigationGuard, startReception } = useClinicActions()
   const narrow = useMediaQuery(NARROW_QUERY)
   const [queueOpen, setQueueOpen] = useState(false)
   const toast = useToast()
@@ -239,14 +239,14 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
   useEffect(() => {
     setNavigationGuard(
       dirty
-        ? (route) => {
-            setPendingLeave(() => () => forceNavigate(route))
+        ? (_route, proceed) => {
+            setPendingLeave(() => proceed)
             return false
           }
         : null,
     )
     return () => setNavigationGuard(null)
-  }, [dirty, setNavigationGuard, forceNavigate])
+  }, [dirty, setNavigationGuard])
 
   useEffect(() => {
     if (!dirty) return

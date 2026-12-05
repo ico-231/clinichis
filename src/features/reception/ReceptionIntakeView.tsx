@@ -61,7 +61,6 @@ import type {
   Patient,
   PatientInput,
   PaymentMethod,
-  RouteKey,
   Visit,
   VisitStatus,
   VitalSigns,
@@ -222,7 +221,7 @@ function buildPatientInput(pForm: PatientFormState, rForm: RelativeFormState): P
 
 export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntakeViewProps) {
   const { patients, visits, schedules } = useClinicState()
-  const { registerNewPatient, registerVisit, setNavigationGuard, forceNavigate } = useClinicActions()
+  const { registerNewPatient, registerVisit, setNavigationGuard } = useClinicActions()
   /** Nút "Khám bệnh" (đăng ký rồi vào khám ngay) chỉ cho vai trò mở được màn Khám bệnh */
   const canExam = useCanAccess('examination')
   const toast = useToast()
@@ -279,7 +278,8 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
   const [openVisitPrompt, setOpenVisitPrompt] = useState<{ visit: Visit; status: VisitStatus; opts?: { print?: boolean } } | null>(null)
 
   // Xác nhận huỷ thay đổi (khi bấm quay lại hoặc chuyển menu bên trái)
-  const [discardTarget, setDiscardTarget] = useState<'back' | RouteKey | null>(null)
+  /** Đang hỏi bỏ thay đổi: 'back' = nút Huỷ / quay lại; hàm = việc rời màn (chuyển menu, đăng xuất, đổi vai trò) */
+  const [discardTarget, setDiscardTarget] = useState<'back' | { proceed: () => void } | null>(null)
 
   const initialSnapshotRef = useRef<string>('')
   const currentSnapshot = JSON.stringify({ pForm, rForm, vForm, vitals, orders, prepay })
@@ -290,9 +290,9 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
 
   // Chặn chuyển route trên Sidebar nếu đang nhập dở
   useEffect(() => {
-    setNavigationGuard((nextRoute) => {
+    setNavigationGuard((_route, proceed) => {
       if (!isDirty) return true
-      setDiscardTarget(nextRoute)
+      setDiscardTarget({ proceed })
       return false
     })
     return () => setNavigationGuard(null)
@@ -1388,7 +1388,10 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
           const target = discardTarget
           setDiscardTarget(null)
           if (target === 'back') onCancel()
-          else if (target) forceNavigate(target)
+          else if (target) {
+            setNavigationGuard(null)
+            target.proceed()
+          }
         }}
       />
     </div>

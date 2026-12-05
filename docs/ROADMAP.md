@@ -451,3 +451,11 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Hộp "Huỷ lượt khám" chỉ ghi giờ khám: huỷ lịch hẹn ngày mai từ Lịch hẹn / Lễ tân xem nhiều ngày không biết đúng lịch nào.
     Nay ghi cả ngày (như ngăn chi tiết lượt).
   - Test: Vitest 274, E2E 52 (bài đặt lịch ngày mai kiểm thêm hộp huỷ lịch có ngày).
+- [x] R23. `[CC]` (05/12) Góc rà: **menu tài khoản** (Hồ sơ cá nhân, Đổi vai trò, Đăng xuất, dữ liệu dùng chung, khôi phục dữ liệu mẫu).
+  - Đang khám / tiếp nhận / sửa bệnh án dở mà bấm "Đăng xuất", hoặc "Đổi vai trò" sang vai trò không vào được màn đó: màn đóng,
+    mất hết thay đổi, không hỏi (chuyển menu thì đã hỏi). Nay hỏi "Huỷ các thay đổi?" trước. Chốt chặn rời màn
+    (`setNavigationGuard`) nhận thêm việc sẽ làm khi đồng ý; thêm `runGuarded` cho thao tác rời màn không qua menu.
+    Đổi sang vai trò vẫn vào được màn đang mở thì không hỏi (màn không đóng).
+  - Hệ thống (Thông tin phòng khám, Tài khoản, Cài đặt chung) chỉ hỏi khi đổi mục bên trong; rời màn bằng menu ngang / đăng xuất
+    lúc sửa dở vẫn mất. Nay cũng hỏi "Bỏ thay đổi chưa lưu?" (ghi "Rời màn này…"); đóng tab trình duyệt được nhắc.
+  - Test: Vitest 275, E2E 53 (mới: hỏi lại khi đăng xuất / đổi vai trò lúc sửa dở bệnh án).

@@ -37,7 +37,7 @@ function CountPill({ value, active }: { value?: number; active?: boolean }) {
 
 export function TopNav() {
   const { ui, visits, system } = useClinicState()
-  const { navigate, setUI, resetDemoData } = useClinicActions()
+  const { navigate, forceNavigate, runGuarded, setUI, resetDemoData } = useClinicActions()
   const toast = useToast()
   const compact = useMediaQuery(COMPACT_QUERY)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -232,7 +232,8 @@ export function TopNav() {
               <MenuItem
                 icon={<LogOut className="h-4 w-4" />}
                 danger
-                onSelect={() => setRole(null)}
+                // Màn đang nhập dở (khám, tiếp nhận, bệnh án) được hỏi lại trước khi đăng xuất
+                onSelect={() => runGuarded(() => setRole(null))}
               >
                 Đăng xuất
               </MenuItem>
@@ -251,9 +252,14 @@ export function TopNav() {
         onClose={() => setSwitchOpen(false)}
         onPick={(r) => {
           setSwitchOpen(false)
-          setRole(r)
-          if (!canAccess(r, ui.activeRoute)) go(homeRoute(r))
-          toast({ title: `Đã chuyển sang vai trò ${roleLabel(r)}`, tone: 'info' })
+          const apply = () => {
+            setRole(r)
+            if (!canAccess(r, ui.activeRoute)) forceNavigate(homeRoute(r))
+            toast({ title: `Đã chuyển sang vai trò ${roleLabel(r)}`, tone: 'info' })
+          }
+          // Vai trò mới không vào được màn đang mở thì màn này đóng: đang nhập dở thì hỏi lại trước
+          if (canAccess(r, ui.activeRoute)) apply()
+          else runGuarded(apply)
         }}
       />
 

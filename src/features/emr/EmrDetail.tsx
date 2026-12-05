@@ -28,7 +28,7 @@ const box = 'w-full rounded-[10px] border border-line-strong bg-surface px-2.5 t
 
 /** Chi tiết bệnh án điện tử (ảnh 091–097) */
 export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: Patient; onBack: () => void }) {
-  const { saveExam, logEmrAccess, setNavigationGuard, forceNavigate } = useClinicActions()
+  const { saveExam, logEmrAccess, setNavigationGuard } = useClinicActions()
   const toast = useToast()
   const [emr, setEmr] = useState<EmrRecord>(() => emrOf(visit, patient))
   const [saved, setSaved] = useState(() => JSON.stringify(emrOf(visit, patient)))
@@ -58,14 +58,14 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
   useEffect(() => {
     setNavigationGuard(
       dirty
-        ? (route) => {
-            setPendingLeave(() => () => forceNavigate(route))
+        ? (_route, proceed) => {
+            setPendingLeave(() => proceed)
             return false
           }
         : null,
     )
     return () => setNavigationGuard(null)
-  }, [dirty, setNavigationGuard, forceNavigate])
+  }, [dirty, setNavigationGuard])
   useEffect(() => {
     if (!dirty) return
     const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault()
