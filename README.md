@@ -20,8 +20,9 @@ theo Thông tư 26/2025/TT-BYT (xem [Nghiệp vụ](#nghiệp-vụ)).
 
 ## Có gì trong dự án
 
-- Ứng dụng web (bản 1.0): 13 mục trên menu, khoảng 24 màn. Chạy hoàn toàn trên trình duyệt, dữ liệu lưu ở
-  `localStorage`. Lần đầu mở, mỗi trình duyệt tự tạo dữ liệu mẫu theo đúng ngày hôm đó (67 ngày trước tới 2 ngày sau, ~220 hồ sơ, chẩn đoán và đơn theo lý do khám, tuổi).
+- Ứng dụng web (bản 1.0): 13 mục trên menu, khoảng 24 màn. Chạy hoàn toàn trên trình duyệt; **mỗi tab một bộ dữ liệu demo**
+  (`sessionStorage`: tải lại trang vẫn giữ thao tác, mở tab mới là dữ liệu mẫu mới, người xem này không đụng được dữ liệu người xem khác).
+  Mỗi tab mới tự tạo dữ liệu mẫu theo đúng ngày hôm đó (67 ngày trước tới 2 ngày sau, ~220 hồ sơ, chẩn đoán và đơn theo lý do khám, tuổi).
   Có chế độ **dữ liệu dùng chung**: nhập mã truy cập ở menu tài khoản thì app đọc / ghi dữ liệu trên Supabase qua API.
 - Đăng nhập bản demo bằng cách chọn vai trò (Quản trị viên, Lễ tân, Bác sĩ, Thu ngân, Kỹ thuật viên CLS), không mật khẩu;
   mỗi vai trò thấy các màn của mình. Chỉ giới hạn màn hình, không phải bảo mật.
@@ -36,7 +37,7 @@ theo Thông tư 26/2025/TT-BYT (xem [Nghiệp vụ](#nghiệp-vụ)).
 
 ```mermaid
 flowchart LR
-  B["Trình duyệt<br/>React 19 · app 1.0<br/>localStorage"]
+  B["Trình duyệt<br/>React 19 · app 1.0<br/>sessionStorage (mỗi tab)"]
   subgraph Vercel["Vercel (Singapore)"]
     S["Web tĩnh (Vite build)"]
     R["api/router.ts<br/>một hàm cho mọi /api/*"]
@@ -83,7 +84,7 @@ npx -y pnpm@10.34.3 dev
 App chạy được ngay, không cần backend. Muốn chạy cả API thì xem [docs/DEPLOY.md](docs/DEPLOY.md) và [env.example](env.example).
 Đặt `CLINIC_DATA=memory` để API dùng dữ liệu trong bộ nhớ, khỏi cần Supabase.
 
-Muốn đặt lại dữ liệu mẫu của app thì xoá khoá `clinic-his:state` trong localStorage rồi tải lại trang.
+Muốn đặt lại dữ liệu mẫu của app thì mở tab mới (hoặc menu tài khoản → "Khôi phục dữ liệu mẫu").
 
 ## Tính năng theo màn hình
 

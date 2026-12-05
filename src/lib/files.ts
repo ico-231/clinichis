@@ -1,10 +1,10 @@
 import type { ResultFile } from '@/store/types'
 
-/** Giới hạn tệp kết quả (lưu trong localStorage nên giữ nhỏ) */
+/** Giới hạn tệp kết quả (lưu trong bộ nhớ trình duyệt nên giữ nhỏ) */
 export const MAX_RESULT_FILES = 5
 export const MAX_FILE_BYTES = 2 * 1024 * 1024
 /**
- * Hạn mức chung cho mọi ảnh / tệp kết quả CLS: bản demo lưu cả dữ liệu trong localStorage (~5 MB mỗi trang web), tệp
+ * Hạn mức chung cho mọi ảnh / tệp kết quả CLS: bản demo lưu cả dữ liệu trong sessionStorage (~5 MB mỗi trang web), tệp
  * lưu dạng base64 (to hơn ~1/3), phần còn lại để cho người bệnh, lượt khám… Vượt hạn mức thì chặn từ lúc thêm tệp.
  */
 export const FILE_BUDGET_BYTES = 2.5 * 1024 * 1024

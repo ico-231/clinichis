@@ -27,8 +27,10 @@ Tài liệu để một phiên Claude Code hoặc Antigravity mới bắt kịp 
   Lần đầu khởi động Vite tối ưu lại dependencies mất ~15 giây, trang trắng trong lúc đó là bình thường.
 - Tailwind bị chặn quét `docs/` (`@source not '../docs'` trong `src/index.css`): đường dẫn Windows kiểu dấu gạch ngược + hex trong tài liệu từng làm dev server trắng trang lỗi "Invalid code point". Đổi `@source` thì phải khởi động lại dev server.
 - Kiểm tra: `npx tsc -b --noEmit` (bật `noUnusedLocals`/`noUnusedParameters`) · `npx vitest run` (**139 test** / 19 file) · `npx vite build` (bundle chính ~342 kB) · `pnpm e2e` (**12 test Playwright** trên Chrome có sẵn, tự build + chạy cổng 4174, ~1 phút; 26/11 `[CC]`). Sửa nhãn nút / tiêu đề màn thì chạy lại `pnpm e2e` vì test tìm theo chữ trên màn.
-- Dữ liệu demo nằm ở `localStorage` khoá `clinic-his:state` (STATE_VERSION = **6**), tách biệt theo từng cổng (`8443` / `8444`). Xoá khoá rồi tải
-  lại để về dữ liệu mẫu. Menu tài khoản (góc phải thanh `TopNav`) có "Khôi phục dữ liệu mẫu".
+- Dữ liệu demo nằm ở **`sessionStorage`** khoá `clinic-his:state` (STATE_VERSION = **6**) — từ 05/12 **mỗi tab một bộ dữ liệu** (người dùng chốt để
+  người xem portfolio luôn thấy dữ liệu mẫu đầy đủ: tải lại giữ thao tác, tab mới = mẫu mới; vai trò `clinic-his:role` cũng theo tab; xem `src/store/demoStorage.ts`).
+  Mở app sẽ dọn khoá demo cũ trong `localStorage`; chỉ `clinic-his:data-source` (chế độ dữ liệu chung) còn ở `localStorage`. Tách biệt theo từng cổng (`8443` / `8444`).
+  Mở tab mới để về dữ liệu mẫu. Menu tài khoản (góc phải thanh `TopNav`) có "Khôi phục dữ liệu mẫu".
 - `portfolio 1/CLAUDE.md` và `portfolio 1/GEMINI.md` nằm **ngoài** git repo (repo chỉ là `clinic/`), chỉ có trên máy này.
 
 ### Mẹo kiểm thử trên trình duyệt tích hợp (rút từ phiên trước)
@@ -114,7 +116,7 @@ Transcript phiên trước nằm trên máy này:
 ## 5. Kiến trúc nhanh
 
 - Store: `src/store/storeLogic.ts` (reducer + mọi thao tác nghiệp vụ, thuần — test ở `workflow.test.ts`),
-  `src/store/ClinicStore.tsx` (Provider, lưu localStorage gom nhịp 400 ms), migration
+  `src/store/ClinicStore.tsx` (Provider, lưu sessionStorage của tab gom nhịp 400 ms; không còn đồng bộ giữa các tab), migration
   `src/store/migrations.ts` (v2→v3→v4→v5→v6; phiên bản lạ được sao lưu `clinic-his:backup-v<n>`).
 - Nghiệp vụ thanh toán: `src/store/billing.ts` — dòng phiếu thu, `derivePaymentStatus`
   (lượt 0đ chưa có phiếu = `none` "Không thanh toán"), `isOrderCharged`/`clsCharge`
@@ -176,7 +178,7 @@ Transcript phiên trước nằm trên máy này:
 ## 7. Việc có thể làm tiếp (chưa ai yêu cầu — hỏi người dùng trước)
 
 - Ảnh chụp app trong README (`docs/images/*.webp`, 2880×1800, có bản giao diện tối) chụp lại 26/11 theo giao diện 6C; đổi giao diện lớn thì chụp lại.
-- Dữ liệu mẫu của app (localStorage) có 67 ngày trước tới 2 ngày sau (Q15). Dữ liệu trên Supabase nạp 25/11 (18/11/2026 → 24/01/2027),
+- Dữ liệu mẫu của app (sessionStorage, mỗi tab một bộ) có 67 ngày trước tới 2 ngày sau (Q15). Dữ liệu trên Supabase nạp 25/11 (18/11/2026 → 24/01/2027),
   chưa có lịch sử 60 ngày; muốn nạp lại thì đặt `ALLOW_SEED=yes` rồi gọi `/api/admin/seed` (xem `docs/DEPLOY.md`).
 - Form tiếp nhận không có ô chọn bác sĩ/phòng (đúng ảnh 011–012, mô hình phòng khám một bác sĩ chính):
   lượt mới luôn gán bác sĩ đầu danh mục. Nếu muốn nhiều bác sĩ thì cần ảnh / hỏi người dùng.

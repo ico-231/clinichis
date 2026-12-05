@@ -1,10 +1,9 @@
 /**
  * Reducer và các thao tác nghiệp vụ của store — không phụ thuộc React/DOM để test được bằng Vitest
- * (ClinicStore.tsx chỉ lo Provider, lưu localStorage và đồng bộ danh mục).
+ * (ClinicStore.tsx chỉ lo Provider, lưu bộ nhớ của tab và đồng bộ danh mục).
  */
 import type { Dispatch } from 'react'
 import { createSeedState } from './seed'
-import { migrateState } from './migrations'
 import { clsCharge, clsUnit, defaultRefundMethod, derivePaymentStatus, lineKey, nextReceiptCode, paidAmount, paidLineKeys, patientDeleteBlock, prepaidCredit, refundableLines, refundRecordLines } from './billing'
 import { currentUser, runtimeCode } from './runtime'
 import { nationalRxCode, rxLinkBlock, rxSignature } from './rxLink'
@@ -125,20 +124,6 @@ export function reducer(state: ClinicState, action: Action): ClinicState {
       return { ...state, defaultProviderId: action.providerId }
     default:
       return state
-  }
-}
-
-/**
- * Dữ liệu vừa được tab khác lưu (sự kiện `storage`): lấy dữ liệu đó, giữ màn / bộ lọc / lượt đang mở của tab này.
- * Trả null nếu chuỗi hỏng hoặc phiên bản lạ (giữ nguyên dữ liệu đang có).
- */
-export function adoptSavedState(raw: string | null, local: ClinicState): ClinicState | null {
-  if (!raw) return null
-  try {
-    const next = migrateState(JSON.parse(raw))
-    return next ? { ...next, ui: local.ui } : null
-  } catch {
-    return null
   }
 }
 

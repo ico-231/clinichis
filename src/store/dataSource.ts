@@ -1,6 +1,6 @@
 /**
  * Nguồn dữ liệu của app (người dùng chốt 04/12: "Hai chế độ"):
- * - Mặc định: dữ liệu riêng trên trình duyệt (localStorage), như trước giờ.
+ * - Mặc định: dữ liệu demo riêng của từng tab (sessionStorage, xem demoStorage.ts). Lựa chọn chế độ thì vẫn lưu localStorage.
  * - Dữ liệu dùng chung: tải từ máy chủ (Supabase qua /api), ghi ngược lên. Phải nhập mã truy cập
  *   (CLINIC_API_KEY trên Vercel) — mã KHÔNG nằm trong mã nguồn giao diện, nên người xem lạ không ghi được.
  * Đổi chế độ thì tải lại trang: hai bộ dữ liệu không bao giờ trộn vào nhau, dữ liệu trên máy giữ nguyên.

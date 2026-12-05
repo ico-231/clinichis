@@ -7,7 +7,8 @@ import { INITIAL_PRESCRIPTION_TEMPLATES } from './drugCatalog'
 import { syncCatalogs, syncRuntime } from './catalogSync'
 import { todayISO } from '@/lib/date'
 import { isNavRoute } from '@/navigation'
-import { adoptSavedState, createActions, reducer, type Action } from './storeLogic'
+import { createActions, reducer, type Action } from './storeLogic'
+import { clearLegacyDemoKeys, demoStorage } from './demoStorage'
 import { DEMO_DAY_KEY, daysBetweenISO, saveWithDemoDay, shiftDemoDates } from './demoShift'
 import type { ClinicState } from './types'
 import { readDataSource } from './dataSource'
@@ -25,7 +26,7 @@ const SERVER_PUSH_DELAY_MS = 600
 /** Ghi "ngày của bộ dữ liệu mẫu" (nạp mẫu mới / khôi phục / sau khi dời ngày) */
 function markDemoDay(day = todayISO()) {
   try {
-    window.localStorage.setItem(DEMO_DAY_KEY, day)
+    demoStorage()?.setItem(DEMO_DAY_KEY, day)
   } catch {
     /* bỏ qua */
   }
@@ -37,15 +38,16 @@ function markDemoDay(day = todayISO()) {
  */
 function loadPersisted(): ClinicState | null {
   try {
-    let raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
+    const storage = demoStorage()
+    let raw = storage?.getItem(STORAGE_KEY)
+    if (!storage || !raw) return null
     const today = todayISO()
-    const demoDay = window.localStorage.getItem(DEMO_DAY_KEY)
+    const demoDay = storage.getItem(DEMO_DAY_KEY)
     const lag = demoDay && /^\d{4}-\d{2}-\d{2}$/.test(demoDay) ? daysBetweenISO(demoDay, today) : 0
     if (lag > 0) raw = shiftDemoDates(raw, lag)
     const parsed = migrateState(JSON.parse(raw), (key, value) => {
       try {
-        window.localStorage.setItem(key, value)
+        storage.setItem(key, value)
       } catch {
         /* không đủ chỗ sao lưu – bỏ qua */
       }
@@ -83,8 +85,9 @@ function loadPersisted(): ClinicState | null {
   } catch {
     // Dữ liệu lưu bị hỏng: sao lưu bản gốc trước khi app nạp mẫu mới và ghi đè
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY)
-      if (raw) window.localStorage.setItem(`${STORAGE_KEY}:broken-backup`, raw)
+      const storage = demoStorage()
+      const raw = storage?.getItem(STORAGE_KEY)
+      if (storage && raw) storage.setItem(`${STORAGE_KEY}:broken-backup`, raw)
     } catch {
       /* không đủ chỗ sao lưu – bỏ qua */
     }
@@ -113,8 +116,10 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
   const [source] = useState(readDataSource)
   const [sync, setSync] = useState<Pick<DataSync, 'status' | 'error'>>({ status: source ? 'loading' : 'ready' })
 
-  // Hydrate trên client (an toàn khi chuyển sang Next.js SSR). Chế độ dữ liệu chung không đọc localStorage.
+  // Hydrate trên client (an toàn khi chuyển sang Next.js SSR). Dữ liệu demo lưu theo tab (sessionStorage, xem demoStorage.ts);
+  // chế độ dữ liệu chung không đọc bộ nhớ trình duyệt.
   useEffect(() => {
+    clearLegacyDemoKeys(window.localStorage)
     if (source) return
     const persisted = loadPersisted()
     if (persisted) dispatch({ type: 'HYDRATE', state: persisted })
@@ -122,7 +127,7 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
     setHydrated(true)
   }, [source])
 
-  /* ---------- Chế độ dữ liệu dùng chung: tải từ máy chủ, ghi phần đã đổi lên (không đụng localStorage) ---------- */
+  /* ---------- Chế độ dữ liệu dùng chung: tải từ máy chủ, ghi phần đã đổi lên (không đụng bộ nhớ trình duyệt) ---------- */
   /** Bản đã khớp với máy chủ: so với state hiện tại để biết phải ghi gì */
   const synced = useRef<ClinicState | null>(null)
   const loadSeq = useRef(0)
@@ -195,23 +200,19 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
     [source, sync, loadServer, pushNow],
   )
 
-  // Lưu localStorage có gom nhịp: gõ ô tìm kiếm / nhập liệu liên tục không phải serialize cả state
+  // Lưu bộ nhớ của tab có gom nhịp: gõ ô tìm kiếm / nhập liệu liên tục không phải serialize cả state
   // (có thể vài MB nếu có ảnh kết quả) sau mỗi phím. Đóng tab / chuyển nền thì ghi ngay.
   const pendingSave = useRef<ClinicState | null>(null)
-  /** State vừa nạp từ tab khác: không ghi ngược lại (tránh hai tab ghi qua lại) */
-  const skipSave = useRef(false)
   useEffect(() => {
     if (!hydrated) return
-    if (skipSave.current) {
-      skipSave.current = false
-      return
-    }
     const flush = () => {
       const next = pendingSave.current
       if (!next) return
       pendingSave.current = null
+      const storage = demoStorage()
+      if (!storage) return
       try {
-        saveWithDemoDay(window.localStorage, STORAGE_KEY, JSON.stringify(next), todayISO())
+        saveWithDemoDay(storage, STORAGE_KEY, JSON.stringify(next), todayISO())
       } catch {
         // Bộ nhớ trình duyệt đầy (thường do ảnh / tệp kết quả lớn) – báo cho giao diện hiển thị cảnh báo
         window.dispatchEvent(new CustomEvent('clinic:storage-full'))
@@ -228,29 +229,13 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', onHide)
     }
   }, [state, hydrated])
-  // Mở app ở nhiều tab: tab khác lưu thì nạp lại dữ liệu mới nhất (giữ màn đang mở của tab này),
-  // để tab lưu sau không ghi đè mất thao tác của tab kia
-  useEffect(() => {
-    if (!hydrated) return
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== STORAGE_KEY) return
-      const next = adoptSavedState(e.newValue, stateRef.current)
-      if (!next) return
-      pendingSave.current = null
-      skipSave.current = true
-      stateRef.current = next
-      dispatch({ type: 'HYDRATE', state: next })
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [hydrated])
-
   // Gỡ Provider (HMR) => ghi nốt bản đang chờ
   useEffect(
     () => () => {
       if (pendingSave.current) {
         try {
-          saveWithDemoDay(window.localStorage, STORAGE_KEY, JSON.stringify(pendingSave.current), todayISO())
+          const storage = demoStorage()
+          if (storage) saveWithDemoDay(storage, STORAGE_KEY, JSON.stringify(pendingSave.current), todayISO())
         } catch {
           /* bỏ qua */
         }

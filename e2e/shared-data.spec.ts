@@ -7,10 +7,10 @@ import { expect, test, type Page } from '@playwright/test'
 async function mockServer(page: Page) {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Lễ tân' })).toBeVisible()
-  // Dữ liệu mẫu được ghi vào localStorage sau một nhịp ngắn
-  await page.waitForFunction(() => localStorage.getItem('clinic-his:state'))
+  // Dữ liệu mẫu được ghi vào bộ nhớ của tab sau một nhịp ngắn
+  await page.waitForFunction(() => sessionStorage.getItem('clinic-his:state'))
   const seed = await page.evaluate(() => {
-    const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}') as { patients: unknown[]; visits: unknown[] }
+    const s = JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}') as { patients: unknown[]; visits: unknown[] }
     return { patients: s.patients, visits: s.visits }
   })
   const server = { key: 'ma-dung', failWrites: false, written: [] as { visits?: { status: string; id: string }[] }[] }

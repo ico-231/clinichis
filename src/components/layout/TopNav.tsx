@@ -280,7 +280,7 @@ export function TopNav() {
       <ConfirmDiscardModal
         open={confirmReset}
         title="Khôi phục dữ liệu mẫu?"
-        description="Mọi người bệnh, lượt khám, phiếu thu và cài đặt đã nhập trên trình duyệt này sẽ được thay bằng dữ liệu mẫu. Không thể hoàn tác."
+        description="Mọi người bệnh, lượt khám, phiếu thu và cài đặt đã nhập trong tab này sẽ được thay bằng dữ liệu mẫu. Không thể hoàn tác."
         cancelLabel="Huỷ"
         confirmLabel="Khôi phục"
         danger
@@ -387,7 +387,7 @@ function NavDrawer({
             </div>
           ))}
         </nav>
-        <p className="shrink-0 border-t border-line px-5 py-3 text-[11.5px] text-ink-4">ClinicHIS · Bản demo, dữ liệu lưu trên trình duyệt</p>
+        <p className="shrink-0 border-t border-line px-5 py-3 text-[11.5px] text-ink-4">ClinicHIS · Bản demo, mỗi tab mới là một bộ dữ liệu mẫu mới</p>
       </div>
     </div>
   )

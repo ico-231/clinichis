@@ -24,7 +24,7 @@
   danh mục, cài đặt; giữ `logs`) rồi nạp lại dữ liệu demo **theo giờ VN** (7 ngày trước → 60 ngày tới);
   dữ liệu người xem tự nhập bị xoá. Cần biến **`CRON_SECRET`** trên Vercel (người dùng tự đặt; Vercel tự gửi
   `Authorization: Bearer <CRON_SECRET>`). Không đặt hoặc sai mã ⇒ API trả 404. Xem lần chạy: Vercel → project → Settings → Cron Jobs.
-- App 1.0 trên web mặc định **dùng localStorage**; từ 05/12 có thêm chế độ "Dữ liệu dùng chung" (người dùng nhập mã
+- App 1.0 trên web mặc định **mỗi tab một bộ dữ liệu demo** (`sessionStorage`, 05/12); có thêm chế độ "Dữ liệu dùng chung" (người dùng nhập mã
   `CLINIC_API_KEY`, app đọc/ghi qua `/api/sync`, xem `src/store/serverSync.ts`).
 - Cảnh báo "CLINIC_API_KEY looks like a secret" trên Vercel: đúng là mã nên giữ kín. Từ 05/12 mã không nằm trong frontend nữa
   (người dùng tự nhập trong app khi bật "Dữ liệu dùng chung"); không đặt lại biến `VITE_CLINIC_API_KEY`.

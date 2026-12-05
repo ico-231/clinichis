@@ -1,6 +1,6 @@
 import { addDays, parseISODate } from '@/lib/date'
 
-/** Khoá localStorage ghi "ngày của bộ dữ liệu mẫu" (ngày nạp mẫu / lần dời gần nhất) */
+/** Khoá (sessionStorage của tab, xem demoStorage.ts) ghi "ngày của bộ dữ liệu mẫu" (ngày nạp mẫu / lần dời gần nhất) */
 export const DEMO_DAY_KEY = 'clinic-his:demo-day'
 
 /** Số ngày từ `from` tới `to` (YYYY-MM-DD, theo lịch) */

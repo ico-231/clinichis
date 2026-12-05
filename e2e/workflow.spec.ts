@@ -35,10 +35,52 @@ test.describe('Lễ tân', () => {
     await expect(page.locator('main tbody tr', { hasText: upper })).toContainText('Đã đăng ký')
     expect(await chipCount(page, 'Đã đăng ký khám')).toBe(before + 1)
 
-    // Dữ liệu lưu trong localStorage: tải lại vẫn còn
+    // Dữ liệu lưu trong bộ nhớ của tab (sessionStorage): tải lại vẫn còn
     await page.reload()
     await expect(page.locator('main tbody tr', { hasText: upper })).toHaveCount(1)
     expect(errors).toEqual([])
+  })
+
+  test('mỗi tab một bộ dữ liệu mẫu: tải lại giữ thao tác, tab mới là dữ liệu mẫu mới + Quản trị viên, không đụng tab cũ', async ({ page }) => {
+    const errors = trackErrors(page)
+    // Trình duyệt từng mở bản cũ: dữ liệu demo / vai trò nằm trong localStorage ⇒ được dọn khi mở app
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('e2e-seeded-legacy')) {
+        sessionStorage.setItem('e2e-seeded-legacy', '1')
+        localStorage.setItem('clinic-his:state', '{"cũ":true}')
+        localStorage.setItem('clinic-his:role', 'doctor')
+      }
+    })
+    await page.goto('/')
+    const upper = await registerNewPatient(page, 'Bé Tab Một', '0911222333')
+    await expect(page.locator('main tbody tr', { hasText: upper })).toHaveCount(1)
+    const account = page.getByRole('button', { name: /^Tài khoản:/ })
+    await account.click()
+    await page.getByRole('menuitem', { name: 'Đổi vai trò' }).click()
+    await page.getByRole('dialog', { name: 'Đổi vai trò' }).getByRole('button', { name: /^Lễ tân/ }).click()
+    await expect(account).toContainText('Lễ tân')
+    expect(await page.evaluate(() => [localStorage.getItem('clinic-his:state'), localStorage.getItem('clinic-his:role')])).toEqual([null, null])
+
+    // Tải lại: vẫn là tab đó ⇒ giữ người bệnh vừa tiếp nhận và vai trò
+    await page.reload()
+    await expect(page.locator('main tbody tr', { hasText: upper })).toHaveCount(1)
+    await expect(account).toContainText('Lễ tân')
+
+    // Tab mới (cùng trình duyệt): dữ liệu mẫu mới, vào thẳng với Quản trị viên
+    const tab2 = await page.context().newPage()
+    const errors2 = trackErrors(tab2)
+    await tab2.goto('/')
+    await expect(tab2.getByRole('heading', { level: 1, name: 'Lễ tân' })).toBeVisible()
+    await expect(tab2.getByRole('button', { name: /^Tài khoản:/ })).toContainText('Quản trị viên')
+    await expect(tab2.locator('main tbody tr').first()).toBeVisible()
+    await expect(tab2.locator('main tbody tr', { hasText: upper })).toHaveCount(0)
+    await tab2.close()
+
+    // Tab cũ không bị tab mới ghi đè
+    await page.reload()
+    await expect(page.locator('main tbody tr', { hasText: upper })).toHaveCount(1)
+    expect(errors).toEqual([])
+    expect(errors2).toEqual([])
   })
 
   test('bỏ trống trường bắt buộc thì không đăng ký được', async ({ page }) => {
@@ -187,9 +229,9 @@ test.describe('Lễ tân — lượt trùng', () => {
   test('tìm bệnh cũ bằng SĐT của bố / mẹ (khác số của bé): ra đúng bé, hiện số người thân đã khớp', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
-    await page.waitForFunction(() => !!JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}').visits)
+    await page.waitForFunction(() => !!JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}').visits)
     const target = await page.evaluate(() => {
-      const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+      const s = JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}')
       const p = s.patients.find((x: { phone: string; relative?: { phone?: string } }) => x.relative?.phone && x.relative.phone !== x.phone)
       return { fullName: p.fullName as string, relPhone: (p.relative.phone as string).replace(/\D/g, '') }
     })
@@ -207,9 +249,9 @@ test.describe('Lễ tân — lượt trùng', () => {
     const errors = trackErrors(page)
     await page.goto('/')
     // Một người bệnh mẫu có tên viết thường, chưa có lượt mở hôm nay (để không bị hỏi lượt trùng)
-    await page.waitForFunction(() => !!JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}').visits)
+    await page.waitForFunction(() => !!JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}').visits)
     const target = await page.evaluate(() => {
-      const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+      const s = JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}')
       const d = new Date()
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
       const open = new Set(
@@ -227,11 +269,11 @@ test.describe('Lễ tân — lượt trùng', () => {
     await main.getByRole('button', { name: 'Đăng ký khám' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Đã cập nhật hồ sơ: điện thoại' })).toBeVisible()
 
-    // App ghi localStorage theo nhịp: chờ tới khi lưu xong
+    // App ghi bộ nhớ của tab theo nhịp: chờ tới khi lưu xong
     await expect
       .poll(() =>
         page.evaluate((id) => {
-          const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+          const s = JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}')
           const p = s.patients.find((x: { id: string }) => x.id === id)
           return { fullName: p.fullName as string, phone: p.phone as string, address: p.address as string }
         }, target.id),
@@ -552,7 +594,7 @@ test.describe('Lịch hẹn', () => {
     // Kỳ này mặc định là hôm nay ⇒ kỳ trước là hôm qua; đếm lịch đặt trước hôm qua theo trạng thái từ dữ liệu đã lưu
     const expected = (status: string | null) =>
       page.evaluate((st) => {
-        const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+        const s = JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}')
         const d = new Date(Date.now() - 86_400_000).toLocaleDateString('sv')
         return s.visits.filter((v: { category: string; date: string; status: string }) => v.category === 'booked' && v.date === d && (!st || v.status === st)).length
       }, status)
@@ -592,10 +634,10 @@ test.describe('Lịch hẹn', () => {
     await dateBox.press('Tab')
     await main.getByRole('button', { name: 'Đăng ký khám', exact: true }).click()
     await expect(page.getByRole('status').filter({ hasText: 'VÕ HẸN MAI' })).toBeVisible()
-    // Dữ liệu lưu gom nhịp ~400ms: chờ tới khi có trong localStorage
+    // Dữ liệu lưu gom nhịp ~400ms: chờ tới khi có trong bộ nhớ của tab
     const saved = () =>
       page.evaluate(() => {
-        const st = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+        const st = JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}')
         const p = st.patients?.find((x: { fullName: string }) => /VÕ HẸN MAI/i.test(x.fullName))
         const v = p && st.visits.find((x: { patientId: string }) => x.patientId === p.id)
         return v ? `${v.category}/${v.status}` : null
@@ -758,10 +800,10 @@ test.describe('Bệnh án điện tử', () => {
     const errors = trackErrors(page)
     await page.goto('/')
     await expect(page.locator('main')).toBeVisible()
-    // Một bé đang khám trong dữ liệu mẫu (đợi dữ liệu được lưu vào localStorage)
+    // Một bé đang khám trong dữ liệu mẫu (đợi dữ liệu được lưu vào bộ nhớ của tab)
     const inProgressName = () =>
       page.evaluate(() => {
-        const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+        const s = JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}')
         const v = s.visits?.find((x: { status: string; patientId: string }) => x.status === 'in_progress')
         return (s.patients?.find((p: { id: string }) => p.id === v?.patientId)?.fullName as string | undefined) ?? ''
       })

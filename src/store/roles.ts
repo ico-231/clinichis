@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { RouteKey } from './types'
+import { demoStorage } from './demoStorage'
 
 /**
  * Vai trò bản demo (chọn vai trò, không mật khẩu — người dùng chốt 04/12). Chỉ phân quyền theo màn hình:
@@ -37,16 +38,16 @@ export function homeRoute(role: Role): RouteKey {
 /** Vai trò mở được màn này (để gợi ý khi đang ở vai trò không có quyền) */
 export const rolesFor = (route: RouteKey) => ROLES.filter((r) => r.id !== 'admin' && canAccess(r.id, route)).map((r) => r.label)
 
-/* ---------- Lưu vai trò: khoá localStorage riêng (không nằm trong state, không đổi STATE_VERSION) ---------- */
+/* ---------- Lưu vai trò theo tab (sessionStorage, như dữ liệu demo — demoStorage.ts); không nằm trong state ---------- */
 
 const KEY = 'clinic-his:role'
-/** Chưa từng chọn ⇒ Quản trị viên (mở bản demo là dùng được ngay); "Đăng xuất" ⇒ null ⇒ màn chọn vai trò */
+/** Tab mới ⇒ Quản trị viên (mở bản demo là dùng được ngay); "Đăng xuất" ⇒ null ⇒ màn chọn vai trò (tải lại vẫn giữ) */
 const LOGGED_OUT = 'none'
 const listeners = new Set<() => void>()
 
 function read(): Role | null {
   try {
-    const v = localStorage.getItem(KEY)
+    const v = demoStorage()?.getItem(KEY)
     if (v === LOGGED_OUT) return null
     return ROLES.some((r) => r.id === v) ? (v as Role) : 'admin'
   } catch {
@@ -56,7 +57,7 @@ function read(): Role | null {
 
 export function setRole(role: Role | null) {
   try {
-    localStorage.setItem(KEY, role ?? LOGGED_OUT)
+    demoStorage()?.setItem(KEY, role ?? LOGGED_OUT)
   } catch {
     /* bộ nhớ đầy / bị chặn: vẫn đổi trong phiên này */
   }
@@ -64,19 +65,12 @@ export function setRole(role: Role | null) {
   listeners.forEach((l) => l())
 }
 
-let current: Role | null = typeof localStorage === 'undefined' ? 'admin' : read()
+let current: Role | null = read()
 
 const subscribe = (l: () => void) => {
   listeners.add(l)
-  const onStorage = (e: StorageEvent) => {
-    if (e.key !== KEY) return
-    current = read()
-    l()
-  }
-  window.addEventListener('storage', onStorage)
   return () => {
     listeners.delete(l)
-    window.removeEventListener('storage', onStorage)
   }
 }
 

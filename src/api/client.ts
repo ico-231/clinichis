@@ -1,5 +1,5 @@
 /**
- * Lớp gọi API backend cho giao diện 2.0 (chưa dùng ở 1.0 — 1.0 vẫn lưu localStorage).
+ * Lớp gọi API backend cho giao diện 2.0 (chưa dùng ở 1.0 — 1.0 lưu trên trình duyệt hoặc qua /api/sync, xem src/store/serverSync.ts).
  * Mọi hàm trả đúng kiểu dữ liệu của src/store/types.ts; lỗi ném ApiClientError có mã, thông điệp tiếng Việt, lỗi từng trường.
  */
 import type {
