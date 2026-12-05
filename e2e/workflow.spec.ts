@@ -361,6 +361,28 @@ test.describe('Cận lâm sàng', () => {
     await expect(page.locator('main').getByRole('button', { name: /^Trả kết quả \S/ })).toBeVisible()
     expect(errors).toEqual([])
   })
+
+  test('lưu combo hai lần cùng tên: lần sau thêm số, không có hai combo trùng tên', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Thêm mới' }).click()
+    const main = page.locator('main')
+    const saveAsCombo = async () => {
+      await main.getByRole('button', { name: 'Thêm chỉ định' }).first().click()
+      const dialog = page.getByRole('dialog')
+      await dialog.getByRole('button', { name: /^Xét nghiệm/ }).first().click()
+      await dialog.getByRole('button', { name: /^Thêm chỉ định / }).first().click()
+      await dialog.getByRole('checkbox', { name: 'Lưu thành combo thường dùng' }).check()
+      await dialog.getByRole('textbox', { name: 'Tên combo' }).fill('Combo thử sốt')
+      await dialog.getByRole('button', { name: 'Tạo chỉ định' }).click()
+      await expect(dialog).toHaveCount(0)
+    }
+    await saveAsCombo()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã lưu "Combo thử sốt" vào mục Combo' })).toBeVisible()
+    await saveAsCombo()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã lưu "Combo thử sốt 2" vào mục Combo' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
 })
 
 test.describe('Báo cáo', () => {

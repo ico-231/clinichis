@@ -412,3 +412,12 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Dòng thuốc để cả 4 liều bằng 0 hoặc sửa tay số lượng về 0 mà đơn không nhắc gì (đơn in "ngày 0 lần", "0 Gói"). Nay khung
     "Đơn thuốc còn thiếu" nhắc "liều dùng — <tên thuốc>", "số lượng — <tên thuốc>" (chỉ nhắc, không chặn — như các mục TT 26/2025 khác).
   - Test: Vitest 272 (nhắc liều / số lượng), E2E 47.
+- [x] R15. `[CC]` (05/12) Góc rà: **Người bệnh — hồ sơ chi tiết; chỉ định CLS và combo**. Lỗi tìm thấy và đã sửa:
+  - Tích "Lưu thành combo thường dùng" hai lần cùng tên (hoặc để tên mặc định) tạo nhiều combo trùng tên trong mục Combo. Nay tên trùng
+    thì thêm số ("Combo thử sốt 2").
+  - Combo chỉ gồm chỉ định của một nơi thực hiện; chỉ định ở nơi khác bị bỏ khỏi combo mà không báo. Nay thông báo ghi rõ.
+  - Ô tên combo chưa có nhãn cho trình đọc màn hình. Nay có ("Tên combo").
+  - Test: Vitest 272, E2E 48 (mới: lưu combo trùng tên).
+  - Bài E2E "dữ liệu dùng chung" (4 lần tải lại trang, ~30 giây khi chạy một mình) quá 60 giây khi máy bận ⇒ nới riêng thời gian cho bài này.
+- [x] R16. `[CC]` (05/12) Góc rà: **trình đọc màn hình** (quét tự động 13 màn, phiếu khám, form tiếp nhận, 9 mục Hệ thống: ô / nút không có
+  tên, số tiêu đề h1, ảnh thiếu alt, id trùng). Không thấy lỗi.

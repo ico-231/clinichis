@@ -240,9 +240,19 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
       const sameProviderItems = draftOrders
         .filter((o) => o.providerId === targetProvider)
         .map((o) => ({ serviceId: o.serviceId, quantity: o.quantity, instruction: o.instruction }))
-      const finalComboName = comboName.trim() || `Combo thường dùng (${sameProviderItems.length} chỉ định)`
+      // Trùng tên combo đã có của cùng nơi thực hiện (lưu hai lần, hoặc để tên mặc định) ⇒ thêm số, không tạo hai combo cùng tên
+      const baseName = comboName.trim() || `Combo thường dùng (${sameProviderItems.length} chỉ định)`
+      const taken = new Set(paraclinicalCombos.filter((c) => c.providerId === targetProvider).map((c) => normalizeText(c.name)))
+      let finalComboName = baseName
+      for (let n = 2; taken.has(normalizeText(finalComboName)); n++) finalComboName = `${baseName} ${n}`
       saveParaclinicalCombo(finalComboName, targetProvider, sameProviderItems)
-      toast({ title: `Đã lưu "${finalComboName}" vào mục Combo`, tone: 'success' })
+      // Combo chỉ gồm chỉ định của một nơi thực hiện: chỉ định ở nơi khác không vào combo thì nói rõ
+      const left = draftOrders.length - sameProviderItems.length
+      toast({
+        title: `Đã lưu "${finalComboName}" vào mục Combo`,
+        description: left > 0 ? `Gồm ${sameProviderItems.length} chỉ định tại ${draftOrders[0].providerName}; ${left} chỉ định ở nơi khác không đưa vào combo.` : undefined,
+        tone: 'success',
+      })
     }
     onConfirm(draftOrders)
   }
@@ -711,6 +721,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
                       <input
                         value={comboName}
                         onChange={(e) => setComboName(e.target.value)}
+                        aria-label="Tên combo"
                         placeholder="Nhập tên combo (VD: Combo tầm soát sốt nhi)..."
                         className="mt-2 h-8 w-full rounded-md border border-warn-line bg-surface px-2.5 text-[12.5px] text-ink outline-none focus:border-warn"
                       />

@@ -36,6 +36,8 @@ async function accountMenu(page: Page, item: string) {
 }
 
 test('dữ liệu dùng chung: sai mã thì báo, ghi hỏng thì hỏi lại trước khi tải lại, lưu lại được, về dữ liệu trên máy', async ({ page }) => {
+  // Bốn lần tải lại trang, mỗi lần nạp lại cả dữ liệu mẫu (~900 lượt khám): chạy một mình ~30 giây, máy bận thì lâu hơn 60 giây mặc định
+  test.setTimeout(150_000)
   const server = await mockServer(page)
 
   // Sai mã: báo ngay trong hộp, không đổi chế độ
