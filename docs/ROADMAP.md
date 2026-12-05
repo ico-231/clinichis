@@ -516,3 +516,9 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
     dễ tạo hồ sơ trùng. Nay mọi ô tìm người bệnh (Thêm bệnh cũ, form Tiếp nhận, Lễ tân, Khám bệnh, CLS, Lịch hẹn, Người bệnh, Bệnh án) so cả
     SĐT người thân; gợi ý ghi "SĐT người thân …" khi khớp bằng số đó.
   - Test: Vitest 283, E2E 59 (mới: tìm bệnh cũ bằng SĐT của bố / mẹ).
+- [x] R36. `[CC]` (05/12) So báo cáo với các phần mềm trên thị trường (doanh thu theo thời gian / hình thức, bệnh nhân mới và tái khám, theo bác sĩ,
+  dịch vụ chưa thu): đã có đủ trong phạm vi, không thấy lỗi.
+- [x] R37. `[CC]` (05/12) So đặt lịch / hồ sơ trùng (tránh trùng giờ bác sĩ, ngày nghỉ, cảnh báo hồ sơ trùng theo tên + ngày sinh / SĐT của bé
+  hoặc người thân): không thấy lỗi. ⇒ R36, R37 hai vòng sạch: kết thúc đợt khảo sát.
+  Ý ngoài phạm vi (chưa làm, để người dùng chọn): nhắc tái khám qua SMS / Zalo, in giấy hẹn, phiếu chi có số riêng cho hoàn tiền, phiếu tạm ứng,
+  gói khám / liệu trình, màn hình gọi số, check-in bằng mã QR, hoa hồng bác sĩ, kho thuốc (đã loại Nhà thuốc).
