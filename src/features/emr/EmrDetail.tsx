@@ -42,6 +42,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
   const lockedSigned = visit.emr?.signStatus === 'signed'
   const lockedClosed = !!visit.emr?.closed
   const readOnly = lockedSigned || lockedClosed
+  const examDone = visit.status === 'done'
 
   const logged = useRef(false)
   useEffect(() => {
@@ -90,6 +91,9 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
     // Dạng "YYYY-MM-DDTHH:mm" so chuỗi được; điều trị đến trước điều trị từ thì không lưu (bản in sẽ sai)
     if (emr.treatFrom && emr.treatTo && emr.treatTo < emr.treatFrom)
       return toast({ title: 'Kiểm tra thời gian điều trị', description: '“Điều trị đến ngày” phải sau “Điều trị từ ngày”.', tone: 'warning' })
+    // Đang khám (chẩn đoán, đơn thuốc còn đổi): chưa đóng / ký số bệnh án — ký số là khoá vĩnh viễn
+    if (!examDone && (emr.closed || emr.signStatus === 'pending'))
+      return toast({ title: 'Lượt khám chưa hoàn thành', description: 'Đóng / ký số bệnh án sau khi bác sĩ bấm Hoàn thành khám.', tone: 'warning' })
     const next: EmrRecord = { ...emr, savedAt: new Date().toISOString(), signStatus: emr.signStatus === 'pending' ? 'signed' : emr.signStatus, signedAt: emr.signStatus === 'pending' ? new Date().toISOString() : emr.signedAt }
     saveExam(visit.id, { emr: next })
     setEmr(next)
@@ -351,13 +355,15 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                   <input value={emr.summary.films.total} onChange={(e) => setSum({ films: { ...emr.summary.films, total: e.target.value } })} placeholder="Nhập thông tin..." className={cn(box, 'h-9 w-1/2')} />
                 </Row>
                 <div className="flex gap-8 pt-1">
-                  <Switch label="Đóng bệnh án" checked={emr.closed} onChange={(closed) => set({ closed })} />
+                  <Switch label="Đóng bệnh án" checked={emr.closed} disabled={!examDone && !emr.closed} onChange={(closed) => set({ closed })} />
                   <Switch
                     label="Ký số"
                     checked={emr.signStatus !== 'unsigned'}
+                    disabled={!examDone && emr.signStatus === 'unsigned'}
                     onChange={(on) => set({ signStatus: on ? (emr.signStatus === 'signed' ? 'signed' : 'pending') : 'unsigned', signedAt: on ? emr.signedAt : undefined })}
                   />
                 </div>
+                {!examDone && <p className="text-xs text-ink-4">Lượt khám chưa hoàn thành: đóng / ký số bệnh án sau khi bác sĩ bấm Hoàn thành khám.</p>}
                 {emr.signStatus === 'pending' && <p className="rounded-[10px] border border-accent-line bg-accent-tint px-3 py-1.5 text-xs text-accent-strong">Bệnh án sẽ được ký số (mô phỏng) khi bấm “Lưu bệnh án”.</p>}
               </>
             )}
@@ -501,11 +507,11 @@ function Empty({ text }: { text: string }) {
   )
 }
 
-function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Switch({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-ink-2">
+    <label className={cn('flex items-center gap-2 text-[13px] font-medium text-ink-2', disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer')}>
       {label}
-      <SwitchControl checked={checked} onChange={onChange} />
+      <SwitchControl checked={checked} disabled={disabled} onChange={onChange} />
     </label>
   )
 }

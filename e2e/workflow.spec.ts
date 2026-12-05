@@ -735,6 +735,33 @@ test.describe('Người bệnh', () => {
 })
 
 test.describe('Bệnh án điện tử', () => {
+  test('lượt đang khám: chưa đóng / ký số bệnh án được (chẩn đoán còn đổi)', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await expect(page.locator('main')).toBeVisible()
+    // Một bé đang khám trong dữ liệu mẫu (đợi dữ liệu được lưu vào localStorage)
+    const inProgressName = () =>
+      page.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+        const v = s.visits?.find((x: { status: string; patientId: string }) => x.status === 'in_progress')
+        return (s.patients?.find((p: { id: string }) => p.id === v?.patientId)?.fullName as string | undefined) ?? ''
+      })
+    await expect.poll(inProgressName).not.toBe('')
+    const name = await inProgressName()
+    await openScreen(page, 'Hồ sơ', 'Bệnh án điện tử')
+    const main = page.locator('main')
+    await main.getByRole('textbox', { name: 'Tìm theo tên, số điện thoại' }).fill(name)
+    await main.getByRole('button', { name: `Sửa bệnh án ${name}` }).first().click()
+    await main.getByRole('tab', { name: 'Tổng kết bệnh án' }).click()
+    await expect(main.getByText('Lượt khám chưa hoàn thành: đóng / ký số bệnh án sau khi bác sĩ bấm Hoàn thành khám.')).toBeVisible()
+    await expect(main.getByRole('switch', { name: 'Ký số' })).toBeDisabled()
+    await expect(main.getByRole('switch', { name: 'Đóng bệnh án' })).toBeDisabled()
+    // Vẫn lưu nháp bệnh án được
+    await main.getByRole('button', { name: 'Lưu bệnh án' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã lưu bệnh án' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
   test('ô ngày trong bệnh án hiện dd / mm / yyyy như các màn khác, gõ được ngày điều trị', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')

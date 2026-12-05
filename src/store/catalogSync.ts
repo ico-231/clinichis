@@ -47,5 +47,6 @@ export function syncRuntime(system?: SystemSettings, profile?: ClinicProfile) {
   CLINIC.name = profile?.clinicName || BASE_CLINIC.name
   CLINIC.address = profile ? [profile.address, profile.ward, profile.province].filter(Boolean).join(', ') : BASE_CLINIC.address
   CLINIC.hotline = profile?.phone || BASE_CLINIC.hotline
+  CLINIC.province = profile?.province || BASE_CLINIC.province
   syncRooms(system?.org.rooms)
 }

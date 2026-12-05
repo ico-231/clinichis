@@ -497,3 +497,9 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Chi tiết báo cáo Doanh thu ghi phiếu hoàn chỉ là "Hoàn tiền", không biết hoàn tiền mặt hay chuyển khoản (thu ngân cần để đối
     soát quỹ cuối ngày). Nay ghi "Hoàn tiền (Tiền mặt)"…
   - Test: E2E "Huỷ lượt — hoàn tiền theo dòng" kiểm thêm dòng hoàn trong báo cáo.
+- [x] R32. `[CC]` (05/12) Nghiệp vụ **bệnh án ngoại trú** (mẫu bệnh án ngoại trú, TT 32/2023/TT-BYT — phần dùng ở phòng khám). Rà: lấy sẵn
+  dữ liệu khám (lý do, tiền sử dị ứng, sinh hiệu, CLS có kết quả, chẩn đoán, thuốc, lời dặn, tái khám), mã lưu trữ, nhật ký truy cập.
+  - Bản in ghi cố định "Sở Y tế TP. HCM": phòng khám đổi tỉnh / thành ở Thông tin phòng khám thì bệnh án ghi sai Sở Y tế. Nay theo tỉnh / thành.
+  - Lượt còn đang khám vẫn bật được "Ký số" / "Đóng bệnh án" ⇒ bệnh án khoá vĩnh viễn trong khi chẩn đoán, đơn thuốc còn đổi.
+    Nay chỉ đóng / ký số sau khi bác sĩ bấm Hoàn thành khám; vẫn lưu nháp được.
+  - Test: Vitest 281, E2E 58.

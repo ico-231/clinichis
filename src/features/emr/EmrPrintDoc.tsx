@@ -18,7 +18,7 @@ export function EmrPrintDoc({ visit, patient, emr }: { visit: Visit; patient: Pa
       <div className="flex justify-between">
         <div>
           <p>
-            Sở y tế: <b>Sở Y tế TP. HCM</b>
+            Sở y tế: <b>Sở Y tế {CLINIC.province}</b>
           </p>
           <p>
             Cơ sở KB, CB: <b>{CLINIC.name}</b>

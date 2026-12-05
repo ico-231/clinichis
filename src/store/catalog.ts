@@ -17,6 +17,8 @@ export const CLINIC = {
   // Địa chỉ, số điện thoại minh hoạ (đầu số 0123 đã ngừng dùng ở Việt Nam) – không trùng cơ sở y tế thật
   address: '18 Đường số 3, Khu phố 5, TP. Hồ Chí Minh',
   hotline: '0123 456 789',
+  /** Tỉnh / thành của phòng khám: bệnh án ghi "Sở Y tế" theo nơi đặt cơ sở */
+  province: 'TP. Hồ Chí Minh',
 }
 
 export const ROOMS: Room[] = [
