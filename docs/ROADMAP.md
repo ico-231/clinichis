@@ -447,3 +447,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Thẻ "Danh sách lịch hẹn" so số kỳ này (đã lọc trạng thái / thanh toán / từ khoá) với "Kỳ trước" không lọc gì: chọn "Đã khám"
     thì so 3 lịch đã khám với 20 lịch mọi trạng thái. Nay kỳ trước đếm theo cùng bộ lọc.
   - Test: Vitest 274, E2E 52 (mới: "Kỳ trước" theo bộ lọc trạng thái).
+- [x] R22. `[CC]` (05/12) Góc rà: **hộp thoại của lượt khám ngày khác hôm nay** (chi tiết lượt, huỷ lịch / huỷ lượt, thu tiền, hoàn tiền).
+  - Hộp "Huỷ lượt khám" chỉ ghi giờ khám: huỷ lịch hẹn ngày mai từ Lịch hẹn / Lễ tân xem nhiều ngày không biết đúng lịch nào.
+    Nay ghi cả ngày (như ngăn chi tiết lượt).
+  - Test: Vitest 274, E2E 52 (bài đặt lịch ngày mai kiểm thêm hộp huỷ lịch có ngày).

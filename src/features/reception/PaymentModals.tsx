@@ -8,6 +8,7 @@ import { paidAmount, useClinicActions, useClinicState } from '@/store/ClinicStor
 import { defaultRefundMethod, lineKey, refundableLines, type RefundLine } from '@/store/billing'
 import { PAYMENT_METHOD_LABEL, toOptions } from '@/store/catalog'
 import { formatMoney } from '@/lib/format'
+import { formatDateVN } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import type { PaymentMethod } from '@/store/types'
 
@@ -68,7 +69,8 @@ function CancelForm({ visitId, onClose }: { visitId: string; onClose: () => void
       onClose={onClose}
       size="sm"
       title="Huỷ lượt khám"
-      description={`${patient.fullName} · ${visit.code} · ${visit.time}`}
+      // Có ngày khám: huỷ lịch hẹn ngày khác (Lịch hẹn, Lễ tân nhiều ngày) phải thấy đúng lịch nào đang huỷ
+      description={`${patient.fullName} · ${visit.code} · ${visit.time} ${formatDateVN(visit.date)}`}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
