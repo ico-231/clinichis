@@ -17,6 +17,7 @@ import { downloadText, toCsv } from '@/lib/csv'
 import { formatNumber, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { RESULT_TEMPLATES } from './resultTemplates'
+import { ClsClassesTab, ClsCombosTab } from './ClsClassesCombos'
 import type { ParaclinicalServiceItem, ResultTemplate } from '@/store/types'
 import { useControlLabel } from '@/lib/useControlLabel'
 
@@ -90,10 +91,10 @@ export function ClsSettingsPage() {
           )}
         </div>
 
-        {tab !== 'catalog' ? (
-          <div className="flex flex-1 items-center justify-center rounded-[16px] border border-line bg-surface">
-            <EmptyState title={`${tab === 'classes' ? 'Phân loại' : 'Combo'} chưa có trong bản demo`} description="Hiện thêm, sửa dịch vụ cận lâm sàng ở tab Danh mục CLS." />
-          </div>
+        {tab === 'classes' ? (
+          <ClsClassesTab classes={CLASSES} onOpenClass={(c) => (setTab('catalog'), setQ(''), setCls(c), setRoom('all'), setApplied({ q: '', cls: c, room: 'all' }), setPage(1))} />
+        ) : tab === 'combo' ? (
+          <ClsCombosTab />
         ) : (
           <>
             <div className="flex flex-wrap items-end gap-2">

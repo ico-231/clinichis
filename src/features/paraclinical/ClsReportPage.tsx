@@ -48,9 +48,17 @@ export function ClsReportPage() {
       }),
     [all, range, adv, perform, pay, q],
   )
-  // Mọi chỉ định đều phát sinh tại phòng khám: "Nội bộ" = làm tại lab nội bộ, "Gửi ra ngoài" = lab vệ tinh, "Nhận từ ngoài" = 0
-  const tabCount = { all: inScope.length, internal: inScope.filter((g) => g.internal).length, incoming: 0, outgoing: inScope.filter((g) => !g.internal).length }
-  const rows = inScope.filter((g) => scope === 'all' || (scope === 'internal' ? g.internal : scope === 'outgoing' ? !g.internal : false))
+  // "Nội bộ" = bác sĩ phòng khám chỉ định, làm tại lab nội bộ; "Nhận từ ngoài" = lượt chỉ làm CLS (bác sĩ nơi khác chỉ định);
+  // "Gửi ra ngoài" = gửi mẫu tới lab vệ tinh
+  const incoming = (g: OrderGroup) => g.internal && g.visit.visitKind === 'Cận lâm sàng'
+  const scopeOf = (g: OrderGroup): Exclude<Scope, 'all'> => (!g.internal ? 'outgoing' : incoming(g) ? 'incoming' : 'internal')
+  const tabCount = {
+    all: inScope.length,
+    internal: inScope.filter((g) => scopeOf(g) === 'internal').length,
+    incoming: inScope.filter((g) => scopeOf(g) === 'incoming').length,
+    outgoing: inScope.filter((g) => scopeOf(g) === 'outgoing').length,
+  }
+  const rows = inScope.filter((g) => scope === 'all' || scopeOf(g) === scope)
   const discountOf = (g: OrderGroup) =>
     g.visit.payments.flatMap((p) => p.lines ?? []).filter((l) => l.kind === 'paraclinical' && g.items.some((o) => o.id === l.refId)).reduce((s, l) => s + l.discount, 0)
   const stats = {

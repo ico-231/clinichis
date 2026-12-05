@@ -7,13 +7,13 @@ type SeedPatient = { fullName: string; dob: string; gender: Gender }
 
 /** Danh mục CLS của lab nội bộ (ảnh 123) – dữ liệu mẫu */
 export const INTERNAL_CLS_SEED: ParaclinicalServiceItem[] = [
-  { id: 'cls_i1', providerId: 'lab_internal', name: 'Công thức máu (tổng phân tích tế bào máu)', groupLabel: 'HUYẾT HỌC (lần)', category: 'lab', price: 90_000, unit: 'Lần', classification: 'Huyết học', room: 'Mặc định', returnsResult: true, printLayout: 'portrait' },
-  { id: 'cls_i2', providerId: 'lab_internal', name: 'CRP định lượng', groupLabel: 'MIỄN DỊCH (lần)', category: 'lab', price: 120_000, unit: 'Lần', classification: 'Miễn dịch', room: 'Mặc định', returnsResult: true, printLayout: 'portrait' },
-  { id: 'cls_i3', providerId: 'lab_internal', name: 'Tổng phân tích nước tiểu', groupLabel: 'SINH HOÁ (lần)', category: 'lab', price: 60_000, unit: 'Lần', classification: 'Sinh hoá', room: 'Mặc định', returnsResult: true, printLayout: 'portrait' },
-  { id: 'cls_i4', providerId: 'lab_internal', name: 'Test nhanh cúm A/B', groupLabel: 'VI SINH (lần)', category: 'lab', price: 150_000, unit: 'Lần', classification: 'Vi sinh', room: 'Mặc định', returnsResult: true, printLayout: 'portrait' },
-  { id: 'cls_i5', providerId: 'lab_internal', name: 'Siêu âm bụng tổng quát', groupLabel: 'SIÊU ÂM (lượt)', category: 'imaging', price: 150_000, unit: 'Lượt', classification: 'Siêu âm', room: 'Mặc định', returnsResult: true, printLayout: 'portrait' },
-  { id: 'cls_i6', providerId: 'lab_internal', name: 'X-quang ngực thẳng', groupLabel: 'X-QUANG (lượt)', category: 'imaging', price: 120_000, unit: 'Lượt', classification: 'X-quang', room: 'Mặc định', returnsResult: true, printLayout: 'portrait' },
-  { id: 'cls_i7', providerId: 'lab_internal', name: 'Đo điện tim', groupLabel: 'THĂM DÒ CHỨC NĂNG (lượt)', category: 'imaging', price: 40_000, unit: 'Lượt', classification: 'Thăm dò chức năng', room: 'Mặc định', returnsResult: false, printLayout: 'landscape' },
+  { id: 'cls_i1', providerId: 'lab_internal', name: 'Công thức máu (tổng phân tích tế bào máu)', groupLabel: 'HUYẾT HỌC (lần)', category: 'lab', price: 90_000, unit: 'Lần', classification: 'Huyết học', room: 'Phòng xét nghiệm', returnsResult: true, printLayout: 'portrait' },
+  { id: 'cls_i2', providerId: 'lab_internal', name: 'CRP định lượng', groupLabel: 'MIỄN DỊCH (lần)', category: 'lab', price: 120_000, unit: 'Lần', classification: 'Miễn dịch', room: 'Phòng xét nghiệm', returnsResult: true, printLayout: 'portrait' },
+  { id: 'cls_i3', providerId: 'lab_internal', name: 'Tổng phân tích nước tiểu', groupLabel: 'SINH HOÁ (lần)', category: 'lab', price: 60_000, unit: 'Lần', classification: 'Sinh hoá', room: 'Phòng xét nghiệm', returnsResult: true, printLayout: 'portrait' },
+  { id: 'cls_i4', providerId: 'lab_internal', name: 'Test nhanh cúm A/B', groupLabel: 'VI SINH (lần)', category: 'lab', price: 150_000, unit: 'Lần', classification: 'Vi sinh', room: 'Phòng xét nghiệm', returnsResult: true, printLayout: 'portrait' },
+  { id: 'cls_i5', providerId: 'lab_internal', name: 'Siêu âm bụng tổng quát', groupLabel: 'SIÊU ÂM (lượt)', category: 'imaging', price: 150_000, unit: 'Lượt', classification: 'Siêu âm', room: 'Phòng siêu âm', returnsResult: true, printLayout: 'portrait' },
+  { id: 'cls_i6', providerId: 'lab_internal', name: 'X-quang ngực thẳng', groupLabel: 'X-QUANG (lượt)', category: 'imaging', price: 120_000, unit: 'Lượt', classification: 'X-quang', room: 'Phòng X-quang', returnsResult: true, printLayout: 'portrait' },
+  { id: 'cls_i7', providerId: 'lab_internal', name: 'Đo điện tim', groupLabel: 'THĂM DÒ CHỨC NĂNG (lượt)', category: 'imaging', price: 40_000, unit: 'Lượt', classification: 'Thăm dò chức năng', room: 'Phòng siêu âm', returnsResult: false, printLayout: 'landscape' },
 ]
 
 /**
@@ -121,12 +121,20 @@ const order = (svc: ParaclinicalServiceItem, idx: string): ParaclinicalOrderItem
  * - Chỉ định CLS (có kết quả với lượt đã khám, đang chờ với lượt đang khám hôm nay)
  * - Phiếu thu có mã, người thu, dòng thu
  */
-export function enrichVisits(visits: Visit[], patientOf: (id: string) => SeedPatient | undefined, today: string): Visit[] {
+export function enrichVisits(
+  visits: Visit[],
+  patientOf: (id: string) => SeedPatient | undefined,
+  today: string,
+  /** Chỉ định theo chẩn đoán (seedRich); không truyền thì bốc ngẫu nhiên như cũ */
+  ordersFor?: (v: Visit) => ParaclinicalOrderItem[] | null,
+): Visit[] {
   const receiptSeq = new Map<string, number>()
   return visits.map((v, i) => {
     const rand = mulberry32(i * 104729 + 7)
     let next: Visit = { ...v }
-    const wantsCls = (v.status === 'done' && rand() < 0.35) || (v.status === 'in_progress' && v.date === today)
+    const rich = ordersFor ? ordersFor(v) : undefined
+    if (rich?.length) next = { ...next, paraclinicalOrders: rich, fee: v.fee + rich.reduce((s, o) => s + o.unitPrice, 0) }
+    const wantsCls = !ordersFor && ((v.status === 'done' && rand() < 0.35) || (v.status === 'in_progress' && v.date === today))
     if (wantsCls && v.serviceId !== 's7') {
       const picks = [INTERNAL_CLS_SEED[Math.floor(rand() * 4)], ...(rand() < 0.5 ? [INTERNAL_CLS_SEED[4 + Math.floor(rand() * 2)]] : [])]
       const orders = picks.map((svc, k) => {
@@ -152,6 +160,13 @@ export function enrichVisits(visits: Visit[], patientOf: (id: string) => SeedPat
       next = { ...next, paraclinicalOrders: orders, fee: v.fee + cls }
     }
 
+    // Đã làm CLS hôm nay thì đã thu tiền trước khi làm (như phòng khám thật): lượt chưa thu gì được thu đủ công khám + CLS
+    const clsDone = (next.paraclinicalOrders ?? []).some((o) => o.performStatus === 'done')
+    if (ordersFor && clsDone && next.status !== 'done' && !next.payments.length && next.fee > 0) {
+      const at = isoAt(v.date, v.time, 10)
+      next = { ...next, paymentStatus: 'paid', payments: [{ id: `pay_${v.id}_cls`, kind: 'payment', amount: next.fee, method: rand() < 0.5 ? 'cash' : 'transfer', at }] }
+    }
+
     // Phiếu thu: bổ sung mã, người thu, dòng thu; lượt đã khám có CLS => thu đủ cả CLS
     const ck = next.consultationFee ?? 0
     const lines: ReceiptLine[] = [
@@ -163,7 +178,7 @@ export function enrichVisits(visits: Visit[], patientOf: (id: string) => SeedPat
       const n = (receiptSeq.get(day) ?? 0) + 1
       receiptSeq.set(day, n)
       const full = p.amount >= ck
-      const allLines = next.status === 'done' && full ? [...lines, ...(next.paraclinicalOrders ?? []).map((o) => ({ kind: 'paraclinical' as const, refId: o.id, name: o.name, unit: 'Lượt', quantity: 1, unitPrice: o.unitPrice, discount: 0 }))] : full ? lines : undefined
+      const allLines = (next.status === 'done' || clsDone) && full ? [...lines, ...(next.paraclinicalOrders ?? []).map((o) => ({ kind: 'paraclinical' as const, refId: o.id, name: o.name, unit: 'Lượt', quantity: 1, unitPrice: o.unitPrice, discount: 0 }))] : full ? lines : undefined
       const amount = allLines ? allLines.reduce((s, l) => s + l.unitPrice * l.quantity, 0) : p.amount
       return { ...p, amount, code: `YMD${day}${String(n).padStart(8, '0')}`, cashier: 'Nguyễn Đắc Nghĩa', lines: allLines }
     })

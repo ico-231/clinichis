@@ -2,9 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
-import { EmptyState } from '@/components/ui/EmptyState'
 import { cn } from '@/lib/cn'
-import { AccountSection, AppearanceSection, ClinicSection, EmrLogSection, FeeSection, GeneralSection, OrgSection, StaffSection, SystemDirtyContext } from './systemSections'
+import { AccountSection, AppearanceSection, ClinicSection, EInvoiceSection, EmrLogSection, FeeSection, GeneralSection, OrgSection, StaffSection, SystemDirtyContext } from './systemSections'
 
 type Key = 'clinic' | 'account' | 'appearance' | 'einvoice' | 'general' | 'staff' | 'org' | 'fee' | 'emrlog'
 
@@ -107,12 +106,8 @@ export function SystemPage() {
           {key === 'org' && <OrgSection />}
           {key === 'fee' && <FeeSection />}
           {key === 'emrlog' && <EmrLogSection />}
+          {key === 'einvoice' && <EInvoiceSection />}
           </SystemDirtyContext.Provider>
-          {key === 'einvoice' && (
-            <div className="flex h-full items-center justify-center">
-              <EmptyState title="Cài đặt hoá đơn điện tử chưa có trong bản demo" description="Thông tin hoá đơn vẫn nhập được khi thu tiền (bật “Phát hành hoá đơn”)." />
-            </div>
-          )}
         </div>
       </div>
       <ConfirmDiscardModal

@@ -384,6 +384,24 @@ export interface SystemSettings {
     subjects: OrgItem[]
   }
   staff: StaffMember[]
+  /** Hệ thống › Hoá đơn điện tử (mô phỏng kết nối nhà cung cấp; dữ liệu cũ không có ⇒ dùng mặc định) */
+  einvoice?: EInvoiceSettings
+}
+
+/** Cấu hình phát hành hoá đơn điện tử (theo NĐ 123/2020, TT 78/2021: mẫu số, ký hiệu 6 ký tự) */
+export interface EInvoiceSettings {
+  provider: string
+  sellerTaxCode: string
+  sellerName: string
+  /** '1' hoá đơn GTGT, '2' hoá đơn bán hàng */
+  templateNo: '1' | '2'
+  /** Ký hiệu 6 ký tự, vd. C26TPK */
+  series: string
+  username: string
+  issueMode: 'manual' | 'on_payment' | 'end_of_day'
+  emailBuyer: boolean
+  /** Dòng "Thuế suất" trên hoá đơn cho dịch vụ khám chữa bệnh */
+  taxRate: 'KCT' | '0' | '5' | '8' | '10'
 }
 
 /** Lịch sử tải báo cáo (ảnh 153) */

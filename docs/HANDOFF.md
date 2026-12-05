@@ -108,8 +108,11 @@ Transcript phiên trước nằm trên máy này:
   dời mọi ngày ISO + phần ngày trong mã khám / mã phiếu đi N ngày (tuổi các bé giữ nguyên, thao tác người xem không mất).
   SVG/biểu đồ: class `fill-*`/`stroke-*` hoặc `style={{ fill: 'var(--chart-new)' }}`. Tờ giấy xem trước bản in: thêm class `paper`.
   Ô giờ: dùng `TimeInput` (`src/components/ui/TimeInput.tsx`, luôn 24 giờ), không dùng `<input type="time">`.
-- Trang chờ còn lại (không có ảnh): Đối soát thanh toán, Báo cáo khám mới, cài đặt Hoá đơn
-  điện tử, tab Phân loại/Combo trong CLS › Thiết lập.
+- ~~Trang chờ còn lại (không có ảnh)~~: **05/12 `[CC]`** người dùng bảo "mục nào chưa có thì tạo" ⇒ đã dựng Đối soát thanh toán,
+  Báo cáo khám mới, Hệ thống › Hoá đơn điện tử, CLS › Thiết lập › Phân loại / Combo. Không còn trang chờ.
+- **Dữ liệu mẫu (05/12 `[CC]`)**: người dùng muốn mọi mục đều có dữ liệu như thật, ngày nào mở cũng có. Thêm chi tiết ở
+  `src/store/seedRich.ts` (bộ sinh số riêng theo bản ghi, không đổi mã / trạng thái 10 ngày gần đây). Lượt chờ khám đầu tiên hôm nay giữ
+  trống cho E2E; lượt chờ khám số lớn nhất là ca "khám lại". Ảnh CĐHA minh hoạ ở `public/demo/cls/` (vẽ bằng script, không phải ảnh thật).
 
 - **Ô có nhãn nổi (`FieldShell`) ở đầu khung `overflow-hidden` / cuộn** (05/12 `[CC]`): nhãn nhô 7px trên viền ô ⇒ phía trên phải chừa ≥ 8px (khung trang chỉ có `pt-1` = 4px, nên hàng lọc đầu trang thêm `pt-1.5`). Ô ngày cần ≥ 160px để hiện đủ "dd / mm / yyyy".
 

@@ -526,3 +526,24 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
 - [x] 05/12 `[CC]` phiên chính: `src/api/client.ts` bỏ tự đọc `VITE_CLINIC_API_KEY` (mã truy cập không bao giờ bị đóng gói vào giao diện), test giữ hành vi; tài liệu bỏ hướng dẫn đặt biến này (`c25838c`).
 - [x] 05/12 `[CC]` phiên chính: **chữ bị cắt** (người dùng báo ở tab Hồ sơ). Nhãn nổi của ô lọc nhô 7px trên viền, khung `overflow-hidden` chỉ chừa 4px ⇒ thêm `pt-1.5` cho hàng lọc ở Bệnh án điện tử, Người bệnh, CĐHA, Xét nghiệm; hàng lọc Báo cáo `pt-1.5` → `pt-2`. Ô ngày 150 → 160px (Bệnh án, Lịch hẹn, Hệ thống › Truy cập bệnh án). Cột huyết áp ở Khám bệnh 1.7fr → 2fr. Chữ gợi ý ngắn lại: ô chẩn đoán, Số thẻ BHYT và 4 ô phim/ảnh trong bệnh án, ô tìm Hoá đơn phòng khám. Quét tự động mọi màn + mục con ở 1280/1440/1920/2560: không còn chữ bị cắt.
 - [x] 05/12 `[CC]` phiên chính: **mỗi tab một bộ dữ liệu demo** (người dùng chốt: để vào portfolio, người xem nào cũng thấy dữ liệu mẫu đầy đủ, không thấy thao tác cũ; vào thẳng app với Quản trị viên, đổi vai trò ở menu tài khoản). Dữ liệu demo + vai trò lưu `sessionStorage` thay `localStorage` (`src/store/demoStorage.ts`): tải lại giữ thao tác, tab mới / mở lại link = mẫu mới; mở app dọn khoá demo cũ trong `localStorage` (giữ `clinic-his:data-source`). Bỏ đồng bộ dữ liệu giữa các tab (`adoptSavedState`) vì mỗi tab giờ là một phiên riêng. E2E mới: tải lại giữ, tab mới là mẫu mới + Quản trị viên, không đụng tab cũ, dọn khoá cũ (đã thử: lưu `localStorage` như cũ thì test đỏ).
+- [x] 05/12 `[CC]` phiên chính: **dữ liệu mẫu đầy đủ cho mọi màn** (người dùng: "mục nào cũng phải có dữ liệu, như thật, ngày nào vào cũng có;
+  mục nào chưa có thì tạo"). Phần làm giàu ở `src/store/seedRich.ts`, chạy sau khi sinh lượt khám, bộ sinh số riêng theo từng bản ghi ⇒
+  mã / trạng thái / người bệnh của 10 ngày gần đây giữ nguyên (E2E dựa vào):
+  - Khám: triệu chứng thực thể theo chẩn đoán, lời khai lúc tiếp nhận cho mọi lượt, huyết áp từ 3 tuổi, yếu tố nguy cơ, ghi chú, ghi chú gửi lab;
+    đơn thuốc theo chẩn đoán cho bệnh chưa có đơn mẫu (hen, mề đay, viêm da, viêm tai, táo bón, thiếu máu, suy dinh dưỡng, sốt xuất huyết — không
+    NSAID, cúm…), giữ luật hàm lượng paracetamol theo tuổi và dị ứng thuốc. Thêm chẩn đoán mẫu cúm A (J10.1), sốt xuất huyết (A90).
+  - Lượt đang khám hôm nay đã điền sẵn: một lượt sắp xong (chẩn đoán + đơn), một lượt còn chờ kết quả CLS; lượt chờ khám số lớn nhất là
+    "khám lại" (đã có kết quả CLS, chưa chẩn đoán); lượt chờ khám khác đã đo sinh hiệu; lượt chờ khám đầu tiên vẫn trống (E2E khám từ đầu).
+  - CLS: danh mục lab nội bộ thêm 15 dịch vụ (Dengue, RSV, Adeno, Strep A, soi phân, điện giải, glucose, men gan, ferritin, vitamin D, nhóm máu,
+    siêu âm phổi / hạch cổ, X-quang xoang / bụng), phòng thực hiện thật; chỉ định theo chẩn đoán, kết quả có giá trị bất thường hợp bệnh
+    (↑/↓), phiếu kết quả dạng ảnh + bảng chỉ số trong phần mô tả để in; CĐHA có ảnh minh hoạ tự vẽ (`public/demo/cls/*.svg`); ~14% gửi lab vệ tinh;
+    lượt chỉ làm CLS do nơi khác chỉ định (Báo cáo CLS › "Nhận từ ngoài" có số liệu). Đã làm CLS trong ngày thì đã thu tiền.
+  - Liên thông đơn thuốc, thời điểm gửi đơn, hoá đơn điện tử cho ~20% phiếu thu (cá nhân / công ty), bệnh án đã lưu (ký số / chờ ký / chưa ký),
+    nhật ký truy cập bệnh án, lịch sử tải báo cáo, 6 mẫu kết quả CLS, 10 nhân viên (1 bị khoá), cơ cấu tổ chức đủ 5 nhóm, lịch nghỉ (Tết
+    Dương lịch, một buổi hội thảo), lịch khám linh hoạt sáng Chủ nhật, 5 combo lab nội bộ, lịch hẹn 2 tuần tới (đặt và trả trước từ hôm nay trở về),
+    hồ sơ có số định danh 12 số, nhóm máu, email `@example.com`, ghi chú.
+  - Dựng 5 mục trước đây là trang chờ (người dùng bảo "mục nào chưa có thì tạo"): Báo cáo › **Đối soát thanh toán** (theo ngày × hình thức,
+    tiền mặt kết ca / không dùng tiền mặt khớp sao kê ngày hôm sau — mô phỏng), **Báo cáo khám mới** (theo nguồn, dịch vụ, danh sách);
+    Hệ thống › **Hoá đơn điện tử** (nhà cung cấp, MST, mẫu số, ký hiệu theo TT 78/2021, thuế suất KCT cho khám chữa bệnh, cách phát hành —
+    mô phỏng, không lưu mật khẩu); CLS › Thiết lập › **Phân loại** (đếm dịch vụ, khoảng giá, lượt chỉ định 30 ngày), **Combo** (thêm / sửa / xoá).
+  - Dung lượng dữ liệu mẫu ~2,7 triệu ký tự (sessionStorage mỗi tab ~5 triệu).

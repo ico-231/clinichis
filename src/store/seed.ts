@@ -4,9 +4,27 @@ import { doctorsForService } from './doctorAssign.js'
 import { INITIAL_COMBOS } from './paraclinicalCatalog.js'
 import { INITIAL_PRESCRIPTION_TEMPLATES, allergyConflict, drugById, item as rxItem } from './drugCatalog.js'
 import { ICD10 } from './icd10.js'
-import { enrichVisits, INTERNAL_CLS_SEED, seedSchedules } from './seedExtras.js'
+import { enrichVisits, INTERNAL_CLS_SEED, SEED_STAFF, seedSchedules } from './seedExtras.js'
+import {
+  clsOnlyVisits,
+  clsOrdersFor,
+  enrichExams,
+  enrichPatients,
+  EXTRA_COMBOS,
+  EXTRA_INTERNAL_CLS,
+  EXTRA_STAFF,
+  invoiceFor,
+  linkPrescriptions,
+  richOrg,
+  richSchedules,
+  savedEmrs,
+  settleFutureBookings,
+  SEED_RESULT_TEMPLATES,
+  seedEmrLogs,
+  seedReportDownloads,
+} from './seedRich.js'
 import { defaultSystem } from './systemDefaults.js'
-import { addDays, addMinutesToTime, pad, todayISO } from '../lib/date.js'
+import { addDays, addMinutesToTime, pad, toISODate, todayISO } from '../lib/date.js'
 import type {
   OldAddress,
   ClinicState,
@@ -265,12 +283,15 @@ const HFMD: SeedPlan = { codes: ['B08.4'], tplId: 'tpl_fever', history: 'Sốt, 
 const BRONCHITIS: SeedPlan = { codes: ['J20.9'], tplId: 'tpl_cough', history: 'Ho đờm 4 ngày, sốt nhẹ, không khó thở.' }
 const BRONCHIOLITIS: SeedPlan = { codes: ['J21.9'], tplId: 'tpl_cough', history: 'Ho, khò khè 3 ngày, bú kém hơn.' }
 const ASTHMA: SeedPlan = { codes: ['J45.9'], history: 'Khò khè tái phát khi thay đổi thời tiết.' }
+const FLU: SeedPlan = { codes: ['J10.1'], tplId: 'tpl_fever', history: 'Sốt cao đột ngột 39°C, đau mỏi người, sổ mũi; trong lớp có nhiều bạn bị cúm.' }
+/** Sốt xuất huyết: không dùng đơn mẫu (đơn mẫu có thể đổi sang Ibuprofen khi dị ứng paracetamol) */
+const DENGUE: SeedPlan = { codes: ['A90'], history: 'Sốt cao liên tục 4 ngày, đau đầu, mỏi người; khu nhà có người mắc sốt xuất huyết.' }
 /**
  * Chẩn đoán mẫu theo lý do khám (trước đây bốc ngẫu nhiên ⇒ "Tái khám viêm phổi" ra "Cảm thường").
  * Danh sách hàm theo tuổi (ngày): viêm tiểu phế quản chỉ dưới 2 tuổi.
  */
 const PLANS_BY_REASON: Record<string, (days: number) => SeedPlan[]> = {
-  'Sốt cao 2 ngày, quấy khóc': () => [FEVER, PHARYNGITIS, HFMD],
+  'Sốt cao 2 ngày, quấy khóc': () => [FEVER, PHARYNGITIS, HFMD, FLU],
   'Tiêu chảy 3 lần/ngày': () => [DIARRHEA],
   'Nôn ói sau ăn': () => [{ codes: ['A08.4'], history: 'Nôn 3–4 lần sau ăn từ tối qua, đi ngoài phân hơi lỏng, không sốt.' }],
   'Phát ban đỏ toàn thân': () => [
@@ -286,6 +307,7 @@ const PLANS_BY_REASON: Record<string, (days: number) => SeedPlan[]> = {
   'Sốt kéo dài 5 ngày chưa rõ nguyên nhân': () => [
     { codes: ['B34.9'], tplId: 'tpl_fever', history: 'Sốt 5 ngày, không ho, không tiêu chảy, chưa rõ ổ nhiễm.' },
     { codes: ['R50.9'], tplId: 'tpl_fever', history: 'Sốt 5 ngày từng cơn, ăn kém, chưa rõ nguyên nhân.' },
+    DENGUE,
   ],
   'Co giật do sốt (tiền sử)': () => [{ codes: ['R56.0', 'J00'], tplId: 'tpl_fever', history: 'Tiền sử co giật khi sốt cao; lần này sốt 38,8°C, chưa co giật.' }],
   'Nổi hạch cổ, sốt về chiều': () => [{ codes: ['B34.9'], tplId: 'tpl_fever', history: 'Nổi hạch cổ hai bên, sốt nhẹ về chiều 3 ngày.' }],
@@ -304,7 +326,7 @@ const PLANS_BY_REASON: Record<string, (days: number) => SeedPlan[]> = {
   'Khám dinh dưỡng định kỳ': () => [{ codes: ['Z71.3'], history: 'Khám dinh dưỡng định kỳ, ăn uống bình thường.' }],
   'Tư vấn ăn dặm 6 tháng': () => [{ codes: ['Z71.3'], history: 'Bé sắp tròn 6 tháng, mẹ cần tư vấn ăn dặm.' }],
   'Thừa cân, tư vấn chế độ ăn': () => [{ codes: ['E66.9', 'Z71.3'], history: 'Tăng cân nhanh 6 tháng nay, ăn nhiều đồ ngọt, ít vận động.' }],
-  'Sốt cao về đêm': () => [FEVER, PHARYNGITIS],
+  'Sốt cao về đêm': () => [FEVER, PHARYNGITIS, FLU, DENGUE],
   'Nôn nhiều, mệt lả': () => [{ codes: ['A08.4'], tplId: 'tpl_diarrhea', history: 'Nôn nhiều lần từ chiều, đi ngoài phân lỏng, mệt.' }],
   'Ho nhiều, khó ngủ': () => [BRONCHITIS],
 }
@@ -636,7 +658,7 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
         source,
         reason,
         note: fitNote(patient.allergies && rand() < 0.5 ? `Dị ứng ${patient.allergies}` : pick(rand, NOTES), patient, date),
-        exam: status === 'done' ? makeSeedExam(visitSeq, serviceId, date, patient.allergies, reason, patient.dob) : undefined,
+        exam: status === 'done' || status === 'in_progress' ? makeSeedExam(visitSeq, serviceId, date, patient.allergies, reason, patient.dob) : undefined,
         vitals: status === 'done' || status === 'in_progress' ? seedVitals(visitSeq, patient.dob, date) : undefined,
         cancelReason: status === 'cancelled' ? pick(rand, ['Người nhà báo bận', 'Bé đã hết sốt', 'Đổi sang ngày khác', 'Không liên lạc được']) : undefined,
         createdAt: isoAt(category === 'booked' ? addDays(date, -1) : date, time, -10),
@@ -667,17 +689,48 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
       genDay(offset, patients.filter((p) => p.createdAt.slice(0, 10) <= date && free(p)), true)
       visits.slice(before).forEach(remember)
     }
+    // Lịch hẹn 2 tuần tới (màn Lịch hẹn, Lễ tân lọc ngày tới có dữ liệu); bộ sinh số riêng, bỏ Chủ nhật
+    rand = mulberry32(20261206)
+    for (let offset = 3; offset <= 14; offset++) {
+      const date = addDays(today, offset)
+      if (new Date(`${date}T00:00:00`).getDay() === 0) continue
+      const near = (p: Patient) => (seenOn.get(p.id) ?? []).every((d) => Math.abs(Date.parse(d) - Date.parse(date)) / 86_400_000 >= HISTORY_MIN_GAP_DAYS || d >= addDays(today, -7))
+      const before = visits.length
+      genDay(offset, patients.filter(near), true)
+      visits.slice(before).forEach(remember)
+    }
   }
 
+  /* ---------- Làm giàu chi tiết (seedRich.ts): khám, CLS theo chẩn đoán, hoá đơn, bệnh án, hệ thống ---------- */
   const patientById = new Map(patients.map((p) => [p.id, p]))
+  const patientOf = (id: string) => patientById.get(id)
+  const clsCatalog = [...INTERNAL_CLS_SEED, ...EXTRA_INTERNAL_CLS]
+  const richOpts = { today, patientOf, clsCatalog }
+  const examined = enrichExams(settleFutureBookings(visits, today), { today, patientOf })
+  let allVisits = enrichVisits(examined, patientOf, today, (v) => clsOrdersFor(v, patientOf(v.patientId), richOpts))
+  allVisits = linkPrescriptions(allVisits, today).map((v) => ({
+    ...v,
+    payments: v.payments.map((p) => {
+      if (p.kind !== 'payment' || !p.lines) return p
+      const invoice = invoiceFor(p.id, toISODate(new Date(p.at)), today, patientOf(v.patientId), v.note === 'Cần xuất hoá đơn công ty')
+      return invoice ? { ...p, invoice } : p
+    }),
+  }))
+  allVisits = savedEmrs(allVisits, today, patientOf)
+  if (historyDays > 0) allVisits.push(...clsOnlyVisits(allVisits, patients, { ...richOpts, code: formatVisitCode }))
+  const system = defaultSystem()
+  const now = new Date().toISOString()
   return {
     version: STATE_VERSION,
-    patients,
-    visits: enrichVisits(visits, (id) => patientById.get(id), today),
-    clsServices: INTERNAL_CLS_SEED,
-    schedules: seedSchedules(),
-    system: defaultSystem(),
-    paraclinicalCombos: INITIAL_COMBOS,
+    patients: enrichPatients(patients, today),
+    visits: allVisits,
+    clsServices: clsCatalog,
+    schedules: { ...seedSchedules(), ...richSchedules(today) },
+    system: { ...system, org: { ...system.org, ...richOrg(now) }, staff: [...SEED_STAFF, ...EXTRA_STAFF] },
+    emrLogs: seedEmrLogs(allVisits, today),
+    reportDownloads: seedReportDownloads(today),
+    resultTemplates: SEED_RESULT_TEMPLATES,
+    paraclinicalCombos: [...INITIAL_COMBOS, ...EXTRA_COMBOS],
     prescriptionTemplates: INITIAL_PRESCRIPTION_TEMPLATES,
     defaultProviderId: 'lab_internal',
     ui: {

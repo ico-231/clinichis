@@ -21,10 +21,10 @@ import { formatNumber, initials, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { ImagePick, defaultProfile } from '../clinic-info/ClinicInfoPage'
 import { SIGN_LABEL } from '../emr/emrData'
-import { defaultSystem } from '@/store/systemDefaults'
+import { defaultEInvoice, defaultSystem } from '@/store/systemDefaults'
 import { seqDigitsFor } from '@/store/runtime'
 import { localDate } from '../reports/reportData'
-import type { OrgItem, Service, SignStatus, StaffMember, SystemSettings } from '@/store/types'
+import type { EInvoiceSettings, OrgItem, Service, SignStatus, StaffMember, SystemSettings } from '@/store/types'
 import { useControlLabel } from '@/lib/useControlLabel'
 
 const input = 'h-9 w-full rounded-[10px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-canvas disabled:text-ink-4'
@@ -957,5 +957,167 @@ function StaffModal({ value, onClose, onSave }: { value?: StaffMember; onClose: 
         <SignFields value={m} onChange={(p) => set(p as Partial<StaffMember>)} />
       </div>
     </Modal>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Hoá đơn điện tử (mô phỏng kết nối nhà cung cấp)                      */
+/* ------------------------------------------------------------------ */
+
+const EINVOICE_PROVIDERS = ['Viettel S-Invoice', 'VNPT Invoice', 'MISA meInvoice', 'BKAV eHoadon', 'FPT eInvoice']
+const ISSUE_MODES: { value: EInvoiceSettings['issueMode']; label: string; hint: string }[] = [
+  { value: 'on_payment', label: 'Tự động khi thu tiền', hint: 'Phiếu thu có bật "Phát hành hoá đơn" được phát hành ngay sau khi thu.' },
+  { value: 'end_of_day', label: 'Gộp cuối ngày', hint: 'Phát hành một lần lúc 17:30 cho các phiếu thu trong ngày có yêu cầu hoá đơn.' },
+  { value: 'manual', label: 'Thủ công', hint: 'Kế toán bấm phát hành ở Báo cáo › Hoá đơn phòng khám.' },
+]
+
+export function EInvoiceSection() {
+  const [sys, update] = useSystem()
+  const { visits, patients } = useClinicState()
+  const toast = useToast()
+  const saved = sys.einvoice ?? defaultEInvoice()
+  const [e, setE] = useState(saved)
+  const [pw, setPw] = useState('')
+  useReportDirty(!same(e, saved) || !!pw)
+  // Ký hiệu theo TT 78/2021: C/K (có / không mã CQT) + 2 số cuối năm + loại (T: đăng ký với CQT) + 2 chữ tự đặt
+  const seriesOk = /^[CK]\d{2}[TDLMNBGH][A-Z]{2}$/.test(e.series)
+  const taxOk = /^\d{10}(\d{3})?$/.test(e.sellerTaxCode)
+  const save = () => {
+    if (!taxOk) return toast({ title: 'Mã số thuế gồm 10 hoặc 13 chữ số', tone: 'warning' })
+    if (!seriesOk) return toast({ title: 'Ký hiệu hoá đơn chưa đúng dạng (vd. C26TPK)', tone: 'warning' })
+    update((s) => ({ ...s, einvoice: e }))
+    setPw('')
+    toast({ title: 'Đã lưu cài đặt hoá đơn điện tử', tone: 'success' })
+  }
+  const nameOf = useMemo(() => new Map(patients.map((p) => [p.id, p.fullName])), [patients])
+  const invoices = useMemo(
+    () =>
+      visits
+        .flatMap((v) => v.payments.filter((p) => p.kind === 'payment' && p.invoice).map((p) => ({ v, p, inv: p.invoice! })))
+        .sort((a, b) => (b.inv.issuedAt ?? b.p.at).localeCompare(a.inv.issuedAt ?? a.p.at)),
+    [visits],
+  )
+  const issued = invoices.filter((x) => x.inv.status === 'issued')
+  // Số hoá đơn tăng dần theo thời điểm phát hành (mô phỏng, cấp bởi nhà cung cấp)
+  const numberOf = new Map([...issued].reverse().map((x, i) => [x.p.id, String(i + 1).padStart(8, '0')]))
+  const month = todayISO().slice(0, 7)
+  return (
+    <div className="max-w-[880px] space-y-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {(
+          [
+            ['Kết nối', `${saved.provider}`, 'Mô phỏng · chưa gửi dữ liệu thật'],
+            ['Đã phát hành tháng này', formatNumber(issued.filter((x) => (x.inv.issuedAt ?? '').slice(0, 7) === month).length), `Ký hiệu ${saved.series}`],
+            ['Chờ phát hành', formatNumber(invoices.length - issued.length), saved.issueMode === 'end_of_day' ? 'Phát hành lúc 17:30 hằng ngày' : 'Phiếu thu chưa phát hành'],
+          ] as const
+        ).map(([t, v, h]) => (
+          <div key={t} className="rounded-[14px] border border-line bg-canvas px-4 py-3">
+            <p className="text-[12px] font-medium text-ink-3">{t}</p>
+            <p className="mt-0.5 truncate text-[17px] font-extrabold text-ink tabular-nums">{v}</p>
+            <p className="text-[11.5px] text-ink-3">{h}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+        <Field label="Nhà cung cấp hoá đơn điện tử" required>
+          <select value={e.provider} onChange={(x) => setE({ ...e, provider: x.target.value })} className={input}>
+            {EINVOICE_PROVIDERS.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Mã số thuế đơn vị bán" required error={taxOk ? undefined : 'Gồm 10 hoặc 13 chữ số'}>
+          <input value={e.sellerTaxCode} onChange={(x) => setE({ ...e, sellerTaxCode: x.target.value.replace(/\D/g, '') })} className={cn(input, 'tabular-nums')} />
+        </Field>
+        <Field label="Tên đơn vị bán (in trên hoá đơn)" required>
+          <input value={e.sellerName} onChange={(x) => setE({ ...e, sellerName: x.target.value })} className={input} />
+        </Field>
+        <Field label="Mẫu số hoá đơn" required>
+          <select value={e.templateNo} onChange={(x) => setE({ ...e, templateNo: x.target.value as EInvoiceSettings['templateNo'] })} className={input}>
+            <option value="1">1 – Hoá đơn giá trị gia tăng</option>
+            <option value="2">2 – Hoá đơn bán hàng</option>
+          </select>
+        </Field>
+        <Field label="Ký hiệu hoá đơn" required error={seriesOk ? undefined : 'Dạng C26TPK: C/K + năm + loại + 2 chữ'} hint="C: có mã của cơ quan thuế · 26: năm 2026 · T: đăng ký sử dụng với cơ quan thuế">
+          <input value={e.series} onChange={(x) => setE({ ...e, series: x.target.value.toUpperCase().slice(0, 6) })} className={cn(input, 'tabular-nums')} />
+        </Field>
+        <Field label="Thuế suất dịch vụ khám chữa bệnh" hint="Dịch vụ khám chữa bệnh thuộc đối tượng không chịu thuế GTGT.">
+          <select value={e.taxRate} onChange={(x) => setE({ ...e, taxRate: x.target.value as EInvoiceSettings['taxRate'] })} className={input}>
+            <option value="KCT">KCT – Không chịu thuế</option>
+            <option value="0">0%</option>
+            <option value="5">5%</option>
+            <option value="8">8%</option>
+            <option value="10">10%</option>
+          </select>
+        </Field>
+        <Field label="Tài khoản kết nối">
+          <input value={e.username} onChange={(x) => setE({ ...e, username: x.target.value })} autoComplete="off" className={input} />
+        </Field>
+        <Field label="Mật khẩu kết nối" hint="Không lưu mật khẩu trong bản demo.">
+          <input type="password" value={pw} onChange={(x) => setPw(x.target.value)} autoComplete="new-password" className={input} />
+        </Field>
+      </div>
+
+      <div className="border-t border-line pt-3">
+        <SubTitle title="Phát hành" desc="Cách phát hành hoá đơn cho phiếu thu có yêu cầu xuất hoá đơn." />
+        <div className="space-y-2">
+          {ISSUE_MODES.map((m) => (
+            <label key={m.value} className="flex cursor-pointer items-start gap-2.5 text-[13px]">
+              <input type="radio" name="issueMode" checked={e.issueMode === m.value} onChange={() => setE({ ...e, issueMode: m.value })} className="mt-0.5 h-4 w-4 accent-brand" />
+              <span>
+                <span className="font-medium text-ink">{m.label}</span>
+                <span className="block text-[12px] text-ink-3">{m.hint}</span>
+              </span>
+            </label>
+          ))}
+          <div className="pt-1">
+            <Switch checked={e.emailBuyer} onChange={(v) => setE({ ...e, emailBuyer: v })} label="Gửi hoá đơn qua email cho người mua (khi có email)" />
+          </div>
+        </div>
+      </div>
+      <Button onClick={save}>Lưu thay đổi</Button>
+
+      <div className="border-t border-line pt-3">
+        <SubTitle title="Hoá đơn gần đây" desc="Mô phỏng: số hoá đơn, mã tra cứu do nhà cung cấp cấp khi phát hành." />
+        <div className="thin-scroll overflow-x-auto rounded-[12px] border border-line">
+          <table className="w-full min-w-[720px] text-[13px]">
+            <thead className="border-b border-line bg-subtle text-[12.5px] text-ink-3">
+              <tr>
+                {['Số hoá đơn', 'Ngày', 'Người mua', 'Mã số thuế', 'Người bệnh', 'Số tiền', 'Trạng thái'].map((h, i) => (
+                  <th key={h} className={cn('px-3 py-2 font-semibold whitespace-nowrap', i === 5 ? 'text-right' : 'text-left')}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line-soft">
+              {invoices.length === 0 && (
+                <tr>
+                  <td colSpan={7}>
+                    <EmptyState description="Bật “Phát hành hoá đơn” khi thu tiền để tạo hoá đơn." />
+                  </td>
+                </tr>
+              )}
+              {invoices.slice(0, 8).map(({ v, p, inv }) => (
+                <tr key={p.id}>
+                  <td className="px-3 py-2 font-medium text-ink tabular-nums">{numberOf.get(p.id) ? `${saved.templateNo}${saved.series}-${numberOf.get(p.id)}` : '—'}</td>
+                  <td className="px-3 py-2 tabular-nums">{formatDateVN(localDate(inv.issuedAt ?? p.at))}</td>
+                  <td className="max-w-[240px] truncate px-3 py-2">{inv.name}</td>
+                  <td className="px-3 py-2 tabular-nums">{inv.taxCode || '—'}</td>
+                  <td className="px-3 py-2">{nameOf.get(v.patientId) ?? ''}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{formatNumber(p.amount)}</td>
+                  <td className="px-3 py-2">
+                    <span className={cn('rounded-full px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap', inv.status === 'issued' ? 'bg-brand-soft text-brand-ink' : 'bg-accent-soft text-accent-ink')}>
+                      {inv.status === 'issued' ? 'Đã phát hành' : 'Chờ phát hành'}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   )
 }

@@ -14,7 +14,7 @@ import { useToast } from '@/components/ui/Toast'
 import { Donut, HBars, MiniArea, SERIES, StackedBarLine, CATEGORICAL } from '@/components/charts/Charts'
 import { useClinicState } from '@/store/ClinicStore'
 import { useVisitRows } from '@/store/selectors'
-import { DOCTORS, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL } from '@/store/catalog'
+import { DOCTORS, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL, serviceById, SOURCE_LABEL } from '@/store/catalog'
 import { clsCharge, receiptRefund } from '@/store/billing'
 import { ICD10 } from '@/store/icd10'
 import { addDays, ageLabel, formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
@@ -25,7 +25,7 @@ import { ReceiptModal } from '../billing/ReceiptModal'
 import { LegendRow } from '../dashboard/DashboardPage'
 import { AGE_GROUP_LABEL, ageGroupOf, countBy, localDate, dailyAttendance, groupUnpaid, inRange, isAttended, netOf, pctChange, previousRange, revenueEntries, unpaidReportLines, type AgeGroup } from './reportData'
 import { useExport } from './useExport'
-import type { PaymentMethod } from '@/store/types'
+import type { PaymentMethod, Visit, VisitSource } from '@/store/types'
 
 type ReportKey = 'overview' | 'sales' | 'icd' | 'unpaid' | 'reconcile' | 'invoices' | 'newExam' | 'exam' | 'book' | 'downloads'
 
@@ -34,9 +34,9 @@ const MENU: { key: ReportKey; label: string; ready: boolean }[] = [
   { key: 'sales', label: 'Doanh thu bán hàng', ready: true },
   { key: 'icd', label: 'Chẩn đoán ICD', ready: true },
   { key: 'unpaid', label: 'Dịch vụ chưa thu', ready: true },
-  { key: 'reconcile', label: 'Đối soát thanh toán', ready: false },
+  { key: 'reconcile', label: 'Đối soát thanh toán', ready: true },
   { key: 'invoices', label: 'Hoá đơn phòng khám', ready: true },
-  { key: 'newExam', label: 'Báo cáo khám mới', ready: false },
+  { key: 'newExam', label: 'Báo cáo khám mới', ready: true },
   { key: 'exam', label: 'Báo cáo khám bệnh', ready: true },
   { key: 'book', label: 'Sổ khám bệnh', ready: true },
   { key: 'downloads', label: 'Lịch sử tải về', ready: true },
@@ -74,7 +74,9 @@ export function ReportsPage() {
           {key === 'sales' && <SalesReport />}
           {key === 'icd' && <IcdReport />}
           {key === 'unpaid' && <UnpaidReport />}
+          {key === 'reconcile' && <ReconcileReport />}
           {key === 'invoices' && <InvoicesReport />}
+          {key === 'newExam' && <NewExamReport />}
           {key === 'exam' && <ExamReport />}
           {key === 'book' && <ExamBook />}
           {key === 'downloads' && <DownloadHistory />}
@@ -1022,6 +1024,243 @@ function DownloadHistory() {
                 Tải lại
               </Button>
             </td>
+          </tr>
+        ))}
+      </Table>
+    </>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Đối soát thanh toán (thu ngân đối chiếu quỹ tiền mặt + sao kê ngân hàng / cổng thanh toán) */
+/* ------------------------------------------------------------------ */
+
+const METHODS: PaymentMethod[] = ['cash', 'transfer', 'card', 'ewallet']
+
+/**
+ * Trạng thái đối soát (mô phỏng, suy ra từ ngày thu): tiền mặt khớp khi kết ca; chuyển khoản / thẻ / ví đối chiếu với
+ * sao kê vào ngày làm việc hôm sau ⇒ khoản thu hôm nay còn "Chờ đối soát".
+ */
+const reconciled = (e: { date: string; method: PaymentMethod }, today: string) => e.date < today
+const reconcileLabel = (e: { date: string; method: PaymentMethod }, today: string) =>
+  reconciled(e, today) ? (e.method === 'cash' ? 'Đã kết ca' : 'Khớp sao kê') : e.method === 'cash' ? 'Chờ kết ca' : 'Chờ đối soát'
+
+function ReconcileReport() {
+  const { visits, patients } = useClinicState()
+  const exportCsv = useExport()
+  const today = todayISO()
+  const [range, setRange] = useState<DateRange>(() => presetRange('7d'))
+  const [cashier, setCashier] = useState('all')
+  const [method, setMethod] = useState<'all' | PaymentMethod>('all')
+  const [open, setOpen] = useState<string | null>(null)
+  const nameOf = useMemo(() => new Map(patients.map((p) => [p.id, p.fullName])), [patients])
+  const all = useMemo(() => revenueEntries(visits).filter((e) => inRange(e.date, range.from, range.to)), [visits, range])
+  const cashiers = useMemo(() => [...new Set(all.map((e) => e.cashier).filter((c): c is string => !!c))].sort(), [all])
+  const list = all.filter((e) => (cashier === 'all' || e.cashier === cashier) && (method === 'all' || e.method === method)).sort((a, b) => b.at.localeCompare(a.at))
+  const signed = (e: (typeof list)[number]) => (e.kind === 'refund' ? -e.amount : e.amount)
+  const rows = [...new Set(list.map((e) => e.date))].map((date) => {
+    const day = list.filter((e) => e.date === date)
+    const by = Object.fromEntries(METHODS.map((m) => [m, day.filter((e) => e.method === m).reduce((s, e) => s + signed(e), 0)])) as Record<PaymentMethod, number>
+    return {
+      date,
+      day,
+      by,
+      receipts: day.filter((e) => e.kind === 'payment').length,
+      refund: day.filter((e) => e.kind === 'refund').reduce((s, e) => s + e.amount, 0),
+      net: day.reduce((s, e) => s + signed(e), 0),
+      pending: day.filter((e) => !reconciled(e, today) && e.method !== 'cash').length,
+      cashOpen: day.some((e) => !reconciled(e, today) && e.method === 'cash'),
+    }
+  })
+  const total = list.reduce((s, e) => s + signed(e), 0)
+  const cash = list.filter((e) => e.method === 'cash').reduce((s, e) => s + signed(e), 0)
+  const pending = list.filter((e) => !reconciled(e, today) && e.method !== 'cash')
+
+  return (
+    <>
+      <Toolbar>
+        <div>
+          <span className="mb-1 block text-[11.5px] font-medium text-ink-3">Kỳ đối soát</span>
+          <DateRangePicker value={range} onChange={setRange} />
+        </div>
+        <Select label="Thu ngân" value={cashier} options={[{ value: 'all', label: 'Tất cả' }, ...cashiers.map((c) => ({ value: c, label: c }))]} onChange={setCashier} className="w-[190px]" />
+        <Select
+          label="Phương thức thanh toán"
+          value={method}
+          options={[{ value: 'all', label: 'Tất cả' }, ...METHODS.map((m) => ({ value: m, label: PAYMENT_METHOD_LABEL[m] }))]}
+          onChange={setMethod}
+          className="w-[170px]"
+        />
+        <ExportBtn
+          onClick={() =>
+            exportCsv({
+              report: 'Đối soát thanh toán',
+              rangeLabel: rangeLabel(range),
+              filename: `doi-soat-thanh-toan-${range.from}-${range.to}`,
+              header: ['Ngày', 'Mã phiếu', 'Mã khám', 'Người bệnh', 'Loại', 'Phương thức', 'Thu ngân', 'Thời điểm', 'Số tiền', 'Trạng thái đối soát'],
+              rows: list.map((e) => [formatDateVN(e.date), e.code ?? '', e.visit.code, nameOf.get(e.visit.patientId) ?? '', e.kind === 'refund' ? 'Hoàn tiền' : 'Thu tiền', PAYMENT_METHOD_LABEL[e.method], e.cashier ?? '', formatDateTimeVN(e.at), signed(e), reconcileLabel(e, today)]),
+            })
+          }
+        />
+      </Toolbar>
+      <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Thực thu trong kỳ" value={formatMoney(total)} accent="text-brand-ink" hint="Đã trừ hoàn tiền" />
+        <Stat label="Tiền mặt (quỹ)" value={formatMoney(cash)} hint="Tiền mặt thu trừ tiền mặt hoàn, khớp khi kết ca" />
+        <Stat label="Không dùng tiền mặt" value={formatMoney(total - cash)} hint="Chuyển khoản, thẻ, ví điện tử" />
+        <Stat label="Chờ đối soát" value={`${formatNumber(pending.length)} phiếu`} accent={pending.length ? 'text-accent-ink' : undefined} hint="Khoản không dùng tiền mặt thu hôm nay, đối chiếu sao kê vào ngày làm việc kế tiếp" />
+      </div>
+      <Card title="Đối soát theo ngày">
+        <Table head={['', 'Ngày', 'Số phiếu thu', ...METHODS.map((m) => PAYMENT_METHOD_LABEL[m]), 'Hoàn tiền', 'Thực thu', 'Trạng thái']} right={[2, 3, 4, 5, 6, 7, 8]} minWidth={980}>
+          {rows.length === 0 && (
+            <tr>
+              <td colSpan={10}>
+                <EmptyState />
+              </td>
+            </tr>
+          )}
+          {rows.map((r) => (
+            <FragmentRows key={r.date}>
+              <tr className="cursor-pointer transition-colors hover:bg-brand-wash" onClick={() => setOpen(open === r.date ? null : r.date)}>
+                <td className={td}>
+                  <RowToggle open={open === r.date} onToggle={() => setOpen(open === r.date ? null : r.date)} label={`phiếu thu ngày ${formatDateVN(r.date)}`} />
+                </td>
+                <td className={cn(td, 'font-medium text-ink tabular-nums')}>{formatDateVN(r.date)}</td>
+                <td className={tdR}>{r.receipts}</td>
+                {METHODS.map((m) => (
+                  <td key={m} className={tdR}>
+                    {formatNumber(r.by[m])}
+                  </td>
+                ))}
+                <td className={tdR}>{formatNumber(r.refund)}</td>
+                <td className={cn(tdR, 'font-semibold text-brand-ink')}>{formatNumber(r.net)}</td>
+                <td className={td}>
+                  <ReconcileBadge done={!r.pending && !r.cashOpen} label={r.pending ? `Chờ đối soát (${r.pending})` : r.cashOpen ? 'Chờ kết ca' : 'Đã khớp'} />
+                </td>
+              </tr>
+              {open === r.date &&
+                r.day.map((e, i) => (
+                  <tr key={i} className="bg-canvas text-[12.5px]">
+                    <td className={td} />
+                    <td className={cn(td, 'tabular-nums text-ink-3')}>{formatDateTimeVN(e.at).slice(0, 5)}</td>
+                    <td className={cn(td, 'font-medium text-ink')} colSpan={3}>
+                      {e.code ?? '—'} · {nameOf.get(e.visit.patientId) ?? ''}
+                    </td>
+                    <td className={cn(td, 'text-ink-3')} colSpan={2}>
+                      {e.kind === 'refund' ? `Hoàn tiền (${PAYMENT_METHOD_LABEL[e.method]})` : PAYMENT_METHOD_LABEL[e.method]} · {e.cashier ?? '—'}
+                    </td>
+                    <td className={tdR} />
+                    <td className={cn(tdR, 'font-medium', e.kind === 'refund' ? 'text-accent-ink' : 'text-ink')}>{formatNumber(signed(e))}</td>
+                    <td className={td}>
+                      <ReconcileBadge done={reconciled(e, today)} label={reconcileLabel(e, today)} />
+                    </td>
+                  </tr>
+                ))}
+            </FragmentRows>
+          ))}
+          {rows.length > 0 && (
+            <tr className="bg-canvas/70 font-semibold">
+              <td className={td} />
+              <td className={td}>Tổng cộng</td>
+              <td className={tdR}>{rows.reduce((s, r) => s + r.receipts, 0)}</td>
+              {METHODS.map((m) => (
+                <td key={m} className={tdR}>
+                  {formatNumber(rows.reduce((s, r) => s + r.by[m], 0))}
+                </td>
+              ))}
+              <td className={tdR}>{formatNumber(rows.reduce((s, r) => s + r.refund, 0))}</td>
+              <td className={cn(tdR, 'text-brand-ink')}>{formatNumber(total)}</td>
+              <td className={td} />
+            </tr>
+          )}
+        </Table>
+      </Card>
+    </>
+  )
+}
+
+function ReconcileBadge({ done, label }: { done: boolean; label: string }) {
+  return (
+    <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap', done ? 'bg-brand-soft text-brand-ink' : 'bg-accent-soft text-accent-ink')}>{label}</span>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Báo cáo khám mới: lượt khám của người bệnh lần đầu đến phòng khám    */
+/* ------------------------------------------------------------------ */
+
+function NewExamReport() {
+  const rows = useVisitRows()
+  const exportCsv = useExport()
+  const [range, setRange] = useState<DateRange>(() => presetRange('30d'))
+  const [doctor, setDoctor] = useState('all')
+  const [source, setSource] = useState<'all' | VisitSource>('all')
+  const inScope = useMemo(() => rows.filter(({ visit: v }) => isAttended(v) && inRange(v.date, range.from, range.to) && (doctor === 'all' || v.doctorId === doctor)), [rows, range, doctor])
+  const items = inScope.filter(({ visit: v }) => v.patientType === 'new' && (source === 'all' || v.source === source)).sort((a, b) => b.visit.date.localeCompare(a.visit.date) || b.visit.time.localeCompare(a.visit.time))
+  const allNew = inScope.filter(({ visit: v }) => v.patientType === 'new')
+  const paid = (v: Visit) => v.payments.reduce((s, p) => s + (p.kind === 'refund' ? -p.amount : p.amount), 0)
+  const bySource = (Object.keys(SOURCE_LABEL) as VisitSource[]).map((s) => ({ label: SOURCE_LABEL[s], value: allNew.filter(({ visit }) => visit.source === s).length })).filter((x) => x.value > 0).sort((a, b) => b.value - a.value)
+  const byService = countBy(allNew.map(({ visit }) => visit), (v) => serviceById(v.serviceId)?.name ?? 'Khác').slice(0, 6)
+
+  return (
+    <>
+      <Toolbar>
+        <div>
+          <span className="mb-1 block text-[11.5px] font-medium text-ink-3">Loại kỳ báo cáo</span>
+          <DateRangePicker value={range} onChange={setRange} />
+        </div>
+        <Select label="Bác sĩ" value={doctor} options={[{ value: 'all', label: 'Tất cả' }, ...DOCTORS.map((d) => ({ value: d.id, label: `${d.title} ${d.name}` }))]} onChange={setDoctor} className="w-[200px]" />
+        <Select label="Nguồn tiếp nhận" value={source} options={[{ value: 'all', label: 'Tất cả' }, ...(Object.keys(SOURCE_LABEL) as VisitSource[]).map((s) => ({ value: s, label: SOURCE_LABEL[s] }))]} onChange={setSource} className="w-[190px]" />
+        <ExportBtn
+          onClick={() =>
+            exportCsv({
+              report: 'Báo cáo khám mới',
+              rangeLabel: rangeLabel(range),
+              filename: `bao-cao-kham-moi-${range.from}-${range.to}`,
+              header: ['Ngày khám', 'Mã người bệnh', 'Họ tên', 'Giới tính', 'Ngày sinh', 'Điện thoại', 'Nguồn tiếp nhận', 'Bác sĩ', 'Dịch vụ', 'Chẩn đoán', 'Đã thu'],
+              rows: items.map(({ visit: v, patient: p }) => [formatDateVN(v.date), p.code, p.fullName, GENDER_LABEL[p.gender], formatDateVN(p.dob), p.phone, SOURCE_LABEL[v.source], doctorLabel(v.doctorId), serviceById(v.serviceId)?.name ?? '', (v.exam?.diagnoses ?? []).map((d) => d.code || d.name).join('; '), paid(v)]),
+            })
+          }
+        />
+      </Toolbar>
+      <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Lượt khám mới" value={formatNumber(allNew.length)} hint="Người bệnh đến khám lần đầu trong kỳ" accent="text-brand-ink" />
+        <Stat label="Tỉ lệ trên tổng lượt khám" value={`${inScope.length ? formatDecimal(((allNew.length / inScope.length) * 100).toFixed(1)) : 0}%`} />
+        <Stat label="Đặt lịch trước" value={formatNumber(allNew.filter(({ visit }) => visit.category === 'booked').length)} hint="Qua website, ứng dụng, Zalo, tổng đài" />
+        <Stat label="Đã thu từ khách mới" value={formatMoney(allNew.reduce((s, { visit }) => s + paid(visit), 0))} />
+      </div>
+      <div className="mb-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <Card title="Theo nguồn tiếp nhận">
+          <HBars items={bySource} />
+        </Card>
+        <Card title="Theo dịch vụ khám">
+          <HBars items={byService} color="var(--chart-visits)" />
+        </Card>
+      </div>
+      <Table head={['#', 'Ngày khám', 'Người bệnh', 'Điện thoại', 'Nguồn tiếp nhận', 'Bác sĩ', 'Chẩn đoán', 'Đã thu']} right={[7]} minWidth={980}>
+        {items.length === 0 && (
+          <tr>
+            <td colSpan={8}>
+              <EmptyState />
+            </td>
+          </tr>
+        )}
+        {items.map(({ visit: v, patient: p }, i) => (
+          <tr key={v.id}>
+            <td className={td}>{i + 1}</td>
+            <td className={cn(td, 'tabular-nums')}>
+              {formatDateVN(v.date)} <span className="text-ink-4">{v.time}</span>
+            </td>
+            <td className={td}>
+              <span className="font-medium text-ink uppercase">{p.fullName}</span>
+              <span className="block text-[12px] text-ink-3">
+                {p.code} · {GENDER_LABEL[p.gender]} · {ageLabel(p.dob, v.date)}
+              </span>
+            </td>
+            <td className={cn(td, 'tabular-nums')}>{formatPhone(p.relative?.phone || p.phone)}</td>
+            <td className={td}>{SOURCE_LABEL[v.source]}</td>
+            <td className={td}>{doctorLabel(v.doctorId)}</td>
+            <td className={cn(td, 'max-w-[220px] truncate')}>{(v.exam?.diagnoses ?? []).map((x) => x.code || x.name).join('; ') || <span className="text-ink-4">{v.status === 'done' ? '—' : 'Đang khám'}</span>}</td>
+            <td className={tdR}>{formatNumber(paid(v))}</td>
           </tr>
         ))}
       </Table>

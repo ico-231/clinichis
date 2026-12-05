@@ -123,9 +123,8 @@ Những gì không có ảnh giữ trang chờ — xem mục "Còn thiếu ảnh
 
 ## Còn thiếu ảnh (trang chờ)
 - ~~Kê đơn~~ (26/11 đã bỏ khỏi menu; kê đơn thật nằm trong màn Khám bệnh).
-- Báo cáo: Đối soát thanh toán, Báo cáo khám mới.
-- Hệ thống: Hoá đơn điện tử.
-- CLS Thiết lập: tab Phân loại, Combo.
+- ~~Báo cáo: Đối soát thanh toán, Báo cáo khám mới.~~ ~~Hệ thống: Hoá đơn điện tử.~~ ~~CLS Thiết lập: tab Phân loại, Combo.~~
+  05/12/2026 người dùng bảo "mục nào chưa có thì tạo" ⇒ đã dựng cả 5 mục theo kiểu các màn cùng nhóm (không có ảnh tham chiếu).
 - Tổng quan khi có dữ liệu (có thể dùng tạm 133–136).
 
 ## Quyết định đã chốt (17/11/2026)

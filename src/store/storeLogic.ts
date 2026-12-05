@@ -54,6 +54,7 @@ export type Action =
   | { type: 'ADD_VISIT'; visit: Visit }
   | { type: 'UPDATE_VISIT'; id: string; patch: Partial<Visit> }
   | { type: 'ADD_COMBO'; combo: ParaclinicalCombo }
+  | { type: 'SET_COMBOS'; combos: ParaclinicalCombo[] }
   | { type: 'ADD_PRESCRIPTION_TEMPLATE'; template: PrescriptionTemplate }
   | { type: 'UPDATE_PRESCRIPTION_TEMPLATE'; id: string; patch: Partial<Omit<PrescriptionTemplate, 'id'>> }
   | { type: 'DELETE_PRESCRIPTION_TEMPLATE'; id: string }
@@ -98,6 +99,8 @@ export function reducer(state: ClinicState, action: Action): ClinicState {
       return { ...state, visits: state.visits.map((v) => (v.id === action.id ? { ...v, ...action.patch } : v)) }
     case 'ADD_COMBO':
       return { ...state, paraclinicalCombos: [action.combo, ...state.paraclinicalCombos] }
+    case 'SET_COMBOS':
+      return { ...state, paraclinicalCombos: action.combos }
     case 'SET_SYSTEM':
       return { ...state, system: action.system }
     case 'SET_SERVICES':
@@ -402,6 +405,8 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     setSystem: (system: SystemSettings) => dispatch({ type: 'SET_SYSTEM', system }),
     setServices: (services: Service[]) => dispatch({ type: 'SET_SERVICES', services }),
     setClsServices: (services: ParaclinicalServiceItem[]) => dispatch({ type: 'SET_CLS_SERVICES', services }),
+    /** Cận lâm sàng › Thiết lập › Combo: sửa / xoá combo */
+    setParaclinicalCombos: (combos: ParaclinicalCombo[]) => dispatch({ type: 'SET_COMBOS', combos }),
     setResultTemplates: (templates: ResultTemplate[]) => dispatch({ type: 'UPDATE_RESULT_TEMPLATES', templates }),
     setClinicProfile: (profile: ClinicProfile) => dispatch({ type: 'SET_CLINIC_PROFILE', profile }),
 

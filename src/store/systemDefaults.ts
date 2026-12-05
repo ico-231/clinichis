@@ -1,4 +1,4 @@
-import type { SystemSettings } from './types.js'
+import type { EInvoiceSettings, SystemSettings } from './types.js'
 import { SEED_STAFF } from './seedExtras.js'
 import { ROOMS } from './catalog.js'
 
@@ -35,5 +35,21 @@ export function defaultSystem(): SystemSettings {
       subjects: [],
     },
     staff: SEED_STAFF,
+    einvoice: defaultEInvoice(),
+  }
+}
+
+/** Bản demo: nhà cung cấp, MST, ký hiệu giả (mô phỏng); dịch vụ y tế không chịu thuế GTGT (Luật Thuế GTGT) */
+export function defaultEInvoice(): EInvoiceSettings {
+  return {
+    provider: 'Viettel S-Invoice',
+    sellerTaxCode: '0318273645',
+    sellerName: 'Công ty TNHH Phòng khám Nhi Khoa',
+    templateNo: '1',
+    series: `C${String(new Date().getFullYear()).slice(2)}TPK`,
+    username: 'pknhi_hddt',
+    issueMode: 'end_of_day',
+    emailBuyer: true,
+    taxRate: 'KCT',
   }
 }
