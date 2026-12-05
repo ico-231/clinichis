@@ -123,6 +123,12 @@ test.describe('Huỷ lượt — hoàn tiền theo dòng', () => {
     await expect(page.getByRole('button', { name: /^Hoàn tiền · / })).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(row).toContainText('Đã hoàn tiền')
+
+    // Báo cáo Doanh thu: dòng hoàn ghi hình thức hoàn để thu ngân đối soát quỹ
+    await openScreen(page, 'Quản lý', 'Báo cáo')
+    await page.locator('main').getByRole('button', { name: 'Doanh thu bán hàng', exact: true }).click()
+    await page.locator('main').getByRole('button', { name: /^Mở chi tiết ngày/ }).first().click()
+    await expect(page.locator('main tbody').getByText(/^Hoàn tiền \(Tiền mặt\) · /).first()).toBeVisible()
     expect(errors).toEqual([])
   })
 })

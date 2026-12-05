@@ -391,7 +391,8 @@ function SalesReport() {
                       {e.code ?? '—'} · {e.visit.code}
                     </td>
                     <td className={cn(td, 'text-ink-3')} colSpan={2}>
-                      {e.kind === 'refund' ? 'Hoàn tiền' : PAYMENT_METHOD_LABEL[e.method]} · {formatDateTimeVN(e.at)}
+                      {/* Phiếu hoàn ghi cả hình thức hoàn (tiền mặt / chuyển khoản) để thu ngân đối soát quỹ */}
+                      {e.kind === 'refund' ? `Hoàn tiền (${PAYMENT_METHOD_LABEL[e.method]})` : PAYMENT_METHOD_LABEL[e.method]} · {formatDateTimeVN(e.at)}
                     </td>
                     <td className={tdR}>{formatNumber(e.discount)}</td>
                     <td className={tdR}>{e.kind === 'refund' ? formatNumber(e.amount) : 0}</td>

@@ -491,3 +491,9 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
     nút "In phiếu chỉ định" tắt khi mọi chỉ định đã huỷ.
   - Chỉ định CLS trước khi có chẩn đoán: phiếu in "Chẩn đoán: —". Nay in thêm lý do khám để nơi thực hiện có bối cảnh.
   - Test: Vitest 280.
+- [x] R31. `[CC]` (05/12) Nghiệp vụ **thu tiền, hoàn tiền, báo cáo**. Rà: thu theo dòng (không thu trùng, trừ tạm thu trước), giảm giá dòng /
+  tổng, huỷ lượt hoàn theo dòng (giữ tiền CLS đã làm), hoàn sau khi huỷ, mã phiếu thu theo ngày, doanh thu theo ngày thu thực tế
+  (gốc − giảm − hoàn), phiếu bị hoàn ở báo cáo Hoá đơn, không xoá hồ sơ đã có chứng từ.
+  - Chi tiết báo cáo Doanh thu ghi phiếu hoàn chỉ là "Hoàn tiền", không biết hoàn tiền mặt hay chuyển khoản (thu ngân cần để đối
+    soát quỹ cuối ngày). Nay ghi "Hoàn tiền (Tiền mặt)"…
+  - Test: E2E "Huỷ lượt — hoàn tiền theo dòng" kiểm thêm dòng hoàn trong báo cáo.
