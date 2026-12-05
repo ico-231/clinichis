@@ -459,3 +459,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Hệ thống (Thông tin phòng khám, Tài khoản, Cài đặt chung) chỉ hỏi khi đổi mục bên trong; rời màn bằng menu ngang / đăng xuất
     lúc sửa dở vẫn mất. Nay cũng hỏi "Bỏ thay đổi chưa lưu?" (ghi "Rời màn này…"); đóng tab trình duyệt được nhắc.
   - Test: Vitest 275, E2E 53 (mới: hỏi lại khi đăng xuất / đổi vai trò lúc sửa dở bệnh án).
+- [x] R24. `[CC]` (05/12) Góc rà: **các hộp / ngăn nhập liệu còn lại** (Thiết lập CLS: dịch vụ, mẫu kết quả, nhập tệp; Hồ sơ người bệnh).
+  - "Cài đặt mẫu" kết quả CLS: đang soạn mẫu mà bấm mẫu khác, "Thêm mới", "Đóng" hay Esc là mất bài soạn, không hỏi. Nay hỏi
+    "Huỷ các thay đổi?". Nút xoá mẫu xoá ngay không xác nhận; nay hỏi "Bạn có chắc muốn xoá?" như mọi chỗ xoá khác.
+  - Test: Vitest 275, E2E 54 (mới: mẫu kết quả soạn dở / xoá mẫu).

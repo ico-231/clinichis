@@ -451,23 +451,36 @@ function TemplateModal({ service, onClose }: { service: ParaclinicalServiceItem;
   const mine = all.filter((t) => t.serviceId === service.id)
   const blank = (): ResultTemplate => ({ id: newId('rt'), name: '', serviceId: service.id, printTitle: 'PHIẾU KẾT QUẢ', description: '', conclusion: '', recommendation: '' })
   const [cur, setCur] = useState<ResultTemplate>(() => mine[0] ?? blank())
+  /** Bản đang mở lúc chưa sửa: khác bản này là đang soạn dở */
+  const [base, setBase] = useState<ResultTemplate>(cur)
   const [touched, setTouched] = useState(false)
   const isNew = !all.some((t) => t.id === cur.id)
+  const dirty = JSON.stringify(cur) !== JSON.stringify(base)
+  // Đang soạn dở mà mở mẫu khác / Thêm mới / Đóng: hỏi lại thay vì bỏ ngầm bài soạn
+  const [pending, setPending] = useState<(() => void) | null>(null)
+  const guard = (action: () => void) => (dirty ? setPending(() => action) : action())
+  const open = (t: ResultTemplate) => {
+    setCur(t)
+    setBase(t)
+    setTouched(false)
+  }
+  const [delTemplate, setDelTemplate] = useState<ResultTemplate | null>(null)
   const save = () => {
     setTouched(true)
     if (!cur.name.trim() || !cur.printTitle?.trim()) return
     setResultTemplates(isNew ? [cur, ...all] : all.map((t) => (t.id === cur.id ? cur : t)))
+    setBase(cur)
     toast({ title: 'Đã lưu mẫu kết quả', description: cur.name, tone: 'success' })
   }
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={() => guard(onClose)}
       size="2xl"
       title={`Cài đặt mẫu: ${service.name}`}
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={() => guard(onClose)}>
             Đóng
           </Button>
           <Button onClick={save}>
@@ -480,7 +493,7 @@ function TemplateModal({ service, onClose }: { service: ParaclinicalServiceItem;
         <div className="rounded-[12px] border border-line bg-canvas">
           <div className="flex items-center justify-between border-b border-line px-2.5 py-2 text-[13px] font-semibold text-ink">
             Danh sách mẫu
-            <Button size="sm" variant="outline" leftIcon={<PlusCircle className="h-3.5 w-3.5" />} onClick={() => setCur(blank())}>
+            <Button size="sm" variant="outline" leftIcon={<PlusCircle className="h-3.5 w-3.5" />} onClick={() => guard(() => open(blank()))}>
               Thêm mới
             </Button>
           </div>
@@ -490,15 +503,12 @@ function TemplateModal({ service, onClose }: { service: ParaclinicalServiceItem;
             <ul className="space-y-1 p-1.5">
               {mine.map((t) => (
                 <li key={t.id} className="flex items-center gap-1">
-                  <button type="button" onClick={() => setCur(t)} className={cn('flex-1 truncate rounded-[8px] px-2.5 py-1.5 text-left text-[13px] transition-colors', t.id === cur.id ? 'bg-brand-tint font-medium text-brand-ink' : 'text-ink-2 hover:bg-surface')}>
+                  <button type="button" onClick={() => t.id !== cur.id && guard(() => open(t))} className={cn('flex-1 truncate rounded-[8px] px-2.5 py-1.5 text-left text-[13px] transition-colors', t.id === cur.id ? 'bg-brand-tint font-medium text-brand-ink' : 'text-ink-2 hover:bg-surface')}>
                     {t.name}
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setResultTemplates(all.filter((x) => x.id !== t.id))
-                      if (cur.id === t.id) setCur(blank())
-                    }}
+                    onClick={() => setDelTemplate(t)}
                     className="rounded-[8px] p-1 text-accent-ink hover:bg-accent-soft"
                     aria-label={`Xoá mẫu ${t.name}`}
                   >
@@ -543,6 +553,33 @@ function TemplateModal({ service, onClose }: { service: ParaclinicalServiceItem;
           <RichTextArea label="Kết luận" value={cur.conclusion} onChange={(conclusion) => setCur((x) => ({ ...x, conclusion }))} placeholder="Soạn kết luận mẫu sẽ được chèn vào phiếu kết quả." />
         </div>
       </div>
+      <ConfirmDiscardModal
+        open={pending !== null}
+        description="Mẫu đang soạn có thay đổi chưa lưu. Bấm “Lưu mẫu” trước nếu muốn giữ."
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          const action = pending
+          setPending(null)
+          action?.()
+        }}
+      />
+      <ConfirmDiscardModal
+        open={!!delTemplate}
+        danger
+        title="Bạn có chắc muốn xoá?"
+        description={delTemplate ? `Xoá mẫu kết quả "${delTemplate.name}". Kết quả đã trả trước đó không bị ảnh hưởng.` : ''}
+        cancelLabel="Huỷ"
+        confirmLabel="Xác nhận"
+        onCancel={() => setDelTemplate(null)}
+        onConfirm={() => {
+          if (delTemplate) {
+            setResultTemplates(all.filter((x) => x.id !== delTemplate.id))
+            if (cur.id === delTemplate.id) open(blank())
+            toast({ title: 'Đã xoá mẫu kết quả', description: delTemplate.name, tone: 'success' })
+          }
+          setDelTemplate(null)
+        }}
+      />
     </Modal>
   )
 }

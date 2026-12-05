@@ -447,6 +447,38 @@ test.describe('Báo cáo', () => {
   })
 })
 
+test.describe('Thiết lập CLS — mẫu kết quả', () => {
+  test('soạn dở rồi Đóng thì hỏi lại; xoá mẫu phải xác nhận', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Cận lâm sàng', 'Thiết lập')
+    await page.locator('main tbody tr').first().getByRole('button', { name: 'Hành động' }).click()
+    await page.getByRole('menuitem', { name: 'Cài đặt mẫu' }).click()
+    const dlg = page.getByRole('dialog', { name: /^Cài đặt mẫu:/ })
+    const name = dlg.getByRole('textbox', { name: /^Tên mẫu/ })
+    await name.fill('Mẫu thử E2E')
+    const ask = page.getByRole('alertdialog', { name: 'Huỷ các thay đổi?' })
+    await dlg.getByRole('button', { name: 'Đóng', exact: true }).last().click()
+    await expect(ask).toBeVisible()
+    await ask.getByRole('button', { name: 'Không' }).click()
+    await expect(name).toHaveValue('Mẫu thử E2E')
+    await dlg.getByRole('button', { name: 'Lưu mẫu' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã lưu mẫu kết quả' })).toBeVisible()
+    // Xoá: hỏi xác nhận, "Huỷ" thì mẫu còn
+    await dlg.getByRole('button', { name: 'Xoá mẫu Mẫu thử E2E' }).click()
+    const del = page.getByRole('alertdialog', { name: 'Bạn có chắc muốn xoá?' })
+    await del.getByRole('button', { name: 'Huỷ' }).click()
+    await expect(dlg.getByRole('button', { name: 'Mẫu thử E2E', exact: true })).toBeVisible()
+    await dlg.getByRole('button', { name: 'Xoá mẫu Mẫu thử E2E' }).click()
+    await del.getByRole('button', { name: 'Xác nhận' }).click()
+    await expect(dlg.getByRole('button', { name: 'Mẫu thử E2E', exact: true })).toHaveCount(0)
+    // Chưa sửa gì: Đóng không hỏi
+    await dlg.getByRole('button', { name: 'Đóng', exact: true }).last().click()
+    await expect(dlg).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+})
+
 test.describe('Lịch hẹn', () => {
   test('"Kỳ trước" đếm theo cùng bộ lọc trạng thái với số kỳ này', async ({ page }) => {
     await page.goto('/')
