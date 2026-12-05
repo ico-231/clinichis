@@ -50,16 +50,17 @@ export function AppointmentsPage() {
   const [cancelId, setCancelId] = useState<string | null>(null)
 
   const booked = useMemo(() => rows.filter((r) => r.visit.category === 'booked'), [rows])
-  const scopedBooked = useMemo(() => {
+  /** Lọc theo từ khoá / thanh toán (không theo ngày): dùng cho kỳ này và "Kỳ trước" để hai số so được với nhau */
+  const matches = useMemo(() => {
     const q = normalizeText(query)
     const digits = q.replace(/\D/g, '')
-    return booked.filter(({ visit: v, patient: p }) => {
-      if (v.date < from || v.date > to) return false
+    return ({ visit: v, patient: p }: VisitRow) => {
       if (payment !== 'all' && v.paymentStatus !== payment) return false
       if (q && !normalizeText(`${p.fullName} ${p.code} ${v.code}`).includes(q) && !(digits.length >= 3 && p.phone.includes(digits))) return false
       return true
-    })
-  }, [booked, query, from, to, payment])
+    }
+  }, [query, payment])
+  const scopedBooked = useMemo(() => booked.filter((r) => r.visit.date >= from && r.visit.date <= to && matches(r)), [booked, from, to, matches])
 
   const counts = useMemo(() => {
     const c = { all: scopedBooked.length, registered: 0, waiting: 0, in_progress: 0, done: 0, cancelled: 0 }
@@ -79,7 +80,7 @@ export function AppointmentsPage() {
     return sort ? sortVisitRows(list, sort) : list.sort((a, b) => b.visit.date.localeCompare(a.visit.date) || a.visit.time.localeCompare(b.visit.time))
   }, [scopedBooked, status, sort])
   const prev = previousRange(from, to)
-  const prevCount = booked.filter((r) => r.visit.date >= prev.from && r.visit.date <= prev.to).length
+  const prevCount = booked.filter((r) => r.visit.date >= prev.from && r.visit.date <= prev.to && matches(r) && (status === 'all' || r.visit.status === status)).length
   const pageCount = Math.ceil(filtered.length / pageSize)
   const safePage = Math.min(Math.max(page, 1), Math.max(pageCount, 1))
 

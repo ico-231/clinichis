@@ -443,3 +443,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
     form tiếp nhận, Hệ thống đều hỏi). Nay hỏi "Huỷ các thay đổi?" (Không / Có); đóng tab trình duyệt cũng được nhắc.
   - Mục "Tải bệnh án" ở menu ⋯ của dòng chỉ mở trang chi tiết. Nay tải tệp ngay (cùng tệp với nút Tải ở trang chi tiết).
   - Test: Vitest 274, E2E 51 (mới: hỏi lại khi rời bệnh án sửa dở; tải bệnh án từ menu dòng).
+- [x] R21. `[CC]` (05/12) Góc rà: **Lịch hẹn** (thẻ số lượng, lọc, đổi trạng thái, huỷ lịch, thu tiền trước; lịch nghỉ khi đặt lịch).
+  - Thẻ "Danh sách lịch hẹn" so số kỳ này (đã lọc trạng thái / thanh toán / từ khoá) với "Kỳ trước" không lọc gì: chọn "Đã khám"
+    thì so 3 lịch đã khám với 20 lịch mọi trạng thái. Nay kỳ trước đếm theo cùng bộ lọc.
+  - Test: Vitest 274, E2E 52 (mới: "Kỳ trước" theo bộ lọc trạng thái).

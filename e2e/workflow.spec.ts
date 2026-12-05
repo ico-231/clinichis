@@ -448,6 +448,25 @@ test.describe('Báo cáo', () => {
 })
 
 test.describe('Lịch hẹn', () => {
+  test('"Kỳ trước" đếm theo cùng bộ lọc trạng thái với số kỳ này', async ({ page }) => {
+    await page.goto('/')
+    await openScreen(page, 'Lịch', 'Lịch hẹn')
+    const main = page.locator('main')
+    const prevText = async () => Number((await main.getByText(/^Kỳ trước:/).textContent())!.replace(/\D/g, ''))
+    // Kỳ này mặc định là hôm nay ⇒ kỳ trước là hôm qua; đếm lịch đặt trước hôm qua theo trạng thái từ dữ liệu đã lưu
+    const expected = (status: string | null) =>
+      page.evaluate((st) => {
+        const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+        const d = new Date(Date.now() - 86_400_000).toLocaleDateString('sv')
+        return s.visits.filter((v: { category: string; date: string; status: string }) => v.category === 'booked' && v.date === d && (!st || v.status === st)).length
+      }, status)
+    await expect.poll(prevText).toBe(await expected(null))
+    await main.getByRole('button', { name: /^Đã khám \(/ }).click()
+    await expect.poll(prevText).toBe(await expected('done'))
+    await main.getByRole('button', { name: /^Huỷ khám \(/ }).click()
+    await expect.poll(prevText).toBe(await expected('cancelled'))
+  })
+
   test('đặt lịch ngày mai ngay tại quầy → là lịch đặt trước (hiện trong Lịch hẹn)', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
