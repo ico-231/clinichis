@@ -375,3 +375,10 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Địa chỉ không có API (trả trang HTML, vd. bản xem thử tĩnh): mã nào cũng "kết nối được" rồi màn chờ báo lỗi kỹ thuật
     ("r.visits is not iterable"). Nay báo ngay trong hộp nhập mã: "Máy chủ này không có API dữ liệu chung."
   - Test: Vitest 268 (trả trang HTML), E2E 43 (mới: `e2e/shared-data.spec.ts` — sai mã, ghi hỏng → hỏi lại trước khi tải lại, lưu lại được, về dữ liệu trên máy).
+- [x] R7. `[CC]` (05/12) Góc rà: **lịch làm việc** (cố định / nghỉ / linh hoạt). Lỗi tìm thấy và đã sửa:
+  - Sửa một khung giờ rồi đổi sang thứ / ngày / loại lịch khác: app vẫn kiểm trùng giờ theo thứ / ngày cũ ⇒ lưu được hai khung trùng
+    giờ (vd. đổi khung Thứ 2 sang Thứ 3 đã có 07:30–11:30). Nay kiểm theo thứ / ngày / loại đang chọn, báo rõ khung bị trùng.
+  - Ô lịch tháng không cho thêm lịch vào ngày đã qua, nhưng hộp "Thêm mới" vẫn chọn được ngày đã qua. Nay lịch nghỉ / lịch linh hoạt
+    mới chỉ từ hôm nay trở đi (lịch cũ đã qua vẫn sửa / xoá được).
+  - Bấm mũi tên tháng ra ngoài 5 năm có sẵn thì ô Năm hiện sai năm. Nay luôn có năm đang xem.
+  - Test: Vitest 271 (trùng khung giờ, ngày lịch mới), E2E 43.

@@ -7,6 +7,8 @@ import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { Modal } from '@/components/ui/Modal'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { formatNumber } from '@/lib/format'
+import { todayISO } from '@/lib/date'
+import { validateDay } from '@/store/scheduleRules'
 import { cn } from '@/lib/cn'
 import type { FixedSlot, FlexSlot, LeaveSlot, ScheduleKind } from '@/store/types'
 
@@ -279,15 +281,15 @@ function DeleteScheduleButton({ what, onDelete }: { what: string; onDelete: () =
 export function SlotEditModal({
   title,
   slot,
-  others,
+  conflict,
   onClose,
   onSave,
   onDelete,
 }: {
   title: string
   slot: EditableSlot
-  /** Khung giờ khác cùng ngày để kiểm tra trùng */
-  others: { start: string; end: string; id: string }[]
+  /** Khung giờ khác trùng với khung đang nhập (theo thứ / ngày / loại đang chọn trong hộp) */
+  conflict: (s: EditableSlot) => { start: string; end: string } | undefined
   onClose: () => void
   onSave: (s: EditableSlot) => void
   onDelete?: () => void
@@ -297,9 +299,10 @@ export function SlotEditModal({
   const set = (p: Partial<EditableSlot>) => setS((x) => ({ ...x, ...p }) as EditableSlot)
   const isFlex = s.date !== undefined
   const save = () => {
-    const e = validateSlot(s)
+    const e = (isFlex ? validateDay(s.date, !onDelete, todayISO()) : null) ?? validateSlot(s)
     if (e) return setError(e)
-    if (s.enabled && others.some((o) => o.id !== s.id && overlaps(o, s))) return setError('Khung giờ bị trùng với lịch khác trong cùng ngày')
+    const c = conflict(s)
+    if (c) return setError(`Khung giờ bị trùng với lịch ${c.start}–${c.end} trong cùng ngày`)
     onSave(s)
   }
   return (
@@ -331,7 +334,7 @@ export function SlotEditModal({
       )}
       <div className="space-y-3">
         {isFlex ? (
-          <DatePicker label="Ngày khám" required value={s.date!} onChange={(date) => set({ date })} />
+          <DatePicker label="Ngày khám" required value={s.date!} min={onDelete ? undefined : todayISO()} onChange={(date) => set({ date })} />
         ) : (
           <Field label="Thứ trong tuần" required>
             <select value={s.weekday} onChange={(e) => set({ weekday: Number(e.target.value) })} className={input}>
@@ -391,7 +394,7 @@ export function LeaveModal({
   const booked = bookedIn && !validateSlot(l) ? bookedIn(l) : []
   const [error, setError] = useState<string | null>(null)
   const save = () => {
-    const e = validateSlot(l)
+    const e = validateDay(l.date, !onDelete, todayISO()) ?? validateSlot(l)
     if (e) return setError(e)
     onSave(l)
   }
@@ -439,7 +442,7 @@ export function LeaveModal({
         </div>
       )}
       <div className="space-y-3">
-        <DatePicker label="Ngày nghỉ" required value={l.date} onChange={(date) => setL((x) => ({ ...x, date }))} />
+        <DatePicker label="Ngày nghỉ" required value={l.date} min={onDelete ? undefined : todayISO()} onChange={(date) => setL((x) => ({ ...x, date }))} />
         <div className="grid grid-cols-2 gap-2">
           <Field label="Giờ bắt đầu" required>
             <TimeInput value={l.start} onChange={(v) => setL((x) => ({ ...x, start: v }))} className={input} />

@@ -7,7 +7,7 @@ import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { toISODate, todayISO } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import { KIND_LABEL, LeaveModal, newSlotId, SlotChip, SlotEditModal, WEEKDAY_LABEL, WeeklySetupModal } from './scheduleModals'
-import { visitsInLeave } from '@/store/scheduleRules'
+import { slotConflict, visitsInLeave } from '@/store/scheduleRules'
 import type { FixedSlot, FlexSlot, LeaveSlot, Schedules } from '@/store/types'
 
 type Tab = 'fixed' | 'leave' | 'flex'
@@ -115,7 +115,8 @@ export function SchedulePage() {
                   ))}
                 </select>
                 <select value={month.y} onChange={(e) => setMonth((x) => ({ ...x, y: Number(e.target.value) }))} className="h-7 bg-transparent px-1.5 text-[13px] font-semibold text-ink outline-none tabular-nums" aria-label="Năm">
-                  {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 1 + i).map((y) => (
+                  {/* Bấm mũi tên tháng ra ngoài 5 năm mặc định thì vẫn có năm đang xem trong danh sách */}
+                  {[...new Set([...Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 1 + i), month.y])].sort((a, b) => a - b).map((y) => (
                     <option key={y}>{y}</option>
                   ))}
                 </select>
@@ -244,7 +245,7 @@ export function SchedulePage() {
           key={editFixed.id}
           title="Điều chỉnh lịch làm việc cố định"
           slot={editFixed}
-          others={sch.fixed.filter((s) => s.weekday === editFixed.weekday && s.kind === editFixed.kind && s.enabled)}
+          conflict={(s) => slotConflict(sch, s)}
           onClose={() => setEditFixed(null)}
           onDelete={() => {
             save({ ...sch, fixed: sch.fixed.filter((s) => s.id !== editFixed.id) }, 'Đã xoá khung giờ')
@@ -261,7 +262,7 @@ export function SchedulePage() {
           key={editFlex.slot.id}
           title={editFlex.isNew ? 'Thêm lịch làm việc linh hoạt' : 'Điều chỉnh lịch làm việc linh hoạt'}
           slot={editFlex.slot}
-          others={sch.flexible.filter((f) => f.date === editFlex.slot.date && f.enabled)}
+          conflict={(s) => slotConflict(sch, s)}
           onClose={() => setEditFlex(null)}
           onDelete={editFlex.isNew ? undefined : () => (save({ ...sch, flexible: sch.flexible.filter((f) => f.id !== editFlex.slot.id) }, 'Đã xoá lịch linh hoạt'), setEditFlex(null))}
           onSave={(s) => {
