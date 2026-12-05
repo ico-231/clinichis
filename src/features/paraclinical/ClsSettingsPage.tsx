@@ -210,8 +210,14 @@ export function ClsSettingsPage() {
         <ImportModal
           onClose={() => setImportOpen(false)}
           onImport={(items) => {
+            // Bỏ tên đã có trong danh mục và tên lặp lại ngay trong tệp nhập (trước đây hai dòng cùng tên trong tệp đều được thêm)
             const existing = new Set(list.map((x) => normalizeText(x.name)))
-            const fresh = items.filter((x) => !existing.has(normalizeText(x.name)))
+            const fresh = items.filter((x) => {
+              const key = normalizeText(x.name)
+              if (existing.has(key)) return false
+              existing.add(key)
+              return true
+            })
             save([...list, ...fresh], `Đã nhập ${fresh.length} dịch vụ${items.length - fresh.length ? ` (bỏ qua ${items.length - fresh.length} trùng tên)` : ''}`)
             setImportOpen(false)
           }}
@@ -350,6 +356,9 @@ function ImportModal({ onClose, onImport }: { onClose: () => void; onImport: (it
 function ServiceDrawer({ value, isNew, onClose, onSave }: { value: ParaclinicalServiceItem; isNew: boolean; onClose: () => void; onSave: (s: ParaclinicalServiceItem) => void }) {
   const [s, setS] = useState(value)
   const [touched, setTouched] = useState(false)
+  // Đóng khi đã sửa mà chưa lưu ⇒ hỏi lại (như ngăn sửa hồ sơ người bệnh)
+  const [askClose, setAskClose] = useState(false)
+  const requestClose = () => (JSON.stringify(s) !== JSON.stringify(value) ? setAskClose(true) : onClose())
   const set = (p: Partial<ParaclinicalServiceItem>) => setS((x) => ({ ...x, ...p }))
   const err: Record<string, string> = {}
   if (!s.name.trim()) err.name = 'Nhập tên cận lâm sàng'
@@ -364,7 +373,7 @@ function ServiceDrawer({ value, isNew, onClose, onSave }: { value: ParaclinicalS
   return (
     <Drawer
       open
-      onClose={onClose}
+      onClose={requestClose}
       title={isNew ? 'Thêm cận lâm sàng' : 'Điều chỉnh cận lâm sàng'}
       width="w-[min(360px,100vw)]"
       onSubmit={submit}
@@ -421,6 +430,14 @@ function ServiceDrawer({ value, isNew, onClose, onSave }: { value: ParaclinicalS
           </select>
         </label>
       </div>
+      <ConfirmDiscardModal
+        open={askClose}
+        onCancel={() => setAskClose(false)}
+        onConfirm={() => {
+          setAskClose(false)
+          onClose()
+        }}
+      />
     </Drawer>
   )
 }

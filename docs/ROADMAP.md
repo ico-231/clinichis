@@ -354,3 +354,11 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
     báo "Đã sao chép 0 thuốc"; lượt đã huỷ (chỉ xem) vẫn chép được vào đơn. Nay cảnh báo giống hai đường kia, báo "đã có sẵn trong đơn",
     lượt đã huỷ không chép.
   - Test: Vitest 264 (`cleanMeasure`), E2E 42.
+- [x] R4. `[CC]` (05/12) Góc rà: **kỹ thuật viên CLS** (danh sách xét nghiệm / CĐHA, trả kết quả, báo cáo CLS, thiết lập CLS). Lỗi tìm thấy và đã sửa:
+  - Phiếu xét nghiệm và phiếu CĐHA của cùng một lượt cùng mã (vd. hai dòng `I…07` khác tiền nhau trong Báo cáo CLS). Nay số thứ tự phiếu đánh
+    chung trong lượt theo thứ tự chỉ định (`I…07`, `I…07-2`).
+  - Hộp "Trả kết quả" xét nghiệm: thêm / xoá tệp rồi bấm Đóng (hoặc Esc) là mất, không hỏi (hộp kết quả CĐHA có hỏi). Nay hỏi "Đóng mà không
+    trả kết quả?".
+  - Ngăn thêm / sửa dịch vụ CLS đóng mất nội dung đang sửa không hỏi (ngăn hồ sơ người bệnh có hỏi). Nay hỏi "Huỷ các thay đổi?".
+  - Nhập danh mục CLS từ tệp: hai dòng cùng tên trong tệp đều được thêm. Nay bỏ dòng trùng tên cả trong tệp.
+  - Test: Vitest 265 (mã phiếu không trùng), E2E 42.

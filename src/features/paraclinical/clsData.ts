@@ -89,9 +89,13 @@ export function buildOrderGroups(rows: { visit: Visit; patient: Patient }[], cat
     const sent = (visit.paraclinicalOrders ?? []).filter((o) => o.category === category && o.sentAt)
     if (!sent.length) continue
     const paidKeys = paidLineKeys(visit)
+    // Số thứ tự phiếu đánh chung cho mọi loại CLS của lượt (theo thứ tự chỉ định) ⇒ phiếu xét nghiệm và phiếu CĐHA
+    // của cùng lượt không trùng mã (trước đây cả hai cùng là I…07, trùng nhau trong Báo cáo CLS)
+    const sheetKeys = [...new Set((visit.paraclinicalOrders ?? []).filter((o) => o.sentAt).map((o) => `${o.category}:${o.providerId}`))]
     const byProvider = new Map<string, ParaclinicalOrderItem[]>()
     sent.forEach((o) => byProvider.set(o.providerId, [...(byProvider.get(o.providerId) ?? []), o]))
-    ;[...byProvider.entries()].forEach(([providerId, items], i) => {
+    ;[...byProvider.entries()].forEach(([providerId, items]) => {
+      const i = Math.max(0, sheetKeys.indexOf(`${category}:${providerId}`))
       const p = providerById(providerId)
       const charged = items.filter((o) => isOrderCharged(o, visit.payments))
       groups.push({

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Eye, FileText, Image as ImageIcon, Plus, Trash2, UploadCloud } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { currentUser } from '@/store/runtime'
@@ -24,6 +25,11 @@ export function LabResultModal({ visitId, orderId, onClose }: { visitId: string;
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [touched, setTouched] = useState(false)
+  const [askClose, setAskClose] = useState(false)
+  // Tệp đã thêm / xoá mà chưa bấm "Trả kết quả" ⇒ đóng thì hỏi lại (như hộp kết quả chẩn đoán hình ảnh)
+  const saved = order?.result?.files ?? []
+  const dirty = saved.length !== files.length || saved.some((f, i) => f.id !== files[i].id)
+  const requestClose = () => (dirty ? setAskClose(true) : onClose())
   const inputRef = useRef<HTMLInputElement>(null)
   // Hạn mức tệp chung của bản demo: tệp các phiếu khác + bản đang soạn của phiếu này
   const otherBytes = useMemo(() => storedFileBytes(visits, { visitId, orderId }), [visits, visitId, orderId])
@@ -69,12 +75,12 @@ export function LabResultModal({ visitId, orderId, onClose }: { visitId: string;
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={requestClose}
       size={preview ? 'lg' : 'md'}
       title={`Trả kết quả: ${order.name}`}
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={requestClose}>
             Đóng
           </Button>
           <Button onClick={submit} disabled={busy}>
@@ -179,6 +185,18 @@ export function LabResultModal({ visitId, orderId, onClose }: { visitId: string;
           />
         </>
       )}
+      <ConfirmDiscardModal
+        open={askClose}
+        title="Đóng mà không trả kết quả?"
+        description="Các tệp vừa thêm / xoá sẽ không được lưu."
+        confirmLabel="Đóng, không lưu"
+        danger
+        onCancel={() => setAskClose(false)}
+        onConfirm={() => {
+          setAskClose(false)
+          onClose()
+        }}
+      />
     </Modal>
   )
 }

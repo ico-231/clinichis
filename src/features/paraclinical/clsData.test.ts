@@ -56,6 +56,12 @@ describe('Phiếu chỉ định (danh sách CLS / Báo cáo CLS)', () => {
     expect(groupPayLabel(g)).toBe('Đã thanh toán')
   })
 
+  it('phiếu xét nghiệm và phiếu CĐHA của cùng lượt có mã khác nhau (đánh số chung trong lượt)', () => {
+    const v = visit([o('x', { ...sent, category: 'imaging' }), o('l', { ...sent, category: 'lab' }), o('s', { ...sent, category: 'lab', providerId: 'lab_sat', providerName: 'Lab vệ tinh' })])
+    const codes = [...buildOrderGroups([{ visit: v, patient }], 'imaging'), ...buildOrderGroups([{ visit: v, patient }], 'lab')].map((g) => g.code)
+    expect(codes).toEqual(['I202612030000001', 'I202612030000001-2', 'I202612030000001-3'])
+  })
+
   it('phiếu toàn chỉ định huỷ chưa thu: tổng 0, "Không tính tiền"', () => {
     const [g] = buildOrderGroups([{ visit: visit([o('a', { ...sent, performStatus: 'no_show' })]), patient }], 'lab')
     expect(g.total).toBe(0)
