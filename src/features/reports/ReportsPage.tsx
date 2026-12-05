@@ -17,7 +17,7 @@ import { useVisitRows } from '@/store/selectors'
 import { DOCTORS, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL } from '@/store/catalog'
 import { clsCharge, receiptRefund } from '@/store/billing'
 import { ICD10 } from '@/store/icd10'
-import { addDays, ageInYears, formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
+import { addDays, ageLabel, formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
 import { formatDecimal, formatMoney, formatNumber, formatPhone, normalizeText } from '@/lib/format'
 import { downloadText } from '@/lib/csv'
 import { cn } from '@/lib/cn'
@@ -146,8 +146,9 @@ function Toolbar({ children }: { children: ReactNode }) {
   return <div className="mb-3 flex flex-wrap items-end gap-2 pt-1.5">{children}</div>
 }
 
-function DateBox({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return <DatePicker label={label} value={value} onChange={onChange} className="w-[160px]" />
+/** Ô ngày của kỳ báo cáo: "Từ ngày" không sau "Đến ngày" (như Lễ tân / Lịch hẹn) */
+function DateBox({ label, value, onChange, min, max }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string }) {
+  return <DatePicker label={label} value={value} min={min} max={max} onChange={onChange} className="w-[160px]" />
 }
 
 function ExportBtn({ onClick, label = 'Xuất Excel' }: { onClick: () => void; label?: string }) {
@@ -448,8 +449,8 @@ function IcdReport() {
   return (
     <>
       <Toolbar>
-        <DateBox label="Từ ngày" value={from} onChange={setFrom} />
-        <DateBox label="Đến ngày" value={to} onChange={setTo} />
+        <DateBox label="Từ ngày" value={from} max={to} onChange={setFrom} />
+        <DateBox label="Đến ngày" value={to} min={from} onChange={setTo} />
         <TextField label="Tên chẩn đoán" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo tên chẩn đoán" wrapperClassName="w-[220px]" />
         <Select label="ICD-10" value={code} options={[{ value: 'all', label: 'Lọc theo mã ICD' }, ...ICD10.map((d) => ({ value: d.code, label: `${d.code} – ${d.name}` }))]} onChange={setCode} className="w-[200px]" menuMinWidth={360} />
         <Select
@@ -519,8 +520,8 @@ function UnpaidReport() {
   return (
     <>
       <Toolbar>
-        <DateBox label="Từ ngày" value={from} onChange={setFrom} />
-        <DateBox label="Đến ngày" value={to} onChange={setTo} />
+        <DateBox label="Từ ngày" value={from} max={to} onChange={setFrom} />
+        <DateBox label="Đến ngày" value={to} min={from} onChange={setTo} />
         <Select label="Bác sĩ" value={doctor} options={[{ value: 'all', label: 'Tất cả' }, ...DOCTORS.map((d) => ({ value: d.id, label: `${d.title} ${d.name}` }))]} onChange={setDoctor} className="w-[200px]" />
         <ExportBtn
           label="Tải về"
@@ -771,8 +772,8 @@ function ExamReport() {
   return (
     <>
       <Toolbar>
-        <DateBox label="Từ ngày" value={from} onChange={setFrom} />
-        <DateBox label="Đến ngày" value={to} onChange={setTo} />
+        <DateBox label="Từ ngày" value={from} max={to} onChange={setFrom} />
+        <DateBox label="Đến ngày" value={to} min={from} onChange={setTo} />
         <Select label="Bác sĩ" value={doctor} options={[{ value: 'all', label: 'Tất cả' }, ...DOCTORS.map((d) => ({ value: d.id, label: `${d.title} ${d.name}` }))]} onChange={setDoctor} className="w-[200px]" />
         <ExportBtn
           label="Tải về"
@@ -833,7 +834,7 @@ function ExamReport() {
                         <tr key={i.visit.id}>
                           <td className={td}>{n + 1}</td>
                           <td className={td}>
-                            <span className="uppercase">{i.patient.fullName}</span> | {GENDER_LABEL[i.patient.gender]} | {ageInYears(i.patient.dob, d)} tuổi ({i.patient.dob.slice(0, 4)})
+                            <span className="uppercase">{i.patient.fullName}</span> | {GENDER_LABEL[i.patient.gender]} | {ageLabel(i.patient.dob, d)} ({i.patient.dob.slice(0, 4)})
                           </td>
                           <td className={cn(td, 'max-w-[220px] truncate')}>{(i.visit.exam?.diagnoses ?? []).map((x) => x.code || x.name).join('; ')}</td>
                           <td className={tdR}>{formatNumber(i.ck)}</td>
@@ -893,7 +894,8 @@ function ExamBook() {
   const days = [...new Set(items.map((i) => i.visit.date))]
   const head = ['TT', 'MSBN', 'Họ và tên', 'Điện thoại', 'Tuổi Nam', 'Tuổi Nữ', 'Số thẻ BHYT', 'Địa chỉ', 'Nghề nghiệp', 'Dân tộc', 'Triệu chứng', 'Chẩn đoán', 'Phương pháp điều trị', 'Y, Bs khám bệnh', 'Ghi chú']
   const rowOf = ({ visit: v, patient: p }: (typeof items)[number], i: number) => {
-    const age = `${ageInYears(p.dob, v.date)} tuổi (${p.dob.slice(0, 4)})`
+    // Bé dưới 24 tháng ghi số tháng (như cột Ngày sinh ở Lễ tân), không ghi "0 tuổi"
+    const age = `${ageLabel(p.dob, v.date)} (${p.dob.slice(0, 4)})`
     return [
       i + 1,
       p.code,
@@ -916,8 +918,8 @@ function ExamBook() {
   return (
     <>
       <Toolbar>
-        <DateBox label="Từ ngày" value={from} onChange={setFrom} />
-        <DateBox label="Đến ngày" value={to} onChange={setTo} />
+        <DateBox label="Từ ngày" value={from} max={to} onChange={setFrom} />
+        <DateBox label="Đến ngày" value={to} min={from} onChange={setTo} />
         <Select label="Bác sĩ" value={doctor} options={[{ value: 'all', label: 'Tất cả' }, ...DOCTORS.map((d) => ({ value: d.id, label: `${d.title} ${d.name}` }))]} onChange={setDoctor} className="w-[200px]" />
         <ExportBtn
           label="Tải về"
@@ -979,8 +981,8 @@ function DownloadHistory() {
   return (
     <>
       <Toolbar>
-        <DateBox label="Từ ngày" value={from} onChange={setFrom} />
-        <DateBox label="Đến ngày" value={to} onChange={setTo} />
+        <DateBox label="Từ ngày" value={from} max={to} onChange={setFrom} />
+        <DateBox label="Đến ngày" value={to} min={from} onChange={setTo} />
         <Select label="Loại báo cáo" value={report} options={[{ value: 'all', label: 'Tất cả' }, ...reports.map((r) => ({ value: r, label: r }))]} onChange={setReport} className="w-[180px]" />
         <Select label="Trạng thái" value={status} options={[{ value: 'all', label: 'Tất cả' }, { value: 'success', label: 'Thành công' }, { value: 'failed', label: 'Thất bại' }]} onChange={setStatus} className="w-[120px]" />
         <Select label="Loại tập tin" value={fileType} options={[{ value: 'all', label: 'Tất cả' }, { value: 'csv', label: 'Excel (CSV)' }]} onChange={setFileType} className="w-[130px]" />

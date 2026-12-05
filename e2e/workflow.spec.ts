@@ -388,6 +388,18 @@ test.describe('Báo cáo', () => {
     await expect(page.locator('main').getByRole('button', { name: /^10\/\d{2}\/\d{4} – / })).toBeVisible()
     expect(errors).toEqual([])
   })
+
+  test('Sổ khám bệnh: tuổi bé dưới 24 tháng ghi số tháng (như Lễ tân), không ghi "0 tuổi" / "1 tuổi"', async ({ page }) => {
+    await page.goto('/')
+    await openScreen(page, 'Quản lý', 'Báo cáo')
+    await page.locator('main').getByRole('button', { name: 'Sổ khám bệnh', exact: true }).click()
+    // Cột 5, 6 (Tuổi Nam / Tuổi Nữ) của các dòng người bệnh trong ngày
+    const ages = (await page.locator('main tbody tr').evaluateAll((rows) =>
+      rows.flatMap((r) => [...r.querySelectorAll('td')].slice(4, 6).map((td) => td.textContent?.trim() ?? '')).filter(Boolean),
+    )) as string[]
+    expect(ages.length).toBeGreaterThan(0)
+    for (const a of ages) expect(a).toMatch(/^(\d+ ngày|([1-9]|1\d|2[0-3]) tháng|([2-9]|\d{2,}) tuổi) \(\d{4}\)$/)
+  })
 })
 
 test.describe('Lịch hẹn', () => {

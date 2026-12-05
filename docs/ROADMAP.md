@@ -382,3 +382,11 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
     mới chỉ từ hôm nay trở đi (lịch cũ đã qua vẫn sửa / xoá được).
   - Bấm mũi tên tháng ra ngoài 5 năm có sẵn thì ô Năm hiện sai năm. Nay luôn có năm đang xem.
   - Test: Vitest 271 (trùng khung giờ, ngày lịch mới), E2E 43.
+- [x] R8. `[CC]` (05/12) Góc rà: **in ấn, bố cục 1280 / 2560, Người bệnh, Bệnh án điện tử, Lịch hẹn**. Không thấy lỗi trong phạm vi
+  (13 màn mở ở 1280 px không tràn ngang, không lỗi; luật hồ sơ ở ngăn Người bệnh và form Tiếp nhận như nhau; xoá hồ sơ chỉ khi chưa khám / chưa thu).
+- [x] R9. `[CC]` (05/12) Góc rà: **báo cáo — số liệu và tệp tải về**. Lỗi tìm thấy và đã sửa:
+  - Sổ khám bệnh, Báo cáo khám bệnh ghi tuổi bé dưới 1 tuổi là "0 tuổi", bé 20 tháng là "1 tuổi"; mọi nơi khác trong app ghi theo tháng.
+    Nay bé dưới 24 tháng ghi số tháng ("20 tháng (2025)"), dưới 1 tháng ghi số ngày.
+  - 5 tab báo cáo (Chẩn đoán ICD, Dịch vụ chưa thu, Báo cáo khám bệnh, Sổ khám bệnh, Lịch sử tải về) cho chọn "Từ ngày" sau "Đến ngày"
+    ⇒ bảng trống mà không báo gì. Nay chặn như Lễ tân / Lịch hẹn.
+  - Test: Vitest 271, E2E 44 (mới: tuổi trong Sổ khám bệnh).
