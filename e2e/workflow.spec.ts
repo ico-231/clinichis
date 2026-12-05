@@ -677,3 +677,16 @@ test.describe('Hệ thống', () => {
     expect(errors).toEqual([])
   })
 })
+
+test.describe('Tổng quan', () => {
+  test('"Thông báo hôm nay" chỉ có sự kiện trong ngày (không kèm ngày khác như "11:35 02/12")', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Tổng quan')
+    const box = page.locator('main section').filter({ has: page.getByRole('heading', { name: 'Thông báo hôm nay' }) })
+    await expect(box.getByRole('button', { name: /Người bệnh chờ khám|Có kết quả cận lâm sàng/ }).first()).toBeVisible()
+    const text = await box.innerText()
+    expect(text).not.toMatch(/\d{2}:\d{2} \d{2}\/\d{2}/)
+    expect(errors).toEqual([])
+  })
+})

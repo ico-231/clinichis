@@ -404,3 +404,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Bệnh án điện tử: "Điều trị từ ngày" đặt được sau "Điều trị đến ngày" (hoặc cùng ngày mà giờ đến sớm hơn) và vẫn lưu ⇒ bản in sai.
     Nay ô "Từ ngày" không chọn được sau "Đến ngày", và bấm Lưu khi giờ đến trước giờ từ thì báo "Kiểm tra thời gian điều trị", không lưu.
   - Test: Vitest 271, E2E 46 (mới: thời gian điều trị trong bệnh án).
+- [x] R13. `[CC]` (05/12) Góc rà: **Tổng quan** (số liệu 7 / 30 ngày, thông báo, danh sách kích hoạt). Lỗi tìm thấy và đã sửa:
+  - Khung "Thông báo hôm nay" lấy 8 sự kiện mới nhất bất kể ngày ⇒ hiện cả kết quả CLS mấy ngày trước; ở chế độ dữ liệu chung (máy chủ có
+    sẵn lịch các ngày tới) còn kéo kết quả của ngày tương lai lên đầu. Nay chỉ lấy sự kiện trong ngày (tự quyết theo đúng tiêu đề khung).
+  - Test: Vitest 271, E2E 47 (mới: thông báo chỉ trong ngày).

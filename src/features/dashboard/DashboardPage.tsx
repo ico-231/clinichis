@@ -6,7 +6,7 @@ import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { SERIES, StackedBarLine } from '@/components/charts/Charts'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
-import { addDays, formatDateTimeVN, formatDateVN, todayISO } from '@/lib/date'
+import { addDays, formatDateTimeVN, formatDateVN, localDateOf, todayISO } from '@/lib/date'
 import { formatMoney, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { dailyAttendance, inRange, isAttended, netOf, revenueEntries } from '../reports/reportData'
@@ -130,8 +130,11 @@ export function DashboardPage() {
     }
   }, [visits, from, to])
 
-  // Thông báo: các sự kiện gần nhất trong dữ liệu (lượt mới, kết quả CLS)
+  // Thông báo hôm nay: sự kiện trong ngày (người bệnh chờ khám, có kết quả CLS), mới nhất trước.
+  // Trước đây lấy 8 sự kiện mới nhất bất kể ngày ⇒ hiện cả kết quả mấy ngày trước, và ở dữ liệu chung (máy chủ có sẵn lịch
+  // các ngày tới) còn kéo kết quả của ngày tương lai lên đầu.
   const notices = useMemo(() => {
+    const today = todayISO()
     const byId = new Map(patients.map((p) => [p.id, p]))
     const items: { id: string; title: string; body: string; at: string; route: RouteKey }[] = []
     for (const v of visits) {
@@ -142,7 +145,10 @@ export function DashboardPage() {
       }
       if (v.status === 'waiting' && v.checkedInAt) items.push({ id: `w_${v.id}`, title: 'Người bệnh chờ khám', body: `STT ${v.queueNumber} – ${p.fullName}`, at: v.checkedInAt, route: 'examination' })
     }
-    return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8)
+    return items
+      .filter((n) => localDateOf(n.at) === today)
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, 8)
   }, [visits, patients])
 
   const checklist: { label: string; done: boolean; route?: RouteKey }[] = [
