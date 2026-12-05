@@ -8,10 +8,10 @@ import { useToast } from '@/components/ui/Toast'
 import { PaymentStatusBadge, PatientTypeTag, VisitStatusBadge } from '@/components/clinic/StatusBadges'
 import { paidAmount, remainingAmount, useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { usePatientVisits } from '@/store/selectors'
-import { canCancelVisit } from '@/store/storeLogic'
+import { canCancelVisit, checkInDateBlock } from '@/store/storeLogic'
 import { refundableLines } from '@/store/billing'
 import { CATEGORY_LABEL, doctorLabel, GENDER_LABEL, PAYMENT_METHOD_LABEL, RELATION_LABEL, roomById, serviceById, SOURCE_LABEL } from '@/store/catalog'
-import { ageLabel, formatDateTimeVN, formatDateVN, localDateOf } from '@/lib/date'
+import { ageLabel, formatDateTimeVN, formatDateVN, localDateOf, todayISO } from '@/lib/date'
 import { formatDecimal, formatMoney, formatPhone } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { PatientFormDrawer } from '@/features/patients/PatientFormDrawer'
@@ -109,6 +109,8 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
               size="sm"
               leftIcon={<step.icon className="h-3.5 w-3.5" />}
               onClick={() => {
+                const block = checkInDateBlock(visit, step.to, todayISO())
+                if (block) return toast({ title: 'Chưa tiếp nhận được', description: block, tone: 'warning' })
                 if (!setVisitStatus(visit.id, step.to)) return toast({ title: 'Không đổi được trạng thái', description: 'Lượt khám vừa được cập nhật ở nơi khác. Kiểm tra lại trạng thái hiện tại.', tone: 'warning' })
                 toast({ title: `${patient.fullName} ${STEP_LABEL[visit.status]}`, description: `${visit.code} · STT ${visit.queueNumber}` })
               }}

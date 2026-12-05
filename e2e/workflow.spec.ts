@@ -463,6 +463,13 @@ test.describe('Lịch hẹn', () => {
         return v ? `${v.category}/${v.status}` : null
       })
     await expect.poll(saved).toBe('booked/registered')
+    // Lượt hẹn ngày mai: hôm nay bấm Tiếp nhận ở menu trạng thái thì báo, lượt vẫn Đã đăng ký (như form: chỉ tiếp nhận trong ngày)
+    const row = main.locator('tbody tr').filter({ hasText: 'VÕ HẸN MAI' })
+    await row.getByRole('button', { name: 'Đã đăng ký' }).click()
+    await page.getByRole('menuitem', { name: 'Tiếp nhận' }).click()
+    await expect(page.getByText('chỉ tiếp nhận vào đúng ngày hẹn').first()).toBeVisible()
+    await page.waitForTimeout(600)
+    await expect.poll(saved).toBe('booked/registered')
     expect(errors).toEqual([])
   })
 })

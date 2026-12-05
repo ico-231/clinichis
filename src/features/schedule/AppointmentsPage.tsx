@@ -7,6 +7,7 @@ import { Pagination } from '@/components/ui/Pagination'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions } from '@/store/ClinicStore'
+import { checkInDateBlock } from '@/store/storeLogic'
 import { useVisitRows, type VisitRow } from '@/store/selectors'
 import { PAYMENT_STATUS, PAYMENT_STATUS_ORDER, VISIT_STATUS, VISIT_STATUS_FILTER } from '@/store/catalog'
 import { DEFAULT_COLUMNS } from '@/store/seed'
@@ -84,6 +85,8 @@ export function AppointmentsPage() {
 
   const onChangeStatus = (row: VisitRow, to2: VisitStatus) => {
     if (to2 === 'cancelled') return setCancelId(row.visit.id)
+    const block = checkInDateBlock(row.visit, to2, todayISO())
+    if (block) return toast({ title: 'Chưa tiếp nhận được', description: block, tone: 'warning' })
     if (!setVisitStatus(row.visit.id, to2)) return toast({ title: 'Không đổi được trạng thái', description: 'Lượt khám vừa được cập nhật ở nơi khác. Kiểm tra lại trạng thái hiện tại.', tone: 'warning' })
     toast({ title: `${row.patient.fullName} → ${VISIT_STATUS[to2].label}` })
   }

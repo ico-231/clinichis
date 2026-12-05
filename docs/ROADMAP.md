@@ -421,3 +421,9 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Bài E2E "dữ liệu dùng chung" (4 lần tải lại trang, ~30 giây khi chạy một mình) quá 60 giây khi máy bận ⇒ nới riêng thời gian cho bài này.
 - [x] R16. `[CC]` (05/12) Góc rà: **trình đọc màn hình** (quét tự động 13 màn, phiếu khám, form tiếp nhận, 9 mục Hệ thống: ô / nút không có
   tên, số tiêu đề h1, ảnh thiếu alt, id trùng). Không thấy lỗi.
+- [x] R17. `[CC]` (05/12) Góc rà: **Lễ tân — đổi trạng thái lượt khám** (menu trạng thái trên dòng, bảng điều phối, ngăn chi tiết).
+  - Lượt hẹn ngày mai (hoặc lượt hẹn đã qua ngày) vẫn bấm "Tiếp nhận" / "Vào khám" được, thành Chờ khám của ngày khác — không có
+    trong hàng chờ hôm nay. Form Tiếp nhận thì đã chặn ("Khám ngay chỉ dùng cho hôm nay"). Nay ba chỗ trên và menu trạng thái ở Lịch hẹn báo "Chưa tiếp nhận được"
+    kèm ngày hẹn và cách làm (huỷ lịch rồi đăng ký lượt mới cho hôm nay); store cũng chặn (`checkInDateBlock`). Huỷ lịch vẫn được.
+  - Lượt đã Chờ khám của ngày trước vẫn vào khám được (bác sĩ ghi nốt lượt còn sót).
+  - Test: Vitest 273, E2E 48 (bài đặt lịch ngày mai kiểm thêm bước bấm Tiếp nhận).

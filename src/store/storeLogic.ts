@@ -8,7 +8,7 @@ import { migrateState } from './migrations'
 import { clsCharge, clsUnit, defaultRefundMethod, derivePaymentStatus, lineKey, nextReceiptCode, paidAmount, paidLineKeys, patientDeleteBlock, prepaidCredit, refundableLines, refundRecordLines } from './billing'
 import { currentUser, runtimeCode } from './runtime'
 import { nationalRxCode, rxLinkBlock, rxSignature } from './rxLink'
-import { addMinutesToTime, todayISO } from '@/lib/date'
+import { addMinutesToTime, formatDateVN, todayISO } from '@/lib/date'
 import { serviceById } from './catalog'
 import type {
   ClinicState,
@@ -183,6 +183,18 @@ export const hasClinicalRecord = (v: Pick<Visit, 'exam' | 'paraclinicalOrders'>)
  */
 export const canCancelVisit = (v: Pick<Visit, 'status' | 'exam' | 'paraclinicalOrders'>) =>
   v.status === 'registered' || v.status === 'waiting' || (v.status === 'in_progress' && !hasClinicalRecord(v))
+
+/**
+ * Tiếp nhận (Đã đăng ký → Chờ khám / Đang khám) chỉ trong ngày khám của lượt — như form Tiếp nhận ("Khám ngay chỉ dùng cho
+ * hôm nay"). Lượt hẹn ngày mai mà bấm Tiếp nhận hôm nay sẽ thành Chờ khám của ngày mai (không có trong hàng chờ hôm nay);
+ * lượt hẹn đã qua ngày thì Chờ khám của hôm qua. Được phép ⇒ null.
+ */
+export function checkInDateBlock(v: Pick<Visit, 'status' | 'date'>, to: VisitStatus, today: string): string | null {
+  if (v.status !== 'registered' || (to !== 'waiting' && to !== 'in_progress') || v.date === today) return null
+  return v.date < today
+    ? `Lượt hẹn ngày ${formatDateVN(v.date)} đã qua. Huỷ lịch này rồi đăng ký lượt mới cho hôm nay.`
+    : `Lượt hẹn ngày ${formatDateVN(v.date)}: chỉ tiếp nhận vào đúng ngày hẹn. Người bệnh đến sớm thì huỷ lịch này rồi đăng ký lượt mới cho hôm nay.`
+}
 
 /** Lỗi tên đơn mẫu (rỗng / trùng đơn mẫu khác, không phân biệt hoa thường); hợp lệ ⇒ null */
 export function templateNameError(list: Pick<PrescriptionTemplate, 'id' | 'name'>[], name: string, exceptId?: string): string | null {
@@ -439,7 +451,7 @@ export function createActions(dispatch: Dispatch<Action>, getState: () => Clinic
     setVisitStatus: (id: string, status: VisitStatus): boolean => {
       const patch: Partial<Visit> = { status }
       const visit = getState().visits.find((v) => v.id === id)
-      if (!visit || !STATUS_FLOW[visit.status].includes(status)) return false
+      if (!visit || !STATUS_FLOW[visit.status].includes(status) || checkInDateBlock(visit, status, todayISO())) return false
       // Tiếp nhận lượt đặt trước: chỉ định nhập lúc đặt lịch được gửi tới nơi thực hiện
       if (visit.status === 'registered' && (status === 'waiting' || status === 'in_progress') && visit.paraclinicalOrders?.some((o) => !o.sentAt)) {
         patch.paraclinicalOrders = sendOrders(visit.paraclinicalOrders, now())

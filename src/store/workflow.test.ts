@@ -3,7 +3,7 @@
  * tiếp nhận → khám → chỉ định CLS → thu tiền → làm CLS → kết thúc / huỷ / hoàn tiền.
  */
 import { beforeEach, describe, expect, it } from 'vitest'
-import { adoptSavedState, canCancelVisit, createActions, reducer, type Action, type ClinicActions } from './storeLogic'
+import { adoptSavedState, canCancelVisit, checkInDateBlock, createActions, reducer, type Action, type ClinicActions } from './storeLogic'
 import { createSeedState } from './seed'
 import { paidAmount, paidLineKeys, prepaidCredit, receiptRefund, refundableLines, remainingAmount, unpaidLines } from './billing'
 import { todayISO } from '@/lib/date'
@@ -447,6 +447,24 @@ describe('Liên thông đơn thuốc quốc gia (mô phỏng, Q-5)', () => {
 })
 
 describe('Chốt chặn trong store (màn cũ / tab khác gửi thao tác sai)', () => {
+  it('lượt hẹn ngày khác hôm nay: không Tiếp nhận / Vào khám được (như form Tiếp nhận), vẫn huỷ lịch được', () => {
+    const tomorrow = new Date(Date.now() + 86_400_000).toLocaleDateString('sv')
+    const { visit } = actions.registerNewPatient(patientInput(), visitInput({ date: tomorrow, checkInNow: false }))
+    expect(visit.status).toBe('registered')
+    expect(actions.setVisitStatus(visit.id, 'waiting')).toBe(false)
+    expect(actions.setVisitStatus(visit.id, 'in_progress')).toBe(false)
+    expect(visitOf(visit.id).status).toBe('registered')
+    expect(visitOf(visit.id).checkedInAt).toBeUndefined()
+    expect(canCancelVisit(visitOf(visit.id))).toBe(true)
+    // Thông báo nói rõ ngày hẹn và cách làm khi người bệnh đến sớm / lỡ hẹn
+    expect(checkInDateBlock({ status: 'registered', date: '2026-12-06' }, 'waiting', '2026-12-05')).toContain('chỉ tiếp nhận vào đúng ngày hẹn')
+    expect(checkInDateBlock({ status: 'registered', date: '2026-12-04' }, 'in_progress', '2026-12-05')).toContain('đã qua')
+    expect(checkInDateBlock({ status: 'registered', date: '2026-12-05' }, 'waiting', '2026-12-05')).toBeNull()
+    expect(checkInDateBlock({ status: 'registered', date: '2026-12-06' }, 'cancelled', '2026-12-05')).toBeNull()
+    // Lượt đã tiếp nhận (Chờ khám) của ngày trước vẫn vào khám được: bác sĩ ghi nốt lượt còn sót
+    expect(checkInDateBlock({ status: 'waiting', date: '2026-12-04' }, 'in_progress', '2026-12-05')).toBeNull()
+  })
+
   it('chỉ cho chuyển trạng thái theo đúng luồng 5 trạng thái', () => {
     const { visit } = actions.registerNewPatient(patientInput(), visitInput())
     expect(actions.setVisitStatus(visit.id, 'done')).toBe(false)

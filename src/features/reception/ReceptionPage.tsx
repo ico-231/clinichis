@@ -6,7 +6,8 @@ import { Pagination } from '@/components/ui/Pagination'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { VISIT_STATUS, VISIT_STATUS_FILTER } from '@/store/catalog'
-import { formatDateVN } from '@/lib/date'
+import { formatDateVN, todayISO } from '@/lib/date'
+import { checkInDateBlock } from '@/store/storeLogic'
 import { cn } from '@/lib/cn'
 import { ReceptionToolbar } from './ReceptionToolbar'
 import { ReceptionTable } from './ReceptionTable'
@@ -94,6 +95,8 @@ export function ReceptionPage() {
       setCancelId(row.visit.id)
       return
     }
+    const block = checkInDateBlock(row.visit, to, todayISO())
+    if (block) return toast({ title: 'Chưa tiếp nhận được', description: block, tone: 'warning' })
     if (!setVisitStatus(row.visit.id, to)) return toast({ title: 'Không đổi được trạng thái', description: 'Lượt khám vừa được cập nhật ở nơi khác. Kiểm tra lại trạng thái hiện tại.', tone: 'warning' })
     toast({
       title: `${row.patient.fullName} → ${VISIT_STATUS[to].label}`,
