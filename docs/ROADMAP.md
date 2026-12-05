@@ -363,3 +363,9 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Nhập danh mục CLS từ tệp: hai dòng cùng tên trong tệp đều được thêm. Nay bỏ dòng trùng tên cả trong tệp.
   - Test: Vitest 265 (mã phiếu không trùng), E2E 42.
 - [x] Nhãn nút (người dùng bảo 05/12, `[CC]` phiên chính): "Thêm bệnh mới" / "Thêm bệnh cũ" → **"Thêm mới" / "Thêm cũ"** ở Lễ tân, Khám bệnh, chân hộp "Tìm người bệnh cũ" và nút trong bảng trống; E2E đổi tên nút theo.
+- [x] R5. `[CC]` (05/12) Góc rà: **quản trị — Hệ thống** (cơ cấu tổ chức, nhân viên, tài khoản). Lỗi tìm thấy và đã sửa:
+  - Xoá được phòng đang là phòng mặc định của bác sĩ / đã có lượt khám ⇒ danh sách Lễ tân, phiếu tiếp nhận mất tên phòng, lượt mới gán vào
+    phòng không còn. Nay không cho xoá, báo lý do (phòng mặc định của bác sĩ nào / bao nhiêu lượt khám), gợi ý đổi tên thay vì xoá.
+  - Hai nhân viên cùng tên (vd. hai người tên "Hồng") có cùng tên đăng nhập. Nay thêm số theo thứ tự trong danh sách (`pknhi_hong`, `pknhi_hong2`).
+  - Ảnh đại diện tài khoản ghi "không quá 10Mb" nhưng thật ra chặn ảnh trên 5MB. Nay ghi đúng 5MB.
+  - Test: Vitest 267 (tên đăng nhập), E2E 42.

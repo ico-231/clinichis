@@ -177,7 +177,7 @@ export function AccountSection() {
           ) : (
             <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent-line bg-accent-soft text-lg font-bold text-accent-ink">{initials(`${a.lastName} ${a.firstName}`)}</span>
           )}
-          <ImagePick value={undefined} onChange={(avatar) => setA((x) => ({ ...x, avatar }))} hint="Hỗ trợ định dạng PNG, JPEG dung lượng không quá 10Mb" />
+          <ImagePick value={undefined} onChange={(avatar) => setA((x) => ({ ...x, avatar }))} hint="Hỗ trợ định dạng PNG, JPEG dung lượng không quá 5MB" />
         </div>
       </Field>
       <Field label="Email" required>
@@ -437,7 +437,20 @@ const ORG_TABS: { value: OrgKey; label: string; noun: string }[] = [
 
 export function OrgSection() {
   const [sys, update] = useSystem()
+  const { visits } = useClinicState()
   const toast = useToast()
+  /** Phòng đang là phòng mặc định của bác sĩ hoặc đã có lượt khám: xoá thì lượt khám / phiếu tiếp nhận mất tên phòng ⇒ không cho xoá */
+  const roomInUse = (id: string) => {
+    const doctor = DOCTORS.find((d) => d.defaultRoomId === id)
+    if (doctor) return `là phòng mặc định của ${doctor.title} ${doctor.name}`
+    const n = visits.filter((v) => v.roomId === id).length
+    return n ? `đã có ${formatNumber(n)} lượt khám` : ''
+  }
+  const askDelete = (x: OrgItem) => {
+    const used = tab === 'rooms' ? roomInUse(x.id) : ''
+    if (used) return toast({ title: `Không xoá được phòng "${x.name}"`, description: `Phòng ${used}. Đổi tên phòng thay vì xoá.`, tone: 'warning' })
+    setDel(x)
+  }
   const [tab, setTab] = useState<OrgKey>('specialties')
   const [edit, setEdit] = useState<{ item: OrgItem; isNew: boolean } | null>(null)
   const [del, setDel] = useState<OrgItem | null>(null)
@@ -495,7 +508,7 @@ export function OrgSection() {
                 name={x.name}
                 items={[
                   { label: 'Điều chỉnh', icon: <Pencil className="h-3.5 w-3.5" />, onSelect: () => setEdit({ item: x, isNew: false }) },
-                  { label: 'Xoá', icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, onSelect: () => setDel(x) },
+                  { label: 'Xoá', icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, onSelect: () => askDelete(x) },
                 ]}
               />
             ),
@@ -750,7 +763,8 @@ export function StaffSection() {
   const toast = useToast()
   const [edit, setEdit] = useState<StaffMember | 'new' | null>(null)
   const [del, setDel] = useState<StaffMember | null>(null)
-  const username = (m: StaffMember) => `${sys.general.accountPrefix}_${normalizeText(m.firstName).replace(/[^a-z0-9]/g, '') || 'nv'}`
+  // Tên đăng nhập = tiền tố + tên; trùng tên thì thêm số theo thứ tự trong danh sách (trước đây hai người tên "Hà" cùng một tên đăng nhập)
+  const username = (m: StaffMember, list: StaffMember[] = sys.staff) => staffUsername(list.some((x) => x.id === m.id) ? list : [...list, m], m, sys.general.accountPrefix)
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
@@ -800,7 +814,8 @@ export function StaffSection() {
           onSave={(m) => {
             if (sys.staff.some((x) => x.id !== m.id && x.email.toLowerCase() === m.email.toLowerCase())) return toast({ title: 'Email đã được dùng cho nhân viên khác', tone: 'warning' })
             update((s) => ({ ...s, staff: edit === 'new' ? [...s.staff, m] : s.staff.map((x) => (x.id === m.id ? m : x)) }))
-            toast({ title: edit === 'new' ? 'Đã thêm nhân viên' : 'Đã cập nhật nhân viên', description: `Tên đăng nhập: ${username(m)}`, tone: 'success' })
+            const next = edit === 'new' ? [...sys.staff, m] : sys.staff.map((x) => (x.id === m.id ? m : x))
+            toast({ title: edit === 'new' ? 'Đã thêm nhân viên' : 'Đã cập nhật nhân viên', description: `Tên đăng nhập: ${username(m, next)}`, tone: 'success' })
             setEdit(null)
           }}
         />
@@ -821,6 +836,14 @@ export function StaffSection() {
       />
     </div>
   )
+}
+
+/** Tên đăng nhập = mã tài khoản + tên (không dấu); trùng tên thì thêm số theo thứ tự trong danh sách: pknhi_hong, pknhi_hong2 */
+export function staffUsername(list: Pick<StaffMember, 'id' | 'firstName'>[], m: Pick<StaffMember, 'id' | 'firstName'>, prefix: string) {
+  const base = (x: Pick<StaffMember, 'firstName'>) => `${prefix}_${normalizeText(x.firstName).replace(/[^a-z0-9]/g, '') || 'nv'}`
+  const same = list.filter((x) => base(x) === base(m))
+  const n = same.findIndex((x) => x.id === m.id) + 1
+  return n > 1 ? `${base(m)}${n}` : base(m)
 }
 
 function StaffModal({ value, onClose, onSave }: { value?: StaffMember; onClose: () => void; onSave: (m: StaffMember) => void }) {
