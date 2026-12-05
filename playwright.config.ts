@@ -16,7 +16,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: process.env.CI ? 2 : 3,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  // CI: thêm reporter 'github' — test lỗi thành annotation của lượt chạy (xem được qua API công khai, không cần mở log)
+  reporter: process.env.CI ? [['list'], ['github'], ['html', { open: 'never' }]] : 'list',
   outputDir: 'test-results',
   use: {
     ...devices['Desktop Chrome'],
