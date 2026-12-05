@@ -369,3 +369,9 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Hai nhân viên cùng tên (vd. hai người tên "Hồng") có cùng tên đăng nhập. Nay thêm số theo thứ tự trong danh sách (`pknhi_hong`, `pknhi_hong2`).
   - Ảnh đại diện tài khoản ghi "không quá 10Mb" nhưng thật ra chặn ảnh trên 5MB. Nay ghi đúng 5MB.
   - Test: Vitest 267 (tên đăng nhập), E2E 42.
+- [x] R6. `[CC]` (05/12) Góc rà: **dữ liệu dùng chung** (Q17; thử trên cổng 8443 với API giả lập, mã `demo-local`). Lỗi tìm thấy và đã sửa:
+  - Lưu lên máy chủ hỏng ("Dữ liệu chung · Chưa lưu được") mà bấm "Tải lại dữ liệu chung" thì các thay đổi chưa lưu mất luôn, không hỏi.
+    Nay hỏi lại "Tải lại dữ liệu chung?", chỉ tải lại khi bấm "Tải lại"; không còn gì chưa lưu thì tải lại ngay như cũ.
+  - Địa chỉ không có API (trả trang HTML, vd. bản xem thử tĩnh): mã nào cũng "kết nối được" rồi màn chờ báo lỗi kỹ thuật
+    ("r.visits is not iterable"). Nay báo ngay trong hộp nhập mã: "Máy chủ này không có API dữ liệu chung."
+  - Test: Vitest 268 (trả trang HTML), E2E 43 (mới: `e2e/shared-data.spec.ts` — sai mã, ghi hỏng → hỏi lại trước khi tải lại, lưu lại được, về dữ liệu trên máy).

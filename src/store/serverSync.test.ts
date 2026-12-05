@@ -46,6 +46,12 @@ describe('serverSync — chế độ dữ liệu dùng chung', () => {
     await expect(checkAccessKey('k1', apiFetch)).resolves.toBeUndefined()
   })
 
+  it('địa chỉ không có API (trả trang HTML) → báo rõ, không coi là kết nối được', async () => {
+    const htmlFetch = (async () => new Response('<!doctype html><html></html>', { status: 200, headers: { 'Content-Type': 'text/html' } })) as typeof fetch
+    await expect(checkAccessKey('bat-ky', htmlFetch)).rejects.toThrow('Máy chủ này không có API dữ liệu chung.')
+    await expect(loadServerState('bat-ky', base, htmlFetch)).rejects.toBeInstanceOf(SyncError)
+  })
+
   it('đẩy lên rồi tải về trên "máy khác": cùng người bệnh, lượt khám (nhiều trang), danh mục', async () => {
     setReposForTest(createMemoryRepos())
     process.env.CLINIC_API_KEY = 'k1'

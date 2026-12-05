@@ -44,6 +44,8 @@ export function TopNav() {
   const [confirmReset, setConfirmReset] = useState(false)
   const [switchOpen, setSwitchOpen] = useState(false)
   const [serverOpen, setServerOpen] = useState(false)
+  /** Tải lại dữ liệu chung khi còn thay đổi chưa ghi lên máy chủ ⇒ hỏi lại (tải lại là bỏ các thay đổi đó) */
+  const [confirmReload, setConfirmReload] = useState(false)
   const sync = useDataSync()
   const role = useRole() ?? 'admin'
   // Menu chỉ còn các màn của vai trò đang dùng; nhóm không còn mục nào thì ẩn
@@ -206,7 +208,10 @@ export function TopNav() {
               </MenuItem>
               {sync.mode === 'server' ? (
                 <>
-                  <MenuItem icon={<RefreshCw className="h-4 w-4" />} onSelect={sync.reload}>
+                  <MenuItem
+                    icon={<RefreshCw className="h-4 w-4" />}
+                    onSelect={() => (sync.status === 'error' || sync.status === 'saving' ? setConfirmReload(true) : sync.reload())}
+                  >
                     Tải lại dữ liệu chung
                   </MenuItem>
                   <MenuItem icon={<HardDrive className="h-4 w-4" />} onSelect={() => switchDataSource(null)}>
@@ -249,6 +254,20 @@ export function TopNav() {
           setRole(r)
           if (!canAccess(r, ui.activeRoute)) go(homeRoute(r))
           toast({ title: `Đã chuyển sang vai trò ${roleLabel(r)}`, tone: 'info' })
+        }}
+      />
+
+      <ConfirmDiscardModal
+        open={confirmReload}
+        title="Tải lại dữ liệu chung?"
+        description="Còn thay đổi chưa lưu lên máy chủ. Tải lại thì các thay đổi này mất. Bấm “Dữ liệu chung · Chưa lưu được” ở đầu trang để lưu lại trước."
+        cancelLabel="Huỷ"
+        confirmLabel="Tải lại"
+        danger
+        onCancel={() => setConfirmReload(false)}
+        onConfirm={() => {
+          setConfirmReload(false)
+          sync.reload()
         }}
       />
 

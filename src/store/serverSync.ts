@@ -52,6 +52,9 @@ async function call<T>(key: string, method: string, path: string, body?: unknown
     if (res.status === 404 && !data?.error) throw new SyncError(404, 'Máy chủ này không có API dữ liệu chung.')
     throw new SyncError(res.status, data?.error?.message ?? `Máy chủ báo lỗi ${res.status}.`)
   }
+  // Trả về trang HTML / không phải JSON (địa chỉ không có API, vd. bản xem thử tĩnh) ⇒ không coi là kết nối được
+  if (res.status === 204) return null as T
+  if (data === null || typeof data !== 'object') throw new SyncError(404, 'Máy chủ này không có API dữ liệu chung.')
   return data as T
 }
 
