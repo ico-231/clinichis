@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toCsv } from './csv'
-import { addDays, addMinutesToTime, ageInYears, ageLabel, formatDateVN, isoToTyped, isUnder72Months, localDateOf, readTypedDate } from './date'
+import { addDays, addMinutesToTime, ageInMonths, ageInYears, ageLabel, monthsBefore, formatDateVN, isoToTyped, isUnder72Months, localDateOf, readTypedDate } from './date'
 import { cleanMeasure, formatDecimal, formatMoney, formatPhone, initials, normalizeText } from './format'
 import { FILE_BUDGET_BYTES, formatBytes, overBudget, storedFileBytes } from './files'
 
@@ -92,6 +92,18 @@ describe('cleanMeasure — ô sinh hiệu', () => {
   it('số nguyên cho mạch / SpO2 / huyết áp', () => {
     expect(cleanMeasure('98,5', { decimal: false, maxDigits: 3 })).toBe('985')
     expect(cleanMeasure('1200', { decimal: false, maxDigits: 3 })).toBe('120')
+  })
+})
+
+describe('monthsBefore — ô Tuổi theo tháng ở ngăn người bệnh', () => {
+  it('cùng ngày của n tháng trước; tháng ngắn hơn thì ngày cuối tháng; đọc lại đúng n tháng', () => {
+    expect(monthsBefore('2026-12-05', 1)).toBe('2026-11-05')
+    expect(monthsBefore('2026-12-05', 12)).toBe('2025-12-05')
+    expect(monthsBefore('2026-03-31', 1)).toBe('2026-02-28')
+    expect(monthsBefore('2026-01-15', 2)).toBe('2025-11-15')
+    for (const today of ['2026-12-05', '2026-03-31', '2026-01-01', '2028-02-29']) {
+      for (const n of [0, 1, 2, 3, 6, 11, 12, 23, 35, 71]) expect(ageInMonths(monthsBefore(today, n), today)).toBe(n)
+    }
   })
 })
 

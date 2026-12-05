@@ -13,7 +13,7 @@ import { BLOOD_TYPES, ETHNICITIES, NATIONALITIES, OCCUPATIONS } from '@/store/ad
 import { addressFromStored, addressToStored, type AddressValue } from '@/store/addressCatalog'
 import { AddressCells, AddressModeToggle, AddressSuggestion } from './AddressPicker'
 import { RELATION_LABEL, toOptions } from '@/store/catalog'
-import { addDays, ageInYears, formatDateVN, todayISO } from '@/lib/date'
+import { ageInMonths, ageInYears, formatDateVN, monthsBefore, todayISO } from '@/lib/date'
 import { cn } from '@/lib/cn'
 import type { Gender, GuardianRelation, Patient, PatientInput } from '@/store/types'
 import { useControlLabel } from '@/lib/useControlLabel'
@@ -171,7 +171,8 @@ export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Pat
     onClose()
   }
 
-  const age = f.dob ? (ageUnit === 'year' ? ageInYears(f.dob) : Math.max(0, Math.floor((Date.parse(todayISO()) - Date.parse(f.dob)) / (30.44 * 86_400_000)))) : ''
+  // Tháng tuổi tính theo lịch như mọi màn (ageInMonths); trước đây chia 30,44 ngày nên gõ "1" tháng lại hiện "0", gõ "3" hiện "2"
+  const age = f.dob ? Math.max(0, ageUnit === 'year' ? ageInYears(f.dob) : ageInMonths(f.dob)) : ''
 
   return (
     <Portal>
@@ -202,7 +203,7 @@ export function PatientFormDrawer({ patient, onClose, onSaved }: { patient?: Pat
                       const n = Number(e.target.value.replace(/\D/g, ''))
                       if (!e.target.value) return set({ dob: '' })
                       const today = todayISO()
-                      set({ dob: ageUnit === 'year' ? `${Number(today.slice(0, 4)) - n}-01-01` : addDays(today, -Math.round(n * 30.44)) })
+                      set({ dob: ageUnit === 'year' ? `${Number(today.slice(0, 4)) - n}-01-01` : monthsBefore(today, n) })
                     }}
                     className="w-full min-w-0 px-2 text-[13px] outline-none"
                   />

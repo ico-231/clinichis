@@ -45,6 +45,18 @@ export function addDays(iso: string, days: number) {
   return toISODate(d)
 }
 
+/**
+ * Ngày cách `iso` đúng `months` tháng về trước, cùng ngày trong tháng (tháng ngắn hơn thì lấy ngày cuối tháng):
+ * ô "Tuổi … tháng" gõ 3 thì ngày sinh là cùng ngày của 3 tháng trước và `ageInMonths` đọc lại đúng 3.
+ */
+export function monthsBefore(iso: string, months: number) {
+  const d = parseISODate(iso)
+  const y = d.getFullYear()
+  const m = d.getMonth() - months
+  const lastDay = new Date(y, m + 1, 0).getDate()
+  return toISODate(new Date(y, m, Math.min(d.getDate(), lastDay)))
+}
+
 export function formatDateVN(iso?: string) {
   if (!iso) return ''
   const [y, m, d] = iso.slice(0, 10).split('-')

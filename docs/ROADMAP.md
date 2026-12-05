@@ -427,3 +427,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
     kèm ngày hẹn và cách làm (huỷ lịch rồi đăng ký lượt mới cho hôm nay); store cũng chặn (`checkInDateBlock`). Huỷ lịch vẫn được.
   - Lượt đã Chờ khám của ngày trước vẫn vào khám được (bác sĩ ghi nốt lượt còn sót).
   - Test: Vitest 273, E2E 48 (bài đặt lịch ngày mai kiểm thêm bước bấm Tiếp nhận).
+- [x] R18. `[CC]` (05/12) Góc rà: **Người bệnh — ngăn Thêm / Sửa hồ sơ, danh sách** (ô tuổi, ngày sinh, trùng hồ sơ, xoá, lọc).
+  - Ô "Tuổi" chọn đơn vị tháng tính bằng cách chia 30,44 ngày: gõ "1" tháng hiện lại "0" (không gõ tiếp được "12"), gõ "3" hiện "2".
+    Nay ngày sinh lùi đúng số tháng theo lịch (`monthsBefore`) và tháng tuổi đọc bằng `ageInMonths` như mọi màn.
+  - Test: Vitest 274, E2E 49 (mới: ô Tuổi theo tháng).

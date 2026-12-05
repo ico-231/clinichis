@@ -524,6 +524,24 @@ test.describe('Người bệnh', () => {
     await expect(drawer.getByRole('button', { name: 'Mở lịch: Ngày sinh' })).toBeVisible()
   })
 
+  test('ô Tuổi theo tháng: gõ 1 rồi 12 thì hiện đúng số đã gõ, ngày sinh lùi đúng số tháng', async ({ page }) => {
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Người bệnh')
+    await page.locator('main').getByRole('button', { name: 'Thêm', exact: true }).click()
+    const drawer = page.getByRole('dialog', { name: 'Thêm người bệnh' })
+    await drawer.getByRole('combobox', { name: 'Đơn vị tuổi' }).selectOption('month')
+    const age = drawer.getByRole('textbox', { name: 'Tuổi', exact: true })
+    await age.pressSequentially('1')
+    await expect(age).toHaveValue('1')
+    await age.pressSequentially('2')
+    await expect(age).toHaveValue('12')
+    const t = new Date()
+    const dd = String(t.getDate()).padStart(2, '0')
+    const mm = String(t.getMonth() + 1).padStart(2, '0')
+    // 12 tháng trước là cùng ngày năm ngoái (trừ 29/02)
+    if (`${mm}${dd}` !== '0229') await expect(drawer.getByRole('textbox', { name: /^Ngày sinh/ })).toHaveValue(`${dd} / ${mm} / ${t.getFullYear() - 1}`)
+  })
+
   test('sửa hồ sơ từ ngăn chi tiết lượt: mở đúng ngăn Chỉnh sửa người bệnh (đủ tỉnh / phường, người thân)', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')
