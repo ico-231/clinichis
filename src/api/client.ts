@@ -20,7 +20,10 @@ export class ApiClientError extends Error {
 export interface ClientOptions {
   /** Gốc API, mặc định cùng tên miền (Vercel) */
   baseUrl?: string
-  /** Mã truy cập bản demo (header x-clinic-key), mặc định VITE_CLINIC_API_KEY */
+  /**
+   * Mã truy cập bản demo (header x-clinic-key). Không có giá trị mặc định: cố ý KHÔNG đọc biến VITE_* nào,
+   * vì Vite nhúng giá trị biến VITE_* vào mã giao diện ⇒ ai mở trang cũng đọc được mã.
+   */
   apiKey?: string
   fetchImpl?: typeof fetch
 }
@@ -42,7 +45,7 @@ export type SettingKey = 'clinic_profile' | 'system' | 'schedules' | 'default_pr
 
 export function createApiClient(opts: ClientOptions = {}) {
   const base = (opts.baseUrl ?? '').replace(/\/$/, '')
-  const apiKey = opts.apiKey ?? (import.meta.env?.VITE_CLINIC_API_KEY as string | undefined)
+  const apiKey = opts.apiKey
   const doFetch = opts.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a))
 
   async function call<T>(method: string, path: string, body?: unknown): Promise<T> {

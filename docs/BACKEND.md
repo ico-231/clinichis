@@ -34,7 +34,7 @@ clinic/
 | `SUPABASE_URL` | `https://<project>.supabase.co` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Khoá service role — **chỉ dùng phía máy chủ**, không bao giờ đưa xuống trình duyệt |
 | `CLINIC_DATA` | `memory` để chạy bằng kho trong bộ nhớ (thử nhanh, không cần Supabase) |
-| `CLINIC_API_KEY` / `VITE_CLINIC_API_KEY` | Mã truy cập dùng chung cho bản demo (header `x-clinic-key`); để trống = API mở (riêng `POST /api/sync` bị tắt). App 1.0 **không** đọc `VITE_CLINIC_API_KEY` (người dùng tự nhập mã), chỉ `src/api/client.ts` (chưa dùng) đọc |
+| `CLINIC_API_KEY` | Mã truy cập dùng chung cho bản demo (header `x-clinic-key`); để trống = API mở (riêng `POST /api/sync` bị tắt). Người dùng tự nhập mã trong app. **Không** đặt `VITE_CLINIC_API_KEY`: từ 05/12 không code nào đọc biến này (kể cả `src/api/client.ts`, phải truyền `apiKey`), và biến `VITE_*` sẽ bị nhúng vào mã giao diện |
 | `CLINIC_RATE_LIMIT` | Số lần gọi tối đa mỗi phút / IP (mặc định 120) |
 
 Hướng dẫn từng bước: [DEPLOY.md](DEPLOY.md). Lớp gọi API cho frontend (app 1.0 chưa dùng): `src/api/client.ts` (`createApiClient()`).

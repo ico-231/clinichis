@@ -6,7 +6,8 @@
 - GitHub: repo riêng tư `ico-231/clinichis`, nhánh `ui/2026-11` (Vercel coi là nhánh production — push là tự triển khai).
 - Vercel: project `clinichis` (team ICO), địa chỉ `https://clinichis-ico18.vercel.app`, hàm chạy ở Singapore (`sin1`).
   Biến: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (người dùng tự dán, dùng **Secret key mới `sb_secret_...`**), `CLINIC_API_KEY`,
-  `VITE_CLINIC_API_KEY`, `ALLOW_SEED=no` (đặt `yes` + triển khai lại nếu cần nạp lại dữ liệu mẫu).
+  `ALLOW_SEED=no` (đặt `yes` + triển khai lại nếu cần nạp lại dữ liệu mẫu). Biến cũ `VITE_CLINIC_API_KEY` không còn code nào đọc
+  (05/12) ⇒ xoá được trên Vercel, không cần triển khai lại.
 - Dữ liệu mẫu đã nạp 24/11: 41 người bệnh, 98 lượt khám, 70 phiếu thu/hoàn. Đã thử trên bản thật: đọc, tìm không dấu,
   báo cáo, danh mục, tạo + xoá hồ sơ, kiểm tra dữ liệu (422), thiếu khoá (401), API lạ (404), seed đã tắt (404).
 - **Giữ Supabase không tự tạm dừng (25/11):** gói miễn phí tạm dừng project sau 7 ngày không có lượt gọi, mà app 1.0 không gọi API.
@@ -23,9 +24,10 @@
   danh mục, cài đặt; giữ `logs`) rồi nạp lại dữ liệu demo **theo giờ VN** (7 ngày trước → 60 ngày tới);
   dữ liệu người xem tự nhập bị xoá. Cần biến **`CRON_SECRET`** trên Vercel (người dùng tự đặt; Vercel tự gửi
   `Authorization: Bearer <CRON_SECRET>`). Không đặt hoặc sai mã ⇒ API trả 404. Xem lần chạy: Vercel → project → Settings → Cron Jobs.
-- App 1.0 trên web **vẫn dùng localStorage**, chưa gọi API (để dành cho giao diện 2.0).
-- Cảnh báo "CLINIC_API_KEY looks like a secret" trên Vercel: bỏ qua được — mã này cố ý nằm cả trong frontend (`VITE_CLINIC_API_KEY`),
-  chỉ để chặn người lạ gọi bừa, không phải bí mật thật.
+- App 1.0 trên web mặc định **dùng localStorage**; từ 05/12 có thêm chế độ "Dữ liệu dùng chung" (người dùng nhập mã
+  `CLINIC_API_KEY`, app đọc/ghi qua `/api/sync`, xem `src/store/serverSync.ts`).
+- Cảnh báo "CLINIC_API_KEY looks like a secret" trên Vercel: đúng là mã nên giữ kín. Từ 05/12 mã không nằm trong frontend nữa
+  (người dùng tự nhập trong app khi bật "Dữ liệu dùng chung"); không đặt lại biến `VITE_CLINIC_API_KEY`.
 - Vercel Authentication: chỉ còn bảo vệ bản **preview**; bản production công khai (người dùng đồng ý 24/11).
 - Gói Hobby chỉ cho 12 hàm ⇒ toàn bộ API đi qua **một** hàm `api/router.ts` (handler nằm ở `server/routes/`).
   Code máy chủ chạy Node ESM trên Vercel ⇒ **import tương đối phải có đuôi `.js`** (kể cả file trong `src/store` mà server dùng).
@@ -68,14 +70,15 @@ Không bật `ALLOW_SEED` hoặc chưa đặt `CLINIC_API_KEY` thì API này tr�
    |---|---|
    | `SUPABASE_URL` | Project URL ở bước 1 |
    | `SUPABASE_SERVICE_ROLE_KEY` | Secret key `sb_secret_...` ở bước 1 |
-   | `CLINIC_API_KEY` | Một chuỗi tự đặt (vd. 20 ký tự ngẫu nhiên) để khoá API bản demo |
-   | `VITE_CLINIC_API_KEY` | Cùng giá trị với `CLINIC_API_KEY` (frontend gửi kèm khi gọi API) |
+   | `CLINIC_API_KEY` | Một chuỗi tự đặt (vd. 20 ký tự ngẫu nhiên) để khoá API bản demo; người dùng nhập mã này trong app |
+
+   Không tạo biến `VITE_CLINIC_API_KEY`: mọi biến `VITE_*` bị Vite nhúng vào mã giao diện, ai mở trang cũng đọc được.
 
 4. **Deploy**. Kiểm tra nhanh: mở `https://<tên>.vercel.app/api/patients` (không có mã → 401 nếu đã đặt `CLINIC_API_KEY`), và trang chủ hiện app.
 
 ## Lưu ý an toàn
 
-- `CLINIC_API_KEY` chỉ chặn người lạ gọi bừa; mã này nằm trong mã nguồn frontend nên **không thay được đăng nhập**.
+- `CLINIC_API_KEY` chỉ chặn người lạ gọi bừa; một mã dùng chung cho mọi người nên **không thay được đăng nhập**.
   Chưa có đăng nhập ⇒ chỉ dùng dữ liệu mẫu giả, không nhập dữ liệu người bệnh thật.
 - RLS đã bật và không có policy ⇒ khoá `anon` công khai của Supabase không đọc/ghi được gì; chỉ API trên Vercel (dùng service role) truy cập.
 - Giới hạn 120 lần gọi/phút/IP (`CLINIC_RATE_LIMIT`), tính riêng trong từng máy chủ Vercel.

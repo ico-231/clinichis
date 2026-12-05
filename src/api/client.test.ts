@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ApiClientError, createApiClient } from './client'
 
 describe('createApiClient', () => {
@@ -19,5 +19,20 @@ describe('createApiClient', () => {
     await expect(api.visits.setStatus('v 1', 'done')).rejects.toMatchObject({ status: 409, code: 'conflict', fields: { status: 'x' } })
     await expect(api.visits.setStatus('v 1', 'done')).rejects.toBeInstanceOf(ApiClientError)
     expect(await api.patients.remove('p1')).toBeUndefined()
+  })
+
+  it('không tự đọc mã từ biến VITE_* (tránh đóng gói mã vào giao diện): không truyền apiKey ⇒ không gửi header', async () => {
+    vi.stubEnv('VITE_CLINIC_API_KEY', 'ma-bi-lo')
+    try {
+      const headers: Record<string, string>[] = []
+      const fake = (async (_url: string, init: RequestInit) => {
+        headers.push(init.headers as Record<string, string>)
+        return new Response(JSON.stringify({ items: [], total: 0 }), { status: 200 })
+      }) as unknown as typeof fetch
+      await createApiClient({ fetchImpl: fake }).patients.list()
+      expect(headers[0]).not.toHaveProperty('x-clinic-key')
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 })

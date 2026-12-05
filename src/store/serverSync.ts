@@ -2,7 +2,7 @@ import type { ClinicState, Patient, Visit } from './types'
 
 /**
  * Chế độ dữ liệu dùng chung: tải dữ liệu từ /api/sync về thành ClinicState, và tính phần đã đổi để đẩy lên.
- * Không dùng src/api/client.ts vì client đó mặc định đọc VITE_CLINIC_API_KEY ⇒ mã sẽ bị đóng gói vào giao diện.
+ * Mã truy cập do người dùng tự nhập lúc chạy; không lấy từ biến VITE_* (Vite sẽ đóng gói mã vào giao diện).
  */
 
 export class SyncError extends Error {
