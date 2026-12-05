@@ -93,14 +93,22 @@ export function PrescriptionSection({ draft, update, sentAt, patientAllergies, p
   const applyTemplate = (tpl: PrescriptionTemplate) => {
     const existing = new Set(items.map((it) => it.drugId))
     const added = tpl.items.filter((it) => !existing.has(it.drugId)).map((it) => ({ ...it, id: newId() }))
+    // Thuốc đã có trong đơn thì giữ dòng đang kê (liều, số ngày bác sĩ đã sửa), báo rõ là bỏ qua
+    const skipped = tpl.items.filter((it) => existing.has(it.drugId))
+    if (!added.length) {
+      toast({ title: `Đơn mẫu "${tpl.name}": thuốc đã có trong đơn`, description: `Không thêm gì: ${skipped.map((it) => it.name).join(', ')} đã có trong đơn đang kê.`, tone: 'info' })
+      if (!draft.advice && tpl.advice) update({ advice: tpl.advice })
+      return
+    }
     update({ prescription: [...items, ...added], advice: draft.advice || tpl.advice })
+    const skippedNote = skipped.length ? ` Bỏ qua ${skipped.length} thuốc đã có trong đơn: ${skipped.map((it) => it.name).join(', ')}.` : ''
     const risky = added.filter((it) => allergyConflict(it, allergyNote))
     const limited = added.filter((it) => limitOf(it))
     if (risky.length)
-      toast({ title: 'Cảnh báo dị ứng trong đơn mẫu', description: `${risky.map((it) => it.name).join(', ')} trùng ghi chú dị ứng "${allergyNote}". Kiểm tra lại trước khi kê.`, tone: 'warning' })
+      toast({ title: 'Cảnh báo dị ứng trong đơn mẫu', description: `${risky.map((it) => it.name).join(', ')} trùng ghi chú dị ứng "${allergyNote}". Kiểm tra lại trước khi kê.${skippedNote}`, tone: 'warning' })
     else if (limited.length)
-      toast({ title: 'Lưu ý tuổi / cân nặng trong đơn mẫu', description: limited.map((it) => `${it.name}: ${limitOf(it)}`).join('; '), tone: 'warning' })
-    else toast({ title: `Đã áp dụng đơn mẫu "${tpl.name}"`, description: `${added.length} thuốc được thêm vào đơn`, tone: 'success' })
+      toast({ title: 'Lưu ý tuổi / cân nặng trong đơn mẫu', description: `${limited.map((it) => `${it.name}: ${limitOf(it)}`).join('; ')}.${skippedNote}`, tone: 'warning' })
+    else toast({ title: `Đã áp dụng đơn mẫu "${tpl.name}"`, description: `${added.length} thuốc được thêm vào đơn.${skippedNote}`, tone: 'success' })
   }
 
   return (

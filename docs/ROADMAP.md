@@ -468,3 +468,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
     đang sắp xếp (hoặc "Mặc định" bỏ cột đó) thì bỏ luôn sắp xếp.
   - Bộ lọc nâng cao có số đếm trên nút; mở lại ứng dụng thì khoảng ngày về hôm nay: không thấy lỗi.
   - Test: Vitest 275, E2E 55 (mới: ẩn cột đang sắp xếp).
+- [x] R26. `[CC]` (05/12) Góc rà: **kê đơn ở màn khám** (thêm thuốc trùng, áp đơn mẫu, cảnh báo dị ứng / tuổi / cân nặng, xoá toàn bộ).
+  - Áp đơn mẫu mà thuốc đã có sẵn trong đơn: thuốc trùng bị bỏ qua nhưng thông báo vẫn "Đã áp dụng… 0 thuốc được thêm", không nói
+    thuốc nào bị bỏ. Nay ghi rõ "Bỏ qua N thuốc đã có trong đơn: …"; không thêm được thuốc nào thì báo "thuốc đã có trong đơn".
+  - Test: Vitest 275, E2E 56 (mới: áp cùng đơn mẫu hai lần).

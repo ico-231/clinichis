@@ -52,3 +52,23 @@ test('quản lý đơn mẫu: đóng rồi mở lại thì ô tìm trống', asy
   dialog = await openManager()
   await expect(dialog.getByRole('textbox', { name: 'Tìm đơn mẫu' })).toHaveValue('')
 })
+
+test('áp cùng đơn mẫu hai lần: lần hai báo thuốc đã có trong đơn, không thêm dòng trùng', async ({ page }) => {
+  const errors = trackErrors(page)
+  await page.goto('/')
+  await openScreen(page, 'Phòng khám', 'Khám bệnh')
+  await page.locator('main').getByRole('button', { name: /^Chờ khám \(/ }).click()
+  await page.locator('main tbody tr').first().click()
+  const main = page.locator('main')
+  const pick = async () => {
+    await main.getByRole('button', { name: 'Chọn đơn mẫu' }).click()
+    await page.getByRole('button', { name: / thuốc · / }).first().click()
+  }
+  await pick()
+  await expect(page.getByRole('status').filter({ hasText: /Đã áp dụng đơn mẫu|trong đơn mẫu/ }).first()).toBeVisible()
+  const rows = await main.getByRole('button', { name: /^Xoá / }).count()
+  await pick()
+  await expect(page.getByRole('status').filter({ hasText: 'thuốc đã có trong đơn' })).toBeVisible()
+  await expect(main.getByRole('button', { name: /^Xoá / })).toHaveCount(rows)
+  expect(errors).toEqual([])
+})
