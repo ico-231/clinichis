@@ -503,3 +503,8 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Lượt còn đang khám vẫn bật được "Ký số" / "Đóng bệnh án" ⇒ bệnh án khoá vĩnh viễn trong khi chẩn đoán, đơn thuốc còn đổi.
     Nay chỉ đóng / ký số sau khi bác sĩ bấm Hoàn thành khám; vẫn lưu nháp được.
   - Test: Vitest 281, E2E 58.
+- [x] R33. `[CC]` (05/12) Rà phiếu kết quả CLS (khớp ảnh 054), hẹn tái khám (không chọn được ngày trước ngày khám, in trên đơn / bệnh án),
+  số liệu Tổng quan (cùng nguồn với báo cáo Doanh thu): không thấy lỗi.
+- [x] R34. `[CC]` (05/12) Rà dữ liệu hành chính người bệnh: CCCD 12 số, mã thẻ BHYT 15 ký tự, SĐT 10 số, bé dưới 16 tuổi phải có người thân,
+  tìm hồ sơ trùng (cùng tên + cùng ngày sinh / SĐT của bé hoặc người thân): không thấy lỗi.
+  ⇒ R33, R34 hai vòng liên tiếp không thấy lỗi: kết thúc đợt rà nghiệp vụ.

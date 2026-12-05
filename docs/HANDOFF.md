@@ -161,6 +161,12 @@ Transcript phiên trước nằm trên máy này:
   rời màn đang nhập dở (khám, tiếp nhận, bệnh án, Hệ thống, mẫu kết quả CLS) bằng menu / Quay lại / **Đăng xuất / Đổi vai trò** đều hỏi lại
   (`setNavigationGuard(route, proceed)` + `runGuarded`); "Kỳ trước" ở Lịch hẹn đếm theo cùng bộ lọc; ẩn cột đang sắp xếp thì bỏ sắp xếp.
   Hai vòng cuối (R27 chỉ định CLS trong màn khám, R28 tiền công khám / nhật ký bệnh án) không thấy lỗi ⇒ dừng. Chi tiết: ROADMAP giai đoạn R.
+- **05/12 `[CC]` rà nghiệp vụ (R29–R34)**, theo lời dặn của người dùng: nghiệp vụ phải đúng chuẩn Việt Nam nhưng **theo quy mô phòng khám Nhi
+  tư nhân nhỏ** (không nội trú, không hội chẩn, không quy trình BHYT đầy đủ; một người có thể kiêm nhiều việc). Quyết định đã chốt:
+  đã kê thuốc thì **phải có chẩn đoán** mới Hoàn thành (TT 26/2025); không kê đơn thì vẫn chỉ hỏi lại. Phiếu bán hàng ghi thời gian thu và số
+  tiền bằng chữ. Phiếu chỉ định không in dịch vụ đã huỷ / NB không đến; chưa có chẩn đoán thì in lý do khám. Báo cáo Doanh thu ghi hình thức hoàn.
+  Bệnh án: "Sở Y tế" theo tỉnh / thành ở Thông tin phòng khám; **chỉ đóng / ký số sau khi Hoàn thành khám**. Không thêm: phiếu chi riêng cho
+  hoàn tiền, bắt thu tiền CLS trước khi làm, hẹn tái khám tự thành lịch hẹn (đều là tính năng / chính sách mới — hỏi người dùng nếu cần).
 - **24–25/11 `[CC]`:** Giai đoạn O (`O1–O6f`) — backend Supabase + Vercel, API `/api/*`, `/api/health`, cron reset demo hằng đêm & giữ Supabase hoạt động, CI GitHub Actions, dữ liệu mẫu 60 ngày tới (chi tiết ở `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`).
 - **25/11 `[AG]`:** Thiết kế & áp dụng giao diện **6C** toàn ứng dụng qua 6 batch cho đủ **14/14 màn** (`TopNav`, `DashboardPage` bento, `ReceptionBoard` 4 cột + `ReceptionPage`, `ExamWorkspace`/`ExamListPage`, `Kê đơn`, `Appointments`/`Schedule`, `EMR`/`Patients` gỡ `PanelLeft` thừa, toàn bộ 4 màn `Cận lâm sàng` + modal kết quả, `Reports`/`System`/`ClinicInfo`). Kiểm định sau lần sửa cuối: `tsc` 0 lỗi, `126/126` vitest pass, `vite build` pass (`3.34s`), Playwright `1440×900` quét 14/14 màn trên `http://localhost:8444` đạt `0` lỗi JS & `overflowX=0px`.
 
