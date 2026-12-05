@@ -154,7 +154,13 @@ Transcript phiên trước nằm trên máy này:
   Quyết định thay người dùng (ghi để duyệt lại): R1 — nút dẫn sang màn không thuộc vai trò thì **ẩn** (Khám bệnh / Mở màn khám với Lễ tân, Thu ngân;
   mục Tổng quan dẫn tới Hệ thống, CLS…), trang "không thuộc vai trò" chỉ còn cho trường hợp lạ (đổi vai trò ở tab khác); số thập phân trên giao diện
   dùng dấu phẩy như bản in. R2 — dữ liệu mẫu thêm 180 bé khách cũ cho phần lịch sử (mỗi bé vài lượt / 2 tháng), chẩn đoán / đơn mẫu theo lý do khám
-  và tuổi. Chi tiết từng vòng: ROADMAP giai đoạn R.
+  và tuổi. R3–R28 (cùng ngày, tự quyết, đều đã push): lịch mới không đặt vào ngày đã qua; báo cáo ghi tuổi dưới 24 tháng theo tháng;
+  "Thông báo hôm nay" chỉ sự kiện trong ngày; đơn thuốc thiếu liều / số lượng chỉ **nhắc**, không chặn; combo CLS trùng tên tự thêm số;
+  lượt hẹn ngày khác hôm nay **không Tiếp nhận được** từ menu / bảng / ngăn chi tiết / Lịch hẹn (như form: muốn khám sớm thì huỷ lịch rồi
+  đăng ký lượt mới hôm nay; lượt Chờ khám ngày trước vẫn vào khám được); ô chẩn đoán trống không tô sẵn dòng đầu (Enter không thêm ngầm mã ICD);
+  rời màn đang nhập dở (khám, tiếp nhận, bệnh án, Hệ thống, mẫu kết quả CLS) bằng menu / Quay lại / **Đăng xuất / Đổi vai trò** đều hỏi lại
+  (`setNavigationGuard(route, proceed)` + `runGuarded`); "Kỳ trước" ở Lịch hẹn đếm theo cùng bộ lọc; ẩn cột đang sắp xếp thì bỏ sắp xếp.
+  Hai vòng cuối (R27 chỉ định CLS trong màn khám, R28 tiền công khám / nhật ký bệnh án) không thấy lỗi ⇒ dừng. Chi tiết: ROADMAP giai đoạn R.
 - **24–25/11 `[CC]`:** Giai đoạn O (`O1–O6f`) — backend Supabase + Vercel, API `/api/*`, `/api/health`, cron reset demo hằng đêm & giữ Supabase hoạt động, CI GitHub Actions, dữ liệu mẫu 60 ngày tới (chi tiết ở `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`).
 - **25/11 `[AG]`:** Thiết kế & áp dụng giao diện **6C** toàn ứng dụng qua 6 batch cho đủ **14/14 màn** (`TopNav`, `DashboardPage` bento, `ReceptionBoard` 4 cột + `ReceptionPage`, `ExamWorkspace`/`ExamListPage`, `Kê đơn`, `Appointments`/`Schedule`, `EMR`/`Patients` gỡ `PanelLeft` thừa, toàn bộ 4 màn `Cận lâm sàng` + modal kết quả, `Reports`/`System`/`ClinicInfo`). Kiểm định sau lần sửa cuối: `tsc` 0 lỗi, `126/126` vitest pass, `vite build` pass (`3.34s`), Playwright `1440×900` quét 14/14 màn trên `http://localhost:8444` đạt `0` lỗi JS & `overflowX=0px`.
 

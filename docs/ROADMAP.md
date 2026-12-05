@@ -472,3 +472,8 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Áp đơn mẫu mà thuốc đã có sẵn trong đơn: thuốc trùng bị bỏ qua nhưng thông báo vẫn "Đã áp dụng… 0 thuốc được thêm", không nói
     thuốc nào bị bỏ. Nay ghi rõ "Bỏ qua N thuốc đã có trong đơn: …"; không thêm được thuốc nào thì báo "thuốc đã có trong đơn".
   - Test: Vitest 275, E2E 56 (mới: áp cùng đơn mẫu hai lần).
+- [x] R27. `[CC]` (05/12) Góc rà: **chỉ định CLS trong màn khám** (thêm / bỏ / gửi lại, khoá bỏ chỉ định đã thu tiền / đã làm / có kết quả,
+  tab Kết quả, hoàn thành khi còn chờ kết quả). Thử trên trình duyệt với lượt có kết quả xét nghiệm + X-quang. Không thấy lỗi.
+- [x] R28. `[CC]` (05/12) Góc rà: **Hệ thống — tiền công khám, nhật ký truy cập bệnh án** (giá công khám sửa ở Hệ thống áp vào form tiếp nhận
+  qua danh mục dùng chung; nhật ký mới nhất trước, lọc theo ngày / hành động / ký số / trạng thái). Không thấy lỗi.
+  ⇒ R27, R28 hai vòng liên tiếp không còn lỗi trong phạm vi: kết thúc giai đoạn R.
