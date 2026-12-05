@@ -27,7 +27,7 @@ export function DiagnosisSection({ draft, update }: { draft: ExamDraft; update: 
 export function DiagnosisInput({
   value,
   onChange,
-  placeholder = "Tìm hoặc thêm chẩn đoán (mã ICD-10 / tên bệnh)",
+  placeholder = "Tìm hoặc thêm chẩn đoán (ICD-10)",
   ariaLabel,
   compact,
 }: {

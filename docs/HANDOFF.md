@@ -109,6 +109,8 @@ Transcript phiên trước nằm trên máy này:
 - Trang chờ còn lại (không có ảnh): Đối soát thanh toán, Báo cáo khám mới, cài đặt Hoá đơn
   điện tử, tab Phân loại/Combo trong CLS › Thiết lập.
 
+- **Ô có nhãn nổi (`FieldShell`) ở đầu khung `overflow-hidden` / cuộn** (05/12 `[CC]`): nhãn nhô 7px trên viền ô ⇒ phía trên phải chừa ≥ 8px (khung trang chỉ có `pt-1` = 4px, nên hàng lọc đầu trang thêm `pt-1.5`). Ô ngày cần ≥ 160px để hiện đủ "dd / mm / yyyy".
+
 ## 5. Kiến trúc nhanh
 
 - Store: `src/store/storeLogic.ts` (reducer + mọi thao tác nghiệp vụ, thuần — test ở `workflow.test.ts`),

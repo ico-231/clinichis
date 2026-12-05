@@ -152,8 +152,8 @@ export function AppointmentsPage() {
               </button>
             )}
           </div>
-          <DatePicker label="Từ" value={from} max={to} onChange={(v) => (setFrom(v), setPage(1))} className="w-[150px]" />
-          <DatePicker label="Đến" value={to} min={from} onChange={(v) => (setTo(v), setPage(1))} className="w-[150px]" />
+          <DatePicker label="Từ" value={from} max={to} onChange={(v) => (setFrom(v), setPage(1))} className="w-[160px]" />
+          <DatePicker label="Đến" value={to} min={from} onChange={(v) => (setTo(v), setPage(1))} className="w-[160px]" />
           <Select label="Trạng thái" value={status} options={[{ value: 'all', label: 'Tất cả' }, ...VISIT_STATUS_FILTER]} onChange={(v) => (setStatus(v), setPage(1))} className="w-[160px]" />
           <Select
             label="Thanh toán"

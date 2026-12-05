@@ -707,8 +707,8 @@ export function EmrLogSection() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-2">
-        <DatePicker label="Từ ngày" value={from} max={to || undefined} onChange={setFrom} className="w-[150px]" />
-        <DatePicker label="Đến ngày" value={to} min={from || undefined} onChange={setTo} className="w-[150px]" />
+        <DatePicker label="Từ ngày" value={from} max={to || undefined} onChange={setFrom} className="w-[160px]" />
+        <DatePicker label="Đến ngày" value={to} min={from || undefined} onChange={setTo} className="w-[160px]" />
         <Select
           label="Hành động"
           value={action}

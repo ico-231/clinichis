@@ -522,3 +522,6 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   hoặc người thân): không thấy lỗi. ⇒ R36, R37 hai vòng sạch: kết thúc đợt khảo sát.
   Ý ngoài phạm vi (chưa làm, để người dùng chọn): nhắc tái khám qua SMS / Zalo, in giấy hẹn, phiếu chi có số riêng cho hoàn tiền, phiếu tạm ứng,
   gói khám / liệu trình, màn hình gọi số, check-in bằng mã QR, hoa hồng bác sĩ, kho thuốc (đã loại Nhà thuốc).
+- [x] 05/12 `[CC]` phiên chính: người dùng xem danh sách ý ngoài phạm vi ở trên và **không làm thêm** (nhắc tái khám qua SMS/Zalo: "Không cần").
+- [x] 05/12 `[CC]` phiên chính: `src/api/client.ts` bỏ tự đọc `VITE_CLINIC_API_KEY` (mã truy cập không bao giờ bị đóng gói vào giao diện), test giữ hành vi; tài liệu bỏ hướng dẫn đặt biến này (`c25838c`).
+- [x] 05/12 `[CC]` phiên chính: **chữ bị cắt** (người dùng báo ở tab Hồ sơ). Nhãn nổi của ô lọc nhô 7px trên viền, khung `overflow-hidden` chỉ chừa 4px ⇒ thêm `pt-1.5` cho hàng lọc ở Bệnh án điện tử, Người bệnh, CĐHA, Xét nghiệm; hàng lọc Báo cáo `pt-1.5` → `pt-2`. Ô ngày 150 → 160px (Bệnh án, Lịch hẹn, Hệ thống › Truy cập bệnh án). Cột huyết áp ở Khám bệnh 1.7fr → 2fr. Chữ gợi ý ngắn lại: ô chẩn đoán, Số thẻ BHYT và 4 ô phim/ảnh trong bệnh án, ô tìm Hoá đơn phòng khám. Quét tự động mọi màn + mục con ở 1280/1440/1920/2560: không còn chữ bị cắt.

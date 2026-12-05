@@ -232,7 +232,7 @@ export function ClinicalSections({ draft, update, vitalErrors }: { draft: ExamDr
   return (
     <>
       <Section id="sec-clinical" title="Chỉ số sinh hiệu">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.7fr)_repeat(4,minmax(0,1fr))]">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
           {VITALS.map((v) => (
             <label key={v.key} className="block">
               <Label required={v.required}>{v.label}</Label>

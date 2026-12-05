@@ -143,7 +143,7 @@ const td = 'border-t border-line-soft px-3 py-2.5'
 const tdR = cn(td, 'text-right tabular-nums')
 
 function Toolbar({ children }: { children: ReactNode }) {
-  return <div className="mb-3 flex flex-wrap items-end gap-2 pt-1.5">{children}</div>
+  return <div className="mb-3 flex flex-wrap items-end gap-2 pt-2">{children}</div>
 }
 
 /** Ô ngày của kỳ báo cáo: "Từ ngày" không sau "Đến ngày" (như Lễ tân / Lịch hẹn) */
@@ -662,7 +662,7 @@ function InvoicesReport() {
         />
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-4" />
-          <input value={q} onChange={(e) => (setQ(e.target.value), setPage(1))} placeholder="Tìm theo tên khách hàng, mã hoá đơn..." aria-label="Tìm theo tên khách hàng, mã hoá đơn" className="h-9 w-[280px] rounded-[10px] border border-line-strong bg-surface pr-3 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15" />
+          <input value={q} onChange={(e) => (setQ(e.target.value), setPage(1))} placeholder="Tìm tên khách hàng, mã hoá đơn" aria-label="Tìm theo tên khách hàng, mã hoá đơn" className="h-9 w-[280px] rounded-[10px] border border-line-strong bg-surface pr-3 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15" />
         </div>
         <ExportBtn
           label="Tải về"

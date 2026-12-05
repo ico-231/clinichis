@@ -70,7 +70,7 @@ export function EmrPage() {
     <div className="flex h-full flex-col bg-canvas">
       <PageHeader title="Bệnh án điện tử" />
       <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-3 overflow-hidden px-4 sm:px-6 2xl:px-8 pt-1 pb-4">
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2 pt-1.5">
           <div className="relative w-full sm:w-[280px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-4" />
             <input
@@ -82,8 +82,8 @@ export function EmrPage() {
               className="h-9 w-full rounded-[10px] border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
             />
           </div>
-          <DatePicker label="Từ ngày" value={from} max={to || undefined} onChange={(v) => (setFrom(v), setPage(1))} className="w-[150px]" />
-          <DatePicker label="Đến ngày" value={to} min={from || undefined} onChange={(v) => (setTo(v), setPage(1))} className="w-[150px]" />
+          <DatePicker label="Từ ngày" value={from} max={to || undefined} onChange={(v) => (setFrom(v), setPage(1))} className="w-[160px]" />
+          <DatePicker label="Đến ngày" value={to} min={from || undefined} onChange={(v) => (setTo(v), setPage(1))} className="w-[160px]" />
           <Select
             label="Trạng thái"
             value={state}

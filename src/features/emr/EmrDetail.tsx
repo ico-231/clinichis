@@ -223,7 +223,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <Heading>Hành chính</Heading>
                 <div className="grid grid-cols-2 gap-2">
                   <Row label="Số thẻ BHYT">
-                    <input value={patient.insuranceNumber ?? ''} readOnly placeholder="Chưa cập nhật (sửa ở hồ sơ người bệnh)" className={cn(box, 'h-9 bg-canvas text-ink-3')} />
+                    <input value={patient.insuranceNumber ?? ''} readOnly placeholder="Chưa có (sửa ở hồ sơ người bệnh)" className={cn(box, 'h-9 bg-canvas text-ink-3')} />
                   </Row>
                   <Row label="Thời hạn BHYT">
                     <DatePicker ariaLabel="Thời hạn BHYT" value={emr.insuranceExpiry} onChange={(insuranceExpiry) => set({ insuranceExpiry })} />
@@ -347,7 +347,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                     ] as const
                   ).map(([k, l]) => (
                     <Row key={k} label={l}>
-                      <input value={emr.summary.films[k]} onChange={(e) => setSum({ films: { ...emr.summary.films, [k]: e.target.value } })} placeholder="Nhập thông tin..." className={cn(box, 'h-9')} />
+                      <input value={emr.summary.films[k]} onChange={(e) => setSum({ films: { ...emr.summary.films, [k]: e.target.value } })} placeholder="Nhập..." className={cn(box, 'h-9')} />
                     </Row>
                   ))}
                 </div>
