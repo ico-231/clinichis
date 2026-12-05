@@ -431,3 +431,10 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Ô "Tuổi" chọn đơn vị tháng tính bằng cách chia 30,44 ngày: gõ "1" tháng hiện lại "0" (không gõ tiếp được "12"), gõ "3" hiện "2".
     Nay ngày sinh lùi đúng số tháng theo lịch (`monthsBefore`) và tháng tuổi đọc bằng `ageInMonths` như mọi màn.
   - Test: Vitest 274, E2E 49 (mới: ô Tuổi theo tháng).
+- [x] R19. `[CC]` (05/12) Góc rà: **Khám bệnh — ô chẩn đoán ICD-10** (màn khám và các ô chẩn đoán ở Bệnh án điện tử), hẹn tái khám, đơn mẫu.
+  - Bấm vào ô chẩn đoán còn trống, danh sách mở ra với dòng đầu tô sẵn: Enter là thêm ngầm một mã ICD không ai chọn
+    (cả khi danh sách vừa đóng). Nay ô trống không tô dòng nào; Enter chỉ mở danh sách. Gõ chữ / phím mũi tên / di chuột thì
+    dòng được tô và Enter chọn dòng đó như trước.
+  - Chẩn đoán tự do gõ lại khác hoa thường hoặc thừa dấu cách ("sốt  cao" / "Sốt cao") bị thêm hai lần. Nay coi là một.
+  - Hẹn tái khám, đơn mẫu (đổi tên trùng, xoá): không thấy lỗi.
+  - Test: Vitest 274, E2E 49 (bài khám bệnh kiểm thêm Enter ở ô trống và chẩn đoán tự do trùng).

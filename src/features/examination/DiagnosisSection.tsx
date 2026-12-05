@@ -8,8 +8,11 @@ import { Section, type DraftUpdate } from "./ExamSections";
 import type { ExamDraft } from "./examDraft";
 import type { Diagnosis } from "@/store/types";
 
+/** Chẩn đoán tự do so theo chữ đã gọn khoảng trắng, không phân biệt hoa thường ("Sốt cao" = "sốt  cao") */
+const freeKey = (name: string) => name.trim().replace(/\s+/g, " ").toLocaleLowerCase("vi");
+
 const sameDx = (a: Diagnosis, b: Diagnosis) =>
-  a.code ? a.code === b.code : !b.code && a.name === b.name;
+  a.code ? a.code === b.code : !b.code && freeKey(a.name) === freeKey(b.name);
 
 /** Chẩn đoán ICD-10 trong màn khám */
 export function DiagnosisSection({ draft, update }: { draft: ExamDraft; update: DraftUpdate }) {
@@ -38,13 +41,15 @@ export function DiagnosisInput({
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  /** Dòng đang tô trong danh sách; -1 = chưa tô dòng nào (ô trống: Enter không chọn ngầm một mã bất kỳ) */
+  const [active, setActive] = useState(-1);
   const anchorRef = useRef<HTMLDivElement>(null);
   /** Đã chọn mã từ kết quả của chữ đang tìm: đóng danh sách thì xoá chữ (chữ chưa dùng thì giữ để thêm tự do) */
   const usedQuery = useRef(false);
   const selected = value;
   const close = () => {
     setOpen(false);
+    setActive(-1);
     if (usedQuery.current) setQuery("");
     usedQuery.current = false;
   };
@@ -62,9 +67,9 @@ export function DiagnosisInput({
     );
   };
   const addFreeText = () => {
-    const name = query.trim();
+    const name = query.trim().replace(/\s+/g, " ");
     if (!name) return;
-    if (!selected.some((x) => !x.code && x.name === name))
+    if (!selected.some((x) => !x.code && freeKey(x.name) === freeKey(name)))
       onChange([...selected, { code: "", name }]);
     setQuery("");
   };
@@ -84,10 +89,13 @@ export function DiagnosisInput({
           onChange={(e) => {
             setQuery(e.target.value);
             usedQuery.current = false;
-            setActive(0);
+            setActive(e.target.value.trim() ? 0 : -1);
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            if (!query.trim()) setActive(-1);
+          }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
@@ -97,9 +105,13 @@ export function DiagnosisInput({
               setActive((i) => Math.max(i - 1, 0));
             } else if (e.key === "Enter") {
               e.preventDefault();
-              if (results[active]) {
-                toggle(results[active]);
+              // Danh sách đang đóng (đã chọn xong / bấm ra ngoài): Enter chỉ mở lại, không chọn ngầm mã đầu danh sách
+              if (!open) return setOpen(true);
+              const pick = active >= 0 ? results[active] : undefined;
+              if (pick) {
+                toggle(pick);
                 setQuery("");
+                setActive(-1);
                 usedQuery.current = false;
               } else addFreeText();
             } else if (e.key === "Tab") {
