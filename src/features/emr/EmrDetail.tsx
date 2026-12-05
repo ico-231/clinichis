@@ -65,6 +65,9 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
 
   const save = () => {
     if (readOnly) return
+    // Dạng "YYYY-MM-DDTHH:mm" so chuỗi được; điều trị đến trước điều trị từ thì không lưu (bản in sẽ sai)
+    if (emr.treatFrom && emr.treatTo && emr.treatTo < emr.treatFrom)
+      return toast({ title: 'Kiểm tra thời gian điều trị', description: '“Điều trị đến ngày” phải sau “Điều trị từ ngày”.', tone: 'warning' })
     const next: EmrRecord = { ...emr, savedAt: new Date().toISOString(), signStatus: emr.signStatus === 'pending' ? 'signed' : emr.signStatus, signedAt: emr.signStatus === 'pending' ? new Date().toISOString() : emr.signedAt }
     saveExam(visit.id, { emr: next })
     setEmr(next)
@@ -240,7 +243,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <Heading>Điều trị ngoại trú</Heading>
                 <div className="grid grid-cols-1 gap-2">
                   <Row label="Từ ngày">
-                    <DateTimeField label="Điều trị từ ngày" value={emr.treatFrom} onChange={(treatFrom) => set({ treatFrom })} />
+                    <DateTimeField label="Điều trị từ ngày" value={emr.treatFrom} max={emr.treatTo.slice(0, 10) || undefined} onChange={(treatFrom) => set({ treatFrom })} />
                   </Row>
                   <Row label="Đến ngày">
                     <DateTimeField label="Điều trị đến ngày" value={emr.treatTo} min={emr.treatFrom.slice(0, 10)} onChange={(treatTo) => set({ treatTo })} />
@@ -381,12 +384,12 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
 }
 
 /** Ngày + giờ (giá trị `yyyy-mm-ddTHH:mm` như ô datetime-local cũ) bằng ô ngày và ô giờ dùng chung */
-function DateTimeField({ label, value, min, onChange }: { label: string; value: string; min?: string; onChange: (v: string) => void }) {
+function DateTimeField({ label, value, min, max, onChange }: { label: string; value: string; min?: string; max?: string; onChange: (v: string) => void }) {
   const date = value.slice(0, 10)
   const time = value.slice(11, 16)
   return (
     <div className="flex gap-1.5">
-      <DatePicker ariaLabel={label} value={date} min={min} className="min-w-0 flex-1" onChange={(d) => onChange(d ? `${d}T${time || '00:00'}` : '')} />
+      <DatePicker ariaLabel={label} value={date} min={min} max={max} className="min-w-0 flex-1" onChange={(d) => onChange(d ? `${d}T${time || '00:00'}` : '')} />
       <div className="w-[92px] shrink-0">
         <TimeInput aria-label={`Giờ – ${label.toLowerCase()}`} value={time} onChange={(t) => onChange(`${date || todayISO()}T${t}`)} className={cn(box, 'h-9 tabular-nums')} />
       </div>

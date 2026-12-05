@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Switch as SwitchControl } from '@/components/ui/Switch'
 import { Eye, EyeOff, Lock, MoreHorizontal, Pencil, PlusCircle, Trash2, Unlock } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -30,6 +30,20 @@ import { useControlLabel } from '@/lib/useControlLabel'
 const input = 'h-9 w-full rounded-[10px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-canvas disabled:text-ink-4'
 const SIGN_PROVIDERS = ['Viettel', 'VNPT', 'FPT', 'BKAV']
 const newId = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`
+
+/**
+ * Mục có nút Lưu riêng (Thông tin phòng khám, Tài khoản, Cài đặt chung) báo cho màn Hệ thống biết còn thay đổi chưa lưu,
+ * để bấm sang mục khác thì hỏi lại thay vì bỏ luôn.
+ */
+export const SystemDirtyContext = createContext<(dirty: boolean) => void>(() => {})
+function useReportDirty(dirty: boolean) {
+  const report = useContext(SystemDirtyContext)
+  useEffect(() => {
+    report(dirty)
+    return () => report(false)
+  }, [dirty, report])
+}
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 export function useSystem() {
   const { system } = useClinicState()
@@ -79,8 +93,10 @@ export function ClinicSection() {
   const { setClinicProfile } = useClinicActions()
   const toast = useToast()
   const base = clinicProfile ?? defaultProfile()
-  const [f, setF] = useState({ logo: base.logo, clinicName: base.clinicName, phone: base.phone, email: base.email, province: base.province, ward: base.ward, address: base.address })
+  const pick = (b: typeof base) => ({ logo: b.logo, clinicName: b.clinicName, phone: b.phone, email: b.email, province: b.province, ward: b.ward, address: b.address })
+  const [f, setF] = useState(() => pick(base))
   const [touched, setTouched] = useState(false)
+  useReportDirty(!same(f, pick(base)))
   const wards = newWardsOf(f.province, f.ward)
   const err = {
     clinicName: !f.clinicName.trim() ? 'Nhập tên đơn vị' : '',
@@ -91,7 +107,9 @@ export function ClinicSection() {
   const save = () => {
     setTouched(true)
     if (Object.values(err).some(Boolean)) return
-    setClinicProfile({ ...base, ...f, clinicName: f.clinicName.trim(), phone: f.phone.replace(/\s/g, ''), address: f.address.trim() })
+    const saved = { ...f, clinicName: f.clinicName.trim(), phone: f.phone.replace(/\s/g, ''), address: f.address.trim() }
+    setClinicProfile({ ...base, ...saved })
+    setF(saved)
     toast({ title: 'Đã cập nhật thông tin phòng khám', description: 'Áp dụng cho các bản in (đơn thuốc, phiếu thu...)', tone: 'success' })
   }
   return (
@@ -144,9 +162,12 @@ export function AccountSection() {
   const [pw, setPw] = useState({ current: '', next: '', confirm: '' })
   const [show, setShow] = useState(false)
   const [pwErr, setPwErr] = useState('')
+  useReportDirty(!same(a, sys.account) || Object.values(pw).some(Boolean))
   const saveAccount = () => {
     if (!a.lastName.trim() || !a.firstName.trim() || !/^\S+@\S+\.\S+$/.test(a.email)) return toast({ title: 'Kiểm tra email, họ và tên', tone: 'warning' })
-    update((s) => ({ ...s, account: { ...a, lastName: a.lastName.trim(), firstName: a.firstName.trim() } }))
+    const saved = { ...a, lastName: a.lastName.trim(), firstName: a.firstName.trim() }
+    update((s) => ({ ...s, account: saved }))
+    setA(saved)
     toast({ title: 'Đã cập nhật tài khoản', tone: 'success' })
   }
   const changePw = () => {
@@ -290,11 +311,14 @@ export function GeneralSection() {
   const toast = useToast()
   const [g, setG] = useState(sys.general)
   const [rxPw, setRxPw] = useState('')
+  useReportDirty(!same(g, sys.general) || !!rxPw)
   const exampleCode = `${g.codePrefix || 'YMD'}${todayISO().replace(/-/g, '')}${String(1).padStart(seqDigitsFor(g.codeMinLength), '0')}`
   const save = () => {
     if (!/^[a-z0-9_]{3,20}$/.test(g.accountPrefix)) return toast({ title: 'Mã tài khoản gồm 3–20 ký tự a-z, 0-9, _', tone: 'warning' })
     if (!/^[A-Za-z]{1,5}$/.test(g.codePrefix)) return toast({ title: 'Tiền tố gồm 1–5 chữ cái', tone: 'warning' })
-    update((s) => ({ ...s, general: { ...g, codePrefix: g.codePrefix.toUpperCase() } }))
+    const saved = { ...g, codePrefix: g.codePrefix.toUpperCase() }
+    update((s) => ({ ...s, general: saved }))
+    setG(saved)
     setDefaultProvider(g.defaultLabId)
     setRxPw('')
     toast({ title: 'Đã lưu cài đặt chung', description: `Mã mới sẽ có dạng ${exampleCode.toUpperCase()}`, tone: 'success' })

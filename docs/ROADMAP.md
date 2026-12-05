@@ -394,3 +394,13 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   chia giảm giá toàn phiếu). Số liệu đúng. Lỗi nhỏ đã sửa:
   - Phát hành hoá đơn điện tử khi đã xoá cả email lẫn số điện thoại ở hộp thông tin hoá đơn: thông báo ghi "Gửi tới" trống. Nay bỏ dòng đó.
   - Test: Vitest 271, E2E 44.
+- [x] R11. `[CC]` (05/12) Góc rà: **Hệ thống — các mục còn lại** (Thông tin phòng khám, Tài khoản, Giao diện, Cài đặt chung, Tiền công khám,
+  Truy cập bệnh án). Lỗi tìm thấy và đã sửa:
+  - Ba mục có nút Lưu riêng (Thông tin phòng khám, Tài khoản cá nhân, Cài đặt chung): sửa dở rồi bấm sang mục khác thì mất thay đổi, không hỏi.
+    Nay hỏi "Bỏ thay đổi chưa lưu?" (Ở lại / Bỏ thay đổi); không sửa gì, hoặc đã lưu, thì sang mục khác ngay như cũ.
+  - Test: Vitest 271, E2E 45 (mới: hỏi lại khi rời mục Hệ thống còn thay đổi).
+- [x] R12. `[CC]` (05/12) Góc rà: **ô tìm kiếm và khoảng ngày ở mọi màn** (tên có / không dấu, số điện thoại, mã; Từ ngày – Đến ngày).
+  Tìm kiếm thống nhất giữa các màn. Lỗi tìm thấy và đã sửa:
+  - Bệnh án điện tử: "Điều trị từ ngày" đặt được sau "Điều trị đến ngày" (hoặc cùng ngày mà giờ đến sớm hơn) và vẫn lưu ⇒ bản in sai.
+    Nay ô "Từ ngày" không chọn được sau "Đến ngày", và bấm Lưu khi giờ đến trước giờ từ thì báo "Kiểm tra thời gian điều trị", không lưu.
+  - Test: Vitest 271, E2E 46 (mới: thời gian điều trị trong bệnh án).

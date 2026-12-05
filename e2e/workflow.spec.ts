@@ -592,6 +592,31 @@ test.describe('Bệnh án điện tử', () => {
     await expect(page.locator('#emr-preview')).toContainText('31/12/2026')
     expect(errors).toEqual([])
   })
+
+  test('điều trị đến trước điều trị từ thì không lưu, báo rõ; sửa lại thì lưu được', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Hồ sơ', 'Bệnh án điện tử')
+    await page.locator('main tbody tr').first().getByRole('button', { name: /^Sửa bệnh án/ }).click()
+    const main = page.locator('main')
+    const setTime = async (name: string, value: string) => {
+      const box = main.getByRole('textbox', { name, exact: true })
+      await box.fill(value)
+      await box.press('Enter')
+      await expect(box).toHaveValue(value)
+    }
+    // Cùng ngày: từ 14:00, đến 09:00 ⇒ không lưu
+    await setTime('Giờ – điều trị từ ngày', '14:00')
+    await setTime('Giờ – điều trị đến ngày', '09:00')
+    await main.getByRole('button', { name: 'Lưu bệnh án' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Kiểm tra thời gian điều trị' })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã lưu bệnh án' })).toHaveCount(0)
+    // Sửa giờ đến sau giờ từ ⇒ lưu được
+    await setTime('Giờ – điều trị đến ngày', '15:30')
+    await main.getByRole('button', { name: 'Lưu bệnh án' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã lưu bệnh án' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
 })
 
 test.describe('Liên thông đơn thuốc quốc gia (mô phỏng)', () => {
@@ -615,6 +640,40 @@ test.describe('Liên thông đơn thuốc quốc gia (mô phỏng)', () => {
     const code = (await printed.locator('b').textContent()) ?? ''
     expect(code).toHaveLength(14)
     await expect(detail.getByText(`mã ${code}`)).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('Hệ thống', () => {
+  test('mục có nút Lưu: sửa dở rồi bấm sang mục khác thì hỏi lại; "Ở lại" giữ chữ, lưu xong thì không hỏi', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await openScreen(page, 'Quản lý', 'Hệ thống')
+    const menu = page.getByRole('navigation', { name: 'Danh mục hệ thống' })
+    await menu.getByRole('button', { name: 'Cài đặt chung' }).click()
+    const prefix = page.locator('main').getByRole('textbox', { name: /^Tiền tố mặc định/ })
+    await prefix.fill('ABC')
+
+    await menu.getByRole('button', { name: 'Nhân viên' }).click()
+    const ask = page.getByRole('alertdialog', { name: 'Bỏ thay đổi chưa lưu?' })
+    await ask.getByRole('button', { name: 'Ở lại' }).click()
+    await expect(ask).toHaveCount(0)
+    await expect(prefix).toHaveValue('ABC')
+
+    // Trả lại như cũ ⇒ hết thay đổi ⇒ sang mục khác không hỏi
+    await prefix.fill('YMD')
+    await menu.getByRole('button', { name: 'Nhân viên' }).click()
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+    await expect(page.locator('h1')).toHaveText('Nhân viên')
+
+    // Sửa rồi "Bỏ thay đổi" ⇒ sang mục mới, quay lại thấy giá trị cũ
+    await menu.getByRole('button', { name: 'Cài đặt chung' }).click()
+    await prefix.fill('XYZ')
+    await menu.getByRole('button', { name: 'Tiền công khám' }).click()
+    await ask.getByRole('button', { name: 'Bỏ thay đổi' }).click()
+    await expect(page.locator('h1')).toHaveText('Tiền công khám')
+    await menu.getByRole('button', { name: 'Cài đặt chung' }).click()
+    await expect(prefix).toHaveValue('YMD')
     expect(errors).toEqual([])
   })
 })

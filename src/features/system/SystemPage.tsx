@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useClinicActions, useClinicState } from '@/store/ClinicStore'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { cn } from '@/lib/cn'
-import { AccountSection, AppearanceSection, ClinicSection, EmrLogSection, FeeSection, GeneralSection, OrgSection, StaffSection } from './systemSections'
+import { AccountSection, AppearanceSection, ClinicSection, EmrLogSection, FeeSection, GeneralSection, OrgSection, StaffSection, SystemDirtyContext } from './systemSections'
 
 type Key = 'clinic' | 'account' | 'appearance' | 'einvoice' | 'general' | 'staff' | 'org' | 'fee' | 'emrlog'
 
@@ -34,10 +35,21 @@ export function SystemPage() {
   const { setUI } = useClinicActions()
   const isKey = (k: unknown): k is Key => GROUPS.some((g) => g.items.some((i) => i.key === k))
   const [key, setKey] = useState<Key>(() => (isKey(ui.systemSection) ? ui.systemSection : 'clinic'))
+  // Mục đang mở còn thay đổi chưa lưu ⇒ bấm sang mục khác thì hỏi lại
+  const dirty = useRef(false)
+  const reportDirty = useCallback((d: boolean) => {
+    dirty.current = d
+  }, [])
+  const [pending, setPending] = useState<Key | null>(null)
+  const go = (k: Key) => {
+    if (k === key) return
+    if (dirty.current) setPending(k)
+    else setKey(k)
+  }
   // Mở đúng mục khi được gọi từ nơi khác (vd. menu tài khoản › Hồ sơ cá nhân), kể cả khi đang ở màn này
   useEffect(() => {
     if (!ui.systemSection) return
-    if (isKey(ui.systemSection)) setKey(ui.systemSection)
+    if (isKey(ui.systemSection)) go(ui.systemSection)
     setUI({ systemSection: null })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ui.systemSection])
@@ -58,7 +70,7 @@ export function SystemPage() {
                 <button
                   key={it.key}
                   type="button"
-                  onClick={() => setKey(it.key)}
+                  onClick={() => go(it.key)}
                   className={cn(
                     'rounded-[10px] px-3 py-2 text-left transition-colors max-md:shrink-0 max-md:whitespace-nowrap md:w-full',
                     key === it.key ? 'bg-brand-soft font-semibold text-brand-ink' : 'font-medium text-ink-2 hover:bg-canvas hover:text-ink',
@@ -71,6 +83,7 @@ export function SystemPage() {
           ))}
         </nav>
         <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-[16px] border border-line bg-surface p-5">
+          <SystemDirtyContext.Provider value={reportDirty}>
           {key === 'clinic' && <ClinicSection />}
           {key === 'account' && <AccountSection />}
           {key === 'appearance' && <AppearanceSection />}
@@ -79,6 +92,7 @@ export function SystemPage() {
           {key === 'org' && <OrgSection />}
           {key === 'fee' && <FeeSection />}
           {key === 'emrlog' && <EmrLogSection />}
+          </SystemDirtyContext.Provider>
           {key === 'einvoice' && (
             <div className="flex h-full items-center justify-center">
               <EmptyState title="Cài đặt hoá đơn điện tử chưa có trong bản demo" description="Thông tin hoá đơn vẫn nhập được khi thu tiền (bật “Phát hành hoá đơn”)." />
@@ -86,6 +100,20 @@ export function SystemPage() {
           )}
         </div>
       </div>
+      <ConfirmDiscardModal
+        open={pending !== null}
+        title="Bỏ thay đổi chưa lưu?"
+        description="Mục này còn thay đổi chưa lưu. Sang mục khác thì các thay đổi này mất."
+        cancelLabel="Ở lại"
+        confirmLabel="Bỏ thay đổi"
+        danger
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          if (pending) setKey(pending)
+          dirty.current = false
+          setPending(null)
+        }}
+      />
     </div>
   )
 }
