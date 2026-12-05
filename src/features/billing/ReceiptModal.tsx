@@ -50,7 +50,9 @@ export function ReceiptModal({ visitId, paymentId, onClose }: { visitId: string;
   const issue = () => {
     if (!receipt.invoice) return setInvoiceOpen(true)
     updateReceiptInvoice(visit.id, receipt.id, { ...receipt.invoice, status: 'issued', issuedAt: new Date().toISOString() })
-    toast({ title: 'Đã phát hành hoá đơn điện tử (mô phỏng)', description: `Gửi tới ${receipt.invoice.email || formatPhone(receipt.invoice.phone)}`, tone: 'success' })
+    // Không có email lẫn số điện thoại (đã xoá ở hộp thông tin hoá đơn) thì không ghi "Gửi tới" trống
+    const to = receipt.invoice.email || formatPhone(receipt.invoice.phone)
+    toast({ title: 'Đã phát hành hoá đơn điện tử (mô phỏng)', description: to ? `Gửi tới ${to}` : undefined, tone: 'success' })
   }
 
   const groups = [

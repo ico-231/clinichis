@@ -390,3 +390,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - 5 tab báo cáo (Chẩn đoán ICD, Dịch vụ chưa thu, Báo cáo khám bệnh, Sổ khám bệnh, Lịch sử tải về) cho chọn "Từ ngày" sau "Đến ngày"
     ⇒ bảng trống mà không báo gì. Nay chặn như Lễ tân / Lịch hẹn.
   - Test: Vitest 271, E2E 44 (mới: tuổi trong Sổ khám bệnh).
+- [x] R10. `[CC]` (05/12) Góc rà: **thu tiền, hoàn tiền, hoá đơn** (giảm giá theo dòng / % / toàn phiếu, tiền thừa, phiếu thu, hoàn theo dòng có
+  chia giảm giá toàn phiếu). Số liệu đúng. Lỗi nhỏ đã sửa:
+  - Phát hành hoá đơn điện tử khi đã xoá cả email lẫn số điện thoại ở hộp thông tin hoá đơn: thông báo ghi "Gửi tới" trống. Nay bỏ dòng đó.
+  - Test: Vitest 271, E2E 44.
