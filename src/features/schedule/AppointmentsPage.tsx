@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions } from '@/store/ClinicStore'
 import { checkInDateBlock } from '@/store/storeLogic'
+import { phoneMatches } from '@/store/patientRules'
 import { useVisitRows, type VisitRow } from '@/store/selectors'
 import { PAYMENT_STATUS, PAYMENT_STATUS_ORDER, VISIT_STATUS, VISIT_STATUS_FILTER } from '@/store/catalog'
 import { DEFAULT_COLUMNS } from '@/store/seed'
@@ -56,7 +57,7 @@ export function AppointmentsPage() {
     const digits = q.replace(/\D/g, '')
     return ({ visit: v, patient: p }: VisitRow) => {
       if (payment !== 'all' && v.paymentStatus !== payment) return false
-      if (q && !normalizeText(`${p.fullName} ${p.code} ${v.code}`).includes(q) && !(digits.length >= 3 && p.phone.includes(digits))) return false
+      if (q && !normalizeText(`${p.fullName} ${p.code} ${v.code}`).includes(q) && !phoneMatches(p, digits)) return false
       return true
     }
   }, [query, payment])

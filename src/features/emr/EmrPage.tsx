@@ -16,6 +16,7 @@ import { EmrDetail, useEmrRows } from './EmrDetail'
 import { EmrPrintDoc } from './EmrPrintDoc'
 import { downloadEmrHtml, emrCodeOf, SIGN_LABEL } from './emrData'
 import type { SignStatus } from '@/store/types'
+import { phoneMatches } from '@/store/patientRules'
 
 /** Danh sách bệnh án điện tử (ảnh 089–090, 103–104) */
 export function EmrPage() {
@@ -51,7 +52,7 @@ export function EmrPage() {
         if (to && visit.date > to) return false
         if (state !== 'all' && (state === 'closed') !== emr.closed) return false
         if (sign !== 'all' && emr.signStatus !== sign) return false
-        if (q && !normalizeText(`${patient.fullName} ${emrCodeOf(visit)} ${visit.code}`).includes(q) && !(digits.length >= 3 && patient.phone.includes(digits))) return false
+        if (q && !normalizeText(`${patient.fullName} ${emrCodeOf(visit)} ${visit.code}`).includes(q) && !phoneMatches(patient, digits)) return false
         return true
       })
       .sort((a, b) => (sortAsc ? 1 : -1) * `${a.visit.date}${a.visit.time}`.localeCompare(`${b.visit.date}${b.visit.time}`))

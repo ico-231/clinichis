@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useClinicState, paidAmount, remainingAmount } from '@/store/ClinicStore'
 import { useVisitRows, type VisitRow } from '@/store/selectors'
+import { phoneMatches } from '@/store/patientRules'
 import { normalizeText } from '@/lib/format'
 import { RECEPTION_COLUMNS } from './columns'
 import type { ReceptionColumnKey, ReceptionFilters, ReceptionViewState, Visit, VisitStatus } from '@/store/types'
@@ -19,7 +20,7 @@ function matches(row: VisitRow, f: ReceptionFilters, ignoreStatus = false) {
   if (q) {
     const digits = q.replace(/\D/g, '')
     const haystack = normalizeText(`${p.fullName} ${p.code} ${v.code} ${p.guardianName ?? ''}`)
-    const phoneHit = digits.length >= 3 && p.phone.includes(digits)
+    const phoneHit = phoneMatches(p, digits)
     if (!haystack.includes(q) && !phoneHit) return false
   }
   return true

@@ -17,6 +17,7 @@ import { PatientFormDrawer } from './PatientFormDrawer'
 import { PatientProfile } from './PatientProfile'
 import type { Patient } from '@/store/types'
 import { patientDeleteBlock } from '@/store/billing'
+import { phoneMatches } from '@/store/patientRules'
 
 type SortKey = 'code' | 'name' | 'dob' | 'age' | 'address' | 'lastVisit' | 'created'
 
@@ -57,7 +58,7 @@ export function PatientsPage() {
       const inRange = (d?: string) => !!d && d >= from && d <= to
       // Có từ khoá thì tìm trên toàn bộ người bệnh (người lâu không đến khám vẫn phải tìm ra)
       if (!q && !inRange(created) && !inRange(lv)) return false
-      if (q && !normalizeText(`${p.fullName} ${p.code}`).includes(q) && !(digits.length >= 3 && p.phone.includes(digits))) return false
+      if (q && !normalizeText(`${p.fullName} ${p.code}`).includes(q) && !phoneMatches(p, digits)) return false
       return true
     })
     const val = (p: Patient): string | number => {

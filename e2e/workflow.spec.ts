@@ -184,6 +184,25 @@ test.describe('Lễ tân — lượt trùng', () => {
     expect(errors).toEqual([])
   })
 
+  test('tìm bệnh cũ bằng SĐT của bố / mẹ (khác số của bé): ra đúng bé, hiện số người thân đã khớp', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    await page.waitForFunction(() => !!JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}').visits)
+    const target = await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('clinic-his:state') ?? '{}')
+      const p = s.patients.find((x: { phone: string; relative?: { phone?: string } }) => x.relative?.phone && x.relative.phone !== x.phone)
+      return { fullName: p.fullName as string, relPhone: (p.relative.phone as string).replace(/\D/g, '') }
+    })
+    await page.locator('main').getByRole('button', { name: 'Thêm cũ' }).click()
+    const box = page.getByRole('dialog', { name: 'Tìm người bệnh cũ' })
+    await box.getByRole('textbox').fill(target.relPhone)
+    const hit = box.getByRole('button', { name: new RegExp(target.fullName, 'i') }).first()
+    await expect(hit).toBeVisible()
+    await expect(hit).toContainText('SĐT người thân')
+    await page.keyboard.press('Escape')
+    expect(errors).toEqual([])
+  })
+
   test('nhận bệnh cũ: chỉ ghi mục đã sửa, họ tên trong hồ sơ không bị đổi sang IN HOA', async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto('/')

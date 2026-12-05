@@ -16,6 +16,7 @@ import { useClinicActions } from '@/store/ClinicStore'
 import { CLINIC, GENDER_LABEL } from '@/store/catalog'
 import { PARACLINICAL_PROVIDERS } from '@/store/paraclinicalCatalog'
 import { isLinePaid } from '@/store/billing'
+import { phoneMatches } from '@/store/patientRules'
 import { ageLabel, formatDateTimeVN, formatDateVN } from '@/lib/date'
 import { formatNumber, formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -91,7 +92,7 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
       if (adv.payment !== 'all' && (adv.payment === 'paid' ? !g.paid : !g.charged || g.paid)) return false
       if (adv.orderedAt === 'external') return false // mọi chỉ định đều phát sinh tại phòng khám
       if (adv.performedAt !== 'all' && (adv.performedAt === 'internal') !== g.internal) return false
-      if (q && !normalizeText(`${g.code} ${g.visit.code} ${g.patient.fullName} ${g.patient.phone}`).includes(q)) return false
+      if (q && !normalizeText(`${g.code} ${g.visit.code} ${g.patient.fullName} ${g.patient.phone}`).includes(q) && !phoneMatches(g.patient, q.replace(/\D/g, ''))) return false
       return true
     })
   }, [groups, query, range, providerId, perform, result, adv])

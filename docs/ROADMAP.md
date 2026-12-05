@@ -508,3 +508,11 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
 - [x] R34. `[CC]` (05/12) Rà dữ liệu hành chính người bệnh: CCCD 12 số, mã thẻ BHYT 15 ký tự, SĐT 10 số, bé dưới 16 tuổi phải có người thân,
   tìm hồ sơ trùng (cùng tên + cùng ngày sinh / SĐT của bé hoặc người thân): không thấy lỗi.
   ⇒ R33, R34 hai vòng liên tiếp không thấy lỗi: kết thúc đợt rà nghiệp vụ.
+- [x] R35. `[CC]` (05/12) **Khảo sát phần mềm phòng khám nhỏ đang bán ở Việt Nam** (theo lời dặn: không chỉ nhìn quy định). Đọc trang giới
+  thiệu / mô tả công khai của Open24, POS365, Faceworks, Sapo, DHG eClinic, Web Phòng Khám và bài so sánh của Nanosoft (Nano Clinic, Medisoft,
+  TCSOFT, VietClinic). Chỉ lấy ý nghiệp vụ, không chép tên / giao diện / câu chữ. App đã có: số thứ tự, đơn mẫu, sao chép đơn cũ, in phiếu
+  chỉ định, ngày tái khám trên đơn, lọc doanh thu theo hình thức, dịch vụ chưa thu, hoá đơn điện tử (mô phỏng).
+  - Các phần mềm đều cho tra hồ sơ cũ bằng SĐT. App chỉ so SĐT của bé; ở phòng khám nhi bố mẹ thường đọc số của mình ⇒ không ra hồ sơ cũ,
+    dễ tạo hồ sơ trùng. Nay mọi ô tìm người bệnh (Thêm bệnh cũ, form Tiếp nhận, Lễ tân, Khám bệnh, CLS, Lịch hẹn, Người bệnh, Bệnh án) so cả
+    SĐT người thân; gợi ý ghi "SĐT người thân …" khi khớp bằng số đó.
+  - Test: Vitest 283, E2E 59 (mới: tìm bệnh cũ bằng SĐT của bố / mẹ).

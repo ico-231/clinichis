@@ -7,6 +7,7 @@ import { formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import type { Patient } from '@/store/types'
 import { formatOldAddress } from '@/store/addressCatalog'
+import { phoneMatches, relativePhoneHit } from '@/store/patientRules'
 
 interface ExistingPatientSpotlightModalProps {
   open: boolean
@@ -53,7 +54,7 @@ function SpotlightBody({
       let rank = -1
       if (q && name.split(/\s+/).some((w) => w.startsWith(q))) rank = 0
       else if (q && name.includes(q)) rank = 1
-      else if ((q && normalizeText(p.code).includes(q)) || (digits.length >= 1 && p.phone.includes(digits))) rank = 2
+      else if ((q && normalizeText(p.code).includes(q)) || phoneMatches(p, digits, 1)) rank = 2
       else if (digits.length >= 2 && p.dob.slice(0, 4).includes(digits)) rank = 3
       else if (q && place.includes(q)) rank = 4
       if (rank >= 0) ranked.push({ p, rank })
@@ -134,6 +135,7 @@ function SpotlightBody({
                       <p className="mt-0.5 text-[12.5px] text-ink-3 tabular-nums">
                         {formatPhone(p.phone)}
                         {birthYear ? ` - ${birthYear}` : ''}
+                        {relativePhoneHit(p, query.replace(/\D/g, '')) && ` · SĐT người thân ${formatPhone(relativePhoneHit(p, query.replace(/\D/g, '')))}`}
                       </p>
                       {addr && (
                         <p className="mt-0.5 truncate text-[11.5px] text-ink-4" title={addr}>

@@ -167,6 +167,7 @@ Transcript phiên trước nằm trên máy này:
   tiền bằng chữ. Phiếu chỉ định không in dịch vụ đã huỷ / NB không đến; chưa có chẩn đoán thì in lý do khám. Báo cáo Doanh thu ghi hình thức hoàn.
   Bệnh án: "Sở Y tế" theo tỉnh / thành ở Thông tin phòng khám; **chỉ đóng / ký số sau khi Hoàn thành khám**. Không thêm: phiếu chi riêng cho
   hoàn tiền, bắt thu tiền CLS trước khi làm, hẹn tái khám tự thành lịch hẹn (đều là tính năng / chính sách mới — hỏi người dùng nếu cần).
+  R35 khảo sát phần mềm phòng khám nhỏ trên thị trường (ROADMAP R35): ô tìm người bệnh khớp cả **SĐT người thân** (`phoneMatches`).
 - **24–25/11 `[CC]`:** Giai đoạn O (`O1–O6f`) — backend Supabase + Vercel, API `/api/*`, `/api/health`, cron reset demo hằng đêm & giữ Supabase hoạt động, CI GitHub Actions, dữ liệu mẫu 60 ngày tới (chi tiết ở `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`).
 - **25/11 `[AG]`:** Thiết kế & áp dụng giao diện **6C** toàn ứng dụng qua 6 batch cho đủ **14/14 màn** (`TopNav`, `DashboardPage` bento, `ReceptionBoard` 4 cột + `ReceptionPage`, `ExamWorkspace`/`ExamListPage`, `Kê đơn`, `Appointments`/`Schedule`, `EMR`/`Patients` gỡ `PanelLeft` thừa, toàn bộ 4 màn `Cận lâm sàng` + modal kết quả, `Reports`/`System`/`ClinicInfo`). Kiểm định sau lần sửa cuối: `tsc` 0 lỗi, `126/126` vitest pass, `vite build` pass (`3.34s`), Playwright `1440×900` quét 14/14 màn trên `http://localhost:8444` đạt `0` lỗi JS & `overflowX=0px`.
 
@@ -177,7 +178,7 @@ Transcript phiên trước nằm trên máy này:
   chưa có lịch sử 60 ngày; muốn nạp lại thì đặt `ALLOW_SEED=yes` rồi gọi `/api/admin/seed` (xem `docs/DEPLOY.md`).
 - Form tiếp nhận không có ô chọn bác sĩ/phòng (đúng ảnh 011–012, mô hình phòng khám một bác sĩ chính):
   lượt mới luôn gán bác sĩ đầu danh mục. Nếu muốn nhiều bác sĩ thì cần ảnh / hỏi người dùng.
-- Test: 281 Vitest + 58 test Playwright (`pnpm e2e`, cổng 4174), chạy cả trong CI. Luồng mới thì thêm test vào `e2e/`.
+- Test: 283 Vitest + 59 test Playwright (`pnpm e2e`, cổng 4174), chạy cả trong CI. Luồng mới thì thêm test vào `e2e/`.
 - Danh sách việc đang chờ người dùng quyết: `HANDOFF.md` ở thư mục gốc `portfolio 1/`, mục 9.
 - Nếu người dùng gửi thêm ảnh cho các trang chờ: phân loại vào `docs/reference/screenshots/<NN-module>/`,
   cập nhật INDEX, thêm giai đoạn mới vào ROADMAP rồi làm.

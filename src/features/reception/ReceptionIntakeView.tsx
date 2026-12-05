@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ConfirmDiscardModal } from '@/components/ui/ConfirmDiscardModal'
-import { findDuplicatePatients, patientRuleErrors } from '@/store/patientRules'
+import { findDuplicatePatients, patientRuleErrors, phoneMatches, relativePhoneHit } from '@/store/patientRules'
 import { leaveAt } from '@/store/scheduleRules'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
@@ -314,7 +314,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
     return patients
       .filter((p) => {
         const hay = normalizeText(`${p.fullName} ${p.phone}`)
-        return hay.includes(q) || (digits.length >= 3 && p.phone.includes(digits))
+        return hay.includes(q) || phoneMatches(p, digits)
       })
       .slice(0, 6)
   }, [pForm.fullName, pForm.existingPatientId, patients])
@@ -620,6 +620,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                       <span className="font-semibold text-ink uppercase">{p.fullName}</span>
                       <span className="text-ink-4 tabular-nums">
                         {formatPhone(p.phone)} · {formatDateVN(p.dob)}
+                        {relativePhoneHit(p, pForm.fullName.replace(/\D/g, '')) && ` · SĐT người thân ${formatPhone(relativePhoneHit(p, pForm.fullName.replace(/\D/g, '')))}`}
                       </span>
                     </button>
                   ))}

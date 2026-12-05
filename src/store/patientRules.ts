@@ -17,6 +17,21 @@ export function findDuplicatePatients(patients: Patient[], input: { fullName: st
 }
 
 /**
+ * Ô tìm kiếm người bệnh: các chữ số gõ vào (≥ `minDigits`) khớp SĐT của bé HOẶC của người thân. Ở phòng khám nhi, bố mẹ thường đọc số
+ * của mình (bé nhỏ chưa có số riêng) nên chỉ so SĐT của bé sẽ không tìm ra hồ sơ cũ.
+ */
+export function phoneMatches(p: Pick<Patient, 'phone' | 'relative'>, digits: string, minDigits = 3) {
+  return digits.length >= minDigits && [p.phone, p.relative?.phone].some((x) => !!x && x.replace(/\D/g, '').includes(digits))
+}
+
+/** SĐT người thân đã khớp ô tìm (SĐT của bé không khớp) — danh sách gợi ý hiện số này để lễ tân thấy vì sao bé hiện ra; không ⇒ '' */
+export function relativePhoneHit(p: Pick<Patient, 'phone' | 'relative'>, digits: string, minDigits = 3) {
+  if (digits.length < minDigits || p.phone.replace(/\D/g, '').includes(digits)) return ''
+  const rel = p.relative?.phone?.replace(/\D/g, '') ?? ''
+  return rel.includes(digits) ? rel : ''
+}
+
+/**
  * Luật kiểm tra hồ sơ dùng chung cho ngăn Người bệnh và form Tiếp nhận (Q-1: hai nơi phải kiểm như nhau, nếu không hồ sơ tạo ở quầy
  * sau này sửa ở ngăn Người bệnh không lưu được). `relative` = null khi không khai người thân.
  * Bé dưới 16 tuổi bắt buộc có người thân (đơn thuốc bé dưới 72 tháng còn phải ghi họ tên bố / mẹ — TT 26/2025).

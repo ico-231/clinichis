@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findDuplicatePatients, patientRuleErrors } from './patientRules'
+import { findDuplicatePatients, patientRuleErrors, phoneMatches, relativePhoneHit } from './patientRules'
 import type { Patient } from './types'
 
 const p = (id: string, fullName: string, dob: string, phone: string) => ({ id, fullName, dob, phone }) as Patient
@@ -41,5 +41,23 @@ describe('patientRuleErrors — luật chung form Tiếp nhận và ngăn Ngư�
       relPhone: 'Số điện thoại gồm 10 chữ số',
     })
     expect(patientRuleErrors({ dob: '2015-06-01', relative: { name: 'Lê Thị Mai', phone: '090 123 4567' } }, T)).toEqual({})
+  })
+})
+
+describe('Tìm người bệnh theo số điện thoại', () => {
+  const kid = { phone: '0901111111', relative: { phone: '0907 654 321' } } as Patient
+  it('khớp SĐT của bé hoặc của người thân (bố mẹ đọc số của mình)', () => {
+    expect(phoneMatches(kid, '0901111')).toBe(true)
+    expect(phoneMatches(kid, '0907654')).toBe(true)
+    expect(phoneMatches(kid, '654321')).toBe(true)
+    expect(phoneMatches(kid, '0912')).toBe(false)
+    // dưới số chữ số tối thiểu thì không lọc theo SĐT
+    expect(phoneMatches(kid, '09')).toBe(false)
+    expect(phoneMatches(kid, '7', 1)).toBe(true)
+  })
+  it('chỉ báo SĐT người thân khi chính số đó khớp (số của bé không khớp)', () => {
+    expect(relativePhoneHit(kid, '0907654')).toBe('0907654321')
+    expect(relativePhoneHit(kid, '0901111')).toBe('')
+    expect(relativePhoneHit({ phone: '0901111111' } as Patient, '0907654')).toBe('')
   })
 })

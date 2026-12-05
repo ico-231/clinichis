@@ -7,6 +7,7 @@ import { Select } from '@/components/ui/Select'
 import { Pagination } from '@/components/ui/Pagination'
 import { useToast } from '@/components/ui/Toast'
 import { useClinicActions } from '@/store/ClinicStore'
+import { phoneMatches } from '@/store/patientRules'
 import { useVisitRows, type VisitRow } from '@/store/selectors'
 import { PAYMENT_STATUS, PAYMENT_STATUS_ORDER, VISIT_STATUS } from '@/store/catalog'
 import { normalizeText } from '@/lib/format'
@@ -56,7 +57,7 @@ export function ExamListPage() {
       if (payment !== 'all' && v.paymentStatus !== payment) return false
       if (q) {
         const hay = normalizeText(`${p.fullName} ${p.code} ${v.code}`)
-        if (!hay.includes(q) && !(digits.length >= 3 && p.phone.includes(digits))) return false
+        if (!hay.includes(q) && !phoneMatches(p, digits)) return false
       }
       return true
     })

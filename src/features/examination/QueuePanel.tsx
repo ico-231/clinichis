@@ -3,6 +3,7 @@ import { ArrowLeft, Copy, Plus, RefreshCw, Search } from 'lucide-react'
 import { Tabs } from '@/components/ui/Tabs'
 import { useVisitRows, usePatientVisits } from '@/store/selectors'
 import { formatDiagnosis } from '@/store/icd10'
+import { phoneMatches } from '@/store/patientRules'
 import { ageLabel, formatDateVN } from '@/lib/date'
 import { formatPhone, normalizeText } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -49,7 +50,7 @@ export function QueuePanel({ visit, onSelect, onBack, onOpenDetail, onCopyPrescr
     const digits = q.replace(/\D/g, '')
     return dayRows
       .filter((r) => r.visit.status !== 'registered' && r.visit.status !== 'cancelled' && tabOf(r.visit.status) === tab)
-      .filter((r) => !q || normalizeText(r.patient.fullName).includes(q) || (digits.length >= 3 && r.patient.phone.includes(digits)))
+      .filter((r) => !q || normalizeText(r.patient.fullName).includes(q) || phoneMatches(r.patient, digits))
       .sort((a, b) => a.visit.queueNumber - b.visit.queueNumber)
   }, [dayRows, tab, query])
 
