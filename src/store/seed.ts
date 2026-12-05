@@ -21,6 +21,7 @@ import {
   settleFutureBookings,
   SEED_RESULT_TEMPLATES,
   seedEmrLogs,
+  seedClinicProfile,
   seedReportDownloads,
 } from './seedRich.js'
 import { defaultSystem } from './systemDefaults.js'
@@ -589,6 +590,8 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
       let serviceId = pick(rand, ['s1', 's1', 's1', 's2', 's3', 's4', 's4', 's5', 's7'])
       if (age < 1.5 && rand() < 0.4) serviceId = 's7'
       if (time >= '17:00') serviceId = 's6'
+      // Bé lần đầu đến phòng khám không dùng công khám "Tái khám" ⇒ khám nhi tổng quát (cùng nhóm bác sĩ nên chuỗi số ngẫu nhiên giữ nguyên)
+      if (serviceId === 's3' && !history && !seenPatients.has(patient.id)) serviceId = 's1'
       const service = SERVICES.find((s) => s.id === serviceId)!
       const doctors = doctorsForService(serviceId)
       const doctor = doctors.length > 1 ? pick(rand, doctors) : doctors[0]
@@ -730,6 +733,7 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
     emrLogs: seedEmrLogs(allVisits, today),
     reportDownloads: seedReportDownloads(today),
     resultTemplates: SEED_RESULT_TEMPLATES,
+    clinicProfile: seedClinicProfile(),
     paraclinicalCombos: [...INITIAL_COMBOS, ...EXTRA_COMBOS],
     prescriptionTemplates: INITIAL_PRESCRIPTION_TEMPLATES,
     defaultProviderId: 'lab_internal',

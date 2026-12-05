@@ -9,6 +9,7 @@ import { PARACLINICAL_PROVIDERS, PARACLINICAL_SERVICES } from './paraclinicalCat
 import { nationalRxCode, rxSignature } from './rxLink.js'
 import { addDays, ageInMonths } from '../lib/date.js'
 import type {
+  ClinicProfile,
   EmrAccessLog,
   EmrRecord,
   Gender,
@@ -369,6 +370,10 @@ function imagingResult(svcId: string, code: string, r: () => number): Imaging {
 /** Dịch vụ lab nội bộ ↔ cùng dịch vụ ở lab vệ tinh (gửi mẫu ra ngoài khi máy bảo trì / xét nghiệm ít làm) */
 const OUTSOURCE: Record<string, string> = { cls_i1: 'cls_m10', cls_i2: 'cls_m11', cls_i3: 'cls_m16', cls_i4: 'cls_m12', cls_i8: 'cls_m13', cls_i12: 'cls_m17', cls_i16: 'cls_m14', cls_i17: 'cls_m15' }
 
+const RECENT_IMAGING: Record<string, string> = {
+  'J20.9': 'cls_i6', 'J18.9': 'cls_i6', 'J45.9': 'cls_i6', 'J21.9': 'cls_i19', 'A09': 'cls_i5', 'A08.4': 'cls_i5', 'R50.9': 'cls_i5', 'B34.9': 'cls_i5',
+}
+
 /** Chẩn đoán dự kiến theo lý do khám (lượt chưa có chẩn đoán: đang khám / chờ khám lại) */
 function guessCode(reason: string, ageMonths: number): string {
   const rules: [RegExp, string][] = [
@@ -576,8 +581,13 @@ export function clsOrdersFor(v: Visit, patient: Patient | undefined, opts: RichO
   let ids: string[]
   if (v.status === 'done') {
     // Mấy ngày gần đây dày hơn để màn CLS (mặc định "Hôm nay") luôn có việc
-    if (r() > (v.date >= addDays(opts.today, -2) ? 0.85 : 0.62)) return null
+    if (r() > (v.date === opts.today ? 1 : v.date >= addDays(opts.today, -2) ? 0.85 : 0.62)) return null
     ids = clsFor(code, ageMonths, v.reason, r)
+    // Mấy ngày gần đây: bệnh hô hấp / tiêu hoá / sốt kéo dài thường kèm X-quang hoặc siêu âm (màn CĐHA "Hôm nay" có việc)
+    if (v.date >= addDays(opts.today, -2) && ids.length && !ids.some((id) => opts.clsCatalog.find((s) => s.id === id)?.category === 'imaging')) {
+      const extra = RECENT_IMAGING[code]
+      if (extra) ids = [...ids, extra]
+    }
   } else if (v.status === 'in_progress' && today) {
     ids = clsFor(code || guessCode(v.reason, ageMonths), ageMonths, v.reason, r)
     if (!ids.length) ids = ['cls_i1', 'cls_i2']
@@ -1006,4 +1016,43 @@ export function settleFutureBookings(visits: Visit[], today: string): Visit[] {
     }
     return { ...v, createdAt, payments: v.payments.map((p) => ({ ...p, at: after(p.kind === 'refund' ? 3_600_000 : 120_000) })) }
   })
+}
+
+/** Thông tin phòng khám (Hệ thống › Thông tin phòng khám; Tổng quan › Kích hoạt đủ 3/3). Địa chỉ, số máy minh hoạ như `CLINIC`. */
+export function seedClinicProfile(): ClinicProfile {
+  const d = DOCTORS[0]
+  return {
+    clinicName: 'Phòng khám Nhi Khoa',
+    phone: '0123456789',
+    email: 'lienhe@pknhi.example.com',
+    logo: '/demo/logo-phong-kham.svg',
+    doctorName: d.name,
+    practiceSince: '2008',
+    specialty: 'Nhi khoa',
+    examSpecialty: d.specialty,
+    workplace: 'Phòng khám Nhi Khoa',
+    position: 'Giám đốc chuyên môn',
+    degree: d.title,
+    province: 'TP. Hồ Chí Minh',
+    ward: '',
+    address: '18 Đường số 3, Khu phố 5',
+    qualifications: ['Bác sĩ chuyên khoa II Nhi khoa', 'Chứng chỉ hành nghề khám bệnh, chữa bệnh chuyên khoa Nhi'],
+    prices: [
+      { name: 'Khám nhi tổng quát', price: 150_000 },
+      { name: 'Khám chuyên gia', price: 300_000 },
+      { name: 'Tái khám', price: 100_000 },
+      { name: 'Khám ngoài giờ', price: 250_000 },
+    ],
+    workingHours: [
+      { days: 'Thứ 2 - Thứ 6', hours: '07:30 - 11:30, 13:30 - 17:00' },
+      { days: 'Thứ 7', hours: '07:30 - 11:30' },
+      { days: 'Tối thứ 3, thứ 5', hours: '19:00 - 20:30 (tư vấn trực tuyến)' },
+    ],
+    training: [],
+    introduction: 'Phòng khám chuyên khoa Nhi: khám bệnh thường gặp ở trẻ, hô hấp, tiêu hoá, dinh dưỡng, tư vấn tiêm chủng; có xét nghiệm, siêu âm, X-quang tại chỗ.',
+    experience: 'Hơn 15 năm khám và điều trị bệnh nhi.',
+    awards: '',
+    images: [],
+    status: 'draft',
+  }
 }

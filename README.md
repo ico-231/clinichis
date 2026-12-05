@@ -22,7 +22,8 @@ theo Thông tư 26/2025/TT-BYT (xem [Nghiệp vụ](#nghiệp-vụ)).
 
 - Ứng dụng web (bản 1.0): 13 mục trên menu, khoảng 24 màn. Chạy hoàn toàn trên trình duyệt; **mỗi tab một bộ dữ liệu demo**
   (`sessionStorage`: tải lại trang vẫn giữ thao tác, mở tab mới là dữ liệu mẫu mới, người xem này không đụng được dữ liệu người xem khác).
-  Mỗi tab mới tự tạo dữ liệu mẫu theo đúng ngày hôm đó (67 ngày trước tới 2 ngày sau, ~220 hồ sơ, chẩn đoán và đơn theo lý do khám, tuổi).
+  Mỗi tab mới tự tạo dữ liệu mẫu theo đúng ngày hôm đó (67 ngày trước tới 2 tuần sau, ~220 hồ sơ, chẩn đoán và đơn theo lý do khám, tuổi;
+  lượt đang khám đã điền sẵn, xét nghiệm / X-quang / siêu âm có kết quả hợp bệnh kèm ảnh minh hoạ, hoá đơn, bệnh án, nhân viên, combo…).
   Có chế độ **dữ liệu dùng chung**: nhập mã truy cập ở menu tài khoản thì app đọc / ghi dữ liệu trên Supabase qua API.
 - Đăng nhập bản demo bằng cách chọn vai trò (Quản trị viên, Lễ tân, Bác sĩ, Thu ngân, Kỹ thuật viên CLS), không mật khẩu;
   mỗi vai trò thấy các màn của mình. Chỉ giới hạn màn hình, không phải bảo mật.
@@ -93,12 +94,12 @@ Muốn đặt lại dữ liệu mẫu của app thì mở tab mới (hoặc menu
 | **Tổng quan** | Thẻ doanh thu, biểu đồ lượt khám theo ngày, tỉ lệ người bệnh mới/cũ, thông báo, checklist kích hoạt |
 | **Lễ tân** | Danh sách lượt khám theo ngày; lọc theo trạng thái, thanh toán và lọc nâng cao; tiếp nhận bệnh cũ (tìm nhanh) và bệnh mới, tự giao bác sĩ và phòng; chỉ định CLS; thu tiền; in phiếu tiếp nhận; đổi trạng thái ngay trên dòng |
 | **Khám bệnh** | Hàng chờ và lịch sử bệnh; sinh hiệu, BMI; hỏi bệnh; chỉ định CLS và xem kết quả; chẩn đoán ICD-10; kê đơn (đơn mẫu có hộp quản lý đổi tên/xoá, tự tính số lượng); hẹn tái khám; ghi chú; thu tiền; in đơn thuốc, phiếu chỉ định |
-| **Cận lâm sàng** | Chẩn đoán hình ảnh (soạn mô tả và kết luận, chụp webcam, tải ảnh, mẫu kết quả); Xét nghiệm (tải tệp PDF hoặc ảnh); báo cáo doanh thu CLS; thiết lập danh mục dịch vụ và mẫu kết quả |
+| **Cận lâm sàng** | Chẩn đoán hình ảnh (soạn mô tả và kết luận, chụp webcam, tải ảnh, mẫu kết quả); Xét nghiệm (tải tệp PDF hoặc ảnh); báo cáo doanh thu CLS (nội bộ, nhận từ ngoài, gửi ra ngoài); thiết lập danh mục dịch vụ, phân loại, combo và mẫu kết quả |
 | **Người bệnh** | Danh sách; thêm, sửa, xoá; hồ sơ kèm lịch sử khám và ghi chú; ngăn chi tiết lượt khám 4 tab (thông tin lượt, toa thuốc có nút liên thông, cận lâm sàng, phiếu thu) |
 | **Bệnh án điện tử** | Danh sách; bệnh án, phiếu điều trị, tổng kết; ký; bản in bệnh án ngoại trú; nhật ký truy cập |
 | **Lịch hẹn, Lịch làm việc** | Lịch cố định, nghỉ và linh hoạt, xem theo tuần hoặc tháng |
-| **Báo cáo** | Tổng quan, doanh thu bán hàng, chẩn đoán ICD, dịch vụ chưa thu, hoá đơn, khám bệnh, sổ khám bệnh, lịch sử tải về; xuất CSV |
-| **Hệ thống** | Thông tin phòng khám, tài khoản, giao diện sáng/tối/theo hệ thống, cài đặt chung (tiền tố mã, lab mặc định, mã liên thông đơn thuốc), cơ cấu tổ chức, tiền công khám, nhân viên, nhật ký bệnh án |
+| **Báo cáo** | Tổng quan, doanh thu bán hàng, chẩn đoán ICD, dịch vụ chưa thu, đối soát thanh toán, hoá đơn, khám mới, khám bệnh, sổ khám bệnh, lịch sử tải về; xuất CSV |
+| **Hệ thống** | Thông tin phòng khám, tài khoản, giao diện sáng/tối/theo hệ thống, hoá đơn điện tử (mô phỏng), cài đặt chung (tiền tố mã, lab mặc định, mã liên thông đơn thuốc), cơ cấu tổ chức, tiền công khám, nhân viên, nhật ký bệnh án |
 
 Mọi thao tác đều làm bằng nút, không cần nhớ phím tắt.
 
@@ -159,8 +160,8 @@ báo cáo trong app thì tính thật.
 
 ## Phạm vi
 
-- Có ảnh tham chiếu thì làm, không có thì không. Một số mục còn là trang chờ: Đối soát thanh toán, Báo cáo khám mới,
-  cài đặt Hoá đơn điện tử, tab Phân loại và Combo trong thiết lập CLS.
+- Có ảnh tham chiếu thì làm theo ảnh. Năm mục không có ảnh (Đối soát thanh toán, Báo cáo khám mới, Hoá đơn điện tử,
+  Phân loại và Combo CLS) được dựng thêm ngày 05/12/2026 theo kiểu các màn cùng nhóm; không còn trang chờ.
 - Loại trừ theo yêu cầu: Nhà thuốc, Tin tức, Học CME, Tư vấn trực tuyến, hồ sơ bác sĩ công khai, Phát triển thương hiệu.
 - Ảnh tham chiếu (`docs/reference/screenshots/`) không được commit vì là ảnh của bên thứ ba. Ảnh trong README do dự án tự chụp.
 
