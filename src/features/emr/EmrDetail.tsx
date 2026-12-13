@@ -24,7 +24,7 @@ import type { EmrRecord, Patient, Visit } from '@/store/types'
 type Tab = 'record' | 'treatment' | 'summary'
 type Preview = { kind: 'emr' } | { kind: 'rx' } | { kind: 'cls'; orderId: string }
 
-const box = 'w-full rounded-[10px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
+const box = 'w-full rounded-md border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
 
 /** Chi tiết bệnh án điện tử (ảnh 091–097) */
 export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: Patient; onBack: () => void }) {
@@ -118,7 +118,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
           <button
             type="button"
             onClick={leave}
-            className="rounded-[10px] p-1.5 text-ink-2 transition-colors hover:bg-subtle hover:text-ink"
+            className="rounded-md p-1.5 text-ink-2 transition-colors hover:bg-subtle hover:text-ink"
             aria-label="Quay lại danh sách bệnh án"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -143,7 +143,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
       </header>
 
       <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 py-3 max-md:flex-col max-md:overflow-y-auto">
-        <div className="flex w-[min(540px,48%)] shrink-0 flex-col overflow-hidden rounded-[16px] border border-line bg-surface max-md:h-[85dvh] max-md:w-full">
+        <div className="flex w-[min(540px,48%)] shrink-0 flex-col overflow-hidden rounded-lg border border-line bg-surface max-md:h-[85dvh] max-md:w-full">
           <dl className="grid grid-cols-3 gap-x-3 gap-y-2 border-b border-line bg-canvas/60 px-4 py-3 text-[12.5px] max-sm:grid-cols-2">
             <Info label="Họ và tên" value={<b className="uppercase">{patient.fullName}</b>} />
             <Info label="Giới tính" value={GENDER_LABEL[patient.gender]} />
@@ -156,7 +156,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                 <span
                   className={cn(
                     'inline-flex rounded-full px-2 py-0.5 text-[11.5px] font-semibold',
-                    emr.signStatus === 'signed' ? 'bg-brand-soft text-brand-ink' : emr.signStatus === 'pending' ? 'bg-accent-soft text-accent-strong' : 'bg-subtle text-ink-3',
+                    emr.signStatus === 'signed' ? 'bg-ok-soft text-ok-ink' : emr.signStatus === 'pending' ? 'bg-accent-soft text-accent-strong' : 'bg-subtle text-ink-3',
                   )}
                 >
                   {SIGN_LABEL[emr.signStatus]}
@@ -179,7 +179,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
           </div>
 
           {readOnly && (
-            <div className="mx-4 mt-2.5 flex items-center gap-2 rounded-[12px] border border-accent-line bg-accent-tint px-3 py-2 text-[12.5px] text-accent-strong" role="status">
+            <div className="mx-4 mt-2.5 flex items-center gap-2 rounded-md border border-accent-line bg-accent-tint px-3 py-2 text-[12.5px] text-accent-strong" role="status">
               <span className="flex-1">
                 {lockedSigned ? 'Bệnh án đã ký số – không thể chỉnh sửa.' : 'Bệnh án đã đóng – chỉ xem.'}
               </span>
@@ -280,7 +280,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                       type="button"
                       onClick={() => setPreview({ kind: 'rx' })}
                       className={cn(
-                        'flex w-full items-center gap-2 rounded-[10px] border px-3 py-2 text-left transition-colors',
+                        'flex w-full items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors',
                         preview?.kind === 'rx' ? 'border-brand bg-brand-tint text-brand-ink' : 'border-line hover:bg-canvas',
                       )}
                     >
@@ -303,7 +303,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                         type="button"
                         onClick={() => setPreview({ kind: 'cls', orderId: o.id })}
                         className={cn(
-                          'mb-1.5 flex w-full items-center gap-2 rounded-[10px] border px-3 py-2 text-left transition-colors last:mb-0',
+                          'mb-1.5 flex w-full items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors last:mb-0',
                           preview?.kind === 'cls' && preview.orderId === o.id ? 'border-brand bg-brand-tint text-brand-ink' : 'border-line hover:bg-canvas',
                         )}
                       >
@@ -364,7 +364,7 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
                   />
                 </div>
                 {!examDone && <p className="text-xs text-ink-4">Lượt khám chưa hoàn thành: đóng / ký số bệnh án sau khi bác sĩ bấm Hoàn thành khám.</p>}
-                {emr.signStatus === 'pending' && <p className="rounded-[10px] border border-accent-line bg-accent-tint px-3 py-1.5 text-xs text-accent-strong">Bệnh án sẽ được ký số (mô phỏng) khi bấm “Lưu bệnh án”.</p>}
+                {emr.signStatus === 'pending' && <p className="rounded-md border border-accent-line bg-accent-tint px-3 py-1.5 text-xs text-accent-strong">Bệnh án sẽ được ký số (mô phỏng) khi bấm “Lưu bệnh án”.</p>}
               </>
             )}
           </fieldset>
@@ -382,14 +382,14 @@ export function EmrDetail({ visit, patient, onBack }: { visit: Visit; patient: P
           </div>
         </div>
 
-        <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-[16px] border border-line bg-subtle p-5 max-md:min-h-[70dvh] max-md:flex-none max-md:p-3">
+        <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-lg border border-line bg-subtle p-5 max-md:min-h-[70dvh] max-md:flex-none max-md:p-3">
           {!preview ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
               <p className="text-[14px] font-semibold text-ink">Chưa có bản xem trước</p>
               <p className="text-xs text-ink-3">Bản xem trước sẽ xuất hiện ngay sau khi lưu bệnh án.</p>
             </div>
           ) : (
-            <div id="emr-preview" className="paper mx-auto max-w-[720px] rounded-[8px] bg-surface px-10 py-8 font-doc text-black shadow-sm">
+            <div id="emr-preview" className="paper mx-auto max-w-[720px] rounded-lg bg-surface px-10 py-8 font-doc text-black shadow-sm">
               {preview.kind === 'emr' && <EmrPrintDoc visit={visit} patient={patient} emr={emr} />}
               {preview.kind === 'rx' && <PrescriptionDoc visit={visit} patient={patient} draft={rx} />}
               {preview.kind === 'cls' && <ResultReportDoc visit={visit} patient={patient} order={results.find((o) => o.id === preview.orderId)!} />}
@@ -479,7 +479,7 @@ function VitalsLine({ visit }: { visit: Visit }) {
       {items.map(([k, val, unit]) => (
         <div key={k}>
           <span className="block text-[12px] text-ink-3">{k}</span>
-          <span className="block rounded-[10px] border border-line bg-canvas px-2 py-1.5 text-[12.5px] font-medium text-ink tabular-nums">{val || <span className="font-normal text-ink-4">{unit}</span>}</span>
+          <span className="block rounded-md border border-line bg-canvas px-2 py-1.5 text-[12.5px] font-medium text-ink tabular-nums">{val || <span className="font-normal text-ink-4">{unit}</span>}</span>
         </div>
       ))}
     </div>
@@ -489,7 +489,7 @@ function VitalsLine({ visit }: { visit: Visit }) {
 function Collapsible({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(true)
   return (
-    <div className="rounded-[12px] border border-line bg-surface">
+    <div className="rounded-md border border-line bg-surface">
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between px-3 py-2.5 text-[13px] font-semibold text-ink">
         {title}
         <ChevronDown className={cn('h-4 w-4 text-ink-3 transition-transform', !open && '-rotate-90')} />

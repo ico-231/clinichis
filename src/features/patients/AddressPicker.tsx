@@ -38,7 +38,7 @@ export function AddressModeToggle({ value, onChange, className }: { value: Addre
     { v: 'old', text: 'Địa chỉ cũ (trước 01/7/2025)' },
   ]
   return (
-    <div role="radiogroup" aria-label="Nhập địa chỉ theo" className={cn('inline-flex rounded-[9px] border border-line bg-subtle p-0.5', className)}>
+    <div role="radiogroup" aria-label="Nhập địa chỉ theo" className={cn('inline-flex rounded-md border border-line bg-subtle p-0.5', className)}>
       {items.map((it) => (
         <button
           key={it.v}
@@ -48,7 +48,7 @@ export function AddressModeToggle({ value, onChange, className }: { value: Addre
           // Chuyển sang địa chỉ mới: giữ tỉnh / phường mới đã đổi được, bỏ địa chỉ cũ
           onClick={() => onChange(it.v === 'new' ? { ...value, mode: 'new' } : applyOld({ ...value, mode: 'old' }))}
           className={cn(
-            'rounded-[7px] px-2.5 py-1 text-[12px] font-semibold transition',
+            'rounded-sm px-2.5 py-1 text-[12px] font-semibold transition',
             value.mode === it.v ? 'bg-surface text-brand-ink shadow-sm ring-1 ring-line' : 'text-ink-3 hover:text-ink',
           )}
         >

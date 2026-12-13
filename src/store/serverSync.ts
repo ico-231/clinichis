@@ -1,3 +1,5 @@
+import { todayISO } from '@/lib/date'
+import { daysBetweenISO, shiftDemoDates } from './demoShift'
 import type { ClinicState, Patient, Visit } from './types'
 
 /**
@@ -28,7 +30,20 @@ const SETTINGS = {
   system: 'system',
   schedules: 'schedules',
   default_provider_id: 'defaultProviderId',
+  emr_logs: 'emrLogs',
+  report_downloads: 'reportDownloads',
 } as const satisfies Record<string, keyof ClinicState>
+/** Cài đặt máy chủ ghi ngày gốc của dữ liệu mẫu (`server/catalog.ts` DEMO_DAY_SETTING); app chỉ đọc */
+const DEMO_DAY = 'demo_day'
+
+/**
+ * Số ngày đã dời dữ liệu máy chủ lúc tải về (hôm nay − ngày gốc). Dữ liệu trên máy chủ giữ theo ngày gốc (ngày nạp mẫu); app dời
+ * mọi mốc ngày tới hôm nay như chế độ thường (`demoShift.ts`), lúc ghi lên thì dời ngược lại ⇒ cron làm mới mỗi đêm không chạy thì
+ * hôm nào mở ra vẫn có ngày đang làm việc, ngày chưa tới chỉ có lịch hẹn. Máy chủ chưa ghi ngày gốc ⇒ 0 (không dời).
+ */
+let serverShift = 0
+
+const shiftJson = <T>(value: T, days: number): T => (days ? (JSON.parse(shiftDemoDates(JSON.stringify(value), days)) as T) : value)
 
 /** Mỗi lần đẩy tối đa bấy nhiêu bản ghi (máy chủ nhận ≤ 500, giữ thân request nhỏ) */
 const PUSH_BATCH = 200
@@ -71,8 +86,8 @@ interface Snapshot {
   settings: Record<string, unknown>
 }
 
-/** Tải toàn bộ dữ liệu chung; phần giao diện (màn đang mở, bộ lọc...) và nhật ký giữ theo `base` */
-export async function loadServerState(key: string, base: ClinicState, fetchImpl?: FetchFn): Promise<ClinicState> {
+/** Tải toàn bộ dữ liệu chung; phần giao diện (màn đang mở, bộ lọc...) giữ theo `base`, mục máy chủ chưa lưu (null) cũng giữ theo `base` */
+export async function loadServerState(key: string, base: ClinicState, fetchImpl?: FetchFn, today = todayISO()): Promise<ClinicState> {
   const first = await call<Snapshot>(key, 'GET', 'sync', undefined, fetchImpl)
   const visits = [...first.visits]
   for (let at = first.nextOffset; at !== null; ) {
@@ -80,10 +95,14 @@ export async function loadServerState(key: string, base: ClinicState, fetchImpl?
     visits.push(...page.visits)
     at = page.nextOffset
   }
-  const next: ClinicState = { ...base, patients: first.patients, visits }
+  const anchor = first.settings?.[DEMO_DAY]
+  const shift = typeof anchor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(anchor) ? daysBetweenISO(anchor, today) : 0
+  const data = shiftJson({ patients: first.patients, visits, catalog: first.catalog, settings: first.settings }, shift)
+  serverShift = shift
+  const next: ClinicState = { ...base, patients: data.patients, visits: data.visits }
   const loose = next as unknown as Record<string, unknown>
-  for (const [kind, field] of Object.entries(CATALOGS)) if (Array.isArray(first.catalog[kind])) loose[field] = first.catalog[kind]
-  for (const [k, field] of Object.entries(SETTINGS)) if (first.settings[k] !== undefined && first.settings[k] !== null) loose[field] = first.settings[k]
+  for (const [kind, field] of Object.entries(CATALOGS)) if (Array.isArray(data.catalog[kind])) loose[field] = data.catalog[kind]
+  for (const [k, field] of Object.entries(SETTINGS)) if (data.settings[k] !== undefined && data.settings[k] !== null) loose[field] = data.settings[k]
   return next
 }
 
@@ -123,15 +142,16 @@ export function diffForServer(prev: ClinicState, next: ClinicState): ServerDiff 
   return { patients, visits, removedPatientIds, catalogs, settings, empty }
 }
 
-/** Đẩy phần đã đổi lên: người bệnh trước (lượt khám tham chiếu tới), chia lô; rồi danh mục, cài đặt */
+/** Đẩy phần đã đổi lên (dời ngày ngược về ngày gốc của máy chủ): người bệnh trước (lượt khám tham chiếu tới), chia lô; rồi danh mục, cài đặt */
 export async function pushChanges(key: string, diff: ServerDiff, fetchImpl?: FetchFn) {
-  for (let i = 0; i < diff.patients.length; i += PUSH_BATCH) {
-    await call(key, 'POST', 'sync', { patients: diff.patients.slice(i, i + PUSH_BATCH) }, fetchImpl)
+  const d = shiftJson(diff, -serverShift)
+  for (let i = 0; i < d.patients.length; i += PUSH_BATCH) {
+    await call(key, 'POST', 'sync', { patients: d.patients.slice(i, i + PUSH_BATCH) }, fetchImpl)
   }
-  for (let i = 0; i < diff.visits.length; i += PUSH_BATCH) {
-    await call(key, 'POST', 'sync', { visits: diff.visits.slice(i, i + PUSH_BATCH) }, fetchImpl)
+  for (let i = 0; i < d.visits.length; i += PUSH_BATCH) {
+    await call(key, 'POST', 'sync', { visits: d.visits.slice(i, i + PUSH_BATCH) }, fetchImpl)
   }
-  if (diff.removedPatientIds.length) await call(key, 'POST', 'sync', { removedPatientIds: diff.removedPatientIds }, fetchImpl)
-  for (const [kind, items] of Object.entries(diff.catalogs)) await call(key, 'PUT', `catalog/${kind}`, { items }, fetchImpl)
-  for (const [k, data] of Object.entries(diff.settings)) await call(key, 'PUT', `settings/${k}`, { data }, fetchImpl)
+  if (d.removedPatientIds.length) await call(key, 'POST', 'sync', { removedPatientIds: d.removedPatientIds }, fetchImpl)
+  for (const [kind, items] of Object.entries(d.catalogs)) await call(key, 'PUT', `catalog/${kind}`, { items }, fetchImpl)
+  for (const [k, data] of Object.entries(d.settings)) await call(key, 'PUT', `settings/${k}`, { data }, fetchImpl)
 }

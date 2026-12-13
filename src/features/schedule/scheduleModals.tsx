@@ -18,7 +18,7 @@ export const KIND_COLOR: Record<ScheduleKind, string> = { exam: 'border-brand bg
 
 export const newSlotId = () => `sl_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
-const input = 'h-9 w-full rounded-[10px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
+const input = 'h-9 w-full rounded-md border border-line-strong bg-surface px-2.5 text-[13px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
 
 export function Field({ label, required, hint, children }: { label: string; required?: boolean; hint?: string; children: ReactNode }) {
   return (
@@ -151,7 +151,7 @@ export function WeeklySetupModal({ initial, onClose, onApply }: { initial: Fixed
           const list = mine(wd)
           const on = list.length > 0 && dayOn(wd)
           return (
-            <div key={wd} className={cn('rounded-[14px] border px-3.5 py-2.5 transition-colors', on ? 'border-brand/40 bg-surface' : 'border-line bg-surface')}>
+            <div key={wd} className={cn('rounded-md border px-3.5 py-2.5 transition-colors', on ? 'border-brand/40 bg-surface' : 'border-line bg-surface')}>
               <div className="flex items-center gap-3">
                 <SwitchControl
                   checked={on}
@@ -180,7 +180,7 @@ export function WeeklySetupModal({ initial, onClose, onApply }: { initial: Fixed
               </div>
               {on &&
                 list.map((s) => (
-                  <div key={s.id} className="mt-2.5 rounded-[12px] border border-line bg-canvas p-2.5">
+                  <div key={s.id} className="mt-2.5 rounded-md border border-line bg-canvas p-2.5">
                     <div className="mb-1.5 flex items-center gap-2 text-[11.5px] text-ink-3">
                       <span className="rounded-md bg-surface px-1.5 py-0.5 font-medium text-ink ring-1 ring-line">{s.enabled ? 'Đang bật' : 'Nháp'}</span>
                       <span className="tabular-nums">{s.slotMinutes} phút/slot</span>
@@ -328,7 +328,7 @@ export function SlotEditModal({
       }
     >
       {isFlex && (
-        <p className="mb-3 rounded-[12px] border border-accent-line bg-accent-tint px-3 py-2 text-[12px] text-accent-strong">
+        <p className="mb-3 rounded-md border border-accent-line bg-accent-tint px-3 py-2 text-[12px] text-accent-strong">
           Lịch khám này chỉ áp dụng cho ngày bạn đã chọn, không lặp lại và không áp dụng cho các ngày khác. Lịch hẹn đã đặt trùng giờ với lịch mới cần được kiểm tra và thông báo lại cho người bệnh.
         </p>
       )}
@@ -420,7 +420,7 @@ export function LeaveModal({
         </div>
       }
     >
-      <p className="mb-3 flex gap-2 rounded-[12px] border border-accent-line bg-accent-tint px-3 py-2 text-[12px] text-accent-strong">
+      <p className="mb-3 flex gap-2 rounded-md border border-accent-line bg-accent-tint px-3 py-2 text-[12px] text-accent-strong">
         <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-accent" />
         <span>
           <b>Lưu ý</b>
@@ -429,7 +429,7 @@ export function LeaveModal({
         </span>
       </p>
       {booked.length > 0 && (
-        <div role="note" className="mb-3 rounded-[12px] border border-warn-line bg-warn-tint px-3 py-2 text-[12px] text-warn-strong">
+        <div role="note" className="mb-3 rounded-md border border-warn-line bg-warn-tint px-3 py-2 text-[12px] text-warn-strong">
           <p className="flex items-center gap-1.5 font-semibold">
             <AlertCircle className="h-3.5 w-3.5 shrink-0" />
             Đã có {booked.length} lượt hẹn trong khung này
@@ -466,7 +466,7 @@ export function SlotChip({ kind, label, time, onClick, tone }: { kind?: Schedule
         onClick()
       }}
       className={cn(
-        'group flex w-full items-start gap-1 rounded-[8px] border-l-[3px] px-2 py-1 text-left text-[11.5px] leading-4 transition-opacity hover:opacity-90',
+        'group flex w-full items-start gap-1 rounded-lg border-l-[3px] px-2 py-1 text-left text-[11.5px] leading-4 transition-opacity hover:opacity-90',
         tone === 'leave' ? 'border-accent bg-accent-soft text-accent-strong' : KIND_COLOR[kind ?? 'exam'],
       )}
     >

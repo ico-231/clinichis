@@ -26,7 +26,7 @@ test('mở lần lượt 13 màn trong menu, không màn nào lỗi', async ({ p
   for (const [group, item, title] of SCREENS) {
     await test.step(`${group} › ${item}`, async () => {
       await openScreen(page, group, item)
-      await expect(page).toHaveTitle(`${title} · ClinicHIS`)
+      await expect(page).toHaveTitle(`${title} · Medlira`)
       await expect(page.getByText('Đang tải màn hình...')).toHaveCount(0)
       await expectNoCrash(page)
     })
@@ -50,7 +50,7 @@ test('màn hẹp (dưới 1024px) dùng menu dạng ngăn kéo', async ({ page }
   const drawer = page.getByRole('dialog')
   await expect(drawer).toBeVisible()
   await drawer.getByRole('button', { name: /^Người bệnh/ }).click()
-  await expect(page).toHaveTitle('Người bệnh · ClinicHIS')
+  await expect(page).toHaveTitle('Người bệnh · Medlira')
   await expect(drawer).toHaveCount(0)
   expect(errors).toEqual([])
 })

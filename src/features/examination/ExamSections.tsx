@@ -16,7 +16,7 @@ import type { Patient } from '@/store/types'
 export type DraftUpdate = (patch: Partial<ExamDraft>) => void
 
 export const boxInput =
-  'w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[13px] text-ink outline-none transition placeholder:text-ink-3/60 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15'
+  'w-full rounded-md border border-line-strong bg-surface px-3 text-[13px] text-ink outline-none transition placeholder:text-ink-3/60 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15'
 
 /* ------------------------------------------------------------------ */
 /* Khung section                                                       */
@@ -39,7 +39,7 @@ export function Section({
 }) {
   const [open, setOpen] = useState(true)
   return (
-    <section id={id} className={cn('scroll-mt-3 rounded-[16px] border border-line bg-surface px-5 py-4', className)}>
+    <section id={id} className={cn('scroll-mt-3 rounded-lg border border-line bg-surface px-5 py-4', className)}>
       <div className="flex min-h-7 items-center justify-between gap-3">
         <h2 className="text-[14.5px] font-bold text-brand-ink">{title}</h2>
         <div className="flex items-center gap-2">
@@ -124,7 +124,7 @@ export function InfoSection({
   ]
   return (
     <>
-      <section id="sec-info" className="scroll-mt-3 rounded-[16px] border border-line bg-surface px-5 pt-5 pb-4">
+      <section id="sec-info" className="scroll-mt-3 rounded-lg border border-line bg-surface px-5 pt-5 pb-4">
         <div className="grid grid-cols-1 gap-x-3 gap-y-4 md:grid-cols-[1fr_1fr_1.4fr]">
           <DatePicker label="Ngày khám" required value={draft.date} onChange={(date) => update({ date })} />
           <FieldShell label="Giờ khám" required>
@@ -311,7 +311,7 @@ function RiskRow({
         onChange={(e) => onNote(e.target.value)}
         placeholder="Ghi chú"
         aria-label={`Ghi chú ${label.toLowerCase()}`}
-        className="h-8 w-full px-3 rounded-[10px] border border-line-strong bg-surface text-[13px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+        className="h-8 w-full px-3 rounded-md border border-line-strong bg-surface text-[13px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
       />
     </div>
   )

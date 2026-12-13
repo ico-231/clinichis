@@ -57,7 +57,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
           <button
             type="button"
             onClick={onBack}
-            className="rounded-[10px] p-1.5 text-ink-2 transition-colors hover:bg-subtle hover:text-ink"
+            className="rounded-md p-1.5 text-ink-2 transition-colors hover:bg-subtle hover:text-ink"
             aria-label="Quay lại danh sách người bệnh"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -97,7 +97,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
       </header>
 
       <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 py-4 max-md:flex-col max-md:overflow-y-auto">
-        <aside className="thin-scroll w-[280px] shrink-0 overflow-y-auto rounded-[16px] border border-line bg-surface text-[13px] max-md:w-full max-md:overflow-visible">
+        <aside className="thin-scroll w-[280px] shrink-0 overflow-y-auto rounded-lg border border-line bg-surface text-[13px] max-md:w-full max-md:overflow-visible">
           <div className="flex flex-col items-center gap-1 border-b border-line px-4 py-4">
             <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-brand-line bg-brand-tint text-[15px] font-bold text-brand-ink">{initials(patient.fullName)}</span>
             <p className="mt-1.5 text-center text-[15px] font-bold text-ink uppercase">{patient.fullName}</p>
@@ -123,7 +123,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
           />
         </aside>
 
-        <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface max-md:min-h-[70dvh] max-md:flex-none">
+        <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface max-md:min-h-[70dvh] max-md:flex-none">
           <div className="border-b border-line px-4 py-2.5">
             <Tabs
               variant="pill"
@@ -143,7 +143,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
                   <thead className="sticky top-0 z-10 border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
                     <tr>
                       {['ID', 'Ngày khám', 'Toa thuốc', 'Cận lâm sàng', 'Chẩn đoán', 'Ngày tái khám', 'Loại', 'Mã KB'].map((h) => (
-                        <th key={h} className="px-3 py-2.5 text-left font-semibold">
+                        <th key={h} className="px-3 py-2.5 text-left font-semibold whitespace-nowrap">
                           {h}
                         </th>
                       ))}
@@ -162,7 +162,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
                       return (
                         <tr key={v.id} onClick={() => setDetailId(v.id)} className={cn('cursor-pointer transition-colors hover:bg-brand-wash', v.status === 'cancelled' && 'text-ink-4')}>
                           <td className="px-3 py-2 text-ink-3 tabular-nums">{(page - 1) * pageSize + i + 1}</td>
-                          <td className="px-3 py-2">
+                          <td className="px-3 py-2 whitespace-nowrap">
                             <button type="button" onClick={() => setDetailId(v.id)} className="font-semibold text-info-ink hover:underline tabular-nums">
                               {v.time} - {formatDateVN(v.date)}
                             </button>
@@ -178,9 +178,9 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
                           <td className="max-w-[260px] truncate px-3 py-2 text-ink-2" title={dx.map(formatDiagnosis).join('; ')}>
                             {dx.length ? formatDiagnosis(dx[0]) : ''}
                           </td>
-                          <td className="px-3 py-2 text-ink-2 tabular-nums">{v.exam?.followUpEnabled && v.exam.followUpDate ? formatDateVN(v.exam.followUpDate) : '--'}</td>
-                          <td className="px-3 py-2 text-ink-2">{v.visitKind ?? 'Lịch khám'}</td>
-                          <td className="px-3 py-2 font-medium text-ink-2 tabular-nums">{v.code}</td>
+                          <td className="px-3 py-2 whitespace-nowrap text-ink-2 tabular-nums">{v.exam?.followUpEnabled && v.exam.followUpDate ? formatDateVN(v.exam.followUpDate) : '--'}</td>
+                          <td className="px-3 py-2 whitespace-nowrap text-ink-2">{v.visitKind ?? 'Lịch khám'}</td>
+                          <td className="px-3 py-2 font-medium whitespace-nowrap text-ink-2 tabular-nums">{v.code}</td>
                         </tr>
                       )
                     })}
@@ -202,12 +202,12 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
             <div className="flex min-h-0 flex-1 flex-col p-4">
               <div className="thin-scroll min-h-0 flex-1 space-y-2.5 overflow-y-auto">
                 {(patient.notes ?? []).length === 0 ? (
-                  <p className="rounded-[12px] border border-dashed border-line-strong bg-canvas px-4 py-3 text-[13px] text-ink-3">
+                  <p className="rounded-md border border-dashed border-line-strong bg-canvas px-4 py-3 text-[13px] text-ink-3">
                     Chưa có ghi chú nào. Bạn có thể thêm ghi chú cho người bệnh bằng hộp thoại bên dưới.
                   </p>
                 ) : (
                   (patient.notes ?? []).map((n) => (
-                    <div key={n.id} className="group flex items-start gap-3 rounded-[12px] border border-accent-line bg-accent-tint px-3.5 py-2.5 text-[13px] text-ink">
+                    <div key={n.id} className="group flex items-start gap-3 rounded-md border border-accent-line bg-accent-tint px-3.5 py-2.5 text-[13px] text-ink">
                       <p className="flex-1 whitespace-pre-wrap">{n.text}</p>
                       <span className="shrink-0 text-xs text-accent-strong tabular-nums">{formatDateTimeVN(n.at)}</span>
                       <button
@@ -226,7 +226,7 @@ export function PatientProfile({ patient, onBack }: { patient: Patient; onBack: 
                 onChange={(e) => setNote(e.target.value)}
                 rows={3}
                 placeholder="Nhập nội dung ghi chú"
-                className="mt-3 w-full rounded-[12px] border border-line-strong bg-surface px-3 py-2 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+                className="mt-3 w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
               />
               <div className="mt-2.5 flex justify-end">
                 <Button

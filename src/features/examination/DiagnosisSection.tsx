@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Check, PlusCircle, Search, X } from "lucide-react";
 import { Popover } from "@/components/ui/Popover";
-import { ICD10 } from "@/store/icd10";
+import { ICD10, ICD_SEARCH_ALIASES } from "@/store/icd10";
 import { normalizeText } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Section, type DraftUpdate } from "./ExamSections";
@@ -56,7 +56,7 @@ export function DiagnosisInput({
 
   const results = useMemo(() => {
     const q = normalizeText(query);
-    const list = q ? ICD10.filter((d) => normalizeText(`${d.code} ${d.name}`).includes(q)) : ICD10;
+    const list = q ? ICD10.filter((d) => normalizeText(`${d.code} ${d.name} ${ICD_SEARCH_ALIASES[d.code] ?? ''}`).includes(q)) : ICD10;
     return list.slice(0, 40);
   }, [query]);
 
@@ -119,7 +119,7 @@ export function DiagnosisInput({
             }
           }}
           placeholder={placeholder}
-          className="h-9 w-full pr-3 pl-9 rounded-[10px] border border-line-strong bg-surface text-[13px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+          className="h-9 w-full pr-3 pl-9 rounded-md border border-line-strong bg-surface text-[13px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
         />
         <Popover
           open={open}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, Database, HardDrive, LayoutDashboard, LogOut, Menu, Plus, RefreshCw, RotateCcw, UserRound, UsersRound, X } from 'lucide-react'
+import { ChevronDown, Database, HardDrive, LayoutDashboard, LogOut, Menu, RefreshCw, RotateCcw, UserRound, UsersRound, X } from 'lucide-react'
+import { BrandLogo } from './BrandLogo'
 import { NAV_SECTIONS, type NavSection } from '@/navigation'
 import { canAccess, homeRoute, roleLabel, setRole, useRole } from '@/store/roles'
 import { RoleSwitchModal } from './RolePicker'
@@ -22,7 +23,7 @@ const COMPACT_QUERY = '(max-width: 1023px)'
 
 const navBtn = (active: boolean) =>
   cn(
-    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[11px] px-3 text-[13.5px] font-semibold whitespace-nowrap transition-colors',
+    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-[13.5px] font-semibold whitespace-nowrap transition-colors',
     active ? 'bg-brand-soft text-brand-ink' : 'text-ink-2 hover:bg-subtle hover:text-ink',
   )
 
@@ -78,7 +79,7 @@ export function TopNav() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-[58px] shrink-0 border-b border-line bg-surface">
+      <header className="sticky top-0 z-40 h-14 shrink-0 border-b border-line bg-surface">
         <div className="mx-auto flex h-full w-full max-w-[1920px] items-center gap-2 px-3 sm:px-4 lg:gap-3 lg:px-6">
           {compact && (
             <button
@@ -86,16 +87,16 @@ export function TopNav() {
               aria-label="Mở menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}
-              className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-ink-2 hover:bg-subtle hover:text-ink"
+              className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-ink-2 hover:bg-subtle hover:text-ink"
             >
               <Menu className="h-5 w-5" />
             </button>
           )}
 
           {/* Thương hiệu */}
-          <button type="button" onClick={() => go('dashboard')} className="mr-1 flex min-w-0 shrink-0 items-center gap-2.5 rounded-xl pr-1.5 text-left" title="Về Tổng quan">
-            <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-brand text-white">
-              <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />
+          <button type="button" onClick={() => go('dashboard')} className="mr-1 flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg pr-1.5 text-left" title="Về Tổng quan">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand text-white">
+              <BrandLogo />
             </span>
             <span className={cn('truncate text-[15px] font-bold tracking-[-0.01em] whitespace-nowrap text-ink', !compact && 'hidden xl:inline')}>{CLINIC.name}</span>
           </button>
@@ -174,7 +175,7 @@ export function TopNav() {
                   onClick={toggle}
                   aria-expanded={open}
                   aria-label={`Tài khoản: ${userName}`}
-                  className="flex items-center gap-2.5 rounded-xl px-1.5 py-1 text-left transition-colors hover:bg-subtle"
+                  className="flex items-center gap-2.5 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-subtle"
                 >
                   {account?.avatar ? (
                     <img src={account.avatar} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
@@ -349,11 +350,11 @@ function NavDrawer({
         className="absolute inset-y-0 left-0 flex w-[288px] max-w-[86vw] animate-slide-in-left flex-col border-r border-line bg-surface shadow-pop"
       >
         <div className="flex h-[58px] shrink-0 items-center gap-2.5 border-b border-line px-4">
-          <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-brand text-white">
-            <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />
+          <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md bg-brand text-white">
+            <BrandLogo />
           </span>
           <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-ink">{CLINIC.name}</span>
-          <button ref={closeRef} type="button" aria-label="Đóng menu" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-[10px] text-ink-3 hover:bg-subtle hover:text-ink">
+          <button ref={closeRef} type="button" aria-label="Đóng menu" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-md text-ink-3 hover:bg-subtle hover:text-ink">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -372,7 +373,7 @@ function NavDrawer({
                         aria-current={active ? 'page' : undefined}
                         onClick={() => onGo(item.key)}
                         className={cn(
-                          'flex h-10 w-full items-center gap-3 rounded-[10px] px-2.5 text-left text-[14px] transition-colors',
+                          'flex h-10 w-full items-center gap-3 rounded-md px-2.5 text-left text-[14px] transition-colors',
                           active ? 'bg-brand-soft font-semibold text-brand-ink' : 'font-medium text-ink-2 hover:bg-subtle hover:text-ink',
                         )}
                       >
@@ -387,7 +388,7 @@ function NavDrawer({
             </div>
           ))}
         </nav>
-        <p className="shrink-0 border-t border-line px-5 py-3 text-[11.5px] text-ink-4">ClinicHIS · Bản demo, mỗi tab mới là một bộ dữ liệu mẫu mới</p>
+        <p className="shrink-0 border-t border-line px-5 py-3 text-[11.5px] text-ink-4">Medlira · Bản demo, mỗi tab mới là một bộ dữ liệu mẫu mới</p>
       </div>
     </div>
   )

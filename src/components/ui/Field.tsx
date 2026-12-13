@@ -4,7 +4,7 @@ import { useControlLabel } from '@/lib/useControlLabel'
 import { formatNumber } from '@/lib/format'
 
 export const inputBase =
-  'h-9 w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[13.5px] text-ink placeholder:text-ink-4 outline-none transition hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-subtle disabled:text-ink-3'
+  'h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-[13.5px] text-ink placeholder:text-ink-4 outline-none transition hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-subtle disabled:text-ink-3'
 
 export const inputError = 'border-danger hover:border-danger focus:border-danger focus:ring-danger/15'
 
@@ -119,7 +119,7 @@ interface SegmentedProps<T extends string> {
 export function Segmented<T extends string>({ label, required, value, options, onChange, error, className }: SegmentedProps<T>) {
   return (
     <FieldShell label={label} required={required} error={error} className={className}>
-      <div role="radiogroup" aria-label={label} aria-required={required || undefined} className={cn('flex h-9 rounded-[10px] border border-line-strong bg-subtle p-0.5', error && 'border-danger')}>
+      <div role="radiogroup" aria-label={label} aria-required={required || undefined} className={cn('flex h-9 rounded-md border border-line-strong bg-subtle p-0.5', error && 'border-danger')}>
         {options.map((o) => (
           <button
             key={o.value}
@@ -128,7 +128,7 @@ export function Segmented<T extends string>({ label, required, value, options, o
             aria-checked={value === o.value}
             onClick={() => onChange(o.value)}
             className={cn(
-              'flex flex-1 items-center justify-center gap-1.5 rounded-[7px] text-[13px] font-semibold transition',
+              'flex flex-1 items-center justify-center gap-1.5 rounded-sm text-[13px] font-semibold transition',
               value === o.value ? 'bg-surface text-brand-ink shadow-sm ring-1 ring-line' : 'text-ink-3 hover:text-ink',
             )}
           >

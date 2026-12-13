@@ -31,7 +31,7 @@ export const RECEPTION_COLUMNS: ReceptionColumn[] = [
     key: 'stt',
     label: 'STT',
     menuLabel: 'STT',
-    width: 50,
+    width: 60,
     sortable: true,
     align: 'center',
     render: (r) => <span className="font-bold text-accent-ink tabular-nums">{r.visit.queueNumber}</span>,

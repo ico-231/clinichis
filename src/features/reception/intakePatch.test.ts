@@ -54,6 +54,11 @@ describe('Nhận bệnh cũ: chỉ ghi những gì đã sửa', () => {
     expect(patch).toEqual({ relative, guardianName: 'TRẦN VĂN BỐ', guardianRelation: 'father' })
   })
 
+  it('thêm dị ứng ở form tiếp nhận → ghi dị ứng vào hồ sơ; hồ sơ chưa có dị ứng mà ô để trống thì không ghi', () => {
+    expect(patientChanges(base, { ...base, allergies: 'Amoxicillin' })).toEqual({ patch: { allergies: 'Amoxicillin' }, labels: ['dị ứng'] })
+    expect(patientChanges({ ...base, allergies: undefined }, { ...base, allergies: undefined })).toEqual({ patch: {}, labels: [] })
+  })
+
   it('nhiều mục cùng lúc → báo đủ tên các mục theo thứ tự trên form', () => {
     const { labels } = patientChanges(base, { ...base, fullName: 'NGUYỄN BÌNH AN', insuranceNumber: 'TE1797912345678' })
     expect(labels).toEqual(['họ tên', 'mã BHYT'])

@@ -43,10 +43,10 @@ describe('catalogService', () => {
 
   it('cài đặt: mặc định của 1.0, lưu, kiểm tra nơi thực hiện CLS mặc định', async () => {
     const svc = catalogService(createMemoryRepos())
-    expect(await svc.getSetting('default_provider_id')).toMatchObject({ source: 'default', data: 'lab_an_binh' })
+    expect(await svc.getSetting('default_provider_id')).toMatchObject({ source: 'default', data: 'lab_internal' })
     expect((await svc.getSetting('schedules')).data).toHaveProperty('fixed')
     await expect(svc.setSetting('default_provider_id', { data: 'khong-co' })).rejects.toMatchObject({ status: 422 })
-    expect(await svc.setSetting('default_provider_id', { data: 'lab_internal' })).toMatchObject({ source: 'saved', data: 'lab_internal' })
+    expect(await svc.setSetting('default_provider_id', { data: 'lab_an_binh' })).toMatchObject({ source: 'saved', data: 'lab_an_binh' })
     await expect(svc.getSetting('mat-khau')).rejects.toMatchObject({ status: 404 })
   })
 

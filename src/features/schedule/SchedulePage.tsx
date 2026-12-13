@@ -25,7 +25,7 @@ export function PendingProfileBanner() {
   if (clinicProfile?.status !== 'pending') return null
   return (
     <div className="mx-auto w-full max-w-[1920px] px-4 sm:px-6 2xl:px-8 pb-2">
-      <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-accent-line bg-accent-tint px-3.5 py-2 text-[12.5px] text-accent-strong">
+      <div className="flex flex-wrap items-center gap-2 rounded-md border border-accent-line bg-accent-tint px-3.5 py-2 text-[12.5px] text-accent-strong">
         <AlertTriangle className="h-4 w-4 shrink-0 text-accent-ink" />
         <span>
           <b>Hồ sơ phòng khám đang chờ phê duyệt.</b> Sau khi được duyệt, hồ sơ sẽ hiển thị công khai để người bệnh tìm kiếm và đặt lịch. Trong thời gian chờ, bạn vẫn có thể thiết lập lịch làm việc.
@@ -80,7 +80,7 @@ export function SchedulePage() {
       <PageHeader title="Lịch làm việc" />
       <PendingProfileBanner />
       <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-3 overflow-hidden px-4 sm:px-6 2xl:px-8 pt-1 pb-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-surface px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface px-3.5 py-2.5">
           <div role="group" className="flex flex-wrap items-center gap-1.5">
             {TABS.map((t) => {
               const active = tab === t.value
@@ -103,8 +103,8 @@ export function SchedulePage() {
 
           <div className="flex flex-wrap items-center gap-3">
             {tab !== 'fixed' && (
-              <div className="flex items-center gap-1 rounded-[10px] border border-line-strong bg-canvas p-0.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-                <button type="button" onClick={() => shift(-1)} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-surface" aria-label="Tháng trước">
+              <div className="flex items-center gap-1 rounded-md border border-line-strong bg-canvas p-0.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+                <button type="button" onClick={() => shift(-1)} className="rounded-lg p-1.5 text-ink-2 hover:bg-surface" aria-label="Tháng trước">
                   <ChevronLeft className="h-4 w-4" />
                 </button>
                 <select value={month.m} onChange={(e) => setMonth((x) => ({ ...x, m: Number(e.target.value) }))} className="h-7 bg-transparent px-1.5 text-[13px] font-semibold text-ink outline-none" aria-label="Tháng">
@@ -120,7 +120,7 @@ export function SchedulePage() {
                     <option key={y}>{y}</option>
                   ))}
                 </select>
-                <button type="button" onClick={() => shift(1)} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-surface" aria-label="Tháng sau">
+                <button type="button" onClick={() => shift(1)} className="rounded-lg p-1.5 text-ink-2 hover:bg-surface" aria-label="Tháng sau">
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
@@ -146,7 +146,7 @@ export function SchedulePage() {
           </div>
         </div>
 
-        <div className="thin-scroll min-h-0 flex-1 overflow-auto rounded-[16px] border border-line bg-surface">
+        <div className="thin-scroll min-h-0 flex-1 overflow-auto rounded-lg border border-line bg-surface">
           {tab === 'fixed' ? (
             <div className="grid h-full min-w-[920px] grid-cols-7">
               {WEEKDAY_LABEL.map((l, wd) => (

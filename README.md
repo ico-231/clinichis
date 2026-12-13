@@ -120,6 +120,8 @@ báo cáo trong app thì tính thật.
 - Địa chỉ theo đơn vị hành chính sau 01/7/2025 (34 tỉnh/thành, bỏ cấp huyện). Người nhà chỉ nhớ địa chỉ cũ thì gạt sang
   "Địa chỉ cũ": app tự gắn phường/xã mới, phường cũ bị chia thì cho chọn, hồ sơ lưu cả hai. Bản demo chỉ có danh mục
   phường/xã của vài tỉnh.
+- Form có ô Dị ứng (thuốc, thức ăn). Nạp hồ sơ cũ thì ô tự điền và thông báo nhắc luôn dị ứng. Lưu thì ghi vào hồ sơ,
+  bác sĩ thấy ở màn khám.
 
 ### Khám và kê đơn
 
@@ -128,7 +130,10 @@ báo cáo trong app thì tính thật.
 - Đơn thuốc in đủ mục theo Thông tư 26/2025/TT-BYT: số định danh hoặc CCCD; số tháng tuổi và họ tên bố, mẹ hoặc người
   giám hộ cho bé dưới 72 tháng; đường dùng và số lần dùng trong ngày; số lượng viết "06 Gói"; hạn lĩnh thuốc 05 ngày.
 - Kê đơn thiếu chẩn đoán, bé dưới 72 tháng thiếu cân nặng hay thiếu người thân, hoặc kê quá 30 ngày thì app nhắc.
-  Thuốc trùng với dị ứng ghi trong hồ sơ, hoặc Domperidon cho bé dưới 12 tuổi / dưới 35 kg, thì app cảnh báo.
+  Thuốc trùng với dị ứng ghi trong hồ sơ thì app cảnh báo. Kê Domperidon cho bé dưới 12 tuổi / dưới 35 kg thì app nhắc
+  liều tối đa (khuyến cáo châu Âu 2019 không dùng cho nhóm này, nhưng công văn của Cục Quản lý Dược vẫn có liều trẻ em).
+- Chẩn đoán theo danh mục ICD-10 kèm Thông tư 06/2026/TT-BYT, tên ghi đúng từng chữ. Ô tìm vẫn gõ được tên quen như
+  "tay chân miệng", "mề đay".
 - Liên thông Hệ thống đơn thuốc quốc gia (mô phỏng) cấp mã đơn 14 ký tự và in mã lên đơn. Sửa đơn sau khi đã liên
   thông thì app báo và đổi nút thành "Liên thông lại".
 
@@ -142,12 +147,13 @@ báo cáo trong app thì tính thật.
 
 ## Chất lượng
 
-- Kiểm thử: 286 test Vitest (app và API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
+- Kiểm thử: 288 test Vitest (app và API). Có luồng nghiệp vụ đầu-cuối chạy trên store thật (tiếp nhận →
   khám → chỉ định CLS → thu tiền → huỷ, hoàn tiền), và test cho từng API: kiểm dữ liệu, chuyển trạng thái, thu tiền,
-  phân trang Supabase, giờ VN, đồng bộ dữ liệu chung. Thêm 62 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
-  tiếp nhận (kiểm CCCD, mã BHYT, người thân, lượt trùng trong ngày, địa chỉ cũ), khám → chẩn đoán ICD → kê thuốc → hoàn thành, thu tiền
+  phân trang Supabase, giờ VN, đồng bộ dữ liệu chung. Thêm 67 test Playwright bấm thử trên Chrome thật ([e2e/](e2e)): mở đủ 13 màn không lỗi,
+  tiếp nhận (kiểm CCCD, mã BHYT, người thân, lượt trùng trong ngày, địa chỉ cũ, ô dị ứng), khám → chẩn đoán ICD → kê thuốc → hoàn thành, thu tiền
   và giảm giá, huỷ lượt rồi hoàn tiền sau, chỉ định xét nghiệm từ quầy, liên thông đơn thuốc, đơn mẫu, in bệnh án, dùng
-  menu và hộp thoại bằng bàn phím, đổi vai trò (mỗi vai trò chỉ thấy nút dẫn tới màn của mình), dữ liệu dùng chung (sai mã, ghi hỏng, lưu lại), dữ liệu mẫu đủ ở mọi mục.
+  menu và hộp thoại bằng bàn phím, đổi vai trò (mỗi vai trò chỉ thấy nút dẫn tới màn của mình), dữ liệu dùng chung (sai mã, ghi hỏng, lưu lại), dữ liệu mẫu đủ ở mọi mục,
+  đối soát thanh toán, báo cáo khám mới, hoá đơn điện tử, phân loại / combo CLS.
 - Tự kiểm tra trên GitHub: mỗi lần push, CI chạy kiểm tra kiểu, test, build và test trình duyệt ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - An toàn dữ liệu: không xoá được hồ sơ đã có bệnh án hoặc phiếu thu; chỉ định đã thu tiền hay đã làm thì không xoá được;
   bệnh án đã ký bị khoá; cảnh báo trùng hồ sơ khi tạo người bệnh mới; lỗi ở một màn không làm trắng cả ứng dụng.

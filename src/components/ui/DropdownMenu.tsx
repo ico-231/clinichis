@@ -100,7 +100,7 @@ export function MenuItem({ icon, children, onSelect, danger, disabled, shortcut,
         if (!keepOpen) close()
       }}
       className={cn(
-        'flex w-full items-center gap-2.5 rounded-[8px] px-3 py-[7px] text-left text-[13px] transition-colors outline-none focus-visible:bg-subtle focus-visible:ring-2 focus-visible:ring-brand disabled:pointer-events-none disabled:opacity-40',
+        'flex w-full items-center gap-2.5 rounded-lg px-3 py-[7px] text-left text-[13px] transition-colors outline-none focus-visible:bg-subtle focus-visible:ring-2 focus-visible:ring-brand disabled:pointer-events-none disabled:opacity-40',
         danger ? 'text-danger-ink hover:bg-danger-soft' : 'text-ink hover:bg-subtle',
         className,
       )}
@@ -119,7 +119,7 @@ export function MenuCheckItem({ checked, onToggle, children }: { checked: boolea
       role="menuitemcheckbox"
       aria-checked={checked}
       onClick={onToggle}
-      className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-[6px] text-left text-[13px] text-ink outline-none hover:bg-subtle focus-visible:bg-subtle focus-visible:ring-2 focus-visible:ring-brand"
+      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-[6px] text-left text-[13px] text-ink outline-none hover:bg-subtle focus-visible:bg-subtle focus-visible:ring-2 focus-visible:ring-brand"
     >
       <span className="flex h-4 w-4 items-center justify-center">{checked && <Check className="h-4 w-4 text-brand-ink" />}</span>
       {children}

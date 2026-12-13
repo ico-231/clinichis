@@ -43,7 +43,7 @@ export function FieldLabel({ label, required, error, errorId }: { label: string;
 }
 
 export const underlineBase =
-  'h-9 w-full rounded-[10px] border border-line-strong bg-surface px-3 text-[13px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15 disabled:bg-subtle disabled:text-ink-4'
+  'h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-[13px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15 disabled:bg-subtle disabled:text-ink-4'
 
 interface UnderlineInputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string

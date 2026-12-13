@@ -26,7 +26,7 @@ const BOARD_COLUMNS: {
   { key: 'registered', dot: 'var(--color-warn)', pillBg: 'bg-warn-soft', pillFg: 'text-warn-strong', actionLabel: 'Tiếp nhận', nextStatus: 'waiting' },
   { key: 'waiting', dot: 'var(--color-accent)', pillBg: 'bg-accent-line', pillFg: 'text-accent-strong', actionLabel: 'Gọi vào khám', nextStatus: 'in_progress' },
   { key: 'in_progress', dot: 'var(--color-info)', pillBg: 'bg-info-soft', pillFg: 'text-info-strong', actionLabel: 'Mở màn khám' },
-  { key: 'done', dot: 'var(--color-brand)', pillBg: 'bg-brand-soft', pillFg: 'text-brand-ink' },
+  { key: 'done', dot: 'var(--color-ok)', pillBg: 'bg-ok-soft', pillFg: 'text-ok-ink' },
 ]
 
 /** Bảng điều phối 4 cột theo trạng thái khám (giao diện 6C) */
@@ -41,7 +41,7 @@ export function ReceptionBoard({ rows, onOpen, onChangeStatus, onPay, onOpenExam
         {BOARD_COLUMNS.map((col) => {
           const list = rows.filter((r) => r.visit.status === col.key)
           return (
-            <section key={col.key} className="rounded-[16px] border border-line bg-subtle p-2.5">
+            <section key={col.key} className="rounded-lg border border-line bg-subtle p-2.5">
               <header className="flex items-center justify-between px-1 pt-0.5 pb-2.5">
                 <span className="inline-flex items-center gap-2 text-[14px] font-bold text-ink">
                   <span className="h-2 w-2 rounded-full" style={{ background: col.dot }} />
@@ -54,7 +54,7 @@ export function ReceptionBoard({ rows, onOpen, onChangeStatus, onPay, onOpenExam
 
               <div className="space-y-2">
                 {list.length === 0 ? (
-                  <div className="rounded-[12px] border border-dashed border-line-strong bg-surface/60 py-6 text-center text-[13px] text-ink-3">
+                  <div className="rounded-md border border-dashed border-line-strong bg-surface/60 py-6 text-center text-[13px] text-ink-3">
                     Chưa có lượt nào
                   </div>
                 ) : (
@@ -67,7 +67,7 @@ export function ReceptionBoard({ rows, onOpen, onChangeStatus, onPay, onOpenExam
                       <article
                         key={visit.id}
                         onClick={() => onOpen(visit.id)}
-                        className="cursor-pointer rounded-[12px] border border-line bg-surface p-3 transition-colors hover:border-brand"
+                        className="cursor-pointer rounded-md border border-line bg-surface p-3 transition-colors hover:border-brand"
                       >
                         <div className="mb-1 flex items-center justify-between gap-2 text-[12.5px]">
                           <span className="font-bold text-accent-ink tabular-nums">STT {visit.queueNumber}</span>
@@ -120,7 +120,7 @@ export function ReceptionBoard({ rows, onOpen, onChangeStatus, onPay, onOpenExam
                               if (col.nextStatus) onChangeStatus(row, col.nextStatus)
                               else onOpenExam(visit.id)
                             }}
-                            className="mt-2.5 h-8 w-full rounded-[8px] bg-brand-soft text-[12.5px] font-bold text-brand-ink transition-colors hover:bg-brand hover:text-white"
+                            className="mt-2.5 h-8 w-full rounded-lg bg-brand-soft text-[12.5px] font-bold text-brand-ink transition-colors hover:bg-brand hover:text-white"
                           >
                             {col.actionLabel}
                           </button>
@@ -136,7 +136,7 @@ export function ReceptionBoard({ rows, onOpen, onChangeStatus, onPay, onOpenExam
       </div>
 
       {cancelledRows.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-line bg-surface px-4 py-2.5 text-[13px] text-ink-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface px-4 py-2.5 text-[13px] text-ink-3">
           <span className="font-semibold text-ink">Đã huỷ ({cancelledRows.length}):</span>
           {cancelledRows.map((r) => (
             <button

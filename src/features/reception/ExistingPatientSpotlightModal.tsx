@@ -93,7 +93,7 @@ function SpotlightBody({
           role="dialog"
           aria-modal="true"
           aria-label="Tìm người bệnh cũ"
-          className="w-full max-w-[500px] animate-pop-in overflow-hidden rounded-[18px] border border-line bg-surface shadow-pop"
+          className="w-full max-w-[500px] animate-pop-in overflow-hidden rounded-lg border border-line bg-surface shadow-pop"
         >
           {/* Thanh tìm kiếm */}
           <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
@@ -124,7 +124,7 @@ function SpotlightBody({
                     onFocus={() => setActiveIndex(idx)}
                     onClick={() => onSelectPatient(p)}
                     className={cn(
-                      'flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors',
+                      'flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors',
                       active ? 'bg-brand-soft/60' : 'hover:bg-subtle',
                     )}
                   >

@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { DRUGS, pediatricLimit } from './drugCatalog'
-import { ICD10 } from './icd10'
+import { ICD10, ICD_SEARCH_ALIASES } from './icd10'
 import { createSeedState } from './seed'
 import { cbcRanges } from './seedExtras'
 
 describe('Góp ý chuyên môn nhi', () => {
   it('Domperidon: nhắc khi bé dưới 12 tuổi hoặc dưới 35 kg; thuốc khác không nhắc', () => {
     const dom = DRUGS.find((d) => d.activeIngredient === 'Domperidon')!
-    expect(pediatricLimit(dom, 5)).toBe('Không dùng cho trẻ dưới 12 tuổi hoặc dưới 35 kg')
+    expect(pediatricLimit(dom, 5)).toBe(
+      'Không khuyến cáo cho trẻ dưới 12 tuổi hoặc dưới 35 kg (MHRA, ANSM 2019); nếu kê: hỗn dịch tối đa 0,25 mg/kg/lần, 3 lần/ngày, không quá 7 ngày',
+    )
     expect(pediatricLimit(dom, 13, 30)).not.toBeNull()
     expect(pediatricLimit(dom, 13, 40)).toBeNull()
     // Chưa nhập cân nặng: chỉ xét tuổi
@@ -47,5 +49,18 @@ describe('Góp ý chuyên môn nhi', () => {
     const vaccine = visits.filter((v) => v.serviceId === 's7' && v.exam?.diagnoses?.length)
     expect(vaccine.length).toBeGreaterThan(0)
     for (const v of vaccine) expect(v.exam!.diagnoses.map((d) => d.code)).toEqual(['Z27.8'])
+  })
+})
+
+describe('Danh mục ICD-10 theo TT 06/2026/TT-BYT', () => {
+  it('không dùng mã nhóm A09 / mã cũ A90; từ khoá tìm kiếm chỉ trỏ tới mã có trong danh mục', () => {
+    const codes = new Set(ICD10.map((d) => d.code))
+    expect(codes.has('A09')).toBe(false)
+    expect(codes.has('A90')).toBe(false)
+    expect(codes.has('A09.0') && codes.has('A97.0')).toBe(true)
+    for (const code of Object.keys(ICD_SEARCH_ALIASES)) expect(codes.has(code)).toBe(true)
+    expect(ICD_SEARCH_ALIASES['B08.4']).toContain('tay chân miệng')
+    // Tên ghi đúng danh mục: "không xác định", không còn "không đặc hiệu"
+    expect(ICD10.filter((d) => d.name.includes('không đặc hiệu'))).toEqual([])
   })
 })

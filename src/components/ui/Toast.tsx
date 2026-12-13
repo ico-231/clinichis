@@ -90,7 +90,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [schedule],
   )
   const icons = {
-    success: <CircleCheck className="h-4.5 w-4.5 text-brand-ink" />,
+    success: <CircleCheck className="h-4.5 w-4.5 text-ok-ink" />,
     info: <Info className="h-4.5 w-4.5 text-info-ink" />,
     warning: <CircleAlert className="h-4.5 w-4.5 text-warn-ink" />,
   }
@@ -111,7 +111,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               // Rê chuột vào thì dừng đếm giờ, rời ra thì đóng sau ít giây
               onMouseEnter={() => window.clearTimeout(timers.current.get(t.id))}
               onMouseLeave={() => schedule(t.id, 3_000)}
-              className={cn('pointer-events-auto flex animate-pop-in gap-3 rounded-xl border border-line bg-surface p-3 shadow-pop', t.tone === 'warning' && 'border-warn-line')}
+              className={cn('pointer-events-auto flex animate-pop-in gap-3 rounded-lg border border-line bg-surface p-3 shadow-pop', t.tone === 'warning' && 'border-warn-line')}
             >
               <span className="mt-px">{icons[t.tone]}</span>
               <div className="min-w-0 flex-1">

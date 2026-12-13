@@ -94,6 +94,8 @@ interface PatientFormState {
   nationality: string
   addr: AddressValue
   streetAddress: string
+  /** Tiền sử dị ứng (thuốc / thức ăn) — lưu vào hồ sơ, bác sĩ thấy ở màn khám và khi kê đơn */
+  allergies: string
 }
 
 interface RelativeFormState {
@@ -136,6 +138,7 @@ function buildInitialPatientState(init: IntakeInit, existing: Patient | undefine
       nationality: existing.nationality || 'Việt Nam',
       addr: addressFromStored(existing),
       streetAddress: existing.streetAddress ?? existing.address ?? '',
+      allergies: existing.allergies ?? '',
     }
   }
   const q = init.prefillQuery?.trim() ?? ''
@@ -155,6 +158,7 @@ function buildInitialPatientState(init: IntakeInit, existing: Patient | undefine
     nationality: 'Việt Nam',
     addr: EMPTY_ADDRESS,
     streetAddress: '',
+    allergies: '',
   }
 }
 
@@ -204,6 +208,7 @@ function buildPatientInput(pForm: PatientFormState, rForm: RelativeFormState): P
     ward: where.ward,
     oldAddress: where.oldAddress,
     streetAddress: pForm.streetAddress.trim(),
+    allergies: pForm.allergies.trim().replace(/\s+/g, ' '),
     relative: hasRelative
       ? {
           fullName: rForm.fullName.trim(),
@@ -326,7 +331,11 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
     setRForm(nextR)
     setBaseline({ patientId: p.id, p: nextP, r: nextR })
     setPatientLookupOpen(false)
-    toast({ title: `Đã nạp hồ sơ ${p.fullName}`, description: `${p.code} · ${formatPhone(p.phone)}`, tone: 'info' })
+    toast({
+      title: `Đã nạp hồ sơ ${p.fullName}`,
+      description: `${p.code} · ${formatPhone(p.phone)}${p.allergies ? ` · Dị ứng: ${p.allergies}` : ''}`,
+      tone: p.allergies ? 'warning' : 'info',
+    })
   }
 
   // Gợi ý tìm kiếm cho Người thân
@@ -577,7 +586,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         {/* HÀNG 1: THÔNG TIN (2/3) + THÔNG TIN NGƯỜI THÂN (1/3) */}
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-[2fr_1fr]">
           {/* THÔNG TIN */}
-          <section className="rounded-xl border border-line/80 bg-surface p-4 shadow-2xs">
+          <section className="rounded-lg border border-line/80 bg-surface p-4 shadow-2xs">
             <CardSectionHeader title="Thông tin" accent="blue" />
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-12">
               {/* Họ và tên + gợi ý tìm kiếm */}
@@ -747,11 +756,22 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
                 onChange={(e) => setPForm((f) => ({ ...f, streetAddress: e.target.value }))}
               />
               <AddressSuggestion variant="underline" className="sm:col-span-12" value={pForm.addr} onChange={(addr) => setPForm((f) => ({ ...f, addr }))} />
+
+              {/* Dòng 5: dị ứng — ghi vào hồ sơ; bác sĩ thấy ở màn khám, kê thuốc trùng thì được cảnh báo */}
+              <UnderlineInput
+                wrapperClassName="sm:col-span-12"
+                label="Dị ứng"
+                placeholder="Thuốc / thức ăn gây dị ứng (nếu có), vd: Amoxicillin, hải sản"
+                maxLength={200}
+                value={pForm.allergies}
+                className={pForm.allergies.trim() ? 'font-semibold text-accent-ink!' : undefined}
+                onChange={(e) => setPForm((f) => ({ ...f, allergies: e.target.value }))}
+              />
             </div>
           </section>
 
           {/* THÔNG TIN NGƯỜI THÂN */}
-          <section className="rounded-xl border border-line/80 bg-surface p-4 shadow-2xs">
+          <section className="rounded-lg border border-line/80 bg-surface p-4 shadow-2xs">
             <CardSectionHeader title="Thông tin người thân" accent="orange" />
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
               <div ref={relativeNameWrapRef} className="sm:col-span-2">
@@ -861,7 +881,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         {/* HÀNG 2: THÔNG TIN NHẬN BỆNH (2/3) + CHỈ SỐ SINH HIỆU (1/3) */}
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-[2fr_1fr]">
           {/* THÔNG TIN NHẬN BỆNH */}
-          <section className="rounded-xl border border-line/80 bg-surface p-4 shadow-2xs">
+          <section className="rounded-lg border border-line/80 bg-surface p-4 shadow-2xs">
             <CardSectionHeader title="Thông tin nhận bệnh" accent="blue" />
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-12">
               <UnderlineDateField
@@ -934,7 +954,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
           </section>
 
           {/* CHỈ SỐ SINH HIỆU */}
-          <section className="rounded-xl border border-line/80 bg-surface p-4 shadow-2xs">
+          <section className="rounded-lg border border-line/80 bg-surface p-4 shadow-2xs">
             <CardSectionHeader title="Chỉ số sinh hiệu" accent="orange" />
             <div className="grid grid-cols-2 gap-x-4 gap-y-3.5">
               <VitalUnderlineInput
@@ -1010,7 +1030,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
         </div>
 
         {/* HÀNG 3: CẬN LÂM SÀNG */}
-        <section className="rounded-xl border border-line/80 bg-surface p-4 shadow-2xs">
+        <section className="rounded-lg border border-line/80 bg-surface p-4 shadow-2xs">
           <CardSectionHeader
             title="Cận lâm sàng"
             accent="orange"
@@ -1029,7 +1049,7 @@ export function ReceptionIntakeView({ init, onCancel, onSaved }: ReceptionIntake
           />
 
           {orders.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-line-soft bg-canvas/30 px-4 py-9 text-center">
+            <div className="flex flex-col items-center justify-center rounded-lg border border-line-soft bg-canvas/30 px-4 py-9 text-center">
               <p className="mt-2 text-[13px] font-medium text-ink-2">
                 Chưa có chỉ định cận lâm sàng. Thêm chỉ định để bắt đầu.
               </p>

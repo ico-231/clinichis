@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CloudAlert, CloudCheck, Loader2, Plus } from 'lucide-react'
+import { CloudAlert, CloudCheck, Loader2 } from 'lucide-react'
+import { BrandLogo } from './BrandLogo'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/Field'
@@ -80,9 +81,9 @@ export function ServerDataGate() {
   const failed = sync.status === 'load-error'
   return (
     <main className="flex min-h-dvh items-center justify-center bg-canvas p-4">
-      <div className="w-full max-w-[440px] rounded-[18px] border border-line bg-surface p-6 text-center shadow-sm">
-        <span className="mx-auto mb-3 flex h-[38px] w-[38px] items-center justify-center rounded-[12px] bg-brand text-white">
-          <Plus className="h-5 w-5" strokeWidth={2.4} />
+      <div className="w-full max-w-[440px] rounded-lg border border-line bg-surface p-6 text-center shadow-sm">
+        <span className="mx-auto mb-3 flex h-[38px] w-[38px] items-center justify-center rounded-md bg-brand text-white">
+          <BrandLogo className="h-[22px] w-[22px]" />
         </span>
         <h1 className="text-[16px] font-bold text-ink">{CLINIC.name}</h1>
         {failed ? (

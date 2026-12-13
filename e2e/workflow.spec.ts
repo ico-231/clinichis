@@ -281,6 +281,55 @@ test.describe('Lễ tân — lượt trùng', () => {
       .toEqual({ fullName: target.fullName, phone: '0977000111', address: target.address })
     expect(errors).toEqual([])
   })
+
+  test('ô Dị ứng ở form tiếp nhận: bệnh mới ghi vào hồ sơ; nhận bệnh cũ thì điền sẵn, sửa thì chỉ ghi dị ứng', async ({ page }) => {
+    const errors = trackErrors(page)
+    await page.goto('/')
+    const main = page.locator('main')
+    // Anh chị em có thể dùng chung SĐT ⇒ tìm theo cả tên
+    const allergiesOf = (phone: string, name: string) =>
+      page.evaluate(([ph, nm]) => {
+        const s = JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}')
+        const p = s.patients?.find((x: { phone: string; fullName: string }) => x.phone === ph && x.fullName.toLocaleUpperCase('vi') === nm.toLocaleUpperCase('vi'))
+        return p ? (p.allergies as string) : null
+      }, [phone, name])
+
+    // Bệnh mới: gõ dị ứng ở form tiếp nhận ⇒ lưu vào hồ sơ
+    await page.getByRole('button', { name: 'Thêm mới' }).click()
+    await main.getByRole('textbox', { name: 'Họ và tên*' }).fill('Phan Dị Ứng')
+    await main.getByRole('textbox', { name: 'Điện thoại*' }).fill('0912000333')
+    await main.getByRole('textbox', { name: 'Ngày sinh*' }).fill('01/02/2020')
+    await main.getByRole('combobox', { name: 'Tỉnh/Thành phố: Chọn tỉnh/thành phố' }).click()
+    await page.getByRole('option', { name: 'TP. Hồ Chí Minh' }).click()
+    await main.getByRole('textbox', { name: 'Dị ứng' }).fill('  Amoxicillin  ')
+    await fillRelative(page)
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã đăng ký khám: PHAN DỊ ỨNG' })).toBeVisible()
+    await expect.poll(() => allergiesOf('0912000333', 'Phan Dị Ứng')).toBe('Amoxicillin')
+
+    // Bệnh cũ có dị ứng, chưa có lượt mở hôm nay: chọn hồ sơ ⇒ ô Dị ứng điền sẵn; sửa ⇒ báo đã cập nhật "dị ứng"
+    const target = await page.evaluate(() => {
+      const s = JSON.parse(sessionStorage.getItem('clinic-his:state') ?? '{}')
+      const d = new Date()
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      const open = new Set(
+        s.visits.filter((v: { date: string; status: string }) => v.date === today && !['done', 'cancelled'].includes(v.status)).map((v: { patientId: string }) => v.patientId),
+      )
+      const p = s.patients.find((x: { id: string; allergies?: string }) => x.allergies && !open.has(x.id))
+      return { fullName: p.fullName as string, phone: p.phone as string, allergies: p.allergies as string }
+    })
+    await main.getByRole('button', { name: 'Thêm cũ' }).click()
+    const box = page.getByRole('dialog', { name: 'Tìm người bệnh cũ' })
+    await box.getByRole('textbox').fill(target.phone)
+    await box.getByRole('button', { name: new RegExp(target.fullName, 'i') }).first().click()
+    const allergyBox = main.getByRole('textbox', { name: 'Dị ứng' })
+    await expect(allergyBox).toHaveValue(target.allergies)
+    await allergyBox.fill(`${target.allergies}, Ibuprofen`)
+    await main.getByRole('button', { name: 'Đăng ký khám' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Đã cập nhật hồ sơ: dị ứng' })).toBeVisible()
+    await expect.poll(() => allergiesOf(target.phone, target.fullName)).toBe(`${target.allergies}, Ibuprofen`)
+    expect(errors).toEqual([])
+  })
 })
 
 test.describe('Khám bệnh', () => {
@@ -305,7 +354,7 @@ test.describe('Khám bệnh', () => {
     await dxSearch.fill('J02')
     await page.getByRole('option', { name: /J02\.9/ }).click()
     // Chip chẩn đoán vừa chọn (lịch sử bệnh bên cạnh có thể có "(J02.9) …" của lượt cũ)
-    await expect(main.getByText('J02.9 Viêm họng cấp, không đặc hiệu', { exact: true })).toBeVisible()
+    await expect(main.getByText('J02.9 Viêm họng cấp tính, không xác định', { exact: true })).toBeVisible()
     // Đã chọn mã thì đóng danh sách là xoá chữ tìm (không còn "J02" lơ lửng như chưa nhập xong)
     await page.keyboard.press('Escape')
     await expect(dxSearch).toHaveValue('')

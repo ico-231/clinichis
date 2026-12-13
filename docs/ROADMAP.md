@@ -280,7 +280,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   chuyên khoa dùng chung với dữ liệu mẫu (`store/doctorAssign.ts`). Form không thêm ô (ảnh 011 không có ô bác sĩ / phòng). 223 Vitest + 38 E2E.
 - [x] Q10. `[CC]` (04/12) README cho portfolio: số test mới (223 Vitest, 38 E2E), thêm mục "Nghiệp vụ" (tiếp nhận, kê đơn theo
   TT 26/2025/TT-BYT, liên thông đơn thuốc mô phỏng, huỷ lượt / hoàn tiền theo dòng, chia đều bác sĩ), bỏ ảnh giao diện tối (chỉ
-  hoàn thiện giao diện sáng; tệp `docs/images/le-tan-toi.webp` vẫn để trong repo), sửa văn theo giọng người viết.
+  hoàn thiện giao diện sáng; tệp `docs/images/le-tan-toi.webp` đã xoá 05/12), sửa văn theo giọng người viết.
 - [x] Q11. `[CC]` (04/12) Địa chỉ cũ / mới sau sắp xếp đơn vị hành chính 01/7/2025 (người dùng yêu cầu, mức demo; tham khảo cách
   Giao Hàng Nhanh, Bưu điện, FPT Shop làm): danh mục tỉnh/thành còn 34 (địa chỉ mới 2 cấp: tỉnh > phường/xã). Form Tiếp nhận và ngăn
   Người bệnh có công tắc "Địa chỉ mới" / "Địa chỉ cũ (trước 01/7/2025)"; nhập theo địa chỉ cũ (63 tỉnh > quận/huyện > phường/xã) thì app
@@ -302,9 +302,9 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Kết quả công thức máu mẫu ghi khoảng tham chiếu theo tuổi (và giới với HGB từ 12 tuổi), theo bảng nhi của phòng xét nghiệm OHSU;
     trước đây dùng khoảng người lớn (WBC 4–10, HGB 110–150).
   - Lượt tư vấn tiêm chủng mẫu dùng Z27.8 (tiêm vắc xin phối hợp) thay Z23.8 (một bệnh nhiễm khuẩn đơn độc); thêm Z27.1, Z27.8 vào danh mục
-    ICD, tên theo danh mục kèm TT 06/2026/TT-BYT (tra qua trang thứ cấp, chưa đối chiếu văn bản gốc).
-  - Kê Domperidon cho bé dưới 12 tuổi hoặc dưới 35 kg: cảnh báo trên dòng thuốc + thông báo (EMA 2014, MHRA 2019); chỉ nhắc, không chặn.
-    Chưa tìm được công văn riêng của Cục Quản lý Dược.
+    ICD, tên theo danh mục kèm TT 06/2026/TT-BYT (05/12 đã đối chiếu cả danh mục với trang tra cứu icd10.kcb.vn, xem mục 05/12 cuối file).
+  - Kê Domperidon cho bé dưới 12 tuổi hoặc dưới 35 kg: cảnh báo trên dòng thuốc + thông báo; chỉ nhắc, không chặn. (05/12 sửa nguồn:
+    ngưỡng theo MHRA Anh, ANSM Pháp 2019; Cục Quản lý Dược có CV 9234/QLD-ĐK ngày 25/5/2015 — xem mục 05/12 cuối file.)
   Không đổi `STATE_VERSION`, không thêm ô / màn. 241 Vitest + 40 E2E.
 - [x] Q14. `[CC]` (04–05/12) In thử 5 mẫu A4 ra PDF (phiếu tiếp nhận, đơn thuốc, phiếu thu, bệnh án 2 trang, phiếu chỉ định): không tràn / cắt
   chữ. Sửa 3 lỗi in: cân nặng / nhiệt độ in dấu chấm thập phân (nay dấu phẩy, `formatDecimal`); địa chỉ người nhà trong dữ liệu mẫu ghi tên cũ
@@ -531,7 +531,7 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   mã / trạng thái / người bệnh của 10 ngày gần đây giữ nguyên (E2E dựa vào):
   - Khám: triệu chứng thực thể theo chẩn đoán, lời khai lúc tiếp nhận cho mọi lượt, huyết áp từ 3 tuổi, yếu tố nguy cơ, ghi chú, ghi chú gửi lab;
     đơn thuốc theo chẩn đoán cho bệnh chưa có đơn mẫu (hen, mề đay, viêm da, viêm tai, táo bón, thiếu máu, suy dinh dưỡng, sốt xuất huyết — không
-    NSAID, cúm…), giữ luật hàm lượng paracetamol theo tuổi và dị ứng thuốc. Thêm chẩn đoán mẫu cúm A (J10.1), sốt xuất huyết (A90).
+    NSAID, cúm…), giữ luật hàm lượng paracetamol theo tuổi và dị ứng thuốc. Thêm chẩn đoán mẫu cúm A (J10.1), sốt xuất huyết (A97.0; trước 05/12 ghi A90).
   - Lượt đang khám hôm nay đã điền sẵn: một lượt sắp xong (chẩn đoán + đơn), một lượt còn chờ kết quả CLS; lượt chờ khám số lớn nhất là
     "khám lại" (đã có kết quả CLS, chưa chẩn đoán); lượt chờ khám khác đã đo sinh hiệu; lượt chờ khám đầu tiên vẫn trống (E2E khám từ đầu).
   - CLS: danh mục lab nội bộ thêm 15 dịch vụ (Dengue, RSV, Adeno, Strep A, soi phân, điện giải, glucose, men gan, ferritin, vitamin D, nhóm máu,
@@ -554,3 +554,30 @@ trạng thái. Chi tiết từng mục, commit và việc chờ người dùng q
   - Chế độ dữ liệu dùng chung: `server/seed.ts` dùng `createSeedState` nên nạp lại là có đủ dữ liệu giàu; nhưng Supabase **còn dữ liệu nạp
     25/11** vì cron làm mới mỗi đêm (`/api/admin/reset-demo`) cần biến `CRON_SECRET` mà người dùng chưa đặt. Muốn làm mới: người dùng đặt
     `CRON_SECRET` trên Vercel, hoặc tự nạp lại (ALLOW_SEED=yes → deploy lại → `POST /api/admin/seed` → ALLOW_SEED=no).
+- [x] 05/12 `[CC]` phiên chính: **ô Dị ứng ở form Tiếp nhận** (người dùng chốt có, dù ảnh 011–012 không có ô này; trước đây là việc chờ quyết
+  từ 28/11). Ô nằm dòng cuối khung "Thông tin", dưới địa chỉ; có nội dung thì chữ cam đậm. Nạp hồ sơ cũ (đường tìm nhanh ở ô Họ tên) thì điền
+  sẵn và thông báo ghi thêm "Dị ứng: …". Lưu thì ghi vào hồ sơ (`patient.allergies`); nhận bệnh cũ chỉ ghi khi lễ tân sửa ô này (nhóm "dị ứng"
+  trong `features/reception/intakePatch.ts`). Bác sĩ thấy ở màn khám như trước (điền dị ứng từ hồ sơ, kê thuốc trùng thì cảnh báo). Không đổi
+  `STATE_VERSION`.
+- [x] 05/12 `[CC]` phiên chính: **dữ liệu mẫu bớt dị ứng**: hồ sơ có dị ứng từ 52% xuống ~15% (32/221) — lọc theo mã hồ sơ sau khi đã bốc, không
+  gọi thêm bộ sinh số ⇒ mã / trạng thái lượt khám không đổi. "Bụi nhà" đổi thành "Ibuprofen" (dị ứng cần ghi là thuốc / thức ăn). Lượt khám có
+  ghi chú "Dị ứng X" mà bé không còn dị ứng thì đổi sang ghi chú khác chọn theo mã hồ sơ + ngày (phần lớn để trống).
+- [x] 05/12 `[CC]` phiên chính: **danh mục ICD-10 đối chiếu nguồn chính thức** (`src/store/icd10.ts`): so từng mã với trang tra cứu icd10.kcb.vn
+  của Cục Quản lý Khám, chữa bệnh (bộ mã kèm Thông tư 06/2026/TT-BYT, ban hành 02/4/2026, hiệu lực 01/7/2026). 53/60 tên sửa đúng từng chữ
+  ("không đặc hiệu" → "không xác định", "amydan", "thủy"…). A09 là mã nhóm ⇒ dùng A09.0. A90 không còn trong danh mục ⇒ A97.0 "Bệnh sốt xuất
+  huyết Dengue không có dấu hiệu cảnh báo". Thêm `ICD_SEARCH_ALIASES`: ô tìm chẩn đoán vẫn gõ được tên quen (tay chân miệng, tiêu chảy, croup,
+  chốc lở, mề đay, biếng ăn…) nhưng không hiển thị, không lưu. Dữ liệu mẫu (`seed.ts`, `seedRich.ts`) đổi theo mã mới; bộ dữ liệu cũ trong tab
+  đang mở giữ mã cũ, mở tab mới là có mã mới.
+- [x] 05/12 `[CC]` phiên chính: **Domperidon đối chiếu nguồn** (`src/store/drugCatalog.ts`): ngưỡng 12 tuổi / 35 kg giữ nguyên, theo MHRA (Anh) và
+  ANSM (Pháp) 2019; EMA 2014 là cảnh báo tim mạch nên ghi cũ "EMA 2014, MHRA 2019" chưa đúng. Ở Việt Nam có CV 9234/QLD-ĐK ngày 25/5/2015 của
+  Cục Quản lý Dược, vẫn cho liều trẻ em (hỗn dịch 0,25 mg/kg/lần, tối đa 3 lần / 0,75 mg/kg mỗi ngày, không quá 7 ngày) ⇒ app chỉ nhắc, không
+  chặn. Câu nhắc mới: "Không khuyến cáo cho trẻ dưới 12 tuổi hoặc dưới 35 kg (MHRA, ANSM 2019); nếu kê: hỗn dịch tối đa 0,25 mg/kg/lần,
+  3 lần/ngày, không quá 7 ngày".
+- [x] 05/12 `[CC]` phiên chính: **dọn dẹp** (người dùng bảo "làm hết"): xoá worktree `clinic-auto/` và nhánh `auto/hoan-thien`, xoá nhánh
+  `review/2026-11-22`, `upgrade/2026-11-22` (đều đã gộp, xoá bằng `git branch -d`); `.claude/launch.json` gốc bỏ cấu hình `clinic-auto`,
+  `evon-wireframe` (còn `clinic-dev`); xoá `docs/images/le-tan-toi.webp`. Nhánh ở máy còn `main` (`46dd330`) và `ui/2026-11`.
+- [x] 05/12 `[CC]` phiên chính: **E2E mới**: `e2e/workflow.spec.ts` bài "ô Dị ứng ở form tiếp nhận" (bệnh mới ghi vào hồ sơ; nhận bệnh cũ điền
+  sẵn, sửa thì chỉ ghi dị ứng); `e2e/demo-data.spec.ts` thêm 4 bài cho các mục dựng 05/12: Đối soát thanh toán (bảng ngày × hình thức, dòng
+  Tổng cộng khớp), Báo cáo khám mới (đổi kỳ / lọc nguồn thì số đổi theo), Hoá đơn điện tử (sửa rồi Lưu, tải lại vẫn giữ), Thiết lập CLS
+  Phân loại / Combo (thêm, sửa tên, xoá). Vitest thêm test dị ứng ở `intakePatch.test.ts`, danh mục ICD và câu nhắc Domperidon ở
+  `pediatricRules.test.ts`. Số test: 288 Vitest, 67 Playwright.

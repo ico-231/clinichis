@@ -64,7 +64,7 @@ export function ReceiptModal({ visitId, paymentId, onClose }: { visitId: string;
   return (
     <Portal>
       <div className="fixed inset-0 z-50 flex animate-fade-in items-start justify-center overflow-y-auto bg-overlay/45 p-4 pt-[8vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-        <div role="dialog" aria-modal="true" aria-label="Phiếu thu" className="w-full max-w-[880px] animate-pop-in rounded-xl bg-surface shadow-pop">
+        <div role="dialog" aria-modal="true" aria-label="Phiếu thu" className="w-full max-w-[880px] animate-pop-in rounded-lg bg-surface shadow-pop">
           <div className="relative flex items-center justify-center border-b border-line-soft px-5 py-2.5">
             <Tabs
               variant="pill"
@@ -220,7 +220,7 @@ function Chip({ tone, children }: { tone: 'green' | 'gray' | 'violet'; children:
     <span
       className={cn(
         'whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium',
-        tone === 'green' ? 'bg-brand-soft text-brand-ink' : tone === 'violet' ? 'bg-aux-soft text-aux-ink' : 'bg-subtle text-ink-3',
+        tone === 'green' ? 'bg-ok-soft text-ok-ink' : tone === 'violet' ? 'bg-aux-soft text-aux-ink' : 'bg-subtle text-ink-3',
       )}
     >
       {children}

@@ -27,7 +27,7 @@ import { localDate } from '../reports/reportData'
 import type { EInvoiceSettings, OrgItem, Service, SignStatus, StaffMember, SystemSettings } from '@/store/types'
 import { useControlLabel } from '@/lib/useControlLabel'
 
-const input = 'h-9 w-full rounded-[10px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-canvas disabled:text-ink-4'
+const input = 'h-9 w-full rounded-md border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-canvas disabled:text-ink-4'
 const SIGN_PROVIDERS = ['Viettel', 'VNPT', 'FPT', 'BKAV']
 const newId = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`
 
@@ -272,7 +272,7 @@ export function AppearanceSection() {
       <div className="flex flex-wrap gap-4" role="radiogroup" aria-label="Giao diện">
         {options.map((o) => (
           <button key={o.value} type="button" role="radio" aria-checked={theme === o.value} onClick={() => setUI({ theme: o.value })} className="text-left">
-            <span className={cn('block h-[88px] w-[132px] overflow-hidden rounded-[12px] border-2 p-1 transition-colors', theme === o.value ? 'border-brand' : 'border-line')}>
+            <span className={cn('block h-[88px] w-[132px] overflow-hidden rounded-md border-2 p-1 transition-colors', theme === o.value ? 'border-brand' : 'border-line')}>
               <ThemeThumb mode={o.value} />
             </span>
             <span className={cn('mt-1.5 block text-[13px]', theme === o.value ? 'font-semibold text-brand-ink' : 'text-ink-2')}>{o.label}</span>
@@ -291,14 +291,14 @@ export function AppearanceSection() {
 /** Hình thu nhỏ của từng giao diện: màu cố định (không theo token) để luôn xem trước đúng sáng / tối */
 function ThemeThumb({ mode }: { mode: 'system' | 'light' | 'dark' }) {
   const panel = (dark: boolean) => (
-    <span className={cn('flex h-full flex-1 flex-col gap-1 p-1', dark ? 'bg-[#121110]' : 'bg-[#faf9f7]')}>
-      <span className={cn('flex h-2 items-center gap-0.5 rounded-sm px-0.5', dark ? 'bg-[#1c1a18]' : 'bg-white')}>
-        <span className={cn('h-1 w-1 rounded-full', dark ? 'bg-[#5dd3c3]' : 'bg-[#0f766e]')} />
+    <span className={cn('flex h-full flex-1 flex-col gap-1 p-1', dark ? 'bg-[#0b1120]' : 'bg-[#f1f5f9]')}>
+      <span className={cn('flex h-2 items-center gap-0.5 rounded-sm px-0.5', dark ? 'bg-[#0f172a]' : 'bg-white')}>
+        <span className={cn('h-1 w-1 rounded-full', dark ? 'bg-[#38bdf8]' : 'bg-[#0369a1]')} />
       </span>
-      <span className={cn('flex-1 rounded-sm border', dark ? 'border-[#33302b] bg-[#1c1a18]' : 'border-[#e7e5e4] bg-white')} />
+      <span className={cn('flex-1 rounded-sm border', dark ? 'border-[#334155] bg-[#0f172a]' : 'border-[#e2e8f0] bg-white')} />
     </span>
   )
-  return <span className="flex h-full overflow-hidden rounded-[8px]">{mode === 'system' ? (<>{panel(false)}{panel(true)}</>) : panel(mode === 'dark')}</span>
+  return <span className="flex h-full overflow-hidden rounded-lg">{mode === 'system' ? (<>{panel(false)}{panel(true)}</>) : panel(mode === 'dark')}</span>
 }
 
 /* ------------------------------------------------------------------ */
@@ -390,7 +390,7 @@ function SimpleTable({
   empty?: string
 }) {
   return (
-    <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
+    <div className="overflow-hidden rounded-md border border-line bg-surface">
       <table className="w-full text-[13px]">
         <thead className="border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
           <tr>
@@ -431,7 +431,7 @@ function RowMenu({ name, items }: { name: string; items: { label: string; icon: 
     <DropdownMenu
       align="end"
       renderTrigger={({ ref, toggle }) => (
-        <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: ${name}`} title="Thao tác">
+        <button ref={ref} type="button" onClick={toggle} className="rounded-lg p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: ${name}`} title="Thao tác">
           <MoreHorizontal className="h-4 w-4" />
         </button>
       )}
@@ -450,6 +450,16 @@ function RowMenu({ name, items }: { name: string; items: { label: string; icon: 
 /* ------------------------------------------------------------------ */
 
 type OrgKey = keyof SystemSettings['org'] | 'doctors'
+
+/** Chức danh viết tắt → trình độ chuyên môn (cột "Kinh nghiệm" ở Cơ cấu tổ chức › Bác sĩ) */
+const DOCTOR_TITLE_LABEL: Record<string, string> = {
+  'BS.CKII': 'Bác sĩ chuyên khoa II',
+  'BS.CKI': 'Bác sĩ chuyên khoa I',
+  'ThS.BS': 'Thạc sĩ, bác sĩ',
+  'TS.BS': 'Tiến sĩ, bác sĩ',
+  BS: 'Bác sĩ',
+}
+
 const ORG_TABS: { value: OrgKey; label: string; noun: string }[] = [
   { value: 'specialties', label: 'Chuyên khoa', noun: 'chuyên khoa' },
   { value: 'areas', label: 'Khu khám', noun: 'khu khám' },
@@ -511,7 +521,8 @@ export function OrgSection() {
                   <span className="flex h-7 w-7 items-center justify-center rounded-full border border-brand-line bg-brand-tint text-[11px] font-semibold text-brand-ink">{initials(d.name)}</span>
                   {d.title} {d.name}
                 </span>,
-                '—',
+                // Chưa có số năm hành nghề theo từng bác sĩ: hiển thị trình độ chuyên môn suy từ chức danh
+                <span className="whitespace-nowrap text-ink-2">{DOCTOR_TITLE_LABEL[d.title] ?? d.title}</span>,
                 'Nhi khoa',
                 d.specialty,
                 roomById(d.defaultRoomId)?.name ?? '—',
@@ -738,7 +749,7 @@ export function EmrLogSection() {
           Tìm
         </Button>
       </div>
-      <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
+      <div className="overflow-hidden rounded-md border border-line bg-surface">
         <table className="w-full text-[13px]">
           <thead className="border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
             <tr>
@@ -813,7 +824,7 @@ export function StaffSection() {
               </span>
             </span>,
             <span className="font-mono text-[12.5px] text-ink-2">{username(m)}</span>,
-            <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold', m.status === 'active' ? 'bg-brand-soft text-brand-ink' : 'bg-subtle text-ink-3')}>{m.status === 'active' ? 'Hoạt động' : 'Đã khoá'}</span>,
+            <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold', m.status === 'active' ? 'bg-ok-soft text-ok-ink' : 'bg-subtle text-ink-3')}>{m.status === 'active' ? 'Hoạt động' : 'Đã khoá'}</span>,
           ],
           actions: (
             <RowMenu
@@ -945,7 +956,7 @@ function StaffModal({ value, onClose, onSave }: { value?: StaffMember; onClose: 
           <DatePicker label="Ngày sinh" value={m.dob} max={todayISO()} onChange={(dob) => set({ dob })} />
         </div>
         <Field label="Phân quyền" required hint="Chỉ định quyền cho tài khoản">
-          <div className="flex gap-6 rounded-[10px] border border-line bg-canvas px-3 py-2 text-[13px] text-ink">
+          <div className="flex gap-6 rounded-md border border-line bg-canvas px-3 py-2 text-[13px] text-ink">
             {(['member', 'admin'] as const).map((r) => (
               <label key={r} className="flex cursor-pointer items-center gap-1.5">
                 <input type="radio" checked={m.role === r} onChange={() => set({ role: r })} className="accent-brand" />
@@ -1002,8 +1013,9 @@ export function EInvoiceSection() {
   const numberOf = new Map([...issued].reverse().map((x, i) => [x.p.id, String(i + 1).padStart(8, '0')]))
   const month = todayISO().slice(0, 7)
   return (
-    <div className="max-w-[880px] space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className="max-w-[1200px] space-y-4">
+      {/* Phần cài đặt giữ gọn 880px; riêng bảng hoá đơn được nới rộng để đủ cột */}
+      <div className="grid max-w-[880px] grid-cols-1 gap-3 sm:grid-cols-3">
         {(
           [
             ['Kết nối', `${saved.provider}`, 'Mô phỏng · chưa gửi dữ liệu thật'],
@@ -1011,7 +1023,7 @@ export function EInvoiceSection() {
             ['Chờ phát hành', formatNumber(invoices.length - issued.length), saved.issueMode === 'end_of_day' ? 'Phát hành lúc 17:30 hằng ngày' : 'Phiếu thu chưa phát hành'],
           ] as const
         ).map(([t, v, h]) => (
-          <div key={t} className="rounded-[14px] border border-line bg-canvas px-4 py-3">
+          <div key={t} className="rounded-md border border-line bg-canvas px-4 py-3">
             <p className="text-[12px] font-medium text-ink-3">{t}</p>
             <p className="mt-0.5 truncate text-[17px] font-extrabold text-ink tabular-nums">{v}</p>
             <p className="text-[11.5px] text-ink-3">{h}</p>
@@ -1019,7 +1031,7 @@ export function EInvoiceSection() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+      <div className="grid max-w-[880px] grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
         <Field label="Nhà cung cấp hoá đơn điện tử" required>
           <select value={e.provider} onChange={(x) => setE({ ...e, provider: x.target.value })} className={input}>
             {EINVOICE_PROVIDERS.map((p) => (
@@ -1059,7 +1071,7 @@ export function EInvoiceSection() {
         </Field>
       </div>
 
-      <div className="border-t border-line pt-3">
+      <div className="max-w-[880px] border-t border-line pt-3">
         <SubTitle title="Phát hành" desc="Cách phát hành hoá đơn cho phiếu thu có yêu cầu xuất hoá đơn." />
         <div className="space-y-2">
           {ISSUE_MODES.map((m) => (
@@ -1080,7 +1092,7 @@ export function EInvoiceSection() {
 
       <div className="border-t border-line pt-3">
         <SubTitle title="Hoá đơn gần đây" desc="Mô phỏng: số hoá đơn, mã tra cứu do nhà cung cấp cấp khi phát hành." />
-        <div className="thin-scroll overflow-x-auto rounded-[12px] border border-line">
+        <div className="thin-scroll overflow-x-auto rounded-md border border-line">
           <table className="w-full min-w-[720px] text-[13px]">
             <thead className="border-b border-line bg-subtle text-[12.5px] text-ink-3">
               <tr>
@@ -1101,14 +1113,14 @@ export function EInvoiceSection() {
               )}
               {invoices.slice(0, 8).map(({ v, p, inv }) => (
                 <tr key={p.id}>
-                  <td className="px-3 py-2 font-medium text-ink tabular-nums">{numberOf.get(p.id) ? `${saved.templateNo}${saved.series}-${numberOf.get(p.id)}` : '—'}</td>
-                  <td className="px-3 py-2 tabular-nums">{formatDateVN(localDate(inv.issuedAt ?? p.at))}</td>
-                  <td className="max-w-[240px] truncate px-3 py-2">{inv.name}</td>
-                  <td className="px-3 py-2 tabular-nums">{inv.taxCode || '—'}</td>
-                  <td className="px-3 py-2">{nameOf.get(v.patientId) ?? ''}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{formatNumber(p.amount)}</td>
+                  <td className="px-3 py-2 font-medium whitespace-nowrap text-ink tabular-nums">{numberOf.get(p.id) ? `${saved.templateNo}${saved.series}-${numberOf.get(p.id)}` : '—'}</td>
+                  <td className="px-3 py-2 whitespace-nowrap tabular-nums">{formatDateVN(localDate(inv.issuedAt ?? p.at))}</td>
+                  <td className="max-w-[240px] truncate px-3 py-2" title={inv.name}>{inv.name}</td>
+                  <td className="px-3 py-2 whitespace-nowrap tabular-nums">{inv.taxCode || '—'}</td>
+                  <td className="px-3 py-2 whitespace-nowrap">{nameOf.get(v.patientId) ?? ''}</td>
+                  <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatNumber(p.amount)}</td>
                   <td className="px-3 py-2">
-                    <span className={cn('rounded-full px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap', inv.status === 'issued' ? 'bg-brand-soft text-brand-ink' : 'bg-accent-soft text-accent-ink')}>
+                    <span className={cn('rounded-full px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap', inv.status === 'issued' ? 'bg-ok-soft text-ok-ink' : 'bg-accent-soft text-accent-ink')}>
                       {inv.status === 'issued' ? 'Đã phát hành' : 'Chờ phát hành'}
                     </span>
                   </td>

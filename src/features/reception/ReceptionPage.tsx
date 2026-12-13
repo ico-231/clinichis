@@ -25,7 +25,7 @@ const STATUS_DOT: Record<VisitStatus, string> = {
   registered: 'var(--color-warn)',
   waiting: 'var(--color-accent)',
   in_progress: 'var(--color-info)',
-  done: 'var(--color-brand)',
+  done: 'var(--color-ok)',
   cancelled: 'var(--color-ink-5)',
 }
 
@@ -163,13 +163,13 @@ export function ReceptionPage() {
                 onClick={() => selectStatus('all')}
                 aria-pressed={view.filters.status === 'all'}
                 className={cn(
-                  'inline-flex h-[33px] items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition',
+                  'inline-flex h-[32px] items-center gap-1.5 rounded-md border px-3 text-[13px] font-semibold transition',
                   view.filters.status === 'all'
-                    ? 'border-inverse bg-inverse text-on-inverse'
-                    : 'border-line-strong bg-surface text-ink-2 hover:bg-subtle',
+                    ? 'border-brand bg-brand-soft text-brand-ink ring-1 ring-brand/20'
+                    : 'border-line bg-surface text-ink-2 hover:bg-subtle',
                 )}
               >
-                <span className={cn('h-2 w-2 rounded-full', view.filters.status === 'all' ? 'bg-on-inverse' : 'bg-inverse')} />
+                <span className={cn('h-2 w-2 rounded-full', view.filters.status === 'all' ? 'bg-brand' : 'bg-ink-4')} />
                 <span>Tất cả</span>
                 <b className="tabular-nums">({data.scopedTotal})</b>
               </button>
@@ -182,10 +182,10 @@ export function ReceptionPage() {
                     onClick={() => selectStatus(s.value)}
                     aria-pressed={active}
                     className={cn(
-                      'inline-flex h-[33px] items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition',
+                      'inline-flex h-[32px] items-center gap-1.5 rounded-md border px-3 text-[13px] font-semibold transition',
                       active
-                        ? 'border-inverse bg-inverse text-on-inverse'
-                        : 'border-line-strong bg-surface text-ink-2 hover:bg-subtle',
+                        ? 'border-brand bg-brand-soft text-brand-ink ring-1 ring-brand/20'
+                        : 'border-line bg-surface text-ink-2 hover:bg-subtle',
                     )}
                   >
                     <span className="h-2 w-2 rounded-full" style={{ background: STATUS_DOT[s.value] }} />
@@ -197,13 +197,13 @@ export function ReceptionPage() {
             </div>
           )}
 
-          <div role="group" aria-label="Kiểu hiển thị lễ tân" className="ml-auto inline-flex rounded-[10px] border border-line-strong bg-surface p-[3px]">
+          <div role="group" aria-label="Kiểu hiển thị lễ tân" className="ml-auto inline-flex rounded-md border border-line-strong bg-surface p-[3px]">
             <button
               type="button"
               aria-pressed={recMode === 'list'}
               onClick={() => setRecMode('list')}
               className={cn(
-                'rounded-[7px] px-3 py-1 text-[13px] font-semibold transition',
+                'rounded-sm px-3 py-1 text-[13px] font-semibold transition',
                 recMode === 'list' ? 'bg-brand text-white' : 'text-ink-2 hover:text-ink',
               )}
             >
@@ -214,7 +214,7 @@ export function ReceptionPage() {
               aria-pressed={recMode === 'board'}
               onClick={() => setRecMode('board')}
               className={cn(
-                'rounded-[7px] px-3 py-1 text-[13px] font-semibold transition',
+                'rounded-sm px-3 py-1 text-[13px] font-semibold transition',
                 recMode === 'board' ? 'bg-brand text-white' : 'text-ink-2 hover:text-ink',
               )}
             >
@@ -227,7 +227,7 @@ export function ReceptionPage() {
 
         {recMode === 'list' ? (
           <>
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface">
               <div className="min-h-0 flex-1">
               <ReceptionTable
                 rows={data.pageRows}

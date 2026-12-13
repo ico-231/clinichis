@@ -40,7 +40,7 @@ export function ReceptionToolbar({ mode = 'list' }: { mode?: 'list' | 'board' })
             onKeyDown={(e) => e.key === 'Enter' && applySearch()}
             placeholder="Tìm tên, số điện thoại, mã KB"
             aria-label="Tìm theo tên, số điện thoại, mã khám"
-            className="h-9 w-full rounded-[10px] border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+            className="h-9 w-full rounded-md border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
           />
           {query && (
             <button
@@ -121,7 +121,7 @@ export function ReceptionToolbar({ mode = 'list' }: { mode?: 'list' | 'board' })
             <button
               type="button"
               onClick={() => setReceptionView({ visibleColumns: DEFAULT_COLUMNS, ...(view.sort && !DEFAULT_COLUMNS.includes(view.sort.key) ? { sort: null } : {}) })}
-              className="flex w-full items-center gap-2 rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold text-brand-ink hover:bg-subtle"
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold text-brand-ink hover:bg-subtle"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Mặc định
             </button>

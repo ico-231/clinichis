@@ -13,7 +13,7 @@ interface PaginationProps {
 
 export function Pagination({ page, pageCount, pageSize, total, onPageChange, onPageSizeChange }: PaginationProps) {
   const btn =
-    'flex h-8 w-8 items-center justify-center rounded-[10px] border border-line-strong bg-surface text-ink-2 transition hover:bg-subtle disabled:pointer-events-none disabled:text-ink-5'
+    'flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-surface text-ink-2 transition hover:bg-subtle disabled:pointer-events-none disabled:text-ink-5'
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1 py-3">
       <p className="text-[13px] text-ink-3">

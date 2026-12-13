@@ -26,7 +26,7 @@ interface ReceptionTableProps {
 /** Hai cột đầu ghim bên trái khi cuộn ngang (giữ ngữ cảnh khi bảng rộng hơn màn hình) */
 const FIXED_LEFT = [
   { key: 'status', label: 'Trạng thái', width: 150, left: 0 },
-  { key: 'code', label: 'Mã KB', width: 162, left: 150 },
+  { key: 'code', label: 'Mã KB', width: 186, left: 150 },
 ]
 
 /** Nhãn ngắn trong pill của bảng (bộ lọc phía trên vẫn dùng nhãn đầy đủ) */
@@ -36,7 +36,7 @@ const STATUS_PILL: Record<VisitStatus, string> = {
   registered: 'bg-warn-soft text-warn-strong hover:brightness-95',
   waiting: 'bg-accent-line text-accent-strong hover:brightness-95',
   in_progress: 'bg-info-soft text-info-strong hover:brightness-95',
-  done: 'bg-brand-soft text-brand-ink',
+  done: 'bg-ok-soft text-ok-ink',
   cancelled: 'bg-subtle text-ink-3',
 }
 
@@ -72,12 +72,12 @@ export function ReceptionTable({
         <thead className="sticky top-0 z-10 bg-subtle">
           <tr>
             {FIXED_LEFT.map((c, i) => (
-              <th key={c.key} className={cn(th, 'border-b border-line', stickyTh(i))} style={{ left: c.left }}>
+              <th key={c.key} className={cn(th, 'border-b border-line-strong', stickyTh(i))} style={{ left: c.left }}>
                 {c.label}
               </th>
             ))}
             {columns.map((c) => (
-              <HeaderCell key={c.key} column={c} sort={sort} onSort={onSort} className={cn(th, 'border-b border-line')} />
+              <HeaderCell key={c.key} column={c} sort={sort} onSort={onSort} className={cn(th, 'border-b border-line-strong')} />
             ))}
           </tr>
         </thead>

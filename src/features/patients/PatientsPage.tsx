@@ -116,7 +116,7 @@ export function PatientsPage() {
               onKeyDown={(e) => e.key === 'Enter' && (setQuery(input), setPage(1))}
               placeholder="Tìm tên hoặc số điện thoại"
               aria-label="Tìm theo số điện thoại hoặc họ tên"
-              className="h-9 w-full rounded-[10px] border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+              className="h-9 w-full rounded-md border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
             />
           </div>
           <DatePicker label="Từ ngày" value={from} max={to} onChange={(v) => (setFrom(v), setPage(1))} className="w-[160px]" />
@@ -126,7 +126,7 @@ export function PatientsPage() {
           </Button>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface">
           <div className="thin-scroll min-h-0 flex-1 overflow-auto">
             <table className="w-full min-w-[980px] text-[13px]">
               <thead className="sticky top-0 z-10 border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
@@ -169,7 +169,7 @@ export function PatientsPage() {
                       <DropdownMenu
                         align="start"
                         renderTrigger={({ ref, toggle }) => (
-                          <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: ${p.fullName}`} title="Thao tác">
+                          <button ref={ref} type="button" onClick={toggle} className="rounded-lg p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: ${p.fullName}`} title="Thao tác">
                             <MoreHorizontal className="h-4 w-4" />
                           </button>
                         )}

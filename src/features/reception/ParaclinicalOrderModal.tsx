@@ -275,7 +275,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
             role="dialog"
             aria-modal="true"
             aria-label="Thêm chỉ định cận lâm sàng"
-            className="flex h-[84vh] max-h-[760px] w-full max-w-[1080px] animate-pop-in flex-col overflow-hidden rounded-2xl bg-surface shadow-pop"
+            className="flex h-[84vh] max-h-[760px] w-full max-w-[1080px] animate-pop-in flex-col overflow-hidden rounded-lg bg-surface shadow-pop"
           >
             {/* Header */}
             <div className="flex shrink-0 items-center justify-between border-b border-line-soft px-5 py-3.5">
@@ -584,7 +584,7 @@ function ParaclinicalModalContent({ initialOrders, onClose, onConfirm, locked = 
                     </div>
                   ) : (
                     groupedOrders.map((group) => (
-                      <div key={group.providerId} className="rounded-xl border border-line/80 bg-surface p-3 shadow-2xs">
+                      <div key={group.providerId} className="rounded-lg border border-line/80 bg-surface p-3 shadow-2xs">
                         <div className="flex items-start justify-between gap-2 border-b border-line-soft pb-2.5">
                           <div className="min-w-0">
                             <p className="text-[13.5px] leading-snug font-semibold text-ink">

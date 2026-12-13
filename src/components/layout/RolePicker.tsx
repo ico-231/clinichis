@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Plus } from 'lucide-react'
+import { BrandLogo } from './BrandLogo'
 import { Modal } from '@/components/ui/Modal'
 import { CLINIC } from '@/store/catalog'
 import { ROLES, type Role } from '@/store/roles'
@@ -16,7 +16,7 @@ function RoleList({ current, onPick }: { current?: Role | null; onPick: (role: R
             onClick={() => onPick(r.id)}
             aria-current={current === r.id ? 'true' : undefined}
             className={cn(
-              'flex w-full items-center justify-between gap-3 rounded-[12px] border px-4 py-3 text-left transition-colors',
+              'flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition-colors',
               current === r.id ? 'border-brand bg-brand-wash' : 'border-line bg-surface hover:border-brand-line hover:bg-subtle',
             )}
           >
@@ -35,18 +35,18 @@ function RoleList({ current, onPick }: { current?: Role | null; onPick: (role: R
 /** Màn đăng nhập bản demo: chọn vai trò, không mật khẩu (hiện sau khi bấm Đăng xuất) */
 export function RoleLoginPage({ onPick }: { onPick: (role: Role) => void }) {
   useEffect(() => {
-    document.title = 'Đăng nhập · ClinicHIS'
+    document.title = 'Đăng nhập · Medlira'
   }, [])
   return (
     <main className="flex min-h-dvh items-center justify-center bg-canvas p-4">
-      <div className="w-full max-w-[440px] rounded-[18px] border border-line bg-surface p-6 shadow-sm">
+      <div className="w-full max-w-[440px] rounded-lg border border-line bg-surface p-6 shadow-sm">
         <div className="mb-5 flex items-center gap-2.5">
-          <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[12px] bg-brand text-white">
-            <Plus className="h-5 w-5" strokeWidth={2.4} />
+          <span className="flex h-[38px] w-[38px] items-center justify-center rounded-md bg-brand text-white">
+            <BrandLogo className="h-[22px] w-[22px]" />
           </span>
           <div>
             <h1 className="text-[17px] font-bold text-ink">{CLINIC.name}</h1>
-            <p className="text-[12.5px] text-ink-3">Đăng nhập bản demo</p>
+            <p className="text-[12.5px] text-ink-3">Medlira · Đăng nhập bản demo</p>
           </div>
         </div>
         <p className="mb-3 text-[13px] text-ink-2">Chọn vai trò để vào. Bản demo không có mật khẩu; mỗi vai trò thấy các màn hình của mình.</p>

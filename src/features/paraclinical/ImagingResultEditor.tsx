@@ -135,13 +135,13 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
   return (
     <Portal>
       <div className="fixed inset-0 z-50 flex animate-fade-in bg-overlay/45 p-3">
-        <div role="dialog" aria-modal="true" aria-label={`Trả kết quả ${order.name}`} className="flex w-full animate-pop-in flex-col rounded-[18px] border border-line bg-surface shadow-pop">
+        <div role="dialog" aria-modal="true" aria-label={`Trả kết quả ${order.name}`} className="flex w-full animate-pop-in flex-col rounded-lg border border-line bg-surface shadow-pop">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-5 py-3">
             <h2 className="flex-1 text-[15.5px] font-bold text-ink">{order.result ? 'Cập nhật kết quả' : 'Trả kết quả'}: {order.name}</h2>
             <span className="text-[12.5px] text-ink-3 max-md:order-last max-md:basis-full">
               Người bệnh: <b className="text-ink uppercase">{patient.fullName}</b> · Tuổi: <b className="tabular-nums">{ageLabel(patient.dob, visit.date)}</b> · Giới tính: <b>{GENDER_LABEL[patient.gender]}</b>
             </span>
-            <button type="button" onClick={requestClose} className="rounded-[8px] p-1 text-ink-3 hover:bg-subtle hover:text-ink" aria-label="Đóng">
+            <button type="button" onClick={requestClose} className="rounded-lg p-1 text-ink-3 hover:bg-subtle hover:text-ink" aria-label="Đóng">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -153,7 +153,7 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
                 <select
                   value={templateId}
                   onChange={(e) => applyTemplate(e.target.value)}
-                  className="h-9 min-w-0 flex-1 rounded-[10px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+                  className="h-9 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-2.5 text-[13px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   aria-label="Chọn mẫu kết quả"
                 >
                   <option value="">Vui lòng chọn mẫu hoặc thêm mới</option>
@@ -169,7 +169,7 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
               <RichTextArea label="Đề nghị" value={recommendation} onChange={setRecommendation} placeholder="Nhập đề nghị..." className="flex-1" />
             </div>
 
-            <div className="flex w-[300px] shrink-0 flex-col gap-2 rounded-[14px] border border-line bg-canvas p-2.5 max-md:w-full">
+            <div className="flex w-[300px] shrink-0 flex-col gap-2 rounded-md border border-line bg-canvas p-2.5 max-md:w-full">
               <CameraPanel onCapture={addImage} disabled={images.length >= MAX_IMAGES} />
               <div className="grid grid-cols-2 gap-1.5">
                 <UploadImagesButton
@@ -188,12 +188,12 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
                 </Button>
               </div>
               {images.length === 0 ? (
-                <p className="flex flex-1 items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-surface/70 px-3 text-center text-[12.5px] text-ink-3">Vui lòng chụp ảnh hoặc tải ảnh lên</p>
+                <p className="flex flex-1 items-center justify-center rounded-md border border-dashed border-line-strong bg-surface/70 px-3 text-center text-[12.5px] text-ink-3">Vui lòng chụp ảnh hoặc tải ảnh lên</p>
               ) : (
                 <>
                   <div className="thin-scroll grid flex-1 grid-cols-2 content-start gap-1.5 overflow-y-auto">
                     {images.map((img) => (
-                      <div key={img.id} className="group relative overflow-hidden rounded-[10px] border-2 border-brand">
+                      <div key={img.id} className="group relative overflow-hidden rounded-md border-2 border-brand">
                         <img src={img.dataUrl} alt={img.name} className="aspect-[4/3] w-full object-cover" />
                         <button
                           type="button"
@@ -209,7 +209,7 @@ export function ImagingResultEditor({ visitId, orderId, onClose }: { visitId: st
                   <button
                     type="button"
                     onClick={() => setAsk({ title: 'Xoá tất cả ảnh?', description: `Xoá ${images.length} ảnh của phiếu này.`, confirmLabel: 'Xoá', danger: true, run: () => setImages([]) })}
-                    className="flex items-center justify-center gap-1 rounded-[10px] border border-accent-line bg-surface py-1.5 text-[12.5px] font-medium text-accent-ink hover:bg-accent-soft">
+                    className="flex items-center justify-center gap-1 rounded-md border border-accent-line bg-surface py-1.5 text-[12.5px] font-medium text-accent-ink hover:bg-accent-soft">
                     <Trash2 className="h-3.5 w-3.5" /> Xoá tất cả ảnh
                   </button>
                 </>
@@ -314,7 +314,7 @@ function CameraPanel({ onCapture, disabled }: { onCapture: (dataUrl: string) => 
             start(e.target.value)
           }}
           disabled={!devices.length}
-          className="h-8 min-w-0 flex-1 rounded-[10px] border border-line-strong bg-surface px-2 text-[12px] text-ink outline-none focus:border-brand disabled:text-ink-4"
+          className="h-8 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-2 text-[12px] text-ink outline-none focus:border-brand disabled:text-ink-4"
           aria-label="Chọn camera"
         >
           {devices.length === 0 && <option value="">Chưa bật camera</option>}
@@ -324,12 +324,12 @@ function CameraPanel({ onCapture, disabled }: { onCapture: (dataUrl: string) => 
             </option>
           ))}
         </select>
-        <select value={ratio} onChange={(e) => setRatio(e.target.value as '4:3' | '16:9')} className="h-8 w-[68px] rounded-[10px] border border-line-strong bg-surface px-1.5 text-[12px] text-ink outline-none focus:border-brand" aria-label="Tỉ lệ khung hình">
+        <select value={ratio} onChange={(e) => setRatio(e.target.value as '4:3' | '16:9')} className="h-8 w-[68px] rounded-md border border-line-strong bg-surface px-1.5 text-[12px] text-ink outline-none focus:border-brand" aria-label="Tỉ lệ khung hình">
           <option>4:3</option>
           <option>16:9</option>
         </select>
       </div>
-      <div className={cn('relative overflow-hidden rounded-[10px] bg-line/80', ratio === '4:3' ? 'aspect-[4/3]' : 'aspect-video')}>
+      <div className={cn('relative overflow-hidden rounded-md bg-line/80', ratio === '4:3' ? 'aspect-[4/3]' : 'aspect-video')}>
         <video ref={videoRef} autoPlay playsInline muted className={cn('h-full w-full object-cover', state !== 'on' && 'hidden')} />
         {state !== 'on' && (
           <button type="button" onClick={() => start()} className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-2 text-center text-[12.5px] font-medium text-ink-2 hover:bg-line-strong/40">
@@ -434,7 +434,7 @@ function ResultFolderModal({ files, baseBytes, onChange, onClose }: { files: Res
               </td>
               <td className="py-2 text-ink-2 tabular-nums">{formatDateTimeVN(f.at)}</td>
               <td className="py-2 text-right">
-                <button type="button" onClick={() => onChange(files.filter((x) => x.id !== f.id))} className="rounded-[8px] p-1 text-accent-ink hover:bg-accent-soft" aria-label={`Xoá ${f.name}`}>
+                <button type="button" onClick={() => onChange(files.filter((x) => x.id !== f.id))} className="rounded-lg p-1 text-accent-ink hover:bg-accent-soft" aria-label={`Xoá ${f.name}`}>
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </td>

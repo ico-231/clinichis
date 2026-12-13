@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
     const btn = 'inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition'
     return (
       <div className="flex h-full items-center justify-center p-6" role="alert">
-        <div className="w-full max-w-md rounded-xl border border-line bg-surface p-6 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-lg border border-line bg-surface p-6 text-center shadow-sm">
           <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-warn-tint text-warn-strong">
             <AlertTriangle className="h-5 w-5" />
           </span>

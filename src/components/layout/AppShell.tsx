@@ -71,7 +71,7 @@ export function AppShell() {
   useEffect(() => {
     const nav = findNav(ui.activeRoute)
     const label = ui.activeRoute === 'paraclinical-settings' ? 'Thiết lập CLS' : nav?.label
-    document.title = label ? `${label} · ClinicHIS` : 'ClinicHIS — Phòng khám Nhi Khoa'
+    document.title = label ? `${label} · Medlira` : 'Medlira — Phòng khám Nhi Khoa'
   }, [ui.activeRoute, role])
   // Chuyển màn: đưa tiêu điểm vào vùng nội dung (người dùng bàn phím / trình đọc màn hình không phải Tab lại qua menu).
   // Bỏ qua lần mở đầu, khi đang có hộp thoại, hoặc khi màn mới đã tự đặt con trỏ vào một ô.
@@ -149,7 +149,7 @@ function NoAccess({ route, roleName, onHome }: { route: RouteKey; roleName: stri
       <p className="max-w-md text-[13px] text-ink-3">
         Màn này dành cho {who.length ? who.join(', ') : 'Quản trị viên'}. Đổi vai trò ở menu tài khoản (góc phải) để dùng.
       </p>
-      <button type="button" onClick={onHome} className="mt-1 rounded-[10px] bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-strong">
+      <button type="button" onClick={onHome} className="mt-1 rounded-md bg-brand px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-strong">
         Về màn của vai trò {roleName}
       </button>
     </div>

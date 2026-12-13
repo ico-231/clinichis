@@ -43,7 +43,7 @@ export function defaultProfile(): ClinicProfile {
   }
 }
 
-const input = 'h-9 w-full rounded-[10px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
+const input = 'h-9 w-full rounded-md border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
 const DEGREES = ['Bác sĩ', 'Bác sĩ chuyên khoa I', 'Bác sĩ chuyên khoa II', 'Thạc sĩ', 'Tiến sĩ', 'Phó giáo sư', 'Giáo sư']
 const SPECIALTIES = ['Nhi khoa', 'Nội khoa', 'Tai mũi họng', 'Da liễu', 'Dinh dưỡng', 'Hô hấp']
 
@@ -86,7 +86,7 @@ export function ClinicInfoPage() {
       />
       <PendingProfileBanner />
       <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 pt-1 pb-4">
-        <div className="flex w-[min(560px,52%)] shrink-0 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+        <div className="flex w-[min(560px,52%)] shrink-0 flex-col overflow-hidden rounded-lg border border-line bg-surface">
           <div className="thin-scroll flex-1 space-y-3 overflow-y-auto p-4 text-[13px]">
             <Field label="Ảnh đại diện">
               <ImagePick value={p.avatar} onChange={(avatar) => set({ avatar })} hint="Hỗ trợ định dạng PNG, JPEG dung lượng không quá 5MB" />
@@ -170,7 +170,7 @@ export function ClinicInfoPage() {
               <p className="mb-1 text-xs text-ink-3">Chọn tối đa 5 ảnh, định dạng png, jpg.</p>
               <div className="flex flex-wrap gap-2">
                 {p.images.map((img, i) => (
-                  <div key={i} className="group relative h-20 w-20 overflow-hidden rounded-[10px] border border-line">
+                  <div key={i} className="group relative h-20 w-20 overflow-hidden rounded-md border border-line">
                     <img src={img} alt={`Hình ${i + 1}`} className="h-full w-full object-cover" />
                     <button type="button" onClick={() => set({ images: p.images.filter((_, k) => k !== i) })} className="absolute top-1 right-1 rounded bg-surface/95 p-0.5 text-accent-ink opacity-0 group-hover:opacity-100 focus-visible:opacity-100" aria-label="Xoá ảnh">
                       <Trash2 className="h-3.5 w-3.5" />
@@ -188,9 +188,9 @@ export function ClinicInfoPage() {
           </div>
         </div>
 
-        <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-[16px] border border-line bg-subtle p-5">
+        <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-lg border border-line bg-subtle p-5">
           <p className="mb-3 text-center text-[12.5px] text-ink-3">Thông tin phòng khám, lịch khám sẽ được hiển thị trên trang đặt lịch để người bệnh có thể tìm kiếm và đặt lịch khám.</p>
-          <div className="mx-auto max-w-[620px] space-y-4 rounded-[16px] border border-line bg-surface p-5 shadow-xs">
+          <div className="mx-auto max-w-[620px] space-y-4 rounded-lg border border-line bg-surface p-5 shadow-xs">
             <div className="flex gap-4">
               {p.avatar ? (
                 <img src={p.avatar} alt="Ảnh đại diện" className="h-28 w-28 shrink-0 rounded-full object-cover" />
@@ -239,7 +239,7 @@ export function ClinicInfoPage() {
                 ))}
               </Preview>
             )}
-            <div className="w-[240px] rounded-[14px] bg-brand p-4 text-white">
+            <div className="w-[240px] rounded-md bg-brand p-4 text-white">
               <p className="font-semibold">Địa chỉ</p>
               <p className="mt-1 text-[12.5px] opacity-90">{[p.address, p.ward, p.province].filter(Boolean).join(', ')}</p>
               <a
@@ -254,7 +254,7 @@ export function ClinicInfoPage() {
             {p.images.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {p.images.map((img, i) => (
-                  <img key={i} src={img} alt={`Hình phòng khám ${i + 1}`} className="h-24 w-32 rounded-[10px] object-cover" />
+                  <img key={i} src={img} alt={`Hình phòng khám ${i + 1}`} className="h-24 w-32 rounded-md object-cover" />
                 ))}
               </div>
             )}
@@ -308,7 +308,7 @@ export function ImagePick({ value, onChange, hint, wide, tile }: { value?: strin
   if (tile)
     return (
       <>
-        <button type="button" onClick={() => ref.current?.click()} className="flex h-20 w-20 items-center justify-center rounded-[12px] border border-dashed border-line-strong bg-canvas text-ink-4 hover:bg-subtle" aria-label="Thêm ảnh">
+        <button type="button" onClick={() => ref.current?.click()} className="flex h-20 w-20 items-center justify-center rounded-md border border-dashed border-line-strong bg-canvas text-ink-4 hover:bg-subtle" aria-label="Thêm ảnh">
           <ImagePlus className="h-5 w-5" />
         </button>
         {pick}
@@ -316,7 +316,7 @@ export function ImagePick({ value, onChange, hint, wide, tile }: { value?: strin
     )
   return (
     <div className="flex items-center gap-3">
-      <div className={cn('flex shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-line bg-canvas text-ink-4', wide ? 'h-20 w-28' : 'h-16 w-16')}>
+      <div className={cn('flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-canvas text-ink-4', wide ? 'h-20 w-28' : 'h-16 w-16')}>
         {value ? <img src={value} alt="Ảnh đã chọn" className="h-full w-full object-cover" /> : <ImagePlus className="h-5 w-5" />}
       </div>
       <div>
@@ -352,7 +352,7 @@ function ListEditor({ label, items, cols, onChange, numericCol }: { label: strin
                 className={cn(input.replace('w-full', ''), k === numericCol ? 'w-[120px] shrink-0 text-right tabular-nums' : 'min-w-0 flex-1')}
               />
             ))}
-            <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="shrink-0 rounded-[10px] border border-line px-2 text-accent-ink hover:bg-accent-soft" aria-label="Xoá dòng">
+            <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="shrink-0 rounded-md border border-line px-2 text-accent-ink hover:bg-accent-soft" aria-label="Xoá dòng">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>

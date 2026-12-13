@@ -194,10 +194,10 @@ export function DashboardPage() {
       />
 
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto bg-canvas">
-        <div className="mx-auto flex max-w-[1920px] flex-col gap-3.5 px-4 pb-5 sm:px-6 xl:h-full xl:max-h-[980px] xl:min-h-[620px]">
+        <div className="mx-auto flex max-w-[1920px] flex-col gap-3.5 px-4 pb-5 sm:px-6 xl:h-full xl:max-h-[980px] xl:min-h-[620px] min-[2200px]:max-h-none">
           {/* Hàng trên: Hero Doanh thu Bento + Tỉ lệ & Xu hướng */}
           <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-[1.38fr_1fr]">
-            <section className="rounded-[18px] border border-line bg-surface px-5 py-4">
+            <section className="rounded-lg border border-line bg-surface px-5 py-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-[14px] font-semibold text-ink-3">Tổng doanh thu</p>
@@ -205,42 +205,42 @@ export function DashboardPage() {
                     {formatMoney(data.total)}
                   </p>
                 </div>
-                <span className="rounded-full border border-line bg-subtle px-3 py-1 text-[13px] text-ink-2">
+                <span className="rounded-md border border-line bg-subtle px-2.5 py-1 text-[13px] text-ink-2">
                   Lượt khám: <b className="text-ink tabular-nums">{formatNumber(data.visits)}</b>
                 </span>
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-[14px] border border-brand-line bg-brand-tint px-3.5 py-3">
-                  <div className="flex items-center justify-between text-[13.5px] font-semibold text-brand-ink">
+                <div className="rounded-md border border-line border-l-2 border-l-brand bg-subtle/70 px-3.5 py-2.5">
+                  <div className="flex items-center justify-between text-[13px] font-semibold text-ink-2">
                     <span>Phòng khám</span>
-                    <span className="tabular-nums">{clinicPct}%</span>
+                    <span className="text-brand-ink tabular-nums">{clinicPct}%</span>
                   </div>
                   <p className="my-0.5 text-[21px] font-bold text-ink tabular-nums">{formatMoney(data.clinic)}</p>
-                  <p className="text-[13px] text-ink-2">
-                    Đặt lịch trước: <b className="tabular-nums">{formatNumber(data.booked)}</b>
+                  <p className="text-[12.5px] text-ink-3">
+                    Đặt lịch trước: <b className="text-ink-2 tabular-nums">{formatNumber(data.booked)}</b>
                   </p>
                 </div>
 
-                <div className="rounded-[14px] border border-accent-line bg-accent-tint px-3.5 py-3">
-                  <div className="flex items-center justify-between text-[13.5px] font-semibold text-accent-ink">
+                <div className="rounded-md border border-line border-l-2 border-l-accent bg-subtle/70 px-3.5 py-2.5">
+                  <div className="flex items-center justify-between text-[13px] font-semibold text-ink-2">
                     <span>Doanh thu dịch vụ</span>
-                    <span className="tabular-nums">{servPct}%</span>
+                    <span className="text-accent-ink tabular-nums">{servPct}%</span>
                   </div>
                   <p className="my-0.5 text-[21px] font-bold text-ink tabular-nums">{formatMoney(data.services)}</p>
-                  <div className="flex flex-wrap gap-3 text-[13px] text-ink-2">
+                  <div className="flex flex-wrap gap-3 text-[12.5px] text-ink-3">
                     <span>
-                      Đơn thuốc: <b className="tabular-nums">{formatNumber(data.prescriptions)}</b>
+                      Đơn thuốc: <b className="text-ink-2 tabular-nums">{formatNumber(data.prescriptions)}</b>
                     </span>
                     <span>
-                      Chỉ định: <b className="tabular-nums">{formatNumber(data.orders)}</b>
+                      Chỉ định: <b className="text-ink-2 tabular-nums">{formatNumber(data.orders)}</b>
                     </span>
                   </div>
                 </div>
               </div>
             </section>
 
-            <section className="grid grid-cols-1 items-center gap-5 rounded-[18px] border border-line bg-surface px-5 py-4 sm:grid-cols-[auto_1fr]">
+            <section className="grid grid-cols-1 items-center gap-5 rounded-lg border border-line bg-surface px-5 py-4 sm:grid-cols-[auto_1fr]">
               <MixDonut nw={data.newCount} old={data.oldCount} total={data.patients} />
               <div className="min-w-0">
                 <h2 className="mb-1.5 text-[15px] font-bold text-ink">Tỉ lệ và xu hướng người bệnh</h2>
@@ -265,7 +265,7 @@ export function DashboardPage() {
 
           {/* Hàng dưới: Biểu đồ lượt khám + Cặp thẻ Thông báo & Kích hoạt (giãn hết chiều cao còn lại trên màn rộng) */}
           <div className="grid grid-cols-1 gap-3.5 xl:min-h-0 xl:flex-1 xl:grid-cols-[1.38fr_1fr]">
-            <section className="flex min-h-[320px] flex-col rounded-[18px] border border-line bg-surface px-5 py-4">
+            <section className="flex min-h-[320px] flex-col rounded-lg border border-line bg-surface px-5 py-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-[15px] font-bold text-ink">Lượt người bệnh đến khám</h2>
                 <LegendRow />
@@ -276,13 +276,13 @@ export function DashboardPage() {
             </section>
 
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:min-h-0">
-              <section className="flex min-h-0 flex-col rounded-[18px] border border-line bg-surface px-4 py-3.5">
+              <section className="flex min-h-0 flex-col rounded-lg border border-line bg-surface px-4 py-3.5">
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <h2 className="text-[15px] font-bold text-ink">Thông báo hôm nay</h2>
+                  <h2 className="min-w-0 text-[14.5px] font-bold whitespace-nowrap text-ink">Thông báo hôm nay</h2>
                   <button
                     type="button"
                     onClick={() => setReadIds(new Set(notices.map((n) => n.id)))}
-                    className="inline-flex items-center gap-1 rounded-md text-[12.5px] font-semibold text-brand-ink hover:underline"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md text-[12.5px] font-semibold whitespace-nowrap text-brand-ink hover:underline"
                   >
                     <CheckCheck className="h-3.5 w-3.5" /> Đọc tất cả
                   </button>
@@ -323,7 +323,7 @@ export function DashboardPage() {
                 )}
               </section>
 
-              <section className="flex min-h-0 flex-col justify-between gap-2.5 rounded-[18px] border border-line bg-surface px-4 py-3.5">
+              <section className="flex min-h-0 flex-col justify-between gap-2.5 rounded-lg border border-line bg-surface px-4 py-3.5">
                 <div>
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <h2 className="text-[15px] font-bold text-ink">Kích hoạt</h2>
@@ -357,7 +357,7 @@ export function DashboardPage() {
                           className="flex w-full items-start gap-2 py-0.5 text-left text-[13.5px] leading-snug enabled:hover:text-brand-ink disabled:cursor-default"
                         >
                           {c.done ? (
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ok-ink" />
                           ) : (
                             <Circle className="mt-0.5 h-4 w-4 shrink-0 text-line-strong" />
                           )}
@@ -368,9 +368,9 @@ export function DashboardPage() {
                   </ul>
                 </div>
 
-                <div className="rounded-[12px] border border-accent-line bg-accent-tint p-2.5">
-                  <p className="mb-2 text-[13.5px] font-medium text-accent-strong">Nhận thông báo lịch và CLS</p>
-                  <Button size="sm" className="w-full" onClick={askNotify}>
+                <div className="rounded-md border border-line bg-subtle p-2.5">
+                  <p className="mb-2 text-[13px] font-medium text-ink-2">Nhận thông báo lịch và CLS</p>
+                  <Button size="sm" variant="outline" className="w-full bg-surface" onClick={askNotify}>
                     Bật thông báo
                   </Button>
                 </div>

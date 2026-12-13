@@ -310,7 +310,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
               </Button>
             )}
             <h1 className="min-w-0 flex-1 truncate text-[14.5px] font-bold text-ink">{title}</h1>
-            {visit.status === 'done' && <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-ink">Đã khám</span>}
+            {visit.status === 'done' && <span className="rounded-full bg-ok-soft px-2.5 py-0.5 text-xs font-semibold text-ok-ink">Đã khám</span>}
             {readOnly && <span className="rounded-full bg-subtle px-2.5 py-0.5 text-xs font-semibold text-ink-3">Đã huỷ</span>}
             {dirty && <span className="text-xs font-semibold text-accent-ink">● Chưa lưu</span>}
             <DropdownMenu
@@ -332,14 +332,14 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
               </MenuItem>
             </DropdownMenu>
           </div>
-          <nav className="thin-scroll mt-2 inline-flex max-w-full overflow-x-auto rounded-[10px] border border-line-strong bg-canvas p-[3px]" aria-label="Các phần khám">
+          <nav className="thin-scroll mt-2 inline-flex max-w-full overflow-x-auto rounded-md border border-line-strong bg-canvas p-[3px]" aria-label="Các phần khám">
             {SECTION_TABS.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => scrollToSection(t.id)}
                 className={cn(
-                  'shrink-0 rounded-[7px] px-3 py-1 text-[13px] whitespace-nowrap transition',
+                  'shrink-0 rounded-sm px-3 py-1 text-[13px] whitespace-nowrap transition',
                   activeSection === t.id ? 'bg-brand font-semibold text-white' : 'font-medium text-ink-2 hover:text-ink',
                 )}
               >
@@ -395,11 +395,11 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
               onClick={openPay}
               disabled={free || readOnly}
               className={cn(
-                'inline-flex h-9 items-center gap-2 rounded-[10px] border px-3.5 text-[13px] font-semibold transition',
+                'inline-flex h-9 items-center gap-2 rounded-md border px-3.5 text-[13px] font-semibold transition',
                 free
                   ? 'cursor-default border-line bg-subtle text-ink-3'
                   : fullyPaid
-                    ? 'border-brand-line bg-brand-soft text-brand-ink'
+                    ? 'border-ok-line bg-ok-soft text-ok-ink'
                     : 'border-brand-line bg-surface text-brand-ink hover:bg-brand-tint',
               )}
               title={free ? 'Lượt khám miễn phí – không cần thu tiền' : fullyPaid ? 'Đã thu đủ' : `Còn lại ${formatMoney(remainingAmount({ payments: visit.payments, fee: tt }))}`}
@@ -444,7 +444,7 @@ function Workspace({ visit, patient }: { visit: Visit; patient: NonNullable<Retu
         }
       >
         <p className="text-[13px] text-ink-2">Gửi {draft.prescription.length} thuốc đến:</p>
-        <div className="mt-2 flex items-start justify-between rounded-[12px] border border-line bg-canvas px-3 py-2.5 text-[13px]">
+        <div className="mt-2 flex items-start justify-between rounded-md border border-line bg-canvas px-3 py-2.5 text-[13px]">
           <span className="text-ink-3">Người bệnh</span>
           <span className="text-right text-ink">
             <b className="uppercase">{patient.fullName}</b> ({formatPhone(patient.phone)})

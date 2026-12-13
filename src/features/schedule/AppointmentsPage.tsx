@@ -99,8 +99,8 @@ export function AppointmentsPage() {
       <PendingProfileBanner />
       <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-3 overflow-hidden px-4 sm:px-6 2xl:px-8 pt-1 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5 rounded-[16px] border border-line bg-surface px-4 py-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-brand-line bg-brand-tint text-brand-ink">
+          <div className="flex items-center gap-3.5 rounded-lg border border-line bg-surface px-4 py-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-brand-line bg-brand-tint text-brand-ink">
               <CalendarCheck2 className="h-5 w-5" />
             </span>
             <div>
@@ -123,8 +123,10 @@ export function AppointmentsPage() {
                   aria-pressed={active}
                   onClick={() => (setStatus(pill.value), setPage(1))}
                   className={cn(
-                    'inline-flex h-[33px] items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition',
-                    active ? 'border-inverse bg-inverse text-on-inverse' : 'border-line-strong bg-surface text-ink-2 hover:bg-subtle',
+                    'inline-flex h-[32px] items-center gap-1.5 rounded-md border px-3 text-[13px] font-semibold transition',
+                    active
+                      ? 'border-brand bg-brand-soft text-brand-ink ring-1 ring-brand/20'
+                      : 'border-line bg-surface text-ink-2 hover:bg-subtle',
                   )}
                 >
                   <span>{pill.label}</span>
@@ -144,7 +146,7 @@ export function AppointmentsPage() {
               onKeyDown={(e) => e.key === 'Enter' && (setQuery(input), setPage(1))}
               placeholder="Tìm tên, số điện thoại"
               aria-label="Tìm theo tên, số điện thoại"
-              className="h-9 w-full rounded-[10px] border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+              className="h-9 w-full rounded-md border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
             />
             {input && (
               <button type="button" onClick={() => (setInput(''), setQuery(''))} className="absolute top-1/2 right-2 -translate-y-1/2 text-ink-4 hover:text-ink" aria-label="Xoá tìm kiếm">
@@ -154,7 +156,7 @@ export function AppointmentsPage() {
           </div>
           <DatePicker label="Từ" value={from} max={to} onChange={(v) => (setFrom(v), setPage(1))} className="w-[160px]" />
           <DatePicker label="Đến" value={to} min={from} onChange={(v) => (setTo(v), setPage(1))} className="w-[160px]" />
-          <Select label="Trạng thái" value={status} options={[{ value: 'all', label: 'Tất cả' }, ...VISIT_STATUS_FILTER]} onChange={(v) => (setStatus(v), setPage(1))} className="w-[160px]" />
+          <Select label="Trạng thái" value={status} options={[{ value: 'all', label: 'Tất cả' }, ...VISIT_STATUS_FILTER]} onChange={(v) => (setStatus(v), setPage(1))} className="w-[184px]" />
           <Select
             label="Thanh toán"
             value={payment}
@@ -167,7 +169,7 @@ export function AppointmentsPage() {
           </Button>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface">
           <div className="min-h-0 flex-1 overflow-hidden">
             <ReceptionTable
               rows={filtered.slice((safePage - 1) * pageSize, safePage * pageSize)}

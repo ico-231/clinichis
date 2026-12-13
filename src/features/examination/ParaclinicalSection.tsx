@@ -263,7 +263,7 @@ function Pill({ tone, icon, children }: { tone: 'green' | 'orange' | 'gray'; ico
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium',
-        tone === 'green' ? 'bg-brand-soft text-brand-ink' : tone === 'gray' ? 'bg-subtle text-ink-3' : 'bg-accent-tint text-accent-ink',
+        tone === 'green' ? 'bg-ok-soft text-ok-ink' : tone === 'gray' ? 'bg-subtle text-ink-3' : 'bg-accent-tint text-accent-ink',
       )}
     >
       {icon}

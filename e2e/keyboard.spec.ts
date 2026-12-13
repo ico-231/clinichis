@@ -13,7 +13,7 @@ test.describe('Dùng bằng bàn phím', () => {
     await page.keyboard.press('ArrowDown')
     await expect(page.getByRole('menuitem', { name: /^Khám bệnh/ })).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveTitle('Khám bệnh · ClinicHIS')
+    await expect(page).toHaveTitle('Khám bệnh · Medlira')
     // Chọn xong thì focus vào vùng nội dung của màn mới (Tab tiếp là tới nội dung, không phải qua lại menu)
     await expect(page.locator('#main-content')).toBeFocused()
     await expect(page.getByRole('menu')).toHaveCount(0)

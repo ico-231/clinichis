@@ -52,7 +52,7 @@ export function ReportsPage() {
       <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 pt-1 pb-4 max-md:flex-col">
         {/* Màn hẹp: danh mục thành thanh tab cuộn ngang phía trên */}
         <nav
-          className="thin-scroll shrink-0 rounded-[16px] border border-line bg-surface p-2 text-[13px] max-md:flex max-md:gap-1 max-md:overflow-x-auto md:w-[210px] md:space-y-0.5"
+          className="thin-scroll shrink-0 rounded-lg border border-line bg-surface p-2 text-[13px] max-md:flex max-md:gap-1 max-md:overflow-x-auto md:w-[210px] md:space-y-0.5"
           aria-label="Danh mục báo cáo"
         >
           {MENU.map((m) => (
@@ -61,7 +61,7 @@ export function ReportsPage() {
               type="button"
               onClick={() => setKey(m.key)}
               className={cn(
-                'rounded-[10px] px-3 py-2 text-left transition-colors max-md:shrink-0 max-md:whitespace-nowrap md:w-full',
+                'rounded-md px-3 py-2 text-left transition-colors max-md:shrink-0 max-md:whitespace-nowrap md:w-full',
                 key === m.key ? 'bg-brand-soft font-semibold text-brand-ink' : 'font-medium text-ink-2 hover:bg-canvas hover:text-ink',
               )}
             >
@@ -81,7 +81,7 @@ export function ReportsPage() {
           {key === 'book' && <ExamBook />}
           {key === 'downloads' && <DownloadHistory />}
           {!item.ready && (
-            <div className="flex h-full items-center justify-center rounded-[16px] border border-line bg-surface">
+            <div className="flex h-full items-center justify-center rounded-lg border border-line bg-surface">
               <EmptyState title={`${item.label} chưa có trong bản demo`} description="Các báo cáo khác ở danh sách bên trái đã dùng được." />
             </div>
           )}
@@ -97,7 +97,7 @@ export function ReportsPage() {
 
 function Card({ title, right, children, className }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div className={cn('rounded-[16px] border border-line bg-surface p-4', className)}>
+    <div className={cn('rounded-lg border border-line bg-surface p-4', className)}>
       {(title || right) && (
         <div className="mb-2.5 flex items-center justify-between gap-2">
           <p className="text-[14.5px] font-bold text-ink">{title}</p>
@@ -111,7 +111,7 @@ function Card({ title, right, children, className }: { title?: ReactNode; right?
 
 function Stat({ label, value, hint, accent }: { label: string; value: ReactNode; hint?: string; accent?: string }) {
   return (
-    <div className="rounded-[16px] border border-line bg-surface px-4 py-3.5">
+    <div className="rounded-lg border border-line bg-surface px-4 py-3.5">
       <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-ink-3">
         {label}
         {hint && <Info className="h-3.5 w-3.5 text-ink-4" aria-label={hint} />}
@@ -124,7 +124,7 @@ function Stat({ label, value, hint, accent }: { label: string; value: ReactNode;
 /** `right`: thứ tự các cột số / tiền — tiêu đề căn phải cho thẳng hàng với số bên dưới */
 function Table({ head, children, minWidth = 760, right = [] }: { head: ReactNode[]; children: ReactNode; minWidth?: number; right?: number[] }) {
   return (
-    <div className="thin-scroll overflow-x-auto rounded-[14px] border border-line bg-surface">
+    <div className="thin-scroll overflow-x-auto rounded-md border border-line bg-surface">
       <table className="w-full text-[13px]" style={{ minWidth }}>
         <thead className="border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
           <tr>
@@ -255,7 +255,7 @@ function OverviewReport() {
         <Card
           title="Tần suất & tỉ lệ giữ khách"
           right={
-            <select value={freqMonths} onChange={(e) => setFreqMonths(e.target.value as '3' | '6' | '12')} className="h-8 rounded-[10px] border border-line-strong bg-surface px-2.5 text-[12.5px] font-medium text-ink outline-none focus:border-brand" aria-label="Khoảng thời gian">
+            <select value={freqMonths} onChange={(e) => setFreqMonths(e.target.value as '3' | '6' | '12')} className="h-8 rounded-md border border-line-strong bg-surface px-2.5 text-[12.5px] font-medium text-ink outline-none focus:border-brand" aria-label="Khoảng thời gian">
               <option value="3">3 tháng</option>
               <option value="6">6 tháng</option>
               <option value="12">12 tháng</option>
@@ -664,7 +664,7 @@ function InvoicesReport() {
         />
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-4" />
-          <input value={q} onChange={(e) => (setQ(e.target.value), setPage(1))} placeholder="Tìm tên khách hàng, mã hoá đơn" aria-label="Tìm theo tên khách hàng, mã hoá đơn" className="h-9 w-[280px] rounded-[10px] border border-line-strong bg-surface pr-3 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15" />
+          <input value={q} onChange={(e) => (setQ(e.target.value), setPage(1))} placeholder="Tìm tên khách hàng, mã hoá đơn" aria-label="Tìm theo tên khách hàng, mã hoá đơn" className="h-9 w-[280px] rounded-md border border-line-strong bg-surface pr-3 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15" />
         </div>
         <ExportBtn
           label="Tải về"
@@ -707,7 +707,7 @@ function InvoicesReport() {
             <td className={cn(td, 'text-ink-2')}>{PAYMENT_METHOD_LABEL[p.method]}</td>
             <td className={cn(tdR, 'font-semibold', refund.full ? 'text-ink-3 line-through' : 'text-ink')}>{formatNumber(p.amount)}</td>
             <td className={td}>
-              <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[11.5px]', p.invoice?.status === 'issued' ? 'bg-brand-soft font-semibold text-brand-ink' : 'bg-subtle font-medium text-ink-3')}>
+              <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[11.5px]', p.invoice?.status === 'issued' ? 'bg-ok-soft font-semibold text-ok-ink' : 'bg-subtle font-medium text-ink-3')}>
                 {p.invoice?.status === 'issued' ? 'Đã phát hành' : 'Chưa phát hành'}
               </span>
               {refund.amount > 0 && (
@@ -720,7 +720,7 @@ function InvoicesReport() {
               <DropdownMenu
                 align="end"
                 renderTrigger={({ ref, toggle }) => (
-                  <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: hoá đơn ${p.code ?? p.id.toUpperCase()}`} title="Thao tác">
+                  <button ref={ref} type="button" onClick={toggle} className="rounded-lg p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác: hoá đơn ${p.code ?? p.id.toUpperCase()}`} title="Thao tác">
                     <MoreHorizontal className="h-4 w-4" />
                   </button>
                 )}
@@ -739,7 +739,7 @@ function InvoicesReport() {
           </tr>
         ))}
       </Table>
-      <div className="mt-2.5 rounded-[14px] border border-line bg-surface px-4">
+      <div className="mt-2.5 rounded-md border border-line bg-surface px-4">
         <Pagination page={page} pageCount={pageCount} pageSize={pageSize} total={rows.length} onPageChange={setPage} onPageSizeChange={(n) => (setPageSize(n), setPage(1))} />
       </div>
       {open && <ReceiptModal visitId={open.visitId} paymentId={open.paymentId} onClose={() => setOpen(null)} />}
@@ -896,6 +896,24 @@ function ExamBook() {
   )
   const days = [...new Set(items.map((i) => i.visit.date))]
   const head = ['TT', 'MSBN', 'Họ và tên', 'Điện thoại', 'Tuổi Nam', 'Tuổi Nữ', 'Số thẻ BHYT', 'Địa chỉ', 'Nghề nghiệp', 'Dân tộc', 'Triệu chứng', 'Chẩn đoán', 'Phương pháp điều trị', 'Y, Bs khám bệnh', 'Ghi chú']
+  // Bề rộng từng cột: mã / tên / số / tuổi / bác sĩ giữ một dòng; cột chữ dài có bề rộng tối thiểu để dòng không cao vống (bảng cuộn ngang)
+  const colCls = [
+    'whitespace-nowrap tabular-nums',
+    'whitespace-nowrap',
+    'whitespace-nowrap',
+    'whitespace-nowrap tabular-nums',
+    'whitespace-nowrap',
+    'whitespace-nowrap',
+    'whitespace-nowrap tabular-nums',
+    'min-w-[240px]',
+    'min-w-[120px]',
+    'whitespace-nowrap',
+    'min-w-[280px] max-w-[360px]',
+    'min-w-[110px] max-w-[200px]',
+    'min-w-[300px] max-w-[400px]',
+    'whitespace-nowrap',
+    'min-w-[170px] max-w-[240px]',
+  ]
   const rowOf = ({ visit: v, patient: p }: (typeof items)[number], i: number) => {
     // Bé dưới 24 tháng ghi số tháng (như cột Ngày sinh ở Lễ tân), không ghi "0 tuổi"
     const age = `${ageLabel(p.dob, v.date)} (${p.dob.slice(0, 4)})`
@@ -931,7 +949,7 @@ function ExamBook() {
           }
         />
       </Toolbar>
-      <Table head={head.map((h, i) => <span key={h}>{h}<span className="block text-[10.5px] font-normal text-ink-4">({i + 1})</span></span>)} minWidth={1600}>
+      <Table head={head.map((h, i) => <span key={h}>{h}<span className="block text-[10.5px] font-normal text-ink-4">({i + 1})</span></span>)} minWidth={2200}>
         {days.length === 0 && (
           <tr>
             <td colSpan={head.length}>
@@ -951,7 +969,7 @@ function ExamBook() {
               {list.map((x, i) => (
                 <tr key={x.visit.id} className="align-top transition-colors hover:bg-brand-wash">
                   {rowOf(x, i).map((c, k) => (
-                    <td key={k} className={cn(td, 'text-[12.5px]', k >= 10 && 'max-w-[220px]')}>
+                    <td key={k} className={cn(td, 'text-[12.5px]', colCls[k])}>
                       {c}
                     </td>
                   ))}
@@ -1180,7 +1198,7 @@ function ReconcileReport() {
 
 function ReconcileBadge({ done, label }: { done: boolean; label: string }) {
   return (
-    <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap', done ? 'bg-brand-soft text-brand-ink' : 'bg-accent-soft text-accent-ink')}>{label}</span>
+    <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap', done ? 'bg-ok-soft text-ok-ink' : 'bg-accent-soft text-accent-ink')}>{label}</span>
   )
 }
 
@@ -1247,18 +1265,18 @@ function NewExamReport() {
         {items.map(({ visit: v, patient: p }, i) => (
           <tr key={v.id}>
             <td className={td}>{i + 1}</td>
-            <td className={cn(td, 'tabular-nums')}>
+            <td className={cn(td, 'whitespace-nowrap tabular-nums')}>
               {formatDateVN(v.date)} <span className="text-ink-4">{v.time}</span>
             </td>
             <td className={td}>
               <span className="font-medium text-ink uppercase">{p.fullName}</span>
-              <span className="block text-[12px] text-ink-3">
+              <span className="block text-[12px] whitespace-nowrap text-ink-3">
                 {p.code} · {GENDER_LABEL[p.gender]} · {ageLabel(p.dob, v.date)}
               </span>
             </td>
-            <td className={cn(td, 'tabular-nums')}>{formatPhone(p.relative?.phone || p.phone)}</td>
+            <td className={cn(td, 'whitespace-nowrap tabular-nums')}>{formatPhone(p.relative?.phone || p.phone)}</td>
             <td className={td}>{SOURCE_LABEL[v.source]}</td>
-            <td className={td}>{doctorLabel(v.doctorId)}</td>
+            <td className={cn(td, 'whitespace-nowrap')}>{doctorLabel(v.doctorId)}</td>
             <td className={cn(td, 'max-w-[220px] truncate')}>{(v.exam?.diagnoses ?? []).map((x) => x.code || x.name).join('; ') || <span className="text-ink-4">{v.status === 'done' ? '—' : 'Đang khám'}</span>}</td>
             <td className={tdR}>{formatNumber(paid(v))}</td>
           </tr>

@@ -28,7 +28,7 @@ export function Tabs<T extends string>({ items, value, onChange, variant = 'unde
   }
   if (variant === 'pill') {
     return (
-      <div role="tablist" onKeyDown={onKeyDown} className={cn('inline-flex rounded-[10px] border border-line-strong bg-surface p-[3px]', className)}>
+      <div role="tablist" onKeyDown={onKeyDown} className={cn('inline-flex rounded-md border border-line-strong bg-surface p-[3px]', className)}>
         {items.map((t) => (
           <button
             key={t.value}
@@ -38,7 +38,7 @@ export function Tabs<T extends string>({ items, value, onChange, variant = 'unde
             tabIndex={t.value === value ? 0 : -1}
             onClick={() => onChange(t.value)}
             className={cn(
-              'rounded-[7px] px-3 py-1 text-[13px] font-semibold transition',
+              'rounded-sm px-3 py-1 text-[13px] font-semibold transition',
               t.value === value ? 'bg-brand text-white' : 'text-ink-2 hover:text-ink',
             )}
           >

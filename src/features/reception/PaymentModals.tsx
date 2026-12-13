@@ -105,7 +105,7 @@ function CancelForm({ visitId, onClose }: { visitId: string; onClose: () => void
         error={touched && !reason.trim() ? 'Vui lòng nhập lý do huỷ' : undefined}
       />
       {paid > 0 && lines.length > 0 && (
-        <div className="mt-4 space-y-3 rounded-[12px] border border-line bg-canvas p-3">
+        <div className="mt-4 space-y-3 rounded-md border border-line bg-canvas p-3">
           <RefundLinesPicker lines={lines} selected={selected} onChange={setSelected} />
           {amount > 0 && <Select label="Hình thức hoàn" value={method} options={toOptions(PAYMENT_METHOD_LABEL)} onChange={setMethod} triggerClassName="bg-surface" />}
           {amount < paid && (
@@ -196,7 +196,7 @@ function RefundLinesPicker({ lines, selected, onChange }: { lines: RefundLine[];
           </button>
         )}
       </div>
-      <ul className="space-y-2 rounded-[10px] border border-line bg-surface px-3 py-2.5">
+      <ul className="space-y-2 rounded-md border border-line bg-surface px-3 py-2.5">
         {lines.map((r) => {
           const k = lineKey(r.line)
           const on = selected.includes(k)

@@ -130,7 +130,10 @@ describe('đặt lại bản demo mỗi đêm (Vercel Cron)', () => {
       const todays = visits.filter((v) => v.date === '2026-11-25')
       expect(todays.length).toBe(18)
       expect(visits.some((v) => v.date === '2026-11-18')).toBe(true) // 7 ngày trước
-      expect(visits.some((v) => v.date === '2027-01-24')).toBe(true) // 60 ngày sau
+      expect(visits.some((v) => v.date === '2026-12-09')).toBe(true) // lịch hẹn 14 ngày tới
+      expect(visits.some((v) => v.date > '2026-11-25' && (v.status === 'done' || v.status === 'in_progress'))).toBe(false)
+      const settingsCalls = calls.filter((c) => c.url.includes('/settings?')).map((c) => JSON.parse(c.body) as { key: string; data: unknown })
+      expect(settingsCalls).toContainEqual(expect.objectContaining({ key: 'demo_day', data: '2026-11-25' }))
       expect(process.env.TZ).toBe('UTC') // trả lại múi giờ cũ
     } finally {
       vi.useRealTimers()
@@ -147,32 +150,33 @@ describe('đặt lại bản demo mỗi đêm (Vercel Cron)', () => {
   })
 })
 
-describe('buildDemoData — dữ liệu 60 ngày tới trên Supabase', () => {
-  it('lịch sử + 7 ngày trước → 60 ngày tới, ngày nào cũng như ngày làm việc, các ngày khác nhau, id không trùng, app 1.0 không đổi', async () => {
+describe('buildDemoData — dữ liệu mẫu theo giờ VN trên Supabase', () => {
+  it('lịch sử + 7 ngày trước + hôm nay + lịch hẹn 2 tuần tới, id không trùng, ngày tới chưa khám, app 1.0 không đổi', async () => {
     const { buildDemoData } = await import('./seed')
     const { createSeedState, HISTORY_DAYS } = await import('../src/store/seed')
     const { addDays } = await import('../src/lib/date')
-    const d = buildDemoData(60)
+    const d = buildDemoData()
     const days = [...new Set(d.visits.map((v) => v.date))].sort()
-    // có cả lịch sử mẫu (~2 tháng trước 7 ngày gần đây) như app
+    // có cả lịch sử mẫu (~2 tháng trước 7 ngày gần đây) và lịch hẹn tới +14 ngày (bỏ Chủ nhật)
     expect(days[0]).toBe(addDays(d.today, -7 - HISTORY_DAYS))
-    expect(days.at(-1)).toBe(addDays(d.today, 60))
-    expect(days).toHaveLength(68 + HISTORY_DAYS) // không thiếu ngày nào
+    expect(days.at(-1)! >= addDays(d.today, 13) && days.at(-1)! <= addDays(d.today, 14)).toBe(true)
     expect(new Set(d.visits.map((v) => v.id)).size).toBe(d.visits.length)
     const pays = d.visits.flatMap((v) => v.payments.map((p) => p.id))
     expect(new Set(pays).size).toBe(pays.length)
     const patientIds = new Set(d.patients.map((p) => p.id))
     expect(d.visits.every((v) => patientIds.has(v.patientId))).toBe(true)
-    for (const day of [d.today, addDays(d.today, 1), addDays(d.today, 30), addDays(d.today, 60)]) {
-      const vs = d.visits.filter((v) => v.date === day)
-      expect(vs).toHaveLength(18)
-      for (const st of ['done', 'in_progress', 'waiting', 'registered', 'cancelled']) expect(vs.some((v) => v.status === st)).toBe(true)
-      // số phiếu thu trong ngày không trùng
-      const codes = vs.flatMap((v) => v.payments.filter((p) => p.code).map((p) => p.code))
+    const todayVisits = d.visits.filter((v) => v.date === d.today)
+    expect(todayVisits).toHaveLength(18)
+    for (const st of ['done', 'in_progress', 'waiting', 'registered', 'cancelled']) expect(todayVisits.some((v) => v.status === st)).toBe(true)
+    // số phiếu thu trong mỗi ngày không trùng
+    for (const day of days) {
+      const codes = d.visits.filter((v) => v.date === day).flatMap((v) => v.payments.filter((p) => p.code).map((p) => p.code))
       expect(new Set(codes).size).toBe(codes.length)
     }
-    const sig = (day: string) => d.visits.filter((v) => v.date === day).map((v) => v.patientId).join()
-    expect(sig(addDays(d.today, 1))).not.toBe(sig(addDays(d.today, 2)))
+    // ngày chưa tới không có ca đã khám / đang khám
+    const future = d.visits.filter((v) => v.date > d.today)
+    expect(future.length).toBeGreaterThan(20)
+    expect(future.every((v) => v.status === 'registered' || v.status === 'cancelled')).toBe(true)
     // gọi không tham số (app 1.0) vẫn ra đúng dữ liệu cũ
     const a = createSeedState()
     const b = createSeedState({})

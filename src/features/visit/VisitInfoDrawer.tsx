@@ -38,7 +38,7 @@ function Panel({ visitId, onClose }: { visitId: string; onClose: () => void }) {
   return (
     <Portal>
       <div className="fixed inset-0 z-50 animate-fade-in bg-overlay/45" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-        <aside role="dialog" aria-modal="true" aria-label="Chi tiết lượt khám" className="absolute top-1.5 right-1.5 bottom-1.5 flex w-[min(660px,96vw)] animate-slide-in-right flex-col overflow-hidden rounded-xl bg-surface shadow-pop">
+        <aside role="dialog" aria-modal="true" aria-label="Chi tiết lượt khám" className="absolute top-1.5 right-1.5 bottom-1.5 flex w-[min(660px,96vw)] animate-slide-in-right flex-col overflow-hidden rounded-lg bg-surface shadow-pop">
           <div className="relative flex shrink-0 items-center justify-center border-b border-line-soft px-4 py-2">
             <Tabs
               variant="pill"
@@ -274,8 +274,8 @@ function ClsTab({ visit }: { visit: Visit }) {
                     </span>
                   </span>
                   <span className="flex flex-col items-start gap-1 text-[11.5px] font-medium">
-                    <span className={cn('rounded-full px-2 py-0.5', paid ? 'bg-brand-soft text-brand-ink' : 'bg-accent-tint text-accent-ink')}>{paid ? 'Đã thanh toán' : 'Chưa thanh toán'}</span>
-                    <span className={cn('rounded-full px-2 py-0.5', has ? 'bg-brand-soft text-brand-ink' : 'bg-accent-tint text-accent-ink')}>{has ? 'Có kết quả' : 'Chờ kết quả'}</span>
+                    <span className={cn('rounded-full px-2 py-0.5', paid ? 'bg-ok-soft text-ok-ink' : 'bg-accent-tint text-accent-ink')}>{paid ? 'Đã thanh toán' : 'Chưa thanh toán'}</span>
+                    <span className={cn('rounded-full px-2 py-0.5', has ? 'bg-ok-soft text-ok-ink' : 'bg-accent-tint text-accent-ink')}>{has ? 'Có kết quả' : 'Chờ kết quả'}</span>
                   </span>
                   <span className="text-right">
                     <button

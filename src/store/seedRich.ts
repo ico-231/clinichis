@@ -20,6 +20,7 @@ import type {
   ParaclinicalServiceItem,
   Patient,
   PrescriptionItem,
+  ReceiptLine,
   ReportDownload,
   ResultFile,
   ResultTemplate,
@@ -101,7 +102,7 @@ export const EXTRA_INTERNAL_CLS: ParaclinicalServiceItem[] = [
 const SIGNS: Record<string, string[]> = {
   J00: ['Tỉnh, sốt 38,3°C. Mũi chảy dịch trong, họng đỏ nhẹ. Phổi thông khí đều, không ran.', 'Sổ mũi trong, hắt hơi, họng hơi đỏ, amidan không sưng. Phổi trong.'],
   'J02.9': ['Sốt 38,9°C, họng đỏ, amidan sưng độ II có ít chấm mủ, hạch góc hàm nhỏ di động. Phổi trong.', 'Họng đỏ rực, thành sau họng có hạt lympho, nuốt đau. Không ban, phổi không ran.'],
-  A09: ['Môi hơi khô, mắt không trũng, véo da mất nhanh. Bụng mềm, nhu động ruột tăng, không chướng.', 'Tỉnh, uống háo hức vừa. Bụng mềm, ấn đau nhẹ quanh rốn, không phản ứng thành bụng.'],
+  'A09.0': ['Môi hơi khô, mắt không trũng, véo da mất nhanh. Bụng mềm, nhu động ruột tăng, không chướng.', 'Tỉnh, uống háo hức vừa. Bụng mềm, ấn đau nhẹ quanh rốn, không phản ứng thành bụng.'],
   'A08.4': ['Tỉnh, mệt nhẹ, môi hơi khô. Bụng mềm, không chướng, không điểm đau khu trú.'],
   'B08.4': ['Sốt 38,2°C. Loét miệng vòm khẩu cái 3–4 vết, phỏng nước lòng bàn tay, bàn chân. Không giật mình, không run chi.'],
   'J20.9': ['Ho đờm, phổi ran ngáy rải rác hai bên, không ran nổ. Không co kéo, SpO₂ 97%.'],
@@ -122,7 +123,7 @@ const SIGNS: Record<string, string[]> = {
   'E66.9': ['BMI trên bách phân vị 95 theo tuổi, giới. Không rạn da, không gai đen. Tim phổi bình thường.'],
   'Z27.8': ['Tỉnh, không sốt, ăn bú tốt. Tim phổi bình thường, không có chống chỉ định tiêm.'],
   'L20.9': ['Mảng da khô, đỏ, tróc vảy ở hai má và nếp khuỷu, có vết gãi. Không nhiễm trùng thứ phát.'],
-  A90: ['Sốt ngày 4, chấm xuất huyết rải rác hai cẳng chân, dấu dây thắt (+). Gan 1 cm dưới bờ sườn, không đau bụng, chi ấm.'],
+  'A97.0': ['Sốt ngày 4, chấm xuất huyết rải rác hai cẳng chân, dấu dây thắt (+). Gan 1 cm dưới bờ sườn, không đau bụng, chi ấm.'],
   'J10.1': ['Sốt 39,2°C, đau mỏi người, họng đỏ, mũi chảy dịch trong. Phổi thông khí đều, không ran.'],
 }
 
@@ -201,15 +202,15 @@ function rxFor(code: string, ageDays: number, allergies: string): RxPlan | null 
     case 'B09':
     case 'R50.9':
     case 'B34.9':
-    case 'A90':
+    case 'A97.0':
     case 'J10.1':
       return {
-        items: [...fever(code === 'A90' ? 5 : 3, code === 'A90'), rxItem('dr10', 3, [1, 0, 1, 0], 'Pha đúng 200ml nước chín, uống rải rác trong ngày')],
-        advice: code === 'A90'
+        items: [...fever(code === 'A97.0' ? 5 : 3, code === 'A97.0'), rxItem('dr10', 3, [1, 0, 1, 0], 'Pha đúng 200ml nước chín, uống rải rác trong ngày')],
+        advice: code === 'A97.0'
           ? 'Không dùng Ibuprofen, Aspirin. Uống nhiều nước, Oresol. Đến ngay nếu đau bụng, nôn nhiều, chảy máu cam, chân tay lạnh, li bì — nhất là ngày 4–6 của bệnh.'
           : 'Uống nhiều nước, lau mát khi sốt. Tái khám ngay nếu sốt cao liên tục > 48 giờ, co giật, li bì.',
       }
-    case 'A09':
+    case 'A09.0':
       return { items: [rxItem('dr11', 7, [5, 0, 0, 0], 'Uống sau ăn sáng, đủ 10–14 ngày kể từ khi bắt đầu tiêu chảy')], advice: 'Ăn uống bình thường, rửa tay trước khi ăn và sau khi đi vệ sinh.' }
     case 'A08.4':
       return { items: [rxItem('dr10', 3, [1, 1, 1, 0], 'Uống từng ngụm nhỏ sau mỗi lần nôn / đi ngoài'), rxItem('dr12', 5, [1, 0, 1, 0], 'Uống trước ăn')], advice: 'Chia nhỏ bữa ăn, uống từng ngụm. Đến ngay nếu nôn liên tục, không tiểu 6 giờ, li bì.' }
@@ -239,14 +240,14 @@ type Row = [string, string, string]
 type Flavor = 'viral' | 'bacterial' | 'dengue' | 'anemia' | 'flu' | 'rsv' | 'strep' | 'gastro' | 'vomit' | 'normal' | 'malnutrition'
 
 function flavorOf(code: string, r: () => number): Flavor {
-  if (code === 'A90') return 'dengue'
+  if (code === 'A97.0') return 'dengue'
   if (code === 'J10.1') return 'flu'
   if (code === 'J21.9') return r() < 0.7 ? 'rsv' : 'viral'
   if (code === 'J02.9') return r() < 0.6 ? 'strep' : 'viral'
   if (code === 'H66.9' || code === 'J18.9' || code === 'J20.9') return r() < 0.5 ? 'bacterial' : 'viral'
   if (code === 'D50.9') return 'anemia'
   if (code === 'E44.0') return 'malnutrition'
-  if (code === 'A09') return 'gastro'
+  if (code === 'A09.0') return 'gastro'
   if (code === 'A08.4') return 'vomit'
   if (['J00', 'B34.9', 'R50.9', 'B08.4', 'B09', 'R56.0'].includes(code)) return 'viral'
   return 'normal'
@@ -354,7 +355,7 @@ function imagingResult(svcId: string, code: string, r: () => number): Imaging {
   if (svcId === 'cls_i5') {
     if (code === 'R10.4' || code === 'K59.0' || r() < 0.4)
       return { description: ul(['Gan không to, nhu mô đồng nhất. Túi mật thành mỏng, không sỏi.', 'Vùng quanh rốn có 4–5 hạch mạc treo hình bầu dục, lớn nhất 8,6 × 4,2 mm, rốn hạch rõ.', code === 'K59.0' ? 'Khung đại tràng chứa nhiều phân và hơi.' : 'Quai ruột không dày thành, không dịch tự do ổ bụng.', 'Hai thận không ứ nước. Ruột thừa không thấy.']), conclusion: code === 'K59.0' ? '<b>Ứ phân đại tràng. Hạch mạc treo phản ứng.</b>' : '<b>Hạch mạc treo phản ứng.</b>', recommendation: 'Theo dõi lâm sàng; siêu âm lại nếu đau bụng tăng.', images: ['/demo/cls/sa-bung-hach-mac-treo.svg', '/demo/cls/sa-bung.svg'] }
-    if (code === 'A09' || code === 'A08.4')
+    if (code === 'A09.0' || code === 'A08.4')
       return { description: ul(['Các quai ruột non tăng nhu động, chứa ít dịch, thành không dày.', 'Gan, lách, tuỵ không to. Không dịch tự do ổ bụng.', 'Hai thận không ứ nước.']), conclusion: '<b>Hình ảnh viêm ruột cấp.</b>', recommendation: '', images: ['/demo/cls/sa-bung.svg'] }
     return { description: ul(['Gan không to, nhu mô đồng nhất, đường mật không giãn.', 'Lách, tuỵ kích thước bình thường.', 'Hai thận không ứ nước, bàng quang thành mỏng.', 'Không dịch tự do ổ bụng.']), conclusion: '<b>Siêu âm bụng chưa ghi nhận bất thường.</b>', recommendation: '', images: ['/demo/cls/sa-bung.svg'] }
   }
@@ -371,13 +372,13 @@ function imagingResult(svcId: string, code: string, r: () => number): Imaging {
 const OUTSOURCE: Record<string, string> = { cls_i1: 'cls_m10', cls_i2: 'cls_m11', cls_i3: 'cls_m16', cls_i4: 'cls_m12', cls_i8: 'cls_m13', cls_i12: 'cls_m17', cls_i16: 'cls_m14', cls_i17: 'cls_m15' }
 
 const RECENT_IMAGING: Record<string, string> = {
-  'J20.9': 'cls_i6', 'J18.9': 'cls_i6', 'J45.9': 'cls_i6', 'J21.9': 'cls_i19', 'A09': 'cls_i5', 'A08.4': 'cls_i5', 'R50.9': 'cls_i5', 'B34.9': 'cls_i5',
+  'J20.9': 'cls_i6', 'J18.9': 'cls_i6', 'J45.9': 'cls_i6', 'J21.9': 'cls_i19', 'A09.0': 'cls_i5', 'A08.4': 'cls_i5', 'R50.9': 'cls_i5', 'B34.9': 'cls_i5',
 }
 
 /** Chẩn đoán dự kiến theo lý do khám (lượt chưa có chẩn đoán: đang khám / chờ khám lại) */
 function guessCode(reason: string, ageMonths: number): string {
   const rules: [RegExp, string][] = [
-    [/^Tái khám viêm phổi/, 'J18.9'], [/tai/i, 'H66.9'], [/tiêu chảy/i, 'A09'], [/^Nôn/, 'A08.4'], [/ban/i, 'L50.9'], [/bụng/i, 'R10.4'],
+    [/^Tái khám viêm phổi/, 'J18.9'], [/tai/i, 'H66.9'], [/tiêu chảy/i, 'A09.0'], [/^Nôn/, 'A08.4'], [/ban/i, 'L50.9'], [/bụng/i, 'R10.4'],
     [/Sổ mũi/, 'J00'], [/Sốt kéo dài|hạch/i, 'B34.9'], [/Co giật/, 'R56.0'], [/Khò khè|hen/i, ageMonths < 24 ? 'J21.9' : 'J45.9'],
     [/Ho|họng/i, 'J20.9'], [/Biếng ăn/, 'D50.9'], [/Sốt/, 'J02.9'],
   ]
@@ -390,7 +391,7 @@ function clsFor(code: string, ageMonths: number, reason: string, r: () => number
     case 'J00': return r() < 0.5 ? ['cls_i1', 'cls_i2'] : ['cls_i4']
     case 'J02.9': return ['cls_i11', ...(r() < 0.6 ? ['cls_i1', 'cls_i2'] : [])]
     case 'J10.1': return ['cls_i4', 'cls_i1']
-    case 'A90': return ['cls_i1', 'cls_i8', 'cls_i15']
+    case 'A97.0': return ['cls_i1', 'cls_i8', 'cls_i15']
     case 'B34.9':
     case 'R50.9':
       return reason.startsWith('Nổi hạch') ? ['cls_i1', 'cls_i2', 'cls_i20'] : ['cls_i1', 'cls_i2', 'cls_i8', ...(r() < 0.4 ? ['cls_i3'] : [])]
@@ -399,7 +400,7 @@ function clsFor(code: string, ageMonths: number, reason: string, r: () => number
     case 'J21.9': return ['cls_i9', 'cls_i1', ...(r() < 0.5 ? ['cls_i19'] : ['cls_i6'])]
     case 'J18.9': return ['cls_i1', 'cls_i2', 'cls_i6']
     case 'J45.9': return r() < 0.5 ? ['cls_i6'] : []
-    case 'A09': return ['cls_i12', ...(r() < 0.4 ? ['cls_i5'] : [])]
+    case 'A09.0': return ['cls_i12', ...(r() < 0.4 ? ['cls_i5'] : [])]
     case 'A08.4': return ['cls_i13', ...(r() < 0.5 ? ['cls_i5'] : [])]
     case 'K59.0':
     case 'R10.4':
@@ -635,8 +636,12 @@ function makeOrders(v: Visit, patient: Patient | undefined, ids: string[], code:
       const internal = prov.id === 'lab_internal'
       const by = internal ? pick(r, TECHNICIANS) : `KTV ${prov.name.split(' - ')[0]}`
       const rows = labRows(svc.id.startsWith('cls_m') ? sid : svc.id, f, r, ageMonths, patient?.gender ?? 'male')
-      const file: ResultFile = { id: `f_${base.id}`, name: `ket-qua-${svc.id}.svg`, type: 'image/svg+xml', size: 2400, dataUrl: patient ? labSheet({ lab: internal ? 'PHÒNG KHÁM NHI KHOA · PHÒNG XÉT NGHIỆM' : prov.name.toUpperCase(), name: svc.name, code: `I${v.date.slice(2).replace(/-/g, '')}${String(v.queueNumber).padStart(3, '0')}${k}` }, rows, patient, at, by) : '', at }
-      return { ...base, performStatus: 'done' as const, resultStatus: 'has_result' as const, result: { description: ul(rows.map(([k, v, ref]) => `${esc(k)}: <b>${esc(v)}</b>${ref ? ` (tham chiếu ${esc(ref)})` : ''}`)), conclusion: labConclusion(rows), recommendation: '', images: [], files: patient ? [file] : [], updatedAt: at, by } }
+      // Chỉ đính kèm ảnh SVG phiếu xét nghiệm cho 7 ngày gần đây (tránh vượt ngưỡng 3 MB localStorage; kết quả chi tiết vẫn nằm trong description)
+      const attachSheet = Boolean(patient) && v.date >= addDays(opts.today, -7)
+      const file: ResultFile | null = attachSheet
+        ? { id: `f_${base.id}`, name: `ket-qua-${svc.id}.svg`, type: 'image/svg+xml', size: 2400, dataUrl: labSheet({ lab: internal ? 'PHÒNG KHÁM NHI KHOA · PHÒNG XÉT NGHIỆM' : prov.name.toUpperCase(), name: svc.name, code: `I${v.date.slice(2).replace(/-/g, '')}${String(v.queueNumber).padStart(3, '0')}${k}` }, rows, patient!, at, by), at }
+        : null
+      return { ...base, performStatus: 'done' as const, resultStatus: 'has_result' as const, result: { description: ul(rows.map(([k, v, ref]) => `${esc(k)}: <b>${esc(v)}</b>${ref ? ` (tham chiếu ${esc(ref)})` : ''}`)), conclusion: labConclusion(rows), recommendation: '', images: [], files: file ? [file] : [], updatedAt: at, by } }
     }
     const res = imagingResult(svc.id, code, r)
     const images: ResultFile[] = res.images.map((src, i) => ({ id: `im_${base.id}_${i}`, name: src.split('/').pop()!, type: 'image/svg+xml', size: 4000, dataUrl: src, at }))
@@ -685,6 +690,48 @@ export function linkPrescriptions(visits: Visit[], today: string): Visit[] {
   })
 }
 
+/**
+ * Giảm giá trên một phần nhỏ phiếu thu (~8%), theo cách phòng khám nhi tư hay áp dụng: giảm công khám cho con thứ hai /
+ * người nhà nhân viên, giảm xét nghiệm theo chương trình, phiếu ưu đãi trừ thẳng trên phiếu. Chỉ phiếu đã thu đủ một lần
+ * (không hoàn tiền): số thu = tổng dòng sau giảm − giảm cả phiếu, như phiếu tạo ở màn Thu tiền ⇒ lượt vẫn "Đã thanh toán".
+ */
+export function seedDiscounts(visits: Visit[], today: string): Visit[] {
+  const round1k = (n: number) => Math.round(n / 1000) * 1000
+  return visits.map((v) => {
+    if (v.status !== 'done' || v.paymentStatus !== 'paid' || v.date > today || v.fee <= 0) return v
+    const receipts = v.payments.filter((p) => p.kind === 'payment')
+    if (receipts.length !== 1 || v.payments.length !== 1 || !receipts[0].lines?.length) return v
+    const p = receipts[0]
+    const lines = p.lines!
+    const gross = lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0)
+    if (gross !== v.fee || p.amount !== gross) return v
+    const r = rng(hash(v.id) ^ 0xd15c)
+    if (r() >= 0.08) return v
+    const ck = lines.find((l) => l.kind === 'consultation' && l.unitPrice > 0)
+    const hasCls = lines.some((l) => l.kind === 'paraclinical')
+    const roll = r()
+    let next: ReceiptLine[] = lines
+    let overall = 0
+    let note: string
+    if (ck && roll < 0.35) {
+      next = lines.map((l) => (l === ck ? { ...l, discount: round1k(l.unitPrice * 0.1) } : l))
+      note = 'Giảm 10% công khám: con thứ hai cùng gia đình'
+    } else if (ck && roll < 0.5) {
+      next = lines.map((l) => (l === ck ? { ...l, discount: round1k(l.unitPrice * 0.5) } : l))
+      note = 'Người nhà nhân viên phòng khám: giảm 50% công khám'
+    } else if (hasCls && roll < 0.75) {
+      next = lines.map((l) => (l.kind === 'paraclinical' ? { ...l, discount: round1k(l.unitPrice * l.quantity * 0.1) } : l))
+      note = 'Chương trình tháng: giảm 10% xét nghiệm, chẩn đoán hình ảnh'
+    } else {
+      overall = gross >= 200_000 ? 50_000 : 20_000
+      note = `Phiếu ưu đãi khách hàng thân thiết: giảm ${overall === 50_000 ? '50.000' : '20.000'}đ`
+    }
+    const net = next.reduce((s, l) => s + Math.max(l.unitPrice * l.quantity - l.discount, 0), 0) - overall
+    if (net <= 0 || net === gross) return v
+    return { ...v, payments: [{ ...p, lines: next, discount: overall, amount: net, note: p.note ?? note }] }
+  })
+}
+
 /* ------------------------------------------------------------------ */
 /* Bệnh án điện tử đã lưu, nhật ký truy cập, lịch sử tải báo cáo        */
 /* ------------------------------------------------------------------ */
@@ -696,8 +743,9 @@ export function savedEmrs(visits: Visit[], today: string, patientOf: (id: string
   return visits.map((v) => {
     if (v.status !== 'done' || !v.exam || v.date < addDays(today, -30) || v.date > today) return v
     const r = rng(hash(v.id) ^ 0xe3)
-    // Hôm nay bác sĩ lưu bệnh án gần hết lượt đã khám (chưa ký số hết); ngày trước khoảng một nửa
-    if (r() > (v.date === today ? 0.75 : 0.55)) return v
+    // Bác sĩ lưu bệnh án ngay khi hoàn thành khám: hôm nay đủ mọi lượt đã khám (chưa ký số hết);
+    // ngày trước ~9/10 lượt (còn vài lượt bác sĩ chưa kịp lưu, xem trước để trống)
+    if (r() > (v.date === today ? 1 : 0.9)) return v
     const p = patientOf(v.patientId)
     const dx = v.exam.diagnoses
     const cls = (v.paraclinicalOrders ?? [])
@@ -713,7 +761,11 @@ export function savedEmrs(visits: Visit[], today: string, patientOf: (id: string
     }
     const vit = v.vitals
     const signRoll = r()
-    const signStatus: SignStatus = v.date === today ? (signRoll < 0.35 ? 'signed' : signRoll < 0.6 ? 'pending' : 'unsigned') : signRoll < 0.62 ? 'signed' : signRoll < 0.74 ? 'pending' : 'unsigned'
+    // Hôm nay: còn nhiều bệnh án chờ ký / chưa ký; tuần này phần lớn đã ký; cũ hơn gần như đã ký hết
+    const signStatus: SignStatus =
+      v.date === today ? (signRoll < 0.35 ? 'signed' : signRoll < 0.6 ? 'pending' : 'unsigned')
+      : v.date >= addDays(today, -7) ? (signRoll < 0.62 ? 'signed' : signRoll < 0.74 ? 'pending' : 'unsigned')
+      : signRoll < 0.9 ? 'signed' : signRoll < 0.94 ? 'pending' : 'unsigned'
     const savedAt = isoAt(v.date, v.time, 40)
     const emr: EmrRecord = {
       type: 'outpatient_general',
@@ -854,7 +906,7 @@ export function enrichPatients(patients: Patient[], today: string): Patient[] {
 
 const CLS_ONLY_SETS: { ids: string[]; code: string; note: string }[] = [
   { ids: ['cls_i1', 'cls_i2'], code: 'B34.9', note: 'BS phòng khám khác chỉ định, mang theo giấy chỉ định' },
-  { ids: ['cls_i1', 'cls_i8', 'cls_i15'], code: 'A90', note: 'Trạm Y tế phường giới thiệu, nghi sốt xuất huyết' },
+  { ids: ['cls_i1', 'cls_i8', 'cls_i15'], code: 'A97.0', note: 'Trạm Y tế phường giới thiệu, nghi sốt xuất huyết' },
   { ids: ['cls_i5'], code: 'R10.4', note: 'Theo giấy hẹn của bác sĩ ngoại viện' },
   { ids: ['cls_i6'], code: 'J20.9', note: 'Chụp phim theo chỉ định bác sĩ tư' },
   { ids: ['cls_i1', 'cls_i16', 'cls_i17'], code: 'D50.9', note: 'Kiểm tra định kỳ theo hẹn của bác sĩ dinh dưỡng' },

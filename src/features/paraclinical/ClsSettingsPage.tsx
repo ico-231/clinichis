@@ -22,7 +22,7 @@ import type { ParaclinicalServiceItem, ResultTemplate } from '@/store/types'
 import { useControlLabel } from '@/lib/useControlLabel'
 
 const CLASSES = ['Sinh hoá', 'Huyết học', 'Miễn dịch', 'Vi sinh', 'Thăm dò chức năng', 'Siêu âm', 'X-quang', 'Khác']
-const input = 'h-9 w-full rounded-[10px] border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
+const input = 'h-9 w-full rounded-md border border-line-strong bg-surface px-2.5 text-[13px] text-ink placeholder:text-ink-4 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
 const newId = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`
 
 /** Cận lâm sàng › Thiết lập (ảnh 123–132) */
@@ -61,7 +61,7 @@ export function ClsSettingsPage() {
     <div className="flex h-full flex-col bg-canvas">
       <PageHeader title="Thiết lập cận lâm sàng" />
       <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-3 overflow-hidden px-4 sm:px-6 2xl:px-8 pt-1 pb-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-line bg-surface px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface px-3.5 py-2.5">
           <Tabs
             variant="pill"
             value={tab}
@@ -106,7 +106,7 @@ export function ClsSettingsPage() {
                   onKeyDown={(e) => e.key === 'Enter' && (setApplied({ q, cls, room }), setPage(1))}
                   placeholder="Tìm theo tên cận lâm sàng"
                   aria-label="Tìm theo tên cận lâm sàng"
-                  className="h-9 w-full rounded-[10px] border border-line-strong bg-surface pr-3 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+                  className="h-9 w-full rounded-md border border-line-strong bg-surface pr-3 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
                 />
               </div>
               <Select label="Phân loại" value={cls} options={[{ value: 'all', label: 'Tất cả' }, ...CLASSES.map((c) => ({ value: c, label: c }))]} onChange={setCls} className="w-[160px]" />
@@ -118,7 +118,7 @@ export function ClsSettingsPage() {
                 Thêm mới
               </Button>
             </div>
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface">
               <div className="thin-scroll min-h-0 flex-1 overflow-auto">
                 <table className="w-full min-w-[900px] text-[13px]">
                   <thead className="sticky top-0 z-10 border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
@@ -159,7 +159,7 @@ export function ClsSettingsPage() {
                           <DropdownMenu
                             align="end"
                             renderTrigger={({ ref, toggle }) => (
-                              <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label="Hành động">
+                              <button ref={ref} type="button" onClick={toggle} className="rounded-lg p-1.5 text-ink-2 hover:bg-subtle" aria-label="Hành động">
                                 <MoreHorizontal className="h-4 w-4" />
                               </button>
                             )}
@@ -317,7 +317,7 @@ function ImportModal({ onClose, onImport }: { onClose: () => void; onImport: (it
         </Button>
       }
     >
-      <div className="mb-3 flex items-center gap-3 rounded-[12px] border border-line bg-canvas p-3 text-[12.5px]">
+      <div className="mb-3 flex items-center gap-3 rounded-md border border-line bg-canvas p-3 text-[12.5px]">
         <FileSpreadsheet className="h-6 w-6 shrink-0 text-brand-ink" />
         <p className="flex-1 text-ink-3">
           <b className="block text-ink">File mẫu</b>Tải file mẫu, điền đầy đủ thông tin dịch vụ rồi tải lên tại ô bên dưới.
@@ -335,7 +335,7 @@ function ImportModal({ onClose, onImport }: { onClose: () => void; onImport: (it
           const f = e.dataTransfer.files[0]
           if (f) read(f)
         }}
-        className="flex w-full flex-col items-center gap-1 rounded-[14px] border border-dashed border-line-strong bg-canvas py-6 text-[13px] text-ink-2 transition-colors hover:bg-subtle"
+        className="flex w-full flex-col items-center gap-1 rounded-md border border-dashed border-line-strong bg-canvas py-6 text-[13px] text-ink-2 transition-colors hover:bg-subtle"
       >
         <UploadCloud className="h-7 w-7 text-ink-4" />
         {name || 'Kéo và thả tập tin hoặc nhấn vào đây để chọn'}
@@ -491,7 +491,7 @@ function TemplateModal({ service, onClose }: { service: ParaclinicalServiceItem;
       }
     >
       <div className="grid min-h-[420px] grid-cols-[220px_1fr] gap-4">
-        <div className="rounded-[12px] border border-line bg-canvas">
+        <div className="rounded-md border border-line bg-canvas">
           <div className="flex items-center justify-between border-b border-line px-2.5 py-2 text-[13px] font-semibold text-ink">
             Danh sách mẫu
             <Button size="sm" variant="outline" leftIcon={<PlusCircle className="h-3.5 w-3.5" />} onClick={() => guard(() => open(blank()))}>
@@ -504,13 +504,13 @@ function TemplateModal({ service, onClose }: { service: ParaclinicalServiceItem;
             <ul className="space-y-1 p-1.5">
               {mine.map((t) => (
                 <li key={t.id} className="flex items-center gap-1">
-                  <button type="button" onClick={() => t.id !== cur.id && guard(() => open(t))} className={cn('flex-1 truncate rounded-[8px] px-2.5 py-1.5 text-left text-[13px] transition-colors', t.id === cur.id ? 'bg-brand-tint font-medium text-brand-ink' : 'text-ink-2 hover:bg-surface')}>
+                  <button type="button" onClick={() => t.id !== cur.id && guard(() => open(t))} className={cn('flex-1 truncate rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors', t.id === cur.id ? 'bg-brand-tint font-medium text-brand-ink' : 'text-ink-2 hover:bg-surface')}>
                     {t.name}
                   </button>
                   <button
                     type="button"
                     onClick={() => setDelTemplate(t)}
-                    className="rounded-[8px] p-1 text-accent-ink hover:bg-accent-soft"
+                    className="rounded-lg p-1 text-accent-ink hover:bg-accent-soft"
                     aria-label={`Xoá mẫu ${t.name}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />

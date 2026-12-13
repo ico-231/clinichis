@@ -111,7 +111,7 @@ export function ClsReportPage() {
                 onChange={(e) => (setQ(e.target.value), setPage(1))}
                 placeholder="Tìm kiếm mã phiếu khám, mã phiếu chỉ định"
                 aria-label="Tìm kiếm mã phiếu khám, mã phiếu chỉ định"
-                className="h-9 w-full rounded-[10px] border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+                className="h-9 w-full rounded-md border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
               />
             </div>
             <DateRangePicker value={range} onChange={(r) => (setRange(r), setPage(1))} />
@@ -165,7 +165,7 @@ export function ClsReportPage() {
             })}
           </div>
 
-          <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
+          <div className="overflow-hidden rounded-lg border border-line bg-surface">
             <div className="thin-scroll overflow-x-auto">
               <table className="w-full min-w-[1100px] text-[13px]">
                 <thead className="border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
@@ -192,20 +192,20 @@ export function ClsReportPage() {
                         <td className={td}>
                           <RowToggle open={open === g.key} onToggle={() => setOpen(open === g.key ? null : g.key)} label={`chi tiết ${g.code}`} />
                         </td>
-                        <td className={cn(td, 'font-semibold text-info-ink tabular-nums')}>{g.code}</td>
+                        <td className={cn(td, 'font-semibold whitespace-nowrap text-info-ink tabular-nums')}>{g.code}</td>
                         <td className={cn(td, 'font-semibold text-ink uppercase')}>{g.patient.fullName}</td>
                         <td className={cn(td, 'text-ink-2')}>Nội bộ</td>
                         <td className={cn(td, 'text-ink-2')}>{g.internal ? 'Tại phòng lab nội bộ' : g.providerName}</td>
                         <td className={td}>
-                          <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold', g.internal ? 'bg-subtle text-ink-2' : 'bg-accent-soft text-accent-strong')}>
+                          <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap', g.internal ? 'bg-subtle text-ink-2' : 'bg-accent-soft text-accent-strong')}>
                             {g.internal ? 'Nội bộ' : 'Gửi ra ngoài'}
                           </span>
                         </td>
-                        <td className={cn(td, 'text-ink-2 tabular-nums')}>{formatDateVN(g.visit.date)}</td>
-                        <td className={cn(td, 'font-medium', !g.charged ? 'text-ink-3' : g.paid ? 'text-brand-ink' : 'text-accent-ink')}>{groupPayLabel(g)}</td>
-                        <td className={cn(td, 'text-right text-ink-2 tabular-nums')}>{formatNumber(g.total)}</td>
-                        <td className={cn(td, 'text-right text-ink-2 tabular-nums')}>{formatNumber(discountOf(g))}</td>
-                        <td className={cn(td, 'text-right font-semibold text-ink tabular-nums')}>{formatNumber(g.total - discountOf(g))}</td>
+                        <td className={cn(td, 'whitespace-nowrap text-ink-2 tabular-nums')}>{formatDateVN(g.visit.date)}</td>
+                        <td className={cn(td, 'font-medium whitespace-nowrap', !g.charged ? 'text-ink-3' : g.paid ? 'text-brand-ink' : 'text-accent-ink')}>{groupPayLabel(g)}</td>
+                        <td className={cn(td, 'text-right whitespace-nowrap text-ink-2 tabular-nums')}>{formatNumber(g.total)}</td>
+                        <td className={cn(td, 'text-right whitespace-nowrap text-ink-2 tabular-nums')}>{formatNumber(discountOf(g))}</td>
+                        <td className={cn(td, 'text-right font-semibold whitespace-nowrap text-ink tabular-nums')}>{formatNumber(g.total - discountOf(g))}</td>
                       </tr>
                       {open === g.key &&
                         g.items.map((o) => (
@@ -214,12 +214,12 @@ export function ClsReportPage() {
                             <td className={cn(td, 'font-medium text-ink')} colSpan={4}>
                               {o.name} <span className="text-ink-3 tabular-nums">× {o.quantity}</span>
                             </td>
-                            <td className={cn(td, 'text-ink-2')}>{o.category === 'imaging' ? 'CĐHA' : 'Xét nghiệm'}</td>
-                            <td className={cn(td, 'text-ink-2')}>{PERFORM_STATUS[performOf(o)].label}</td>
-                            <td className={cn(td, 'font-medium', isLinePaid(g.visit, { kind: 'paraclinical', refId: o.id }) ? 'text-brand-ink' : 'text-accent-ink')}>
+                            <td className={cn(td, 'whitespace-nowrap text-ink-2')}>{o.category === 'imaging' ? 'CĐHA' : 'Xét nghiệm'}</td>
+                            <td className={cn(td, 'whitespace-nowrap text-ink-2')}>{PERFORM_STATUS[performOf(o)].label}</td>
+                            <td className={cn(td, 'font-medium whitespace-nowrap', isLinePaid(g.visit, { kind: 'paraclinical', refId: o.id }) ? 'text-brand-ink' : 'text-accent-ink')}>
                               {isLinePaid(g.visit, { kind: 'paraclinical', refId: o.id }) ? 'Đã thanh toán' : 'Chưa thanh toán'}
                             </td>
-                            <td className={cn(td, 'text-right font-medium text-ink tabular-nums')} colSpan={3}>
+                            <td className={cn(td, 'text-right font-medium whitespace-nowrap text-ink tabular-nums')} colSpan={3}>
                               {formatNumber(o.unitPrice * o.quantity)}
                             </td>
                           </tr>
@@ -282,7 +282,7 @@ function AdvancedForm({ value, onApply }: { value: { kind: 'all' | 'imaging' | '
 
 function Stat({ label, value, accent = 'default' }: { label: string; value: string; accent?: 'default' | 'teal' | 'coral' }) {
   return (
-    <div className="rounded-[16px] border border-line bg-surface px-4 py-3.5">
+    <div className="rounded-lg border border-line bg-surface px-4 py-3.5">
       <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-ink-3">
         {label} <Info className="h-3.5 w-3.5 text-ink-4" />
       </p>

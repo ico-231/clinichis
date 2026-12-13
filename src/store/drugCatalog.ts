@@ -83,8 +83,9 @@ export function allergyConflict(drug: { name: string; activeIngredient?: string 
 }
 
 /**
- * Hoạt chất có giới hạn tuổi / cân nặng ở trẻ em. Domperidon: chỉ dùng cho người từ 12 tuổi và nặng từ 35 kg
- * (EMA 2014, MHRA 2019: ở trẻ nhỏ không hiệu quả hơn giả dược, có nguy cơ trên tim; điểm tin cảnh giác dược trong nước nhắc lại).
+ * Hoạt chất có giới hạn tuổi / cân nặng ở trẻ em. Domperidon: MHRA (Anh), ANSM (Pháp) năm 2019 bỏ chỉ định cho trẻ dưới 12 tuổi
+ * hoặc dưới 35 kg (không hiệu quả hơn giả dược; EMA 2014 là cảnh báo tim mạch). Ở Việt Nam, CV 9234/QLD-ĐK (25/5/2015) của Cục
+ * Quản lý Dược vẫn có liều trẻ em: hỗn dịch 0,25 mg/kg/lần, tối đa 3 lần / 0,75 mg/kg mỗi ngày, không quá 7 ngày ⇒ app chỉ nhắc.
  */
 const PEDIATRIC_LIMITS: { ingredient: string; minYears: number; minKg: number }[] = [{ ingredient: 'domperidon', minYears: 12, minKg: 35 }]
 
@@ -99,7 +100,7 @@ export function pediatricLimit(drug: { name: string; activeIngredient?: string }
   const underAge = ageYears < rule.minYears
   const underWeight = weightKg !== undefined && weightKg > 0 && weightKg < rule.minKg
   if (!underAge && !underWeight) return null
-  return `Không dùng cho trẻ dưới ${rule.minYears} tuổi hoặc dưới ${rule.minKg} kg`
+  return `Không khuyến cáo cho trẻ dưới ${rule.minYears} tuổi hoặc dưới ${rule.minKg} kg (MHRA, ANSM 2019); nếu kê: hỗn dịch tối đa 0,25 mg/kg/lần, 3 lần/ngày, không quá 7 ngày`
 }
 
 /** Dòng đơn theo liều sáng / trưa / chiều / tối (dùng cho đơn mẫu và dữ liệu mẫu) */

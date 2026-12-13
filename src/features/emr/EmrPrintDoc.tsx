@@ -145,7 +145,7 @@ export function EmrPrintDoc({ visit, patient, emr }: { visit: Visit; patient: Pa
           <p className="italic">Ngày {formatDateVN(visit.date)}</p>
           <p className="font-bold">Bác sĩ điều trị</p>
           <p className="mt-8 font-bold">{doctorLabel(visit.doctorId)}</p>
-          {emr.signStatus === 'signed' && <p className="text-[11px] text-brand-ink">(Đã ký số {emr.signedAt ? formatDateTimeVN(emr.signedAt) : ''})</p>}
+          {emr.signStatus === 'signed' && <p className="text-[11px] text-ok-ink">(Đã ký số {emr.signedAt ? formatDateTimeVN(emr.signedAt) : ''})</p>}
         </div>
       </div>
     </div>

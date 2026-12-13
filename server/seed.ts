@@ -1,5 +1,6 @@
-import { addDays, todayISO } from '../src/lib/date.js'
+import { todayISO } from '../src/lib/date.js'
 import { createSeedState } from '../src/store/seed.js'
+import { DEMO_DAY_SETTING } from './catalog.js'
 import { rowIn, supabaseAuthHeaders } from './supabaseRepo.js'
 
 /**
@@ -17,26 +18,19 @@ export function inVietnamTime<T>(fn: () => T): T {
   }
 }
 
-/** Số ngày tới có sẵn dữ liệu trên Supabase */
-export const FUTURE_DAYS = 60
-
 /**
- * Dữ liệu cho bản demo trên Supabase (theo giờ VN): 7 ngày trước + hôm nay lấy từ dữ liệu mẫu của 1.0,
- * cộng `futureDays` ngày tới, **mỗi ngày tạo như một ngày đang làm việc** (18 lượt: đã khám, đang khám, chờ, hẹn, huỷ).
- * Đánh đổi đã chốt với người dùng 25/11: xem trước lịch ngày tới sẽ thấy ca "đã khám", báo cáo tính cả doanh thu ngày chưa tới.
- * Mỗi ngày dùng bộ sinh số theo chính ngày đó ⇒ các ngày khác nhau, nạp lại vẫn ra như cũ.
+ * Dữ liệu cho bản demo trên Supabase (theo giờ VN): **đúng dữ liệu mẫu của chế độ thường** (`createSeedState`: ~2 tháng lịch sử,
+ * 7 ngày gần đây, hôm nay đủ trạng thái, lịch hẹn 2 tuần tới đã đặt / trả trước). `today` là ngày gốc, ghi vào cài đặt
+ * `demo_day` (`DEMO_DAY_SETTING`); app tải về thì dời mọi mốc ngày từ ngày gốc tới hôm nay (`src/store/serverSync.ts`) ⇒ cron
+ * không chạy thì hôm nào mở ra vẫn có một ngày đang làm việc, mà ngày chưa tới không có ca "đã khám" / phiếu thu / hoá đơn.
+ * (Trước 05/12: sinh trước 60 ngày tới, mỗi ngày như một ngày đã làm xong — báo cáo tính cả doanh thu ngày chưa tới, mất lịch hẹn
+ * đặt trước của mẫu.)
  */
-export function buildDemoData(futureDays = FUTURE_DAYS) {
+export function buildDemoData() {
   return inVietnamTime(() => {
-    const base = createSeedState()
     const today = todayISO()
-    const visits = base.visits.filter((v) => v.date <= today)
-    for (let i = 1; i <= futureDays; i++) {
-      const day = addDays(today, i)
-      const s = createSeedState({ today: day, visitSeed: Number(day.replace(/-/g, '')), seqOffset: 10_000 + i * 1000 })
-      visits.push(...s.visits.filter((v) => v.date === day))
-    }
-    return { today, patients: base.patients, visits }
+    const s = createSeedState({ today })
+    return { today, patients: s.patients, visits: s.visits }
   })
 }
 
@@ -44,8 +38,8 @@ export function buildDemoData(futureDays = FUTURE_DAYS) {
  * Đẩy dữ liệu demo (người bệnh, lượt khám, phiếu thu, chỉ định — xem `buildDemoData`) lên Supabase qua REST, ghi đè theo id.
  * Muốn sạch hẳn (không sót lượt cũ) thì dùng `resetDemo`.
  */
-export async function seedSupabase(url: string, serviceKey: string, fetchImpl: typeof fetch = fetch, futureDays = FUTURE_DAYS) {
-  const state = buildDemoData(futureDays)
+export async function seedSupabase(url: string, serviceKey: string, fetchImpl: typeof fetch = fetch) {
+  const state = buildDemoData()
   const patients = state.patients.map((p) => rowIn(p as unknown as Record<string, unknown>))
   const visits = state.visits.map((v) => rowIn(v as unknown as Record<string, unknown>))
   const base = url.replace(/\/$/, '')
@@ -65,18 +59,26 @@ export async function seedSupabase(url: string, serviceKey: string, fetchImpl: t
   }
   await upsert('patients', patients)
   await upsert('visits', visits)
+  // Ghi ngày gốc sau cùng: nạp hỏng giữa chừng thì không có ngày gốc ⇒ app không dời ngày (dữ liệu vẫn theo hôm nay)
+  const res = await fetchImpl(`${base}/rest/v1/settings?on_conflict=key`, {
+    method: 'POST',
+    headers: { ...supabaseAuthHeaders(serviceKey), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+    body: JSON.stringify({ key: DEMO_DAY_SETTING, data: state.today, updated_at: new Date().toISOString() }),
+  })
+  if (!res.ok) throw new Error(`Ghi ngày gốc lỗi ${res.status}: ${(await res.text()).slice(0, 300)}`)
   return {
     patients: patients.length,
     visits: visits.length,
     payments: state.visits.reduce((n, v) => n + v.payments.length, 0),
     from: state.visits.reduce((m, v) => (v.date < m ? v.date : m), state.today),
-    to: addDays(state.today, futureDays),
+    to: state.visits.reduce((m, v) => (v.date > m ? v.date : m), state.today),
+    demoDay: state.today,
   }
 }
 
 /**
  * Đặt lại bản demo: xoá hết dữ liệu (lượt khám, người bệnh, bộ đếm, danh mục, cài đặt — hàm SQL `reset_demo_data`,
- * một giao dịch) rồi nạp lại dữ liệu demo theo ngày hôm nay (7 ngày trước → 60 ngày tới). Dùng cho /api/admin/seed và
+ * một giao dịch) rồi nạp lại dữ liệu demo theo ngày hôm nay (như chế độ thường, ngày gốc = hôm nay). Dùng cho /api/admin/seed và
  * lịch chạy mỗi đêm /api/admin/reset-demo (khi đã đặt CRON_SECRET) — dọn luôn dữ liệu người xem tự nhập.
  */
 export async function resetDemo(url: string, serviceKey: string, fetchImpl: typeof fetch = fetch) {

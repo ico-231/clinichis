@@ -52,7 +52,7 @@ export function ClsClassesTab({ classes, onOpenClass }: { classes: string[]; onO
   })
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface">
       <div className="thin-scroll min-h-0 flex-1 overflow-auto">
         <table className="w-full min-w-[900px] text-[13px]">
           <thead className="sticky top-0 z-10 border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
@@ -120,7 +120,7 @@ export function ClsCombosTab() {
             onChange={(e) => setQ(e.target.value)}
             placeholder="Tìm theo tên combo"
             aria-label="Tìm theo tên combo"
-            className="h-9 w-full rounded-[10px] border border-line-strong bg-surface pr-3 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+            className="h-9 w-full rounded-md border border-line-strong bg-surface pr-3 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
           />
         </div>
         <Select label="Nơi thực hiện" value={provider} options={[{ value: 'all', label: 'Tất cả' }, ...PARACLINICAL_PROVIDERS.map((p) => ({ value: p.id, label: p.name }))]} onChange={setProvider} className="w-[280px]" />
@@ -133,7 +133,7 @@ export function ClsCombosTab() {
           Thêm combo
         </Button>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface">
         <div className="thin-scroll min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[900px] text-[13px]">
             <thead className="sticky top-0 z-10 border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
@@ -174,7 +174,7 @@ export function ClsCombosTab() {
                     <DropdownMenu
                       align="end"
                       renderTrigger={({ ref, toggle }) => (
-                        <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Hành động với ${c.name}`}>
+                        <button ref={ref} type="button" onClick={toggle} className="rounded-lg p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Hành động với ${c.name}`}>
                           <MoreHorizontal className="h-4 w-4" />
                         </button>
                       )}
@@ -273,11 +273,11 @@ function ComboModal({ value, isNew, onClose, onSave }: { value: ParaclinicalComb
         </p>
         <div className="relative w-[220px]">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-4" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm dịch vụ" aria-label="Tìm dịch vụ" className="h-8 w-full rounded-[10px] border border-line-strong bg-surface pr-3 pl-9 text-[13px] text-ink outline-none placeholder:text-ink-4 focus:border-brand" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm dịch vụ" aria-label="Tìm dịch vụ" className="h-8 w-full rounded-md border border-line-strong bg-surface pr-3 pl-9 text-[13px] text-ink outline-none placeholder:text-ink-4 focus:border-brand" />
         </div>
       </div>
       {itemsErr && <p className="mt-1 text-[12px] text-danger">{itemsErr}</p>}
-      <div className="thin-scroll mt-2 max-h-[340px] divide-y divide-line-soft overflow-y-auto rounded-[12px] border border-line">
+      <div className="thin-scroll mt-2 max-h-[340px] divide-y divide-line-soft overflow-y-auto rounded-md border border-line">
         {services.length === 0 && <p className="px-3 py-6 text-center text-[13px] text-ink-3">Nơi thực hiện này chưa có dịch vụ phù hợp</p>}
         {services.map((s) => (
           <div key={s.id} className="flex items-center justify-between gap-3 px-3 py-2">

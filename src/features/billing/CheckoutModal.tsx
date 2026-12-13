@@ -119,7 +119,7 @@ function Checkout({ visitId, onClose }: { visitId: string; onClose: () => void }
       >
         {lines.length === 0 ? (
           <div className="space-y-3">
-            <p className={cn('rounded-md px-3 py-2 text-[13px]', visit.status === 'cancelled' ? 'bg-subtle text-ink-2' : 'bg-brand-soft text-brand-ink')}>
+            <p className={cn('rounded-md px-3 py-2 text-[13px]', visit.status === 'cancelled' ? 'bg-subtle text-ink-2' : 'bg-ok-soft text-ok-ink')}>
               {visit.status === 'cancelled' ? 'Lượt khám đã huỷ – không thu thêm tiền.' : 'Lượt khám đã thanh toán đủ. Không còn dịch vụ nào cần thu.'}
             </p>
             {receipts.length > 0 && (

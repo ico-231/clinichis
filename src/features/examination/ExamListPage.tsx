@@ -24,7 +24,7 @@ const EXAM_STATUSES: ('waiting' | 'in_progress' | 'done')[] = ['waiting', 'in_pr
 const STATUS_DOT: Record<'waiting' | 'in_progress' | 'done', string> = {
   waiting: 'var(--color-accent)',
   in_progress: 'var(--color-info)',
-  done: 'var(--color-brand)',
+  done: 'var(--color-ok)',
 }
 
 const COLUMNS: ReceptionColumnKey[] = ['stt', 'fullName', 'dob', 'gender', 'phone', 'visitDate', 'visitTime', 'fee', 'payment', 'note', 'patientType']
@@ -123,18 +123,20 @@ export function ExamListPage() {
       />
 
       <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col px-4 pb-4 sm:px-6">
-        {/* Thanh trạng thái dạng pill 6C */}
+        {/* Thanh lọc trạng thái */}
         <div className="mb-2.5 flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => resetPage(setStatus)('all')}
             aria-pressed={status === 'all'}
             className={cn(
-              'inline-flex h-[33px] items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition',
-              status === 'all' ? 'border-inverse bg-inverse text-on-inverse' : 'border-line-strong bg-surface text-ink-2 hover:bg-subtle',
+              'inline-flex h-[32px] items-center gap-1.5 rounded-md border px-3 text-[13px] font-semibold transition',
+              status === 'all'
+                ? 'border-brand bg-brand-soft text-brand-ink ring-1 ring-brand/20'
+                : 'border-line bg-surface text-ink-2 hover:bg-subtle',
             )}
           >
-            <span className={cn('h-2 w-2 rounded-full', status === 'all' ? 'bg-on-inverse' : 'bg-inverse')} />
+            <span className={cn('h-2 w-2 rounded-full', status === 'all' ? 'bg-brand' : 'bg-ink-4')} />
             <span>Tất cả</span>
             <b className="tabular-nums">({scoped.length})</b>
           </button>
@@ -147,8 +149,10 @@ export function ExamListPage() {
                 onClick={() => resetPage(setStatus)(s)}
                 aria-pressed={active}
                 className={cn(
-                  'inline-flex h-[33px] items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition',
-                  active ? 'border-inverse bg-inverse text-on-inverse' : 'border-line-strong bg-surface text-ink-2 hover:bg-subtle',
+                  'inline-flex h-[32px] items-center gap-1.5 rounded-md border px-3 text-[13px] font-semibold transition',
+                  active
+                    ? 'border-brand bg-brand-soft text-brand-ink ring-1 ring-brand/20'
+                    : 'border-line bg-surface text-ink-2 hover:bg-subtle',
                 )}
               >
                 <span className="h-2 w-2 rounded-full" style={{ background: STATUS_DOT[s] }} />
@@ -169,7 +173,7 @@ export function ExamListPage() {
               onKeyDown={(e) => e.key === 'Enter' && (setSearch(searchInput), setPage(1))}
               placeholder="Tìm tên, số điện thoại, mã KB"
               aria-label="Tìm theo tên, số điện thoại"
-              className="h-9 w-full rounded-[10px] border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+              className="h-9 w-full rounded-md border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
             />
             {searchInput && (
               <button
@@ -196,7 +200,7 @@ export function ExamListPage() {
           </Button>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface">
           <div className="min-h-0 flex-1">
             <ReceptionTable
               rows={pageRows}

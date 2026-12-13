@@ -13,6 +13,7 @@
 - **Giữ Supabase không tự tạm dừng (25/11):** gói miễn phí tạm dừng project sau 7 ngày không có lượt gọi, mà app 1.0 không gọi API.
   `vercel.json → crons` gọi `GET /api/health` lúc 01:00 UTC (≈ 8h sáng VN) mỗi ngày: một lượt đọc nhẹ, không cần mã, không trả dữ liệu.
   Mở `https://clinichis-ico18.vercel.app/api/health` để xem nhanh API còn sống không.
+  - **Cập nhật 12/12:** Dùng thêm job ngoài trên `cron-job.org` gọi `GET https://clinichis-ico18.vercel.app/api/health` mỗi **2 ngày**. **Lưu ý khi đổi tên miền:** nếu đổi tên project Vercel hoặc bật redirect từ `.vercel.app` sang custom domain mới thì phải cập nhật lại URL của job trên `cron-job.org` sang `https://<tên-miền-mới>/api/health`.
 - **CI (25/11):** `.github/workflows/ci.yml` chạy kiểm tra kiểu, test, build mỗi lần push (Node 22, pnpm 10.34.3, giờ VN).
   Từ 26/11 thêm bước test trình duyệt (`pnpm e2e`, Playwright trên Chrome có sẵn của máy GitHub).
 - **Dữ liệu 60 ngày tới (25/11):** Supabase có 7 ngày trước → 60 ngày tới. Ngày tới nào cũng tạo như một ngày đang làm việc

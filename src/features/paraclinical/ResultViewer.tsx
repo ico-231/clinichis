@@ -34,7 +34,9 @@ function Viewer({ visitId, orderId, onClose }: { visitId: string; orderId: strin
     const list: { id: string; name: string; kind: 'report' | 'pdf' | 'image'; file?: ResultFile }[] = []
     if (r.description || r.conclusion || r.recommendation) list.push({ id: 'report', name: `phieu-ket-qua-${order.name}`, kind: 'report' })
     r.files.forEach((f) => list.push({ id: f.id, name: f.name, kind: f.type === 'application/pdf' ? 'pdf' : 'image', file: f }))
-    if (!list.length) r.images.forEach((f) => list.push({ id: f.id, name: f.name, kind: 'image', file: f }))
+    // Ảnh phim / ảnh chụp đính kèm phiếu: luôn liệt kê để mở xem riêng (bỏ trùng với tệp tải lên)
+    const seen = new Set(list.map((e) => e.id))
+    r.images.forEach((f) => !seen.has(f.id) && list.push({ id: f.id, name: f.name, kind: 'image', file: f }))
     return list
   }, [order])
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -47,13 +49,13 @@ function Viewer({ visitId, orderId, onClose }: { visitId: string; orderId: strin
   return (
     <Portal>
       <div className="fixed inset-0 z-[60] flex animate-fade-in items-center justify-center bg-overlay/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-        <div role="dialog" aria-modal="true" aria-label={`Kết quả ${order.name}`} className="flex h-[88vh] w-full max-w-[1000px] animate-pop-in flex-col rounded-[18px] border border-line bg-surface shadow-pop">
+        <div role="dialog" aria-modal="true" aria-label={`Kết quả ${order.name}`} className="flex h-[88vh] w-full max-w-[1000px] animate-pop-in flex-col rounded-lg border border-line bg-surface shadow-pop">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-5 py-3">
             <h2 className="flex-1 text-[15.5px] font-bold text-ink">{order.name}</h2>
             <span className="text-[12.5px] text-ink-3 max-md:order-last max-md:basis-full">
               <b className="text-ink uppercase">{patient.fullName}</b> · Tuổi: {ageLabel(patient.dob, visit.date)} · Giới tính: {GENDER_LABEL[patient.gender]} · Ngày chỉ định: {formatDateVN(visit.date)}
             </span>
-            <button type="button" onClick={onClose} className="rounded-[8px] p-1 text-ink-3 hover:bg-subtle hover:text-ink" aria-label="Đóng">
+            <button type="button" onClick={onClose} className="rounded-lg p-1 text-ink-3 hover:bg-subtle hover:text-ink" aria-label="Đóng">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -66,20 +68,20 @@ function Viewer({ visitId, orderId, onClose }: { visitId: string; orderId: strin
                 <div className="mb-2 flex items-center gap-2">
                   {active.kind === 'image' ? <ImageIcon className="h-5 w-5 text-info-ink" /> : <FileText className="h-5 w-5 text-accent-ink" />}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-semibold text-ink">{active.name}</p>
+                    <p className="truncate text-[13px] font-semibold text-ink" title={active.name}>{active.name}</p>
                     <p className="text-xs text-ink-3 tabular-nums">
                       Loại file: {active.kind === 'image' ? 'Hình ảnh' : 'PDF'} · Ngày chỉnh sửa: {formatDateTimeVN(active.file?.at ?? order.result!.updatedAt)}
                     </p>
                   </div>
                   {active.file && (
-                    <a href={active.file.dataUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded-[10px] border border-line-strong px-2.5 py-1 text-[12px] font-medium text-ink-2 hover:bg-subtle">
+                    <a href={active.file.dataUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded-md border border-line-strong px-2.5 py-1 text-[12px] font-medium text-ink-2 hover:bg-subtle">
                       <ExternalLink className="h-3.5 w-3.5" /> Mở trong thẻ mới
                     </a>
                   )}
                 </div>
-                <div className="thin-scroll min-h-0 flex-1 overflow-auto rounded-[12px] bg-viewer p-4">
+                <div className="thin-scroll min-h-0 flex-1 overflow-auto rounded-md bg-viewer p-4">
                   {active.kind === 'report' ? (
-                    <div className="paper mx-auto max-w-[620px] rounded-[6px] bg-surface px-8 py-6 font-doc text-[13px] leading-6 text-black">
+                    <div className="paper mx-auto max-w-[620px] rounded-md bg-surface px-8 py-6 font-doc text-[13px] leading-6 text-black">
                       <ResultReportDoc visit={visit} patient={patient} order={order} />
                     </div>
                   ) : active.kind === 'pdf' ? (
@@ -90,9 +92,9 @@ function Viewer({ visitId, orderId, onClose }: { visitId: string; orderId: strin
                 </div>
               </div>
               <div className="flex w-[260px] shrink-0 flex-col bg-canvas/50 p-3 max-md:w-full">
-                <div className="mb-2 inline-flex rounded-[10px] bg-subtle p-0.5 text-[12px] font-semibold">
+                <div className="mb-2 inline-flex rounded-md bg-subtle p-0.5 text-[12px] font-semibold">
                   {(['all', 'pdf', 'image'] as FileTab[]).map((k) => (
-                    <button key={k} type="button" onClick={() => setTab(k)} className={cn('flex-1 rounded-[8px] px-2 py-1 transition', tab === k ? 'bg-surface text-ink shadow-xs' : 'text-ink-3 hover:text-ink')}>
+                    <button key={k} type="button" onClick={() => setTab(k)} className={cn('flex-1 rounded-lg px-2 py-1 whitespace-nowrap transition', tab === k ? 'bg-surface text-ink shadow-xs' : 'text-ink-3 hover:text-ink')}>
                       {k === 'all' ? 'Tất cả' : k === 'pdf' ? 'PDF' : 'Hình ảnh'} {count(k)}
                     </button>
                   ))}
@@ -103,9 +105,9 @@ function Viewer({ visitId, orderId, onClose }: { visitId: string; orderId: strin
                       <button
                         type="button"
                         onClick={() => setActiveId(e.id)}
-                        className={cn('w-full rounded-[10px] border px-2.5 py-2 text-left text-[12.5px] transition-colors', e.id === active.id ? 'border-brand bg-brand-tint' : 'border-line bg-surface hover:bg-canvas')}
+                        className={cn('w-full rounded-md border px-2.5 py-2 text-left text-[12.5px] transition-colors', e.id === active.id ? 'border-brand bg-brand-tint' : 'border-line bg-surface hover:bg-canvas')}
                       >
-                        <span className="block truncate font-semibold text-ink">{e.name}</span>
+                        <span className="block truncate font-semibold text-ink" title={e.name}>{e.name}</span>
                         {e.id === active.id && <span className="mt-1 inline-block rounded-full bg-brand px-2 py-0.5 text-[10.5px] font-semibold text-white">Đang xem</span>}
                       </button>
                     </li>

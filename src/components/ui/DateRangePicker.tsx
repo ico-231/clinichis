@@ -81,7 +81,7 @@ export function DateRangePicker({
           setDraft(value)
           setOpen((o) => !o)
         }}
-        className={cn('inline-flex h-9 items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-3 text-[13px] text-ink hover:bg-subtle', open && 'border-brand ring-2 ring-brand/15', className)}
+        className={cn('inline-flex h-9 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-[13px] text-ink hover:bg-subtle', open && 'border-brand ring-2 ring-brand/15', className)}
       >
         <CalendarDays className="h-4 w-4 text-ink-3" />
         <span className="whitespace-nowrap">{rangeLabel(value)}</span>

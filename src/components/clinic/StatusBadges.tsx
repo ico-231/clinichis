@@ -22,7 +22,7 @@ export function VisitStatusIcon({ status, className = 'h-3.5 w-3.5' }: { status:
     case 'in_progress':
       return <Activity className={cn(className, 'text-info-ink')} />
     case 'done':
-      return <CheckCircle2 className={cn(className, 'text-brand-ink')} />
+      return <CheckCircle2 className={cn(className, 'text-ok-ink')} />
     case 'cancelled':
       return <Ban className={cn(className, 'text-ink-3')} />
   }
@@ -36,7 +36,7 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
 /** Trạng thái thanh toán trong bảng: chấm màu + chữ cùng tông (khớp bảng Lễ tân) */
 const PAYMENT_TONE: Record<PaymentStatus, { dot: string; text: string }> = {
   unpaid: { dot: 'bg-accent', text: 'text-accent-ink' },
-  paid: { dot: 'bg-brand', text: 'text-brand-ink' },
+  paid: { dot: 'bg-ok', text: 'text-ok-ink' },
   partial: { dot: 'bg-warn', text: 'text-warn-ink' },
   none: { dot: 'bg-ink-5', text: 'text-ink-3' },
   cancelled: { dot: 'bg-ink-5', text: 'text-ink-4' },

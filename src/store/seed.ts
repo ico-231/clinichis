@@ -208,7 +208,20 @@ function seedAddress(a: (typeof ADDRESSES)[number]) {
 
 const PHONE_PREFIXES = ['090', '091', '093', '097', '098', '086', '035', '038', '070', '079', '081', '089']
 
-const ALLERGIES = ['', '', '', '', '', 'Amoxicillin', 'Hải sản', 'Đạm sữa bò', 'Paracetamol (nổi mề đay)', 'Bụi nhà']
+const ALLERGIES = ['', '', '', '', '', 'Amoxicillin', 'Hải sản', 'Đạm sữa bò', 'Paracetamol (nổi mề đay)', 'Ibuprofen']
+
+/** Dị ứng đã bốc ngẫu nhiên, trước khi lọc (ghi chú lượt khám vẫn hỏi theo giá trị này ⇒ chuỗi số ngẫu nhiên giữ nguyên) */
+const drawnAllergy = new Map<string, string>()
+/**
+ * Bốc trên danh sách trúng ~1/2 số bé — quá nhiều so với thực tế. Chỉ giữ ~3/10 số bé trúng (theo mã hồ sơ, không gọi thêm
+ * bộ sinh số) ⇒ ~15% hồ sơ có dị ứng, gần phòng khám nhi thật; mã / trạng thái lượt khám không đổi.
+ */
+function keepAllergy(id: string, drawn: string) {
+  drawnAllergy.set(id, drawn)
+  let h = 2166136261
+  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
+  return drawn && (h >>> 0) % 10 < 3 ? drawn : ''
+}
 
 const REASONS_BY_SERVICE: Record<string, string[]> = {
   s1: ['Sốt cao 2 ngày, quấy khóc', 'Tiêu chảy 3 lần/ngày', 'Nôn ói sau ăn', 'Phát ban đỏ toàn thân', 'Đau bụng quanh rốn', 'Sổ mũi, nghẹt mũi về đêm', 'Đau tai trái, sốt nhẹ'],
@@ -222,9 +235,14 @@ const REASONS_BY_SERVICE: Record<string, string[]> = {
 
 /** Ghi chú phải hợp với người bệnh: "trẻ dưới 6 tháng" chỉ cho bé dưới 6 tháng, "Dị ứng X" chỉ khi hồ sơ có dị ứng đó.
  * Đổi sau khi đã bốc ngẫu nhiên nên chuỗi số ngẫu nhiên (và mọi dữ liệu khác) giữ nguyên. */
-function fitNote(note: string, patient: { dob: string; allergies?: string }, date: string) {
+function fitNote(note: string, patient: { id: string; dob: string; allergies?: string }, date: string) {
   if (note === 'Ưu tiên – trẻ dưới 6 tháng' && daysBetween(patient.dob, date) >= 183) return 'Mẹ đi cùng'
-  if (note.startsWith('Dị ứng ') && !(patient.allergies && note === `Dị ứng ${patient.allergies}`)) return 'Đã gọi xác nhận lịch'
+  if (note.startsWith('Dị ứng ') && !(patient.allergies && note === `Dị ứng ${patient.allergies}`)) {
+    // Phần lớn lượt khám không có ghi chú; chọn theo mã hồ sơ + ngày (không gọi bộ sinh số)
+    let h = 2166136261
+    for (const c of `${patient.id}${date}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
+    return ['', '', '', '', 'Bé sợ tiêm, cần dỗ', 'Mang theo kết quả XN cũ', 'Đã gọi xác nhận lịch'][(h >>> 0) % 7]
+  }
   return note
 }
 
@@ -279,14 +297,14 @@ export function formatVisitCode(date: string, seq: number) {
 type SeedPlan = { codes: string[]; tplId?: string; history: string }
 const FEVER: SeedPlan = { codes: ['J00'], tplId: 'tpl_fever', history: 'Sốt 1–2 ngày, sổ mũi, ho ít.' }
 const PHARYNGITIS: SeedPlan = { codes: ['J02.9'], tplId: 'tpl_pharyngitis', history: 'Sốt, đau họng, nuốt vướng 2 ngày.' }
-const DIARRHEA: SeedPlan = { codes: ['A09'], tplId: 'tpl_diarrhea', history: 'Đi ngoài phân lỏng 4–5 lần/ngày, không máu.' }
+const DIARRHEA: SeedPlan = { codes: ['A09.0'], tplId: 'tpl_diarrhea', history: 'Đi ngoài phân lỏng 4–5 lần/ngày, không máu.' }
 const HFMD: SeedPlan = { codes: ['B08.4'], tplId: 'tpl_fever', history: 'Sốt, nổi bóng nước ở lòng bàn tay, bàn chân, loét miệng.' }
 const BRONCHITIS: SeedPlan = { codes: ['J20.9'], tplId: 'tpl_cough', history: 'Ho đờm 4 ngày, sốt nhẹ, không khó thở.' }
 const BRONCHIOLITIS: SeedPlan = { codes: ['J21.9'], tplId: 'tpl_cough', history: 'Ho, khò khè 3 ngày, bú kém hơn.' }
 const ASTHMA: SeedPlan = { codes: ['J45.9'], history: 'Khò khè tái phát khi thay đổi thời tiết.' }
 const FLU: SeedPlan = { codes: ['J10.1'], tplId: 'tpl_fever', history: 'Sốt cao đột ngột 39°C, đau mỏi người, sổ mũi; trong lớp có nhiều bạn bị cúm.' }
 /** Sốt xuất huyết: không dùng đơn mẫu (đơn mẫu có thể đổi sang Ibuprofen khi dị ứng paracetamol) */
-const DENGUE: SeedPlan = { codes: ['A90'], history: 'Sốt cao liên tục 4 ngày, đau đầu, mỏi người; khu nhà có người mắc sốt xuất huyết.' }
+const DENGUE: SeedPlan = { codes: ['A97.0'], history: 'Sốt cao liên tục 4 ngày, đau đầu, mỏi người; khu nhà có người mắc sốt xuất huyết.' }
 /**
  * Chẩn đoán mẫu theo lý do khám (trước đây bốc ngẫu nhiên ⇒ "Tái khám viêm phổi" ra "Cảm thường").
  * Danh sách hàm theo tuổi (ngày): viêm tiểu phế quản chỉ dưới 2 tuổi.
@@ -314,7 +332,7 @@ const PLANS_BY_REASON: Record<string, (days: number) => SeedPlan[]> = {
   'Nổi hạch cổ, sốt về chiều': () => [{ codes: ['B34.9'], tplId: 'tpl_fever', history: 'Nổi hạch cổ hai bên, sốt nhẹ về chiều 3 ngày.' }],
   'Tái khám viêm phổi': () => [{ codes: ['J18.9'], history: 'Tái khám sau 7 ngày điều trị viêm phổi: hết sốt, còn ho ít, ăn uống tốt hơn.' }],
   'Tái khám viêm tai giữa': () => [{ codes: ['H66.9'], history: 'Tái khám viêm tai giữa: hết đau tai, không sốt.' }],
-  'Tái khám sau điều trị tiêu chảy': () => [{ codes: ['A09'], history: 'Tái khám sau tiêu chảy: đi ngoài 1–2 lần/ngày, phân đã thành khuôn.' }],
+  'Tái khám sau điều trị tiêu chảy': () => [{ codes: ['A09.0'], history: 'Tái khám sau tiêu chảy: đi ngoài 1–2 lần/ngày, phân đã thành khuôn.' }],
   'Tái khám hen phế quản': () => [{ codes: ['J45.9'], history: 'Tái khám hen phế quản: ít khò khè, ngủ được, không lên cơn.' }],
   'Ho khan kéo dài 1 tuần': () => [{ codes: ['J20.9'], tplId: 'tpl_cough', history: 'Ho khan 7 ngày, không sốt, không khó thở.' }],
   'Khò khè, thở nhanh': (days) => (days < 2 * 365 ? [BRONCHIOLITIS] : [ASTHMA]),
@@ -349,7 +367,7 @@ function makeSeedExam(seq: number, serviceId: string, date: string, allergies = 
   else plan = pick(rand, [
     { codes: ['J00'], tplId: 'tpl_fever', history: 'Sốt 1–2 ngày, sổ mũi, ho ít.' },
     { codes: ['J02.9'], tplId: 'tpl_pharyngitis', history: 'Sốt, đau họng, nuốt vướng 2 ngày.' },
-    { codes: ['A09'], tplId: 'tpl_diarrhea', history: 'Đi ngoài phân lỏng 4–5 lần/ngày, không máu.' },
+    { codes: ['A09.0'], tplId: 'tpl_diarrhea', history: 'Đi ngoài phân lỏng 4–5 lần/ngày, không máu.' },
     { codes: ['B08.4'], tplId: 'tpl_fever', history: 'Sốt, nổi bóng nước ở lòng bàn tay, bàn chân, loét miệng.' },
     { codes: ['L20.9'], history: 'Ngứa, nổi mẩn đỏ vùng má và khuỷu tay tái đi tái lại.' },
   ])
@@ -477,7 +495,7 @@ function historyPatients(today: string, taken: Set<string>): Patient[] {
       guardianName,
       guardianRelation: relation,
       insuranceNumber: r() < 0.45 ? `TE179${String(Math.floor(r() * 1e10)).padStart(10, '0')}` : '',
-      allergies: pick(r, ALLERGIES),
+      allergies: keepAllergy(`ph${n + 1}`, pick(r, ALLERGIES)),
       createdAt: isoAt(addDays(today, -createdAgo), '08:00'),
     })
   }
@@ -527,7 +545,7 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
       guardianName,
       guardianRelation: relation,
       insuranceNumber: rand() < 0.45 ? `TE1${79}${String(Math.floor(rand() * 1e10)).padStart(10, '0')}` : '',
-      allergies: pick(rand, ALLERGIES),
+      allergies: keepAllergy(`p${i + 1}`, pick(rand, ALLERGIES)),
       createdAt: isoAt(addDays(today, preExisting ? -Math.floor(40 + rand() * 500) : -7), '08:00'),
     }
   })
@@ -660,7 +678,7 @@ export function createSeedState(opts: SeedOptions = {}): ClinicState {
         category,
         source,
         reason,
-        note: fitNote(patient.allergies && rand() < 0.5 ? `Dị ứng ${patient.allergies}` : pick(rand, NOTES), patient, date),
+        note: fitNote((drawnAllergy.get(patient.id) ?? patient.allergies) && rand() < 0.5 ? `Dị ứng ${patient.allergies}` : pick(rand, NOTES), patient, date),
         exam: status === 'done' || status === 'in_progress' ? makeSeedExam(visitSeq, serviceId, date, patient.allergies, reason, patient.dob) : undefined,
         vitals: status === 'done' || status === 'in_progress' ? seedVitals(visitSeq, patient.dob, date) : undefined,
         cancelReason: status === 'cancelled' ? pick(rand, ['Người nhà báo bận', 'Bé đã hết sốt', 'Đổi sang ngày khác', 'Không liên lạc được']) : undefined,

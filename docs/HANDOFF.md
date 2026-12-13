@@ -1,4 +1,4 @@
-# Bàn giao phiên làm việc — ClinicHIS (cập nhật 04/12/2026)
+# Bàn giao phiên làm việc — ClinicHIS (cập nhật 05/12/2026)
 
 Tài liệu để một phiên Claude Code hoặc Antigravity mới bắt kịp và làm tiếp ngay.
 Đọc file này trước, rồi `README.md`, `docs/ROADMAP.md`, `docs/reference/INDEX.md`.
@@ -26,7 +26,7 @@ Tài liệu để một phiên Claude Code hoặc Antigravity mới bắt kịp 
   `npm --prefix clinic run dev`) và `clinic/.claude/` (`npm run dev`), cổng **8443** cho Claude Code (`[CC]`) và **8444** cho Antigravity (`[AG]`, PowerShell: `$env:PORT=8444; npm --prefix clinic run dev`).
   Lần đầu khởi động Vite tối ưu lại dependencies mất ~15 giây, trang trắng trong lúc đó là bình thường.
 - Tailwind bị chặn quét `docs/` (`@source not '../docs'` trong `src/index.css`): đường dẫn Windows kiểu dấu gạch ngược + hex trong tài liệu từng làm dev server trắng trang lỗi "Invalid code point". Đổi `@source` thì phải khởi động lại dev server.
-- Kiểm tra: `npx tsc -b --noEmit` (bật `noUnusedLocals`/`noUnusedParameters`) · `npx vitest run` (**139 test** / 19 file) · `npx vite build` (bundle chính ~342 kB) · `pnpm e2e` (**12 test Playwright** trên Chrome có sẵn, tự build + chạy cổng 4174, ~1 phút; 26/11 `[CC]`). Sửa nhãn nút / tiêu đề màn thì chạy lại `pnpm e2e` vì test tìm theo chữ trên màn.
+- Kiểm tra: `npx tsc -b --noEmit` (bật `noUnusedLocals`/`noUnusedParameters`) · `npx vitest run` (**288 test**, 05/12) · `npx vite build` (bundle chính ~340 kB) · `pnpm e2e` (**67 test Playwright** trên Chrome có sẵn, tự build + chạy cổng 4174, ~7 phút). Sửa nhãn nút / tiêu đề màn thì chạy lại `pnpm e2e` vì test tìm theo chữ trên màn.
 - Dữ liệu demo nằm ở **`sessionStorage`** khoá `clinic-his:state` (STATE_VERSION = **6**) — từ 05/12 **mỗi tab một bộ dữ liệu** (người dùng chốt để
   người xem portfolio luôn thấy dữ liệu mẫu đầy đủ: tải lại giữ thao tác, tab mới = mẫu mới; vai trò `clinic-his:role` cũng theo tab; xem `src/store/demoStorage.ts`).
   Mở app sẽ dọn khoá demo cũ trong `localStorage`; chỉ `clinic-his:data-source` (chế độ dữ liệu chung) còn ở `localStorage`. Tách biệt theo từng cổng (`8443` / `8444`).
@@ -63,7 +63,7 @@ Transcript phiên trước nằm trên máy này:
   toàn bộ công việc đến lúc đổi tài khoản đã được commit, working tree sạch.
 - **22/11:** K8, K9 và giai đoạn L (tự review theo vai) làm trên nhánh `review/2026-11-22`, người dùng duyệt
   và đã merge fast-forward vào `main` (chưa push). Mỗi nhóm sửa là một commit riêng — muốn bỏ nhóm nào thì
-  `git revert <commit>`; mốc trước review là `19e005e`. Nhánh review giữ lại để tham chiếu, xoá được.
+  `git revert <commit>`; mốc trước review là `19e005e`. Nhánh review đã xoá 05/12 (commit vẫn nằm trong `main`).
 - **22/11 (sau đó):** giai đoạn M (nâng cấp kỹ thuật: tách store, test luồng, a11y, hiệu năng, an toàn) làm trên nhánh
   `upgrade/2026-11-22` (tách từ `main` tại `b423bf1`), mỗi nhóm một commit — người dùng duyệt, đã merge fast-forward vào `main` (chưa push). Mốc trước giai đoạn M là `b423bf1`.
 - **24–25/11 `[CC]`:** Nhánh `ui/2026-11` đã commit & push backend Supabase + Vercel (`5cec4be`…`cb89cfe`: bỏ phím tắt N1, lớp `server/` + `api/router.ts`, cron nạp dữ liệu mẫu & `/api/health`, CI GitHub Actions, dữ liệu mẫu 60 ngày tới). Chi tiết trong `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`.
@@ -72,7 +72,8 @@ Transcript phiên trước nằm trên máy này:
 - **26/11 `[CC]` (sau đó):** P7–P11 commit `10c213e`, `f9fa69b`, đã push + triển khai (bản đang chạy trên Vercel).
 - **04/12 `[CC]`:** commit P12 (`4b64eda`) rồi gộp nhánh `auto/hoan-thien` (giai đoạn Q, 79 commit) vào `ui/2026-11` (commit gộp `6b17440`),
   người dùng bảo push ⇒ **đã push và triển khai production** (Vercel READY, `clinichis-ico18.vercel.app`). Chỉ còn `docs/2.0/` cố ý không commit.
-  Worktree `clinic-auto/` (nhánh `auto/hoan-thien`, cổng dev 8445, E2E 4175) vẫn còn trên máy; đã gộp hết, không còn việc riêng.
+  Worktree `clinic-auto/` (nhánh `auto/hoan-thien`) đã gộp hết; **05/12 đã xoá** worktree cùng nhánh `auto/hoan-thien`, `review/2026-11-22`,
+  `upgrade/2026-11-22` (người dùng bảo "làm hết"). Nhánh ở máy còn `main` (`46dd330`, không push) và `ui/2026-11`.
 - Git có cảnh báo LF → CRLF khi commit trên Windows: vô hại, không cần xử lý.
 - Ảnh tham chiếu `docs/reference/screenshots/` (176 ảnh, 15 thư mục module, đọc theo số thứ tự) bị `.gitignore` (ảnh của bên thứ ba, có thể chứa dữ liệu
   người bệnh) — **không bao giờ commit**.
@@ -118,6 +119,10 @@ Transcript phiên trước nằm trên máy này:
   trên Vercel. Không tự đổi biến môi trường Vercel; để người dùng làm.
 
 - **Ô có nhãn nổi (`FieldShell`) ở đầu khung `overflow-hidden` / cuộn** (05/12 `[CC]`): nhãn nhô 7px trên viền ô ⇒ phía trên phải chừa ≥ 8px (khung trang chỉ có `pt-1` = 4px, nên hàng lọc đầu trang thêm `pt-1.5`). Ô ngày cần ≥ 160px để hiện đủ "dd / mm / yyyy".
+- **Form Tiếp nhận có ô Dị ứng** (05/12, người dùng chốt dù ảnh 011–012 không có): dòng cuối khung "Thông tin", ghi vào `patient.allergies`;
+  nhận bệnh cũ chỉ ghi khi lễ tân sửa ô này (nhóm "dị ứng" trong `intakePatch.ts`).
+- **ICD-10 ghi đúng tên trong danh mục kèm TT 06/2026/TT-BYT** (05/12, đối chiếu icd10.kcb.vn): không dùng mã nhóm (A09 ⇒ A09.0), không dùng mã
+  đã bỏ (A90 ⇒ A97.0). Tên quen ở phòng khám (tay chân miệng, croup, mề đay…) chỉ để tìm, đặt trong `ICD_SEARCH_ALIASES`, không hiển thị / lưu.
 
 ## 5. Kiến trúc nhanh
 
@@ -156,7 +161,8 @@ Transcript phiên trước nằm trên máy này:
   Địa chỉ cũ / mới sau 01/7/2025 (ROADMAP Q11, người dùng yêu cầu 04/12, mức demo): địa chỉ mới là chính, nhập theo địa chỉ cũ thì tự
   đính kèm địa chỉ mới; danh mục ở `src/store/addressData.ts` (sinh từ bộ vietnamadminunits), logic ở `src/store/addressCatalog.ts`.
   Nhận bệnh cũ chỉ ghi vào hồ sơ mục lễ tân đã sửa, không đổi họ tên sang IN HOA (ROADMAP Q12, 04/12).
-  Mã khám / phiếu thu 8 chữ số như ảnh 042; công thức máu mẫu theo tuổi; mã Z27.8 cho tiêm chủng; cảnh báo Domperidon dưới 12 tuổi / 35 kg (ROADMAP Q13, 04/12).
+  Mã khám / phiếu thu 8 chữ số như ảnh 042; công thức máu mẫu theo tuổi; mã Z27.8 cho tiêm chủng; cảnh báo Domperidon dưới 12 tuổi / 35 kg (ROADMAP Q13, 04/12;
+  05/12 sửa nguồn: MHRA, ANSM 2019; CV 9234/QLD-ĐK của Cục Quản lý Dược vẫn có liều trẻ em ⇒ chỉ nhắc, câu nhắc ghi liều tối đa).
 - **04–05/12 `[CC]`** (người dùng bảo "all đi"): in thử PDF + sửa 3 lỗi in (Q14); dữ liệu mẫu thêm 60 ngày lịch sử (Q15); đăng nhập chọn vai trò,
   không mật khẩu, phân quyền theo màn (Q16, người dùng chốt dù ngoài ảnh tham chiếu); hai chế độ dữ liệu: riêng trên trình duyệt (mặc định) /
   dùng chung trên Supabase khi nhập mã truy cập (Q17, `docs/BACKEND.md` mục "Dữ liệu dùng chung"). `main` ở máy đã dời tới `46dd330` (không push).
@@ -178,6 +184,12 @@ Transcript phiên trước nằm trên máy này:
   Bệnh án: "Sở Y tế" theo tỉnh / thành ở Thông tin phòng khám; **chỉ đóng / ký số sau khi Hoàn thành khám**. Không thêm: phiếu chi riêng cho
   hoàn tiền, bắt thu tiền CLS trước khi làm, hẹn tái khám tự thành lịch hẹn (đều là tính năng / chính sách mới — hỏi người dùng nếu cần).
   R35 khảo sát phần mềm phòng khám nhỏ trên thị trường (ROADMAP R35): ô tìm người bệnh khớp cả **SĐT người thân** (`phoneMatches`).
+- **05/12 `[CC]` phiên chính, sau bàn giao** (chưa commit lúc ghi; chi tiết ở các mục 05/12 cuối ROADMAP): ô Dị ứng ở form Tiếp nhận (người
+  dùng chốt); dữ liệu mẫu có dị ứng còn ~15% hồ sơ (trước 52%), "Bụi nhà" → "Ibuprofen"; danh mục ICD-10 đối chiếu icd10.kcb.vn theo
+  TT 06/2026/TT-BYT (53/60 tên sửa, A09 → A09.0, A90 → A97.0, thêm từ khoá tìm `ICD_SEARCH_ALIASES`); Domperidon đối chiếu nguồn (MHRA, ANSM
+  2019; CV 9234/QLD-ĐK ngày 25/5/2015 của Cục Quản lý Dược), câu nhắc ghi liều tối đa; dọn worktree `clinic-auto/`, 3 nhánh đã gộp, cấu hình
+  thừa trong `.claude/launch.json` gốc, ảnh `le-tan-toi.webp`; thêm 5 bài E2E (ô Dị ứng, Đối soát thanh toán, Báo cáo khám mới, Hoá đơn điện
+  tử, Thiết lập CLS Phân loại / Combo). Số test: 288 Vitest, 67 Playwright.
 - **24–25/11 `[CC]`:** Giai đoạn O (`O1–O6f`) — backend Supabase + Vercel, API `/api/*`, `/api/health`, cron reset demo hằng đêm & giữ Supabase hoạt động, CI GitHub Actions, dữ liệu mẫu 60 ngày tới (chi tiết ở `docs/BACKEND.md`, `docs/DEPLOY.md`, `docs/ROADMAP.md`).
 - **25/11 `[AG]`:** Thiết kế & áp dụng giao diện **6C** toàn ứng dụng qua 6 batch cho đủ **14/14 màn** (`TopNav`, `DashboardPage` bento, `ReceptionBoard` 4 cột + `ReceptionPage`, `ExamWorkspace`/`ExamListPage`, `Kê đơn`, `Appointments`/`Schedule`, `EMR`/`Patients` gỡ `PanelLeft` thừa, toàn bộ 4 màn `Cận lâm sàng` + modal kết quả, `Reports`/`System`/`ClinicInfo`). Kiểm định sau lần sửa cuối: `tsc` 0 lỗi, `126/126` vitest pass, `vite build` pass (`3.34s`), Playwright `1440×900` quét 14/14 màn trên `http://localhost:8444` đạt `0` lỗi JS & `overflowX=0px`.
 
@@ -188,7 +200,7 @@ Transcript phiên trước nằm trên máy này:
   chưa có lịch sử 60 ngày; muốn nạp lại thì đặt `ALLOW_SEED=yes` rồi gọi `/api/admin/seed` (xem `docs/DEPLOY.md`).
 - Form tiếp nhận không có ô chọn bác sĩ/phòng (đúng ảnh 011–012, mô hình phòng khám một bác sĩ chính):
   lượt mới luôn gán bác sĩ đầu danh mục. Nếu muốn nhiều bác sĩ thì cần ảnh / hỏi người dùng.
-- Test: 283 Vitest + 59 test Playwright (`pnpm e2e`, cổng 4174), chạy cả trong CI. Luồng mới thì thêm test vào `e2e/`.
-- Danh sách việc đang chờ người dùng quyết: `HANDOFF.md` ở thư mục gốc `portfolio 1/`, mục 9.
+- Test: 288 Vitest + 67 test Playwright (`pnpm e2e`, cổng 4174), chạy cả trong CI. Luồng mới thì thêm test vào `e2e/`.
+- Danh sách việc đang chờ người dùng quyết: `handoff/viec-con-do.md` ở thư mục gốc `portfolio 1/`, mục 2.
 - Nếu người dùng gửi thêm ảnh cho các trang chờ: phân loại vào `docs/reference/screenshots/<NN-module>/`,
   cập nhật INDEX, thêm giai đoạn mới vào ROADMAP rồi làm.

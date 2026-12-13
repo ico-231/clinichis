@@ -79,7 +79,7 @@ export function EmrPage() {
               onKeyDown={(e) => e.key === 'Enter' && (setQuery(input), setPage(1))}
               placeholder="Tìm tên, số điện thoại"
               aria-label="Tìm theo tên, số điện thoại"
-              className="h-9 w-full rounded-[10px] border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+              className="h-9 w-full rounded-md border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
             />
           </div>
           <DatePicker label="Từ ngày" value={from} max={to || undefined} onChange={(v) => (setFrom(v), setPage(1))} className="w-[160px]" />
@@ -107,7 +107,7 @@ export function EmrPage() {
           </Button>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface">
           <div className="thin-scroll min-h-0 flex-1 overflow-auto">
             <table className="w-full min-w-[1000px] text-[13px]">
               <thead className="sticky top-0 z-10 border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
@@ -179,13 +179,13 @@ export function EmrPage() {
                       <span
                         className={cn(
                           'inline-flex items-center gap-1.5',
-                          emr.signStatus === 'signed' ? 'font-medium text-brand-ink' : emr.signStatus === 'pending' ? 'font-medium text-accent-strong' : 'text-ink-3',
+                          emr.signStatus === 'signed' ? 'font-medium text-ok-ink' : emr.signStatus === 'pending' ? 'font-medium text-accent-strong' : 'text-ink-3',
                         )}
                       >
                         <span
                           className={cn(
                             'h-2 w-2 rounded-full',
-                            emr.signStatus === 'signed' ? 'bg-brand' : emr.signStatus === 'pending' ? 'bg-accent' : 'bg-ink-5',
+                            emr.signStatus === 'signed' ? 'bg-ok' : emr.signStatus === 'pending' ? 'bg-accent' : 'bg-ink-5',
                           )}
                         />
                         {SIGN_LABEL[emr.signStatus]}
@@ -193,13 +193,13 @@ export function EmrPage() {
                     </td>
                     <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                       <span className="inline-flex gap-1">
-                        <button type="button" onClick={() => setUI({ emrVisitId: visit.id })} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Sửa bệnh án ${patient.fullName}`} title="Sửa bệnh án">
+                        <button type="button" onClick={() => setUI({ emrVisitId: visit.id })} className="rounded-lg p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Sửa bệnh án ${patient.fullName}`} title="Sửa bệnh án">
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
                         <DropdownMenu
                           align="end"
                           renderTrigger={({ ref, toggle }) => (
-                            <button ref={ref} type="button" onClick={toggle} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác khác: ${patient.fullName}`} title="Thao tác khác">
+                            <button ref={ref} type="button" onClick={toggle} className="rounded-lg p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Thao tác khác: ${patient.fullName}`} title="Thao tác khác">
                               <MoreHorizontal className="h-3.5 w-3.5" />
                             </button>
                           )}

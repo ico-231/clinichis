@@ -7,49 +7,56 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ */
-/* Bảng màu ClinicHIS (hướng 6C): nền ấm, xanh ngọc thương hiệu,        */
-/* cam san hô làm điểm nhấn. Mọi màu dùng qua token dưới đây, không    */
-/* viết mã hex trong component: giao diện tối chỉ cần đổi token.       */
-/* -fill dùng làm nền/viền; -ink dùng cho chữ trên nền sáng/tối.       */
+/* Bảng màu ClinicHIS: nền trung tính mát (Cool Slate), xanh dương    */
+/* y tế làm màu thương hiệu, xanh lá (--color-ok) cho hoàn thành.     */
+/* Mọi màu dùng qua token dưới đây, không viết mã hex trong component.*/
 /* ------------------------------------------------------------------ */
 @theme {
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Bản in (đơn thuốc, phiếu, bệnh án): font có đủ dấu tiếng Việt */
   --font-doc: 'Times New Roman', Times, 'Noto Serif', serif;
 
-  /* Nền, bề mặt, đường kẻ */
-  --color-canvas: #faf9f7;
+  /* Nền, bề mặt, đường kẻ (Cool Slate) */
+  --color-canvas: #f1f5f9;
   --color-surface: #ffffff;
-  --color-subtle: #f5f4f1;
-  --color-line-soft: #f0efea;
-  --color-line: #e7e5e4;
-  --color-line-strong: #d6d3d1;
+  --color-subtle: #f8fafc;
+  --color-line-soft: #f1f5f9;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
   /* Viền điều khiển nhỏ (ô tích, radio, công tắc đang tắt): cần tương phản ≥ 3:1 để nhận ra */
-  --color-control: #8a847e;
+  --color-control: #64748b;
   /* Chữ: ink (đậm nhất) → ink-5 (chỉ cho biểu tượng / gợi ý) */
-  --color-ink: #1c1917;
-  --color-ink-2: #44403c;
-  --color-ink-3: #57534e;
-  --color-ink-4: #78716c;
-  --color-ink-5: #a8a29e;
-  /* Khối đảo màu (nút lọc "Tất cả" đang chọn…) và lớp phủ hộp thoại */
-  --color-inverse: #1c1917;
+  --color-ink: #0f172a;
+  --color-ink-2: #334155;
+  --color-ink-3: #475569;
+  --color-ink-4: #64748b;
+  --color-ink-5: #94a3b8;
+  /* Khối đảo màu và lớp phủ hộp thoại */
+  --color-inverse: #0f172a;
   --color-on-inverse: #ffffff;
-  --color-overlay: #1c1917;
+  --color-overlay: #0f172a;
   /* Nền khung xem ảnh kết quả (luôn tối, cả hai giao diện) */
-  --color-viewer: #292524;
+  --color-viewer: #1e293b;
 
-  /* Thương hiệu: xanh ngọc */
-  --color-brand: #0f766e;
-  --color-brand-strong: #0b5d56;
-  --color-brand-deep: #094d47;
-  --color-brand-ink: #0f766e;
-  --color-brand-soft: #e6f7f5;
-  --color-brand-tint: #f0fdfa;
-  --color-brand-wash: #f5fbf9;
-  --color-brand-line: #ccfbf1;
+  /* Thương hiệu: xanh dương y tế lạnh */
+  --color-brand: #0369a1;
+  --color-brand-strong: #075985;
+  --color-brand-deep: #0c4a6e;
+  --color-brand-ink: #0369a1;
+  --color-brand-soft: #e0f2fe;
+  --color-brand-tint: #f0f9ff;
+  --color-brand-wash: #f5faff;
+  --color-brand-line: #bae6fd;
 
-  /* Điểm nhấn: cam san hô (STT, chưa thanh toán, số đếm) */
+  /* Hoàn thành / thành công / đã thanh toán: xanh lá y tế */
+  --color-ok: #15803d;
+  --color-ok-strong: #166534;
+  --color-ok-ink: #15803d;
+  --color-ok-soft: #dcfce7;
+  --color-ok-tint: #f0fdf4;
+  --color-ok-line: #bbf7d0;
+
+  /* Điểm nhấn: cam (STT, chưa thanh toán, số đếm) */
   --color-accent: #c2410c;
   --color-accent-strong: #9a3412;
   --color-accent-ink: #c2410c;
@@ -57,13 +64,13 @@
   --color-accent-tint: #fff7ed;
   --color-accent-line: #ffedd5;
 
-  /* Thông tin: xanh dương (mã khám, đang khám, liên kết) */
-  --color-info: #1d4ed8;
-  --color-info-strong: #1e40af;
-  --color-info-ink: #1d4ed8;
-  --color-info-soft: #dbeafe;
-  --color-info-tint: #eff6ff;
-  --color-info-line: #bfdbfe;
+  /* Thông tin / Đang khám / liên kết: xanh chàm (tách rõ với brand xanh dương) */
+  --color-info: #4338ca;
+  --color-info-strong: #3730a3;
+  --color-info-ink: #4338ca;
+  --color-info-soft: #e0e7ff;
+  --color-info-tint: #eef2ff;
+  --color-info-line: #c7d2fe;
 
   /* Cảnh báo: hổ phách */
   --color-warn: #d97706;
@@ -88,8 +95,8 @@
   --color-aux-soft: #f5f3ff;
   --color-aux-line: #ddd6fe;
 
-  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04);
-  --shadow-pop: 0 12px 32px -8px rgb(28 25 23 / 0.18), 0 2px 6px rgb(28 25 23 / 0.06);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-pop: 0 12px 32px -8px rgb(15 23 42 / 0.18), 0 2px 6px rgb(15 23 42 / 0.06);
 
   --animate-fade-in: fade-in 140ms ease-out;
   --animate-pop-in: pop-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -134,59 +141,66 @@
 
 /* Màu biểu đồ (SVG dùng qua style={{ fill: 'var(--chart-…)' }}) */
 :root {
-  --chart-old: #99f6e4;
-  --chart-new: #0f766e;
+  --chart-old: #bae6fd;
+  --chart-new: #0369a1;
   --chart-visits: #c2410c;
-  --chart-info: #1d4ed8;
+  --chart-info: #4338ca;
   --chart-warn: #d97706;
   --chart-violet: #7c3aed;
-  --chart-grid: #eceae6;
-  --chart-axis: #d6d3d1;
-  --chart-track: #f4f3ef;
-  --chart-track-hover: #ecebe6;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #cbd5e1;
+  --chart-track: #f1f5f9;
+  --chart-track-hover: #e2e8f0;
 }
 .dark {
-  --chart-old: #2c6b62;
-  --chart-new: #3fd3bf;
+  --chart-old: #1e4b6e;
+  --chart-new: #38bdf8;
   --chart-visits: #fb8a48;
-  --chart-info: #6b9cf7;
+  --chart-info: #818cf8;
   --chart-warn: #f2b13a;
   --chart-violet: #a78bfa;
-  --chart-grid: #2c2a26;
-  --chart-axis: #46423c;
-  --chart-track: #211f1c;
-  --chart-track-hover: #2a2824;
+  --chart-grid: #1e293b;
+  --chart-axis: #334155;
+  --chart-track: #172033;
+  --chart-track-hover: #1e293b;
 }
 
 /* ------------------------------------------------------------------ */
-/* Giao diện tối (ảnh 158): cùng bảng màu, nền than ấm                  */
+/* Giao diện tối: bảng màu Slate lạnh + xanh dương y tế                */
 /* ------------------------------------------------------------------ */
 .dark {
   color-scheme: dark;
-  --color-canvas: #121110;
-  --color-surface: #1c1a18;
-  --color-subtle: #25231f;
-  --color-line-soft: #292723;
-  --color-line: #33302b;
-  --color-line-strong: #46423c;
-  --color-control: #7d766d;
-  --color-ink: #f4f2ee;
-  --color-ink-2: #dcd8d1;
-  --color-ink-3: #c1bbb3;
-  --color-ink-4: #9e978e;
-  --color-ink-5: #787168;
-  --color-inverse: #ece9e4;
-  --color-on-inverse: #1c1a18;
-  --color-overlay: #050404;
+  --color-canvas: #0b1120;
+  --color-surface: #0f172a;
+  --color-subtle: #1e293b;
+  --color-line-soft: #1e293b;
+  --color-line: #334155;
+  --color-line-strong: #475569;
+  --color-control: #64748b;
+  --color-ink: #f1f5f9;
+  --color-ink-2: #cbd5e1;
+  --color-ink-3: #94a3b8;
+  --color-ink-4: #64748b;
+  --color-ink-5: #475569;
+  --color-inverse: #e2e8f0;
+  --color-on-inverse: #0f172a;
+  --color-overlay: #020617;
 
-  --color-brand: #0f857b;
-  --color-brand-strong: #0c7067;
-  --color-brand-deep: #0a5f58;
-  --color-brand-ink: #5dd3c3;
-  --color-brand-soft: #15332f;
-  --color-brand-tint: #152a27;
-  --color-brand-wash: #171f1d;
-  --color-brand-line: #1f4c46;
+  --color-brand: #0284c7;
+  --color-brand-strong: #0369a1;
+  --color-brand-deep: #075985;
+  --color-brand-ink: #38bdf8;
+  --color-brand-soft: #0c2d48;
+  --color-brand-tint: #0b2239;
+  --color-brand-wash: #0d1b2a;
+  --color-brand-line: #164e63;
+
+  --color-ok: #16a34a;
+  --color-ok-strong: #15803d;
+  --color-ok-ink: #4ade80;
+  --color-ok-soft: #122c1d;
+  --color-ok-tint: #0f2418;
+  --color-ok-line: #1c4a2e;
 
   --color-accent: #c84a14;
   --color-accent-strong: #fdba74;
@@ -195,12 +209,12 @@
   --color-accent-tint: #2d1f17;
   --color-accent-line: #5a301b;
 
-  --color-info: #2f6be8;
-  --color-info-strong: #c3dafe;
-  --color-info-ink: #93bbfd;
-  --color-info-soft: #1b2b4d;
-  --color-info-tint: #172238;
-  --color-info-line: #27407a;
+  --color-info: #4f46e5;
+  --color-info-strong: #c7d2fe;
+  --color-info-ink: #a5b4fc;
+  --color-info-soft: #1e1b4b;
+  --color-info-tint: #17163b;
+  --color-info-line: #3730a3;
 
   --color-warn: #d98a0b;
   --color-warn-strong: #fcd34d;
@@ -267,7 +281,7 @@
    Để ngoài @layer để thắng padding của class Tailwind (chừa chỗ cho mũi tên). */
 select:not([multiple]):not([size]) {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2378716c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.55rem center;
   background-size: 1rem;
@@ -275,7 +289,7 @@ select:not([multiple]):not([size]) {
   cursor: pointer;
 }
 .dark select:not([multiple]):not([size]) {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239e978e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 select:disabled {
   cursor: not-allowed;
@@ -376,22 +390,25 @@ select:disabled {
 .paper,
 .dark .paper {
   color-scheme: light;
-  --color-canvas: #faf9f7;
+  --color-canvas: #f1f5f9;
   --color-surface: #ffffff;
-  --color-subtle: #f5f4f1;
-  --color-line-soft: #f0efea;
-  --color-line: #e7e5e4;
-  --color-line-strong: #d6d3d1;
-  --color-ink: #1c1917;
-  --color-ink-2: #44403c;
-  --color-ink-3: #57534e;
-  --color-ink-4: #78716c;
-  --color-ink-5: #a8a29e;
-  --color-brand: #0f766e;
-  --color-brand-ink: #0f766e;
-  --color-brand-soft: #e6f7f5;
+  --color-subtle: #f8fafc;
+  --color-line-soft: #f1f5f9;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-ink: #0f172a;
+  --color-ink-2: #334155;
+  --color-ink-3: #475569;
+  --color-ink-4: #64748b;
+  --color-ink-5: #94a3b8;
+  --color-brand: #0369a1;
+  --color-brand-ink: #0369a1;
+  --color-brand-soft: #e0f2fe;
+  --color-ok: #15803d;
+  --color-ok-ink: #15803d;
+  --color-ok-soft: #dcfce7;
   --color-accent-ink: #c2410c;
-  --color-info-ink: #1d4ed8;
+  --color-info-ink: #4338ca;
   --color-danger-ink: #c81e1e;
   background-color: #fff;
   color: #000;

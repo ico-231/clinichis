@@ -17,6 +17,7 @@ const GROUPS: { keys: (keyof PatientInput)[]; label: string }[] = [
   { keys: ['occupation'], label: 'nghề nghiệp' },
   { keys: ['ethnicity'], label: 'dân tộc' },
   { keys: ['nationality'], label: 'quốc gia' },
+  { keys: ['allergies'], label: 'dị ứng' },
   { keys: ['address', 'province', 'ward', 'oldAddress', 'streetAddress'], label: 'địa chỉ' },
   { keys: ['relative', 'guardianName', 'guardianRelation'], label: 'người thân' },
 ]

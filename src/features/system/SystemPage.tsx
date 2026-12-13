@@ -74,7 +74,7 @@ export function SystemPage() {
       <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 gap-4 overflow-hidden px-4 sm:px-6 2xl:px-8 pt-1 pb-4 max-md:flex-col">
         {/* Màn hẹp: danh mục thành thanh tab cuộn ngang phía trên */}
         <nav
-          className="thin-scroll shrink-0 rounded-[16px] border border-line bg-surface p-2.5 text-[13px] max-md:flex max-md:gap-1 max-md:overflow-x-auto md:w-[220px] md:space-y-3"
+          className="thin-scroll shrink-0 rounded-lg border border-line bg-surface p-2.5 text-[13px] max-md:flex max-md:gap-1 max-md:overflow-x-auto md:w-[220px] md:space-y-3"
           aria-label="Danh mục hệ thống"
         >
           {GROUPS.map((g, i) => (
@@ -86,7 +86,7 @@ export function SystemPage() {
                   type="button"
                   onClick={() => go(it.key)}
                   className={cn(
-                    'rounded-[10px] px-3 py-2 text-left transition-colors max-md:shrink-0 max-md:whitespace-nowrap md:w-full',
+                    'rounded-md px-3 py-2 text-left transition-colors max-md:shrink-0 max-md:whitespace-nowrap md:w-full',
                     key === it.key ? 'bg-brand-soft font-semibold text-brand-ink' : 'font-medium text-ink-2 hover:bg-canvas hover:text-ink',
                   )}
                 >
@@ -96,7 +96,7 @@ export function SystemPage() {
             </div>
           ))}
         </nav>
-        <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-[16px] border border-line bg-surface p-5">
+        <div className="thin-scroll min-w-0 flex-1 overflow-y-auto rounded-lg border border-line bg-surface p-5">
           <SystemDirtyContext.Provider value={reportDirty}>
           {key === 'clinic' && <ClinicSection />}
           {key === 'account' && <AccountSection />}

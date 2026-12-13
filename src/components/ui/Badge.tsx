@@ -6,7 +6,7 @@ export type BadgeTone = 'gray' | 'blue' | 'green' | 'amber' | 'orange' | 'red' |
 const tones: Record<BadgeTone, { box: string; dot: string }> = {
   gray: { box: 'bg-subtle text-ink-3 ring-line', dot: 'bg-ink-3' },
   blue: { box: 'bg-info-soft text-info-strong ring-info-line', dot: 'bg-info' },
-  green: { box: 'bg-brand-soft text-brand-ink ring-brand-line', dot: 'bg-brand' },
+  green: { box: 'bg-ok-soft text-ok-ink ring-ok-line', dot: 'bg-ok' },
   amber: { box: 'bg-warn-soft text-warn-strong ring-warn-line', dot: 'bg-warn' },
   orange: { box: 'bg-accent-soft text-accent-strong ring-accent-line', dot: 'bg-accent' },
   red: { box: 'bg-danger-soft text-danger-ink ring-danger-line', dot: 'bg-danger' },

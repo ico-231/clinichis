@@ -147,7 +147,7 @@ export function Modal({ open, onClose, title, description, size = 'md', footer, 
         className="fixed inset-0 z-50 flex animate-fade-in items-start justify-center overflow-y-auto bg-overlay/35 p-4 pt-[6vh]"
         onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       >
-        <div role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={cn('flex max-h-[88vh] w-full animate-pop-in flex-col rounded-[18px] border border-line bg-surface shadow-pop outline-none', sizes[size])}>
+        <div role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={cn('flex max-h-[88vh] w-full animate-pop-in flex-col rounded-lg border border-line bg-surface shadow-pop outline-none', sizes[size])}>
           <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div>
               <h2 id={titleId} className="text-base font-bold text-ink">{title}</h2>

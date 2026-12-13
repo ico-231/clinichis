@@ -29,8 +29,8 @@ export function PlaceholderPage({ route }: { route: RouteKey }) {
     <div className="flex h-full flex-col bg-canvas">
       <PageHeader title={nav.label} subtitle={nav.section} />
       <div className="flex flex-1 items-center justify-center overflow-auto bg-canvas p-8">
-        <div className="w-full max-w-2xl rounded-[18px] border border-line bg-surface p-8">
-          <div className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-brand-line bg-brand-tint text-brand-ink">
+        <div className="w-full max-w-2xl rounded-lg border border-line bg-surface p-8">
+          <div className="flex h-12 w-12 items-center justify-center rounded-md border border-brand-line bg-brand-tint text-brand-ink">
             <Icon className="h-5 w-5" strokeWidth={2.1} />
           </div>
           <h2 className="mt-4 text-[19px] font-bold text-ink">Phân hệ “{nav.label}”</h2>
@@ -45,10 +45,10 @@ export function PlaceholderPage({ route }: { route: RouteKey }) {
                 key={s.label}
                 className={
                   s.tone === 'mint'
-                    ? 'rounded-[14px] border border-brand-line bg-brand-tint p-3.5'
+                    ? 'rounded-md border border-brand-line bg-brand-tint p-3.5'
                     : s.tone === 'peach'
-                      ? 'rounded-[14px] border border-accent-line bg-accent-tint p-3.5'
-                      : 'rounded-[14px] border border-line bg-canvas p-3.5'
+                      ? 'rounded-md border border-accent-line bg-accent-tint p-3.5'
+                      : 'rounded-md border border-line bg-canvas p-3.5'
                 }
               >
                 <p

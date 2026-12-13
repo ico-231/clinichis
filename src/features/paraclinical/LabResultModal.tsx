@@ -100,9 +100,9 @@ export function LabResultModal({ visitId, orderId, onClose }: { visitId: string;
             </a>
           </div>
           {preview.type === 'application/pdf' ? (
-            <iframe src={preview.dataUrl} title={preview.name} className="h-[60vh] w-full rounded-[10px] border border-line" />
+            <iframe src={preview.dataUrl} title={preview.name} className="h-[60vh] w-full rounded-md border border-line" />
           ) : (
-            <img src={preview.dataUrl} alt={preview.name} className="mx-auto max-h-[60vh] rounded-[10px]" />
+            <img src={preview.dataUrl} alt={preview.name} className="mx-auto max-h-[60vh] rounded-md" />
           )}
         </div>
       ) : (
@@ -130,7 +130,7 @@ export function LabResultModal({ visitId, orderId, onClose }: { visitId: string;
                 addFiles([...e.dataTransfer.files])
               }}
               className={cn(
-                'flex w-full flex-col items-center gap-1 rounded-[14px] border border-dashed px-4 py-6 text-[13px] text-ink-2 transition-colors',
+                'flex w-full flex-col items-center gap-1 rounded-md border border-dashed px-4 py-6 text-[13px] text-ink-2 transition-colors',
                 dragging ? 'border-brand bg-brand-tint' : touched ? 'border-accent bg-accent-soft/40' : 'border-line-strong bg-canvas hover:bg-subtle',
               )}
             >
@@ -145,25 +145,25 @@ export function LabResultModal({ visitId, orderId, onClose }: { visitId: string;
           {files.length > 0 && (
             <ul className="space-y-1.5">
               {files.map((f) => (
-                <li key={f.id} className="flex items-center gap-3 rounded-[12px] border border-line bg-surface px-3 py-2 text-[13px]">
-                  <span className={cn('flex h-8 w-8 items-center justify-center rounded-[8px]', f.type === 'application/pdf' ? 'bg-accent-soft text-accent-ink' : 'bg-info-tint text-info-ink')}>
+                <li key={f.id} className="flex items-center gap-3 rounded-md border border-line bg-surface px-3 py-2 text-[13px]">
+                  <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg', f.type === 'application/pdf' ? 'bg-accent-soft text-accent-ink' : 'bg-info-tint text-info-ink')}>
                     {f.type === 'application/pdf' ? <FileText className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-ink">{f.name}</span>
                     <span className="text-xs text-ink-3 tabular-nums">{formatBytes(f.size)} · Hoàn thành</span>
                   </span>
-                  <button type="button" onClick={() => setPreview(f)} className="rounded-[8px] p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Xem ${f.name}`}>
+                  <button type="button" onClick={() => setPreview(f)} className="rounded-lg p-1.5 text-ink-2 hover:bg-subtle" aria-label={`Xem ${f.name}`}>
                     <Eye className="h-4 w-4" />
                   </button>
-                  <button type="button" onClick={() => setFiles((l) => l.filter((x) => x.id !== f.id))} className="rounded-[8px] p-1.5 text-accent-ink hover:bg-accent-soft" aria-label={`Xoá ${f.name}`}>
+                  <button type="button" onClick={() => setFiles((l) => l.filter((x) => x.id !== f.id))} className="rounded-lg p-1.5 text-accent-ink hover:bg-accent-soft" aria-label={`Xoá ${f.name}`}>
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </li>
               ))}
               {files.length < MAX_RESULT_FILES && (
                 <li>
-                  <button type="button" onClick={() => inputRef.current?.click()} className="flex w-full items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-line-strong py-2 text-[13px] font-medium text-brand-ink transition-colors hover:bg-brand-tint">
+                  <button type="button" onClick={() => inputRef.current?.click()} className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-line-strong py-2 text-[13px] font-medium text-brand-ink transition-colors hover:bg-brand-tint">
                     <Plus className="h-3.5 w-3.5" /> Tải thêm tệp
                   </button>
                 </li>

@@ -63,7 +63,7 @@ export function TemplateManagerModal({ open, onClose }: { open: boolean; onClose
             {templates.length === 0 ? 'Chưa có đơn mẫu. Lưu đơn đang kê ở “Thao tác khác” › “Lưu thành đơn mẫu”.' : 'Không có đơn mẫu khớp từ khoá.'}
           </p>
         ) : (
-          <ul className="divide-y divide-line-soft overflow-hidden rounded-[12px] border border-line">
+          <ul className="divide-y divide-line-soft overflow-hidden rounded-md border border-line">
             {list.map((t) => {
               const isOpen = expanded === t.id
               const isEditing = editing?.id === t.id

@@ -295,7 +295,7 @@ function NumberCell({ label, value, onChange, step = 1, min = 0 }: { label: stri
       min={min}
       onChange={(e) => onChange(Number(e.target.value.replace(',', '.')) || 0)}
       onFocus={(e) => e.target.select()}
-      className="h-8 w-full px-1.5 text-center tabular-nums rounded-[10px] border border-line-strong bg-surface text-[13px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+      className="h-8 w-full px-1.5 text-center tabular-nums rounded-md border border-line-strong bg-surface text-[13px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
     />
   )
 }
@@ -303,7 +303,7 @@ function NumberCell({ label, value, onChange, step = 1, min = 0 }: { label: stri
 function UnitSelect({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const options = DOSE_UNITS.includes(value) ? DOSE_UNITS : [value, ...DOSE_UNITS]
   return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-full pl-2 rounded-[10px] border border-line-strong bg-surface text-[13px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15">
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-full pl-2 rounded-md border border-line-strong bg-surface text-[13px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15">
       {options.map((u) => (
         <option key={u}>{u}</option>
       ))}

@@ -159,7 +159,7 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
               onChange={(e) => (setQuery(e.target.value), setPage(1))}
               placeholder="Tìm kiếm mã phiếu khám, mã phiếu chỉ định, người bệnh"
               aria-label="Tìm kiếm mã phiếu khám, mã phiếu chỉ định, người bệnh"
-              className="h-9 w-full rounded-[10px] border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
+              className="h-9 w-full rounded-md border border-line-strong bg-surface pr-8 pl-9 text-[13.5px] text-ink outline-none transition placeholder:text-ink-4 hover:border-ink-5 focus:border-brand focus:ring-2 focus:ring-brand/15"
             />
           </div>
           <DateRangePicker value={range} onChange={(r) => (setRange(r), setPage(1))} presets={['today', 'yesterday', '7d', '30d', 'month']} />
@@ -211,7 +211,7 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
           </DropdownMenu>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface">
           <div className="thin-scroll min-h-0 flex-1 overflow-auto">
             <table className="w-full min-w-[960px] text-[13px]">
               <thead className="sticky top-0 z-10 border-b border-line bg-subtle text-[12.5px] font-semibold text-ink-3">
@@ -272,13 +272,13 @@ export function ParaclinicalListPage({ category }: { category: 'imaging' | 'lab'
                         )}
                         {show('orderedAt') && (
                           <td className="max-w-[200px] px-3 py-2.5">
-                            <span className="block truncate font-medium text-ink">{CLINIC.name}</span>
+                            <span className="block truncate font-medium text-ink" title={CLINIC.name}>{CLINIC.name}</span>
                             <span className="block truncate text-xs text-ink-3" title={CLINIC.address}>{CLINIC.address}</span>
                           </td>
                         )}
                         {show('performedAt') && (
                           <td className="max-w-[220px] px-3 py-2.5">
-                            <span className="block truncate font-medium text-ink">{g.providerName}</span>
+                            <span className="block truncate font-medium text-ink" title={g.providerName}>{g.providerName}</span>
                             <span className="block truncate text-xs text-ink-3" title={g.providerAddress}>{g.providerAddress}</span>
                           </td>
                         )}
@@ -371,7 +371,7 @@ function GroupDetail({
   const [tab, setTab] = useState<'services' | 'patient' | 'sheet'>('services')
   const p = g.patient
   return (
-    <div className="overflow-hidden rounded-[14px] border border-line bg-surface shadow-xs">
+    <div className="overflow-hidden rounded-md border border-line bg-surface shadow-xs">
       <div className="border-b border-line px-3.5 pt-2">
         <Tabs
           value={tab}
@@ -477,7 +477,7 @@ function GroupDetail({
       )}
       {tab === 'sheet' && (
         <div className="bg-subtle p-4">
-          <div className="paper mx-auto max-w-[680px] rounded-[8px] bg-surface px-8 py-6 font-doc text-[13px] leading-6 text-black shadow-sm">
+          <div className="paper mx-auto max-w-[680px] rounded-lg bg-surface px-8 py-6 font-doc text-[13px] leading-6 text-black shadow-sm">
             <OrderSheetDoc visit={g.visit} patient={g.patient} draft={{ ...draftFromVisit(g.visit), orders: g.items }} />
           </div>
         </div>
@@ -549,7 +549,7 @@ function PayChip({ group }: { group: OrderGroup }) {
 
 function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} title={label} aria-label={label} className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-line text-ink-2 transition-colors hover:bg-subtle hover:text-ink">
+    <button type="button" onClick={onClick} title={label} aria-label={label} className="flex h-7 w-7 items-center justify-center rounded-lg border border-line text-ink-2 transition-colors hover:bg-subtle hover:text-ink">
       {children}
     </button>
   )

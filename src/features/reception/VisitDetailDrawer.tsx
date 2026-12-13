@@ -82,8 +82,8 @@ function DetailContent({ visitId, onClose, onOpenVisit, onPay, onCancel }: Props
         )}
 
         {/* Thẻ STT */}
-        <div className="flex items-stretch gap-3 rounded-[14px] border border-line p-3">
-          <div className="flex w-[72px] flex-col items-center justify-center rounded-[10px] bg-brand text-white">
+        <div className="flex items-stretch gap-3 rounded-md border border-line p-3">
+          <div className="flex w-[72px] flex-col items-center justify-center rounded-md bg-brand text-white">
             <span className="text-[10px] font-medium tracking-wider uppercase opacity-80">STT</span>
             <span className="text-2xl leading-tight font-bold tabular-nums">{String(visit.queueNumber).padStart(2, '0')}</span>
           </div>
@@ -357,7 +357,7 @@ function PaymentTab({ visit }: { visit: Visit }) {
       <div className="grid grid-cols-3 gap-2">
         {[
           { label: 'Phí khám', value: visit.fee, cls: 'text-ink' },
-          { label: 'Đã thu (thuần)', value: paid, cls: 'text-brand-ink' },
+          { label: 'Đã thu (thuần)', value: paid, cls: 'text-ok-ink' },
           { label: 'Còn lại', value: visit.status === 'cancelled' ? 0 : remainingAmount(visit), cls: 'text-accent-ink' },
         ].map((s) => (
           <div key={s.label} className="rounded-lg border border-line px-3 py-2.5">
@@ -383,7 +383,7 @@ function PaymentTab({ visit }: { visit: Visit }) {
               <tr key={p.id} className="border-b border-line-soft">
                 <td className="py-2 text-ink-2 tabular-nums">{formatDateTimeVN(p.at)}</td>
                 <td className="py-2">
-                  <span className={p.kind === 'payment' ? 'text-brand-ink' : 'text-aux-ink'}>{p.kind === 'payment' ? 'Thu tiền' : 'Hoàn tiền'}</span>
+                  <span className={p.kind === 'payment' ? 'text-ok-ink' : 'text-aux-ink'}>{p.kind === 'payment' ? 'Thu tiền' : 'Hoàn tiền'}</span>
                   {p.note && <span className="block text-[11px] text-ink-4">{p.note}</span>}
                   {p.kind === 'refund' && !!p.lines?.length && <span className="block text-[11px] text-ink-4">{p.lines.map((l) => l.name).join(', ')}</span>}
                 </td>
